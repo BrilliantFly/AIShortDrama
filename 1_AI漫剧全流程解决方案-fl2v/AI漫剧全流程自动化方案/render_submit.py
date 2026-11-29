@@ -11,8 +11,13 @@ render_submit.py — N7 出片提交与断点续跑层（实跑 n7_submit.py 参
 * --shots-dir DIR（推荐，配合 csv_to_timeline.py --per-shot）：
   目录里每份 JSON 是一镜的完整 /prompt（已含 refs 0 基/场景锁/双声线/refAudioStamp）。
   文件名 SHOT-004.json → 镜号 004。脚本直接 POST 这份 JSON，不再现场构造。
-* --workflow TPL --segments JSON（兼容实跑 n7_submit 路线）：
+* --workflow TPL --segments JSON（兼容实跑 n7_submit 路线，**仅 r2v**）：
   工作流底座 + N7-segments.json，用 build_api 现场构造单段 timeline。
+  ⚠️ 该构造器是 **r2v 口径**（4 步 ref2v LoRA / 1344×768 / `task_type: "r2v — …"` /
+  段 `taskType: ""` / `genImage: {"imageFile": ""}`）。
+  **fl2v 底座下会直接拒绝**（`is_fl2v_base()` 护栏）——否则会产出丢了首帧像素锚的
+  r2v 语义产物且不报错。fl2v 请走 --shots-dir 或权威库的
+  `2_工作流/02-漫剧/02-H3漫剧流程/01-fl2v/fl2v正式出片-构造与提交.py`。
 
 关键实跑回灌（均来自 <资料库根>/7_经验库/工作流优化经验库.md，已验证）
 ------------------------------------------------------------------
@@ -35,7 +40,7 @@ render_submit.py — N7 出片提交与断点续跑层（实跑 n7_submit.py 参
   # dry-run：只打印第一镜将 POST 的 JSON，不提交
   python render_submit.py --shots-dir out/shots --shots 004 --dry
 
-  # 兼容实跑路线
+  # 兼容实跑路线（仅 r2v；fl2v 底座会被护栏拒绝）
   python render_submit.py --workflow H3-通用02....json --segments N7-segments.json \\
       --shots 004 --mode hd --out-root <项目根>/导出
 """
@@ -207,6 +212,24 @@ def timeline_of(tpl: dict) -> dict:
     return json.loads(node["widgets_values"][11])
 
 
+def is_fl2v_base(tpl: dict) -> bool:
+    """按底座 workflow 的 `global.taskType` 判定是否 fl2v 路线。
+
+    依据导演台 `resolve_task_key()`：以「 — 」前的词为准。
+    · `fl2v — 首尾帧生视频(First-Last Frame)` → fl2v 路线
+    · `r2v — 参考主体生视频(Reference to Video)` → r2v 路线
+
+    与 `csv_to_timeline.py::is_fl2v_base()` 同源（那边收 timeline dict，这里收 workflow doc）。
+    解析失败一律按 r2v 处理（保守：r2v 构造器本就是 r2v 口径，不加限制不会引入新错误）。
+    """
+    try:
+        tl = timeline_of(tpl)
+    except Exception:
+        return False
+    tt = str((tl.get("global") or {}).get("taskType", ""))
+    return tt.split("—")[0].strip().lower() == "fl2v"
+
+
 def build_api_from_segments(seg: dict, mode: str, tpl: dict, input_root: Path) -> dict:
     """现场构造单段 timeline（实跑 n7_submit.build_api 的参数化移植）。
 
@@ -297,6 +320,18 @@ def collect_shots(args, shots_dir: Path | None, segments_path: Path | None) -> d
         if not tpl_path or not tpl_path.is_file():
             die("--segments 模式需要 --workflow 底座 JSON")
         tpl = json.loads(tpl_path.read_text(encoding="utf-8"))
+        # ⚠️ 路线护栏（fl2v 副本，2026-11-30）：
+        # build_api_from_segments() 是 **r2v 口径**——写死 `task_type: "r2v — …"`、
+        # `timelineMode: "prompt_batch"`、段 `taskType: ""`、`genImage: {"imageFile": ""}`、
+        # 4 步 ref2v LoRA、1344×768。拿它给 fl2v 底座用，会产出**语义完全不符**的产物
+        # （丢了首帧像素锚 = 丢了 fl2v 全部身份锁定），且**不报错**。
+        # fl2v 的正确路线是 `--shots-dir`（消费 csv_to_timeline.py --per-shot 产出的
+        # 单镜 workflow，段契约已按 fl2v 写好）或权威库的 `fl2v正式出片-构造与提交.py`。
+        if is_fl2v_base(tpl):
+            die("--segments 模式是 r2v 口径构造器，不能用于 fl2v 底座"
+                f"（{tpl_path.name}）。\n"
+                "       fl2v 请改用 --shots-dir <csv_to_timeline.py --per-shot 的输出目录>，"
+                "或用权威库脚本 2_工作流/02-漫剧/02-H3漫剧流程/01-fl2v/fl2v正式出片-构造与提交.py。")
         for s in data["shots"]:
             n3 = s["shot"][-3:]
             result[n3] = {"api": build_api_from_segments(s, args.mode, tpl, args.input_root),

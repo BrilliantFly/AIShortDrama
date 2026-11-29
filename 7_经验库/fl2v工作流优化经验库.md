@@ -21,6 +21,7 @@
 | 二 | 独立文档整合（fl2v 专属文档全文） | 3 份独立文档 |
 | 2.2.1 | **正式版全片音轨体检实测**（段级双源法、13 句基频表、两个新缺陷、样音资产不合格） | 本库归纳（2026-11-29 22:30） |
 | 三 | fl2v 专属速查铁律（本轮归纳） | 本库归纳 |
+| 四 | **fl2v 装配器路线切换与段契约**（默认底座切通用00 / 段契约三件套 / ★`global.prompt` 只是 fallback / 体检分流） | 本库归纳（2026-11-30） |
 
 ---
 
@@ -1539,6 +1540,9 @@ seg_004 是**女主林晚**的台词，本次实测三段基频全是 **139.7 Hz
 | 12 | **短句段（≤5 字）必单独测基频**：首帧性别信号弱时易跨性别漂移（实测 271Hz 男声女化） | §2.2.1 §11.3 |
 | 13 | **字幕时间轴必须实测生成**：段内 ASR 语音窗 + 互相关段偏移，估算会错位 2.6s | §2.2.1 §11.4 |
 | 14 | **参考样音资产须先验规格**：时长/采样率/是否真人，当前两个 wav 为通用 TTS 样音 | §2.2.1 §11.5 |
+| 15 | **fl2v 下 `global.prompt` 只是 fallback**：段有 prompt 时它**不进模型**，场景圣经/首帧像素锁引导句必须**前置进每段 prompt** | §4.3 |
+| 16 | **fl2v 段契约三件套**：`taskType` 非空 / `genImage.imageFile` 写相对 input 全路径 / `refs` 只留 index0 首帧 | §4.2 |
+| 17 | **换底座必重读该路线源码**：r2v 成立的 `concat_common_segment_prompt` 在 fl2v 不存在，`commonEnabled` 在 fl2v 下形同虚设 | §4.3 |
 
 > 公共条目（分镜/静帧/锁脸/TTS 引擎/剪辑/门禁链）不在此表，请查 **[公共经验库](工作流优化经验库.md)**。
 
@@ -1570,3 +1574,98 @@ seg_004 是**女主林晚**的台词，本次实测三段基频全是 **139.7 Hz
 3. `构造正式_fl2v.py` / `构造预览_fl2v.py` / `构造预览_r2v.py` / `音轨体检.py` 的硬编码路径 → 环境变量化
    （`H3_PROJECT_BASE` / `H3_PROJECT_OUT`），换项目不用改代码；
 4. 通用库 README 的通用00 卡名写「8step」但现行卡是「12step」→ 已对齐。
+
+
+---
+
+## 四、fl2v 装配器路线切换与段契约（2026-11-30 · 默认底座切通用00）
+
+> **背景**：fl2v 方案副本的 `csv_to_timeline.py` 默认底座原先指向 **r2v 的通用02**，
+> 装配出的段是 r2v 语义（四槽 refs + 六段式 prompt + 空 `genImage`），
+> 与 fl2v 的首帧像素锚路线不兼容。本轮把默认底座切到 fl2v 的**通用00**并把段契约改对。
+
+### 4.1 默认底座切换
+
+| 项 | 改前 | 改后 |
+|---|---|---|
+| `DEFAULT_WORKFLOW` | `工作流底座/02-r2v/H3-通用02-…json` | `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json` |
+| `DEFAULT_PREVIEW_WORKFLOW` | 同上（r2v 通用01/02） | 同通用00（fl2v 只有一档，预览/出片同底座） |
+| 装配段契约 | r2v 四槽 refs + 六段式 prompt | fl2v 单槽 refs + 用户描述 prompt |
+| 体检口径 | r2v（含「角色定妆板 `<Picture 2>` 全片唯一」） | fl2v（跳过该检查，改查 `frame_key` 非空） |
+
+- **r2v 副本保持原样**（仍指向 `02-r2v/` 通用02），两版规则**不互通**。
+- 路线判定：`is_fl2v_base(td)` —— 按底座 `global.taskType` 的「 — 」前词判定（导演台 `resolve_task_key()` 同口径）。
+  底座文件不存在或解析失败时按 r2v 走（致命报错由后续显式检查负责，避免重复报错）。
+
+### 4.2 fl2v 段契约三件套（改前全是错的）
+
+| 字段 | 错误写法 | 正确写法 | 依据 |
+|---|---|---|---|
+| `taskType` | `""`（空） | `"fl2v — 首尾帧生视频(First-Last Frame)"` | 空值会回落 t2v／未知任务 |
+| `genImage.imageFile` | `""` | **相对 `input/` 的全路径**（如 `WUXIAFLOW/frames/SHOT-001.png`） | 导演台 `plan.load_reference_tensor()` 只拼 `imageFile`、**不认 `subfolder`**；只写文件名 → `Generation segment image could not be loaded` |
+| `refs` | r2v 四槽 `[1]角色板 [2]场景板 [3]服装板 [4]道具板` | **只有 `index0` = 首帧** | fl2v 身份由**首帧像素**继承；带身份板 + r2v 语义指令会诱发**复制人**（见本库 §28.13） |
+
+补充：`segment_refs_for_context()` 里 fl2v 属于 `CONTEXT_REFERENCE_EXCLUDED_KEYS`，
+refs 会被剥离重建、不进 context 语义条件——所以 fl2v 下多写 refs 不但没用，还有害。
+
+### 4.3 ★ `global.prompt` 在 fl2v 路径**只是 fallback**，不是公共提示词
+
+**这是本轮最重要的发现**：只把场景圣经写进 `global.prompt`，fl2v 下会**静默失效**（不报错、直接不生效）。
+
+**源码证据**（`ComfyUI_MiniMaxH3_Director/director/`）：
+
+```python
+# fl2v_timeline.py :: build_fl2v_director_plan()
+user_prompt = (shot.get("prompt") or "").strip() or fallback_prompt
+# fallback_prompt = (global_block.get("prompt") or global_prompt or "").strip()
+```
+
+→ `global.prompt` **只在段 prompt 为空时**才被当 fallback 用；段有 prompt 时它**完全不进模型**。
+
+对照 r2v 路径：`gen_timeline.py` 有 `concat_common_segment_prompt(global, seg)`
+（`commonEnabled=True` 时生效），把 global 场景圣经拼进每段——**fl2v 路径没有这个合并动作**。
+
+**副作用**：fl2v 下 `apply_scene_lock()` 写的场景圣经**不生效**；
+底座通用00 自带的**首帧像素锁引导句**
+（`The provided first frame is the exact pixel starting point — preserve every face, hairstyle, costume, position and camera framing from it; …`）
+也同样进不了模型——**等于把 fl2v 最核心的身份锁提示丢了**。
+
+**修复方案**（已落地）：新增 `fl2v_common_text()` / `common_prefix`，
+把「底座 `global.prompt` 引导句 + 场景圣经」**前置进每段 prompt**，
+且保证 `global.prompt` 与段前缀**逐字一致**（便于人工核对）。
+EP001 实跑脚本 `2_工作流/.../01-fl2v/fl2v正式出片-构造与提交.py` 的 `prompt_for()`
+也是把锁帧引导句拼在**段 prompt** 里——与本实现同构，可互为印证。
+
+> **教训**：切换路线／换底座后，**必须重读导演台该路线的源码**，
+> 不能假设「r2v 成立的机制在 fl2v 也成立」。`commonEnabled=True` 这个开关本身在 fl2v 下形同虚设。
+
+### 4.4 体检口径必须路线分流
+
+fl2v 下照抄 r2v 口径会**误导去改无关列**：
+
+- r2v：「角色定妆板 `<Picture 2>` 全片唯一」是防跨镜身份漂移的关键 → fl2v 下 refs 根本不带身份板，**该检查无意义**（已跳过）。
+- fl2v：**`frame_key` 为空是致命项**（首帧锚缺失 → 导演台报 `Generation segment image could not be loaded`）→ 已加 ERROR 级校验。
+- prompt 判重：必须按 fl2v 实际写入内容（描述 + `Audio:` 标签）比对，不能拿六段式口径判，否则误判/漏判。
+
+### 4.5 已知遗留（未改，待决）
+
+- **`render_submit.py` 的 r2v 残留**：`WF_MODES` 指向 r2v 通用01/通用02；
+  `build_api_from_segments()` 写死 `task_type: "r2v — …"`、`timelineMode: "prompt_batch"`、段 `taskType: ""`、`genImage: {"imageFile": ""}`。
+  两个副本经 `diff` 确认**字节完全一致**。`--segments` 路线依赖 `N7-segments.json`，
+  但全库 grep 只找到 `render_submit.py` 自己引用（**无生产者**），且 EP001 实跑走的是权威库 `构造正式_fl2v.py`。
+  → 结论：`--segments` 在 fl2v 副本里基本是**死路径**且会产出 r2v 语义产物；
+  `--shots-dir` 主路线不受 `WF_MODES` 影响。
+  **按双版本隔离原则，r2v 副本必须保持原样**，故本轮未动，待单独决策是否在 fl2v 副本改写。
+
+### 4.6 验证方式
+
+| 验证 | 方法 | 结果 |
+|---|---|---|
+| 段字段 | 遍历产物 `nodes[].widgets_values[11]`（timeline_data 是 **JSON 字符串**不是 dict） | `taskType` / `refs` 单槽 index0 / `genImage.imageFile` 全路径 / prompt 无六段式标签且含 `Audio:` —— 全部 PASS |
+| 公共前缀 | 比对 `global.prompt` 与 `segments[].prompt` 前缀 | **逐字一致**（`startswith=True`），场景圣经在段 prompt 内，六段式标签无泄漏 |
+| `--dual` | 两份副本 segments/场景锁/时间线比对 | `[PASS] G01: segments / 场景锁 / 时间线完全一致` |
+| 导演台取帧 | 纯逻辑复刻 `fl2v_timeline._normalize_keyframes` / `_expand_shots` / `_shot_sample_frame_count` 的模拟脚本 | 2 段 → 2 keyframes → 2 shots，每 shot 有首帧，帧数 124+102=226 = `totalFrames`，`imageFile` 为相对 input 全路径 —— PASS |
+| 体检分流 | 用 WUXIAFLOW 2 行 shotlist 跑 `--check-only` | 0 ERROR；正确跳过 `<Picture 2>` 唯一性检查并打出 `[fl2v] 底座走首帧像素锚契约` 提示 |
+
+> **验证脚本已清理**（`out/_verify_fl2v_base/` 是一次性产物，不入库）。
+

@@ -83,18 +83,28 @@ from paths import default_input_root  # 跨电脑可移植：env COMFYUI_ROOT > 
 BASE = Path(__file__).resolve().parent
 
 DEFAULT_CSV = BASE / "shotlist_vibe_template.csv"
-# 通用02 是母版/空白模板。6 个 EP001 出片工作流的文件内便签都写着
-# 「由 H3-通用02-高清主线 填充生成，勿当模板复用」——它们是出片实例，不是模板。
-# 两者拓扑与采样参数完全一致，脚本整体替换 segments，用通用02 作底座更规范。
-# fl2v 唯一底座是通用00（首帧像素锁 · 960×544 / 12step）——与手册「0. 当前实际路径总表」
+# fl2v 唯一底座 = 通用00（首帧像素锁 · 960×544 / 12step）——与手册「0. 当前实际路径总表」
 # 的「出片底座（N9 默认 --workflow）」一致。r2v 的通用01/02/03/04 属另一条路线，
 # 本方案不用（双版本规则不互通）。2026-11-30 目录重组时顺带修正此处历史不一致。
-DEFAULT_WORKFLOW = BASE / "工作流底座" / "02-r2v" / "H3-通用02-高清主线-参考音色对白-r2v-25step-1344x768.json"
+#
+# 【2026-11-30 底座切换 · 实测依据】
+# 通用00 底座的 timelineMode='fl2v'、global.taskType='fl2v — 首尾帧生视频'。
+# 导演台源码（ComfyUI_MiniMaxH3_Director/director/）对 fl2v 段的取帧路径与 r2v 完全不同：
+#   · gen_timeline._fl2v_image_raw(seg,0)：优先 startImage → genImage.imageFile → refs[0]
+#   · plan.load_reference_tensor()：只用 imageFile 拼 input 目录，**不认 subfolder**
+#   · plan.segment_refs_for_context()：fl2v 的多槽 refs 会被剥离重建，4 槽语义在 fl2v 无效
+# 所以脚本按底座 taskType 自动切换段契约（见 build_segment / build_prompt 的 fl2v 分支）。
+DEFAULT_WORKFLOW = BASE / "工作流底座" / "01-fl2v" / "H3-通用00-快出预览-fl2v-12step-960x544.json"
 DEFAULT_INPUT_ROOT = default_input_root()
 
-# --dual 的 01 预览底座。与 02 的 output.continuityEnabled 同为 True（实测），
-# 但尺寸 960x544 / 4step 不同；双份装配只允许这些「渲染档」字段不同。
-DEFAULT_PREVIEW_WORKFLOW = BASE / "工作流底座" / "02-r2v" / "H3-通用01-快出预览-r2v-4step-960x544.json"
+# --dual 的 01 预览底座。fl2v 只有一档底座（12step 即出片档，8step 已验证失败），
+# 没有「预览低步数 + 出片高步数」两档设计，故预览底座与出片底座同为通用00。
+# 双份装配仍可用：脚本逐字段校验两份 segments 一致，作为「同一份时间线的两份副本」自检。
+DEFAULT_PREVIEW_WORKFLOW = BASE / "工作流底座" / "01-fl2v" / "H3-通用00-快出预览-fl2v-12step-960x544.json"
+
+# fl2v 段级 taskType。导演台 resolve_task_key() 以「 — 」前的词为准，
+# 取 'fl2v' 才会走 _fl2v_image_raw / build_fl2v_director_plan 的首尾帧取帧路径。
+FL2V_TASK_TYPE = "fl2v — 首尾帧生视频(First-Last Frame)"
 
 # 路径契约（A2 定线）：shotlist.csv 里一律写相对 input/ 根的
 # <项目>/<类别>/<文件名>。类别与列一一对应，杜绝 frames_v4/ 与裸文件名。
@@ -298,6 +308,23 @@ def read_fps(workflow: Path, fallback: float) -> float:
         return fallback
 
 
+def read_base_fl2v(workflow: Path) -> bool:
+    """按底座工作流判定路线（与 assemble 内的 is_fl2v_base 同源）。
+
+    底座文件不存在时返回 False（按 r2v 口径走体检），
+    「底座不存在」的致命报错仍由 main 后段的显式检查负责，避免重复报错。
+    """
+    if not workflow.is_file():
+        return False
+    try:
+        doc = json.loads(workflow.read_text(encoding="utf-8"))
+        _, widgets = find_director(doc)
+        _, td = find_timeline(widgets)
+        return is_fl2v_base(td)
+    except Exception:
+        return False
+
+
 def inject_dialogue_timing(prompt: str, has_voice: bool) -> str:
     """generate 档：首句注入起点，后续句 0.3~0.5s 短停顿跟随；无音色则不注入。"""
     if not has_voice:
@@ -319,8 +346,36 @@ def inject_dialogue_timing(prompt: str, has_voice: bool) -> str:
     return new + "\n" + PACE_GLOBAL
 
 
-def build_prompt(row: dict, dialogue_pace: bool = True) -> str:
+def build_prompt(row: dict, dialogue_pace: bool = True, fl2v: bool = False,
+                 common_prefix: str = "") -> str:
+    """装配段提示词。
+
+    fl2v=True 时走 fl2v 契约：**不拼官方六段式**（官方 reinforce_fl2v_prompt()
+    已不注入锁帧句，关键帧由 latent 硬锁），只写用户描述 + 音频标签行。
+    依据：fl2v 手册 N9「fl2v 专属：prompt 写用户描述即可，不拼六段式」；
+    经验库 28.13「fl2v 复制人三诱因 = refs 带身份板 + r2v 语义指令 + 弱负面词」
+    ——r2v 六段式里的 <Picture N> 语义指令在 fl2v 下会诱发复制人。
+
+    common_prefix：fl2v 下的**公共前缀**（底座 global.prompt 的首帧像素锁引导句
+    + 场景圣经），前置到每段 prompt 之前。
+
+    为什么要自己前置（源码实证，见 director/fl2v_timeline.py）：
+      · fl2v_timeline.build_fl2v_director_plan() 里
+        `user_prompt = (shot.get("prompt") or "").strip() or fallback_prompt`
+        —— global.prompt **只在段 prompt 为空时**才被当 fallback 用，
+        段有 prompt 时它**完全不进模型**；
+      · r2v 路径由 gen_timeline 做 `concat_common_segment_prompt(global, seg)`
+        （commonEnabled=True 时），fl2v 路径**没有**这个合并动作。
+      若只把场景圣经写进 global.prompt，fl2v 下 `--scene-bible` 会**静默失效**。
+      EP001 实跑脚本（2_工作流/.../01-fl2v/fl2v正式出片-构造与提交.py）的
+      `prompt_for()` 也是把锁帧引导句拼在**段 prompt** 里的，与本实现同构。
+    """
     tag = row.get("audio_tag", "none")
+    if fl2v:
+        desc = (row.get("detailed_description") or "").strip()
+        parts = [p for p in ((common_prefix or "").strip(), desc) if p]
+        body = "\n\n".join(parts)
+        return f"{body}\nAudio: {tag}" if body else f"Audio: {tag}"
     lines = [f"{k}: {row.get(k, '')}" for k in PROMPT_SECTIONS]
     lines.append(f"Audio: {tag}")
     prompt = "\n".join(lines)
@@ -333,7 +388,8 @@ def build_prompt(row: dict, dialogue_pace: bool = True) -> str:
 
 
 def build_segment(row: dict, seq: int, start: int, fps: float,
-                  base: int, dialogue_pace: bool = True) -> dict:
+                  base: int, dialogue_pace: bool = True,
+                  fl2v: bool = False, common_prefix: str = "") -> dict:
     try:
         n = int(row["length_frames"])
     except ValueError:
@@ -341,16 +397,51 @@ def build_segment(row: dict, seq: int, start: int, fps: float,
     if n <= 0:
         die(f"{row['shot_id']} 的 length_frames 必须 > 0")
 
-    refs = [ref_obj(slot, row.get(col, ""), base) for slot, col, _ in REF_SLOTS]
     voices = [v.strip() for c in VOICE_COLUMNS if (v := (row.get(c) or ""))]
     audios = [voice_obj(v, i) for i, v in enumerate(voices)]
+    prompt = build_prompt(row, dialogue_pace, fl2v, common_prefix)
+
+    if fl2v:
+        # fl2v 段契约（导演台源码实证，见 fl2v_timeline._normalize_keyframes /
+        # gen_timeline._fl2v_image_raw / plan.load_reference_tensor）：
+        #   · 首帧只认 segments[].genImage.imageFile，且必须是**相对 input 根的全路径**
+        #     （load_reference_tensor 只拼 imageFile，不认 subfolder）——只写文件名会报
+        #     「Generation segment image could not be loaded」；
+        #   · refs 数组在 fl2v 下会被 segment_refs_for_context 剥离重建，
+        #     4 槽 r2v 语义（身份板/场景板/服装板）在 fl2v 无效，且会诱发复制人
+        #     （经验库 28.13）；这里只保留 index0 = 首帧，与 genImage 同源；
+        #   · taskType 必须写 fl2v 任务名，否则段级回落 t2v/未知任务。
+        sub, name = split_input_path(row.get("frame_key", ""))
+        first_ref = {
+            "index": 0,
+            "imageFile": row.get("frame_key", ""),
+            "fileName": name,
+            "type": "input",
+            "subfolder": sub,
+        }
+        return {
+            "id": f"seg_{seq:03d}",
+            "start": start,
+            "length": n,
+            "frameCount": n,
+            "durationSec": round(n / fps, 3),
+            "prompt": prompt,
+            "negativePrompt": row.get("negative_prompt", ""),
+            "taskType": FL2V_TASK_TYPE,
+            "refs": [first_ref],
+            "refAudios": audios,
+            "refVideos": [],
+            "genImage": dict(first_ref),
+        }
+
+    refs = [ref_obj(slot, row.get(col, ""), base) for slot, col, _ in REF_SLOTS]
     return {
         "id": f"seg_{seq:03d}",
         "start": start,
         "length": n,
         "frameCount": n,
         "durationSec": round(n / fps, 3),
-        "prompt": build_prompt(row, dialogue_pace),
+        "prompt": prompt,
         "negativePrompt": row.get("negative_prompt", ""),
         "taskType": "",
         "refs": refs,
@@ -364,7 +455,16 @@ def build_segment(row: dict, seq: int, start: int, fps: float,
 
 def preflight(rows: list[dict], input_root: Path | None, fps: float,
               style_mode: str, strict_assets: bool = False,
-              ref_base: int = 0) -> tuple[list[str], list[str]]:
+              ref_base: int = 0, fl2v: bool = False) -> tuple[list[str], list[str]]:
+    """体检。fl2v=True 时按 fl2v 契约判定（首帧像素锚），fl2v=False 走 r2v 四槽口径。
+
+    fl2v 与 r2v 的差异点（两条路线规则不互通）：
+    · r2v：refs 四槽（<Picture 1..4>），角色板 <Picture 2> 全片唯一是防跨镜身份漂移的关键；
+    · fl2v：身份由**首帧像素**继承，refs 只留 index0 首帧，不写角色板/场景板/服装板，
+      所以「角色板是否唯一」在 fl2v 下无意义（照抄会误导去改无关列），
+      而「frame_key 为空」在 fl2v 下是**致命项**（首帧锚缺失，导演台会报
+      「Generation segment image could not be loaded」）。
+    """
     errors: list[str] = []
     warns: list[str] = []
 
@@ -423,8 +523,9 @@ def preflight(rows: list[dict], input_root: Path | None, fps: float,
         if need > dur:
             warns.append(f"{sid}: 段长 {dur:.2f}s < 台词粗估 {need:.2f}s，音轨可能被截断")
 
-        # prompt 完全一致会触发整图缓存
-        p = build_prompt(r)
+        # prompt 完全一致会触发整图缓存。fl2v 下实际写入的是「描述 + Audio 标签」，
+        # 必须按同一口径比对，否则拿六段式判重会误判/漏判。
+        p = build_prompt(r, fl2v=fl2v)
         if p in prompts:
             warns.append(f"{sid}: 与 {prompts[p]} 的 prompt 完全一致，会触发整图缓存（改几个字破缓存）")
         else:
@@ -460,9 +561,21 @@ def preflight(rows: list[dict], input_root: Path | None, fps: float,
         for v in voices:
             assets.add(v)
 
+    # fl2v 契约硬校验：frame_key 就是首帧锚，缺了导演台直接报
+    # 「Generation segment image could not be loaded」（load_reference_tensor 只认 imageFile）。
+    if fl2v:
+        for r in rows:
+            if not (r.get("frame_key") or "").strip():
+                errors.append(
+                    f"{r['shot_id'] or '(空 shot_id)'}: fl2v 底座下 frame_key 是首帧像素锚，"
+                    "不能为空（缺失会报 Generation segment image could not be loaded）"
+                )
+
     # 单声线档：角色定妆板应全片唯一；双声线档：双人镜本就应挂双板，不告警
+    # fl2v 例外：refs 只留 index0 首帧，角色板/场景板/服装板根本不进 timeline，
+    # 「<Picture 2> 是否唯一」在 fl2v 下无意义（照抄 r2v 口径会误导去改无关列）。
     has_duo = any(len([1 for c in VOICE_COLUMNS if (r.get(c) or "").strip()]) > 1 for r in rows)
-    if not has_duo and len(role_sheets) > 1:
+    if not fl2v and not has_duo and len(role_sheets) > 1:
         warns.append("角色定妆板 <Picture 2> 全片不唯一 → 跨镜身份漂移风险：" + " / ".join(sorted(role_sheets)))
     if len(set(frame_keys)) < len(frame_keys):
         warns.append("多个镜头共用同一张 frame_key（<Picture 1> 每镜应各一张 vibe 格），确认是有意的空镜复用")
@@ -486,13 +599,58 @@ def preflight(rows: list[dict], input_root: Path | None, fps: float,
 
 # ---------------------------------------------------------------- 主流程
 
-def apply_scene_lock(td: dict, scene_bible: str) -> None:
-    """generate 档场景锁：global.prompt + commonEnabled=True。source/TTS 档勿用。"""
+def fl2v_common_text(base_prompt: str, scene_bible: str = "") -> str:
+    """fl2v 公共文本 = 底座 global.prompt 的首帧像素锁引导句 + 场景圣经。
+
+    为什么必须自己前置到段 prompt（导演台源码实证，director/fl2v_timeline.py）：
+      build_fl2v_director_plan() 里
+        `user_prompt = (shot.get("prompt") or "").strip() or fallback_prompt`
+      —— global.prompt **只在段 prompt 为空时**才被当 fallback 用，
+      段有 prompt 时它**完全不进模型**；
+      而 r2v 路径由 gen_timeline.concat_common_segment_prompt(global, seg)
+      在 commonEnabled=True 时做合并，fl2v 路径**没有**这个合并动作。
+    若只把场景圣经写进 global.prompt，fl2v 下 `--scene-bible` 会**静默失效**。
+
+    底座 global.prompt 原文（通用00-快出预览-fl2v-12step-960x544）：
+      'The provided first frame is the exact pixel starting point — preserve every
+       face, hairstyle, costume, position and camera framing from it; animate
+       forward naturally from this still. Fixed camera, no re-render of identity.
+       No text, no watermark.'
+    EP001 实跑脚本（2_工作流/.../01-fl2v/fl2v正式出片-构造与提交.py）的 prompt_for()
+    也是把锁帧引导句拼在**段 prompt** 里，与本实现同构。
+    """
+    parts = [p for p in ((base_prompt or "").strip(), (scene_bible or "").strip()) if p]
+    return "\n\n".join(parts)
+
+
+def apply_scene_lock(td: dict, scene_bible: str, fl2v: bool = False) -> None:
+    """generate 档场景锁：global.prompt + commonEnabled=True。source/TTS 档勿用。
+
+    fl2v 底座的 global.prompt 是**首帧像素锁引导句**（"The provided first frame is the
+    exact pixel starting point…"），是 fl2v 身份锁定的来源之一，不能被场景圣经覆盖。
+    fl2v 下改为**追加**：场景圣经接在像素锁引导句之后，两者都保留，
+    且用 fl2v_common_text() 与真正进模型的段前缀保持**逐字一致**。
+    """
     g = td.get("global")
     if not isinstance(g, dict):
         return
-    g["prompt"] = scene_bible
+    if fl2v:
+        g["prompt"] = fl2v_common_text(str(g.get("prompt") or ""), scene_bible)
+    else:
+        g["prompt"] = scene_bible
     g["commonEnabled"] = True
+
+
+def is_fl2v_base(td: dict) -> bool:
+    """按底座 timeline 的 taskType 判定路线。
+
+    依据导演台 resolve_task_key()：以「 — 」前的词为准。
+    · global.taskType='fl2v — 首尾帧生视频(First-Last Frame)' → fl2v 路线
+    · global.taskType='r2v — 参考主体生视频(Reference to Video)' → r2v 路线
+    """
+    g = td.get("global")
+    tt = (g or {}).get("taskType", "") if isinstance(g, dict) else ""
+    return str(tt).split("—")[0].strip().lower() == "fl2v"
 
 
 def assemble(rows: list[dict], workflow: Path, out_path: Path,
@@ -505,9 +663,26 @@ def assemble(rows: list[dict], workflow: Path, out_path: Path,
     if ti != W_TIMELINE:
         out(f"[NOTE] timeline_data 实际在 widgets[{ti}]（预设 {W_TIMELINE}），已按实际索引写回")
 
+    # 路线自适应：fl2v 底座走首帧像素锚段契约，r2v 底座走四槽 refs + 六段式。
+    fl2v = is_fl2v_base(td)
+    if fl2v:
+        out(f"[fl2v] 底座 {workflow.name}：走首帧像素锚契约"
+            "（refs 只留 index0 首帧 / genImage.imageFile 写全路径 / taskType=fl2v）")
+
     segments, start = [], 0
+    # fl2v 公共前缀：底座 global.prompt 的首帧像素锁引导句 + 场景圣经。
+    # 必须前置进每段 prompt —— fl2v 路径导演台不做 concat_common_segment_prompt，
+    # global.prompt 在段有 prompt 时不进模型（详见 fl2v_common_text 的源码依据）。
+    common_prefix = ""
+    if fl2v:
+        common_prefix = fl2v_common_text(
+            str((td.get("global") or {}).get("prompt") or ""), scene_bible)
+        if common_prefix:
+            out(f"[fl2v] 公共前缀已前置到每段 prompt（{len(common_prefix)} 字）"
+                "= 首帧像素锁引导句 + 场景圣经")
     for i, r in enumerate(rows, 1):
-        segments.append(build_segment(r, i, start, fps, ref_base, dialogue_pace))
+        segments.append(build_segment(r, i, start, fps, ref_base,
+                                      dialogue_pace, fl2v, common_prefix))
         start += int(r["length_frames"])
 
     total = start
@@ -517,7 +692,7 @@ def assemble(rows: list[dict], workflow: Path, out_path: Path,
 
     # 场景锁（generate 档）：global.prompt + commonEnabled=True
     if scene_bible:
-        apply_scene_lock(td, scene_bible)
+        apply_scene_lock(td, scene_bible, fl2v)
 
     # 底座残留规范化 1：通用02 母版的 video/sourceWidth 是 960x544（快出预览尺寸），
     # 与 output 的 1344x768 不符；统一同步，避免残留尺寸带进正式副本。
@@ -798,8 +973,17 @@ def main() -> None:
         out("[NOTE] 未给 --scene-bible：generate 档会场景漂移，source/TTS 档则可留空。"
             "本项目实跑需注入场景圣经")
 
+    # 路线自适应：fl2v 底座（首帧像素锚）与 r2v 底座（四槽 refs + 六段式）
+    # 的体检口径不同，须在体检前按底座判定，否则会用错口径报错/漏报。
+    fl2v_base = read_base_fl2v(args.workflow)
+    if args.dual:
+        fl2v_base = fl2v_base or read_base_fl2v(args.preview_workflow)
+    if fl2v_base:
+        out("[fl2v] 底座走首帧像素锚契约"
+            "（体检按 fl2v 口径：跳过 <Picture 2> 唯一性检查，改为校验 frame_key 首帧锚）")
+
     errors, warns = preflight(selected, args.input_root, fps, args.style,
-                              args.strict_assets, args.ref_base)
+                              args.strict_assets, args.ref_base, fl2v_base)
     out("")
     out(f"===== 体检：{len(errors)} 个错误 / {len(warns)} 条提醒 =====")
     for e in errors:

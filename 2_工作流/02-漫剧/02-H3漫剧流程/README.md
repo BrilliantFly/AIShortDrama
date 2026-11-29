@@ -80,12 +80,15 @@ r2v 路线的清晰度参数、4 步语音崩坏实测与多段连续规则见 `
 在 `01-fl2v/`**（2026-11-30 从《未说出口》沉淀入库，含实测结论与全部可复用脚本），
 规则回灌脚本在 `03-公共/`。
 
-> **通用00（fl2v 预览）实现说明（2026-11-28）**：基于基础源 `minimax_h3_director_fl2v.json` 的任务类型定义 + 通用01 快出模板的加速链改造。本机**无 fl2va UNET**（只有 ref2va），H3Director 节点通用，故 UNET 保持 `minimax_h3_ref2va_pruned_int8_convrot.safetensors`、LoRA 用 `minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors`（8 步）。首帧写 `segments[i].refs[0]` 且 `imageFile` 必须是相对 input 的全路径（如 `未说出口/frames/SHOT-EP001-001.png`），refs 只放首帧一张，禁止带身份板/场景板。fl2v 不注入参考音轨，口型靠模型自生成；对白正式出片走 r2v 通用02。
+> **通用00（fl2v 预览）实现说明（2026-11-28 初版 · 2026-11-30 订正）**：基于基础源 `minimax_h3_director_fl2v.json` 的任务类型定义 + 通用01 快出模板的加速链改造。本机**无 fl2va UNET**（只有 ref2va），H3Director 节点通用，故 UNET 保持 `minimax_h3_ref2va_pruned_int8_convrot.safetensors`。
+> **⚠️ 订正**：现役通用00 是 **12 步 / cfg 1.0 / res_multistep+simple / 960×544 / 无 LoRA**——**不是** 8 步 LoRA 版。8 步 turbo LoRA 配 ref2va 会触发 `aimdo VRAM Allocation failed`，已实测失败（备份卡 `H3-通用00-...8step-960x544.json.bak-v1-LoRA失败` 留档，勿用）。
+> 首帧写 `segments[i].genImage.imageFile`（**相对 input 的全路径**，如 `未说出口/frames/SHOT-EP001-001.png`）**且** `segments[i].refs[0]` 同源；refs 只放首帧一张，禁止带身份板/场景板。fl2v 不注入参考音轨，口型靠模型自生成；对白正式出片走 r2v 通用02。
+> **⚠️ fl2v 下 `global.prompt` 只是 fallback**：段有 prompt 时它**不进模型**（导演台 `build_fl2v_director_plan()` 不做 `concat_common_segment_prompt` 合并），场景圣经与首帧像素锁引导句必须**前置进每段 prompt**——详见 `7_经验库/fl2v工作流优化经验库.md` §4.3。
 > 原「通用-02 对白原声」（4 步 turbo / 1152×640 旧档）已移入 `..\..\归档\`；其 source 模式已由 **通用04**（25 步 / 1344×768）接棒——配套配音流水线见 `..\03-配音流水线\README.md`。使用边界：段长 ≥ 音频时长、prompt 台词与音频逐字一致、说话段/静默段分离（对白时间线.csv 切段）。
 
 **四处字节一致（2026-11-21 MD5 核验，以 `2_工作流` 现役库为权威）**：
 - 现役权威：`<资料库根>/2_工作流/02-漫剧/02-H3漫剧流程/`（改这里；根目录名末尾含零宽字符 U+200C）
-- 主干装配底座：`<资料库根>/1_AI漫剧全流程解决方案-fl2v/AI漫剧全流程自动化方案/工作流底座/`（`csv_to_timeline.py` 的 `DEFAULT_WORKFLOW` 默认指向此处）
+- 主干装配底座：`<资料库根>/1_AI漫剧全流程解决方案-fl2v/AI漫剧全流程自动化方案/工作流底座/`（`csv_to_timeline.py` 的 `DEFAULT_WORKFLOW` 默认指向此处；**fl2v 副本已默认指向 `01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`**，r2v 副本仍指向 `02-r2v/` 的通用02，两版不互通）
 - GUI 同步副本：`D:/ComfyUI-aki-v3.2/ComfyUI/user/default/workflows/02-H3漫剧流程/`（侧边栏直接可见）
 - 归档镜像：`<资料库根>/2_工作流/归档/workflows/02-漫剧/02-H3漫剧流程/`（勿用）
 > 历史路径 `D:\ComfyUI资产\1-工作流\01-通用-H3\` 实测不存在，勿照抄（2026-11-21 勘误）。

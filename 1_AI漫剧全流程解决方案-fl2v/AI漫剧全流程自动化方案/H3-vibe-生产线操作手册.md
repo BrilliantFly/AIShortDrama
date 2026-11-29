@@ -53,6 +53,7 @@
 > 5. **对白语速/情绪**：参考音频只锁音色不锁语速，情绪副词写进 `On-screen dialogue:` 音轨句（经验库 4.0 / 4.6）；装配器对挂音色镜自动注入对白节奏（`--no-dialogue-pace` 可关）。
 > 6. **2026-11-21 全链路脚本已补齐**：新增 `prepare_project.py`（上游）/`faceswap.py`（换脸）/`render_submit.py`（提交续跑）/`后期与质检/*`（后期+QC）/`probe_refs.py`（口径探针）。原"当前链路缺口"节已更新为交付状态。
 > 7. **N14 之后分叉出两版产物**（2026-11-21 二次定线，取代早期「N16 → N17」的链尾写法）：**成片版** = N15 叠化拼接的单一全片（N16 质检后归档，可复现、快）；**片段版** = 保留逐镜精修片段 + `剪辑单.md` 草稿，**专供 N17** 做镜头取舍、入出点、背景音/字幕/响度与交付验收。两版并列，不是对同一条成片拼两次。适配器 `6_剪辑/tools/prepare_two_versions.py` 已实测通过 `edit_tool.py check`（`findings: []`），详见本手册 N17 节「两版产物定线」与 `6_剪辑/剪辑目录README.md`。
+> 8. **fl2v 的 `global.prompt` 不是公共提示词（2026-11-30 源码订正）**：`build_fl2v_director_plan()` 里 `user_prompt = (shot.get("prompt") or "").strip() or fallback_prompt` —— 段有 prompt 时 `global.prompt` **完全不进模型**（r2v 才有 `concat_common_segment_prompt` 合并）。所以 fl2v 下**光写 `global.prompt` 不算数**，场景圣经与首帧像素锁引导句必须**前置进每段 prompt**（装配器已做，见 N9）。手改 timeline 时别删掉段首前缀。
 
 ---
 
@@ -166,9 +167,9 @@ r2v（full-reference 六段式）要求把每镜关键帧与角色板/场景板/
 | N7 | 入库 + 填表 | N2/N4/N5/N6 | 编辑器 | `shotlist.csv` | 工作区 | 一行一镜 |
 | N8 | 体检 | CSV | `csv_to_timeline.py --check-only` | 错误／提醒清单 | 控制台 | 0 ERROR |
 | N9 | 装配 | CSV + 底座工作流 | `csv_to_timeline.py` | 工作流副本 JSON | `out/` | 拓扑不变校验 |
-| N10 | 01 试错 | 副本 | ComfyUI 通用01 | 低清预览 mp4 | `output/.../` | 构图／动作／画风 |
+| N10 | 试错预览 | 副本 | ComfyUI 通用00（fl2v 唯一底座 12step/960×544） | 预览 mp4 | `output/.../` | 构图／动作／画风 |
 | N11 | 审片回退 | 预览 | 人工 | 修改指令 | — | 四类问题分流 |
-| N12 | 02 出片 / 03 精修 | 锁定后的副本 | ComfyUI 通用02／03 | 正式 mp4 | `output/minimax_seg_export/<时间戳>/` | 逐段验收 |
+| N12 | 出片（与 N10 同档底座） | 锁定后的副本 | ComfyUI 通用00（fl2v 无出片高档，12step 即出片档） | 正式 mp4 | `output/minimax_seg_export/<时间戳>/` | 逐段验收 |
 | N13 | 归档 | 成片 + 全部中间产物 | 文件系统 | 可复现项目包 | `项目根/archive/` | 可回溯到镜号 |
 | N14 | 音轨精修 | 分镜段 mp4 | `audio_tighten.py` | 压缩句间静默的音轨 | `input/<项目>/voices/` | RMS 句间隔 ≥0.75s 压到 0.55s；source 镜跳过 |
 | N14A | 配音拟人化与口型对齐 | N14 音轨 + 分镜 | IndexTTS2 + LatentSync + WORLD | 拟人化人声 + 对齐口型 | `input/<项目>/voices/` | 情绪 key 粒度 = 合成粒度；口型文件名带配音版本后缀 |
@@ -203,17 +204,21 @@ r2v（full-reference 六段式）要求把每镜关键帧与角色板/场景板/
 └─ 05-成片/          mp4 + 归档清单
 ```
 
-2. 选底座工作流：`工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`（相对主干方案目录；绝对路径见「0. 当前实际路径总表」）（**母版／空白模板**）。
-   - 6 个 `H3-EP001-出片-*` 工作流的文件内便签都写着「**由 `H3-通用02-高清主线` 填充生成，勿当模板复用**」——它们是已填好具体镜头内容的**出片实例**，不是模板。
-   - 结构实证：通用02 与 EP001 S004 的 13 节点／11 连线、UNET／CLIP／VAE、25step／cfg 1.0／1344×768／res_multistep+simple／shift 12-3、frameRate 24、refMaxSize 1344 完全一致，连 Director 节点标题都叫「EP001 高清版」。差异集中在 `segments` 内容（通用02 = 1 段 124 帧 1 槽占位；S004 = 1 段 102 帧 4 槽实填）与三处底座残留。脚本整体替换 `segments` 并规范化残留，按便签意图用通用02 更规范。
-   - **三处底座残留差异**（装配时已处理／说明）：
-     - `output.continuityEnabled`：通用02 = **True**、S004 = **False**（S004 便签写「continuity 关闭：各段独立，各自从自己的起始帧起」）。用通用02 当底座，多段连续组默认就开启 22 帧 latent 接力，符合 README 第五节；脚本继承底座值、不擅自改语义。
-     - `video.width/height` 与 `global.sourceWidth/Height`：通用02 残留 **960×544**（快出预览尺寸），与 `output` 的 1344×768 不符；S004 是 1344×768。脚本装配时统一同步成 `output` 尺寸。
-     - `SaveVideo` 前缀：通用02 = `video/通用_高清`、S004 = `video/EP001_004`。脚本自动改成 `video/<输出副本名>`，避免多组共用前缀互相覆盖；可用 `--save-prefix` 覆盖。
-   - 实测：两种底座各装配一份，除便签文本与 `output.continuityEnabled` 外**完全一致**。
-   - `H3-EP001-出片-参考音色-S004-...` 是 **r2v 口径的历史范例**，只作对照参考，**不要拿它当底座改**（本路线底座是 fl2v）。
-   - **两代槽位约定**：通用02 便签写「Picture 1 身份板 → Picture 2 场景板」，EP001 实战是「Picture 1 每镜帧／2 角色板／3 场景板／4 服装站位板」。脚本整体替换 segments，不受便签文字影响，一律以 EP001 实战约定填 CSV。
-   - 通用01／03 分别是试错与精修档，不作底座。
+2. 选底座工作流：`工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`（相对主干方案目录；绝对路径见「0. 当前实际路径总表」）（**fl2v 唯一底座／母版**）。
+   - **fl2v 只有一档底座**（12 step / 960×544），不存在「试错档 + 出片档」两档设计。装配一份即可，预览与出片是同一份文件的不同审阅视角；EP001 实跑即按此执行（逐段独立提交，便于单段返工）。
+   - 6 个 `H3-EP001-出片-*` 工作流是已填好具体镜头内容的**出片实例**，不是模板，勿当底座复用（其便签写的「由 `H3-通用02-高清主线` 填充生成」是 **r2v 口径**的历史记录）。
+   - `H3-EP001-出片-参考音色-S004-...` 是 **r2v 口径的历史范例**，只作对照参考，**不要拿它当底座改**。
+   - **通用01／通用02／通用03 是 r2v 口径**（四槽 refs + 六段式 prompt），本路线**一律不作底座**。`H3-通用03-二采精修` 若要接进 fl2v，须先确认 `taskType` 与 `genImage` 首帧字段正确，否则会退回语义参考、丢失身份锁定。
+   - **fl2v 段契约（与 r2v 完全不同，装配器已按底座 `global.taskType` 自动分流）**：
+     - `refs` 只保留 `index0` = 首帧；**角色板／场景板／服装板不写入 timeline**（身份由首帧像素继承，写进去会诱发复制人，见 fl2v 经验库 §28.13）；
+     - `genImage.imageFile` 必须是**相对 `input/` 的全路径**（形如 `未说出口/frames/SHOT-EP001-005.png`），只写文件名会报 `Generation segment image could not be loaded`（导演台 `load_reference_tensor()` 只拼 `imageFile`，不认 `subfolder`）；
+     - `taskType` 必须写 `fl2v — 首尾帧生视频(First-Last Frame)`，否则段级回落 t2v／未知任务。
+   - **fl2v 下 `global.prompt` 不是「公共提示词」，只是 fallback**（导演台源码实证）：
+     `build_fl2v_director_plan()` 里 `user_prompt = (shot.get("prompt") or "").strip() or fallback_prompt`
+     —— `global.prompt` **只在段 prompt 为空时**才被当 fallback 用，段有 prompt 时它**完全不进模型**；
+     而 r2v 路径才有 `gen_timeline.concat_common_segment_prompt(global, seg)`（`commonEnabled=True` 时）做合并。
+     **因此装配器会把「底座首帧像素锁引导句 + 场景圣经」前置到每段 prompt**（内部参数 `common_prefix`），
+     且 `global.prompt` 与段前缀**逐字一致**——否则只写 `global.prompt` 会让 `--scene-bible` **静默失效**。
 3. **确认 ComfyUI 的 `input/` 真实路径**，填进 `--input-root`。跨电脑时统一设环境变量 `COMFYUI_ROOT`（见根目录 `路径约定.md`），或运行 `python paths.py` 看自动探测结果；11-18 设计态曾记"三处候选均不存在"，11-21 已更正为"input 实际存在且可访问"（见 0.3 第 3 条），此处按更正后的结论执行。
 4. 不要用 `09-H3导演台-NG版`：要求 ComfyUI ≥ 0.37，本机记录 0.30.2，打开会大面积红框。
 5. 保留权威原件：现役权威为 `2_工作流/02-漫剧/02-H3漫剧流程/`（改这里），主干 `工作流底座/` 与 GUI `D:/ComfyUI-aki-v3.2/ComfyUI/user/default/workflows/02-H3漫剧流程/` 为字节一致副本；原 README 标注的 `D:\ComfyUI资产\1-工作流\01-通用-H3\` 为历史路径、已失效。**任何改动都另存副本**。
@@ -688,6 +693,10 @@ python h3_lint/check_prompt_content.py shotlist.csv --prompt-md 分镜/视频提
 ### N9 · 装配
 
 **推荐：一次装配 01 预览 + 02 出片两份副本（A1 闭环）**
+> **fl2v 订正（2026-11-30）**：fl2v **只有一档底座**（通用00 / 12 step / 960×544），
+> 所以 `--dual` 产出的两份副本**底座相同**（`_preview` 与 `_final` 内容一致），
+> 它在本路线的意义是「**留一份审片快照 + 一份出片正式件**」，不是低清/高清两档。
+> 想要单份就直接用下面的单份命令。
 > **前置（必做，2026-11-21 补）**：上面两条命令里的 `scene_bible.txt` 由 N0 的
 > `python prepare_project.py --motion-md <视频提示词.md> --out-dir out/` 生成（见该脚本
 > `build_scene_bible_draft`），**是草稿**，必须人工补全「位置级道具锁定」（经验库 3.6）后再用于
@@ -701,13 +710,13 @@ python csv_to_timeline.py --csv shotlist.csv --dual ^
   --scene-bible scene_bible.txt
 ```
 
-产物为 `<名>_preview.json`（底座通用01）与 `<名>_final.json`（底座通用02），脚本自动逐字段校验两份 `segments` 一致，不一致即非零退出。事后可独立复验：
+产物为 `<名>_preview.json` 与 `<名>_final.json`（**fl2v 下两份底座同为通用00**），脚本自动逐字段校验两份 `segments` 一致，不一致即非零退出。事后可独立复验：
 
 ```
 python csv_to_timeline.py --compare out\x_preview.json out\x_final.json
 ```
 
-只需单份 02 副本时仍可用旧命令（`--workflow` 省略即默认通用02）：
+只需单份副本时（`--workflow` 省略即默认通用00）：
 
 ```
 python csv_to_timeline.py --csv shotlist.csv ^
@@ -720,11 +729,19 @@ python csv_to_timeline.py --csv shotlist.csv ^
 > **fl2v 专属（2026-11-29）**：fl2v 底座为 **`工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`**，是本路线**唯一**出片底座。
 > fl2v 无 `refs[0..3]` 四槽结构（身份由首帧像素继承），所以 CSV 里的 `ref_role_sheet` / `ref_scene_plate` / `ref_costume_pair` **不再写入 timeline**，只保留 `frame_key` → `genImage.imageFile`。
 > 规格锁定 **960×544 / 12 step**：EP001 实测 1344×768 与 25 step 均导致**首帧身份漂移**，且输出始终回落 960×544。**禁止改分辨率与步数。**
+> **场景圣经在 fl2v 下的真实生效机制（2026-11-30 源码订正）**：`--scene-bible` 写入 `global.prompt` + `commonEnabled=True`，
+> 但导演台 fl2v 路径**不做** `concat_common_segment_prompt` 合并，段有 prompt 时 `global.prompt` **不进模型**。
+> 装配器因此把「底座首帧像素锁引导句 + 场景圣经」**前置进每段 prompt**（`common_prefix`），`global.prompt` 与段前缀逐字一致——
+> **只写 `global.prompt` 而不前置，场景圣经会静默失效（不报错、直接不生效）**。
 
 脚本行为：
 - 按 `continuity_group` 分组，**每组各出一份 JSON**（同组必须一次提交，否则 22 帧 latent 接力失效）。
+- **路线自适应**：按底座 `global.taskType` 自动判定 fl2v / r2v，两条路线的段契约与体检口径**不互通**（fl2v 走首帧像素锚，r2v 走四槽 refs + 六段式）。
 - **fl2v 专属**：`prompt` 写用户描述即可，**不拼六段式**、**不写中文锁帧句**（官方 `reinforce_fl2v_prompt()` 已不再注入锁帧句，关键帧以 latent 硬锁）；`refs` 槽位不用，改由 `segments[].genImage.imageFile` 指向每镜静帧作为**首帧像素锚**。
+- **fl2v 专属**：`prompt` 前置 `common_prefix` = 底座首帧像素锁引导句 + 场景圣经（见上方订正块）。
 - **`genImage` 必须写首帧真实路径**：形如 `未说出口/frames/SHOT-EP001-005.png`（相对 `input/` 的全路径）。只写文件名会报 `Generation segment image could not be loaded`。
+- **fl2v 专属**：`taskType` 必须写 `fl2v — 首尾帧生视频(First-Last Frame)`。
+- **fl2v 专属体检口径**：跳过 r2v 的「角色定妆板 `<Picture 2>` 全片唯一」检查（fl2v 下 refs 不带身份板，该检查无意义、照抄会误导去改无关列）；改为校验 `frame_key` 非空——它是首帧锚，缺了直接报 `Generation segment image could not be loaded`。
 - 只改 `widgets_values[11]`（timeline_data 字符串）、`[10]`（totalFrames）、`[4]`（seed）；节点、连线、UNET、采样器一律不动。
 - 顺带规范化底座残留：把 `video`／`global.sourceWidth/Height` 同步成 `output` 分辨率；`SaveVideo` 前缀自动设为 `video/<输出副本名>`（`--save-prefix` 可覆盖）。`output.continuityEnabled` 等语义字段原样继承底座。
 - 强制 `--out ≠ --workflow`，**禁止覆盖权威原件**。
@@ -1208,7 +1225,8 @@ python h3_lint/check_delivery_media.py out/seg_*.mp4 --archive out/整片.mp4 --
 # N8 体检（不写文件；出片前可加 --strict-assets）
 python csv_to_timeline.py --check-only --input-root "$COMFYUI_ROOT/input"
 
-# N9 装配（推荐 --dual：01 预览 + 02 出片双份，自动校验 segments 一致）
+# N9 装配（--dual：装配两份副本并自动校验 segments 一致）
+# fl2v 只有一档底座，两份副本内容一致：一份当审片快照、一份当出片正式件
 python csv_to_timeline.py --csv shotlist.csv --dual \
   --out out/H3-vibe-EP001-G01.json --seed 42 \
   --input-root "$COMFYUI_ROOT/input" \
@@ -1217,14 +1235,17 @@ python csv_to_timeline.py --csv shotlist.csv --dual \
 # N11 前独立复验两份副本
 python csv_to_timeline.py --compare out/H3-vibe-EP001-G01_preview.json out/H3-vibe-EP001-G01_final.json
 
-# 只需单份副本 / 自定义 SaveVideo 前缀（fl2v 只有一档底座，--workflow 可省略）
+# 只需单份副本 / 自定义 SaveVideo 前缀（fl2v 只有一档底座，--workflow 可省略，默认通用00）
 python csv_to_timeline.py --group G02 --out out/H3-vibe-G02.json --save-prefix "video/EP001_G02"
 
 # 只装配某个连续组 / 做真人写实向（仅切换告警口径，不改写内容）
 python csv_to_timeline.py --group G01 --style live --out out/x.json
 ```
 
-> **fl2v 专属（2026-11-29）**：fl2v **没有"预览低步数 + 出片高步数"两档设计**，只有一档底座（12 step / 960×544）。因此 N9/N10 的 `--dual` 双副本流程**在本路线不适用**——装配一份即可，预览与出片是同一份文件的不同审阅视角。EP001 实跑即按此执行（逐段独立提交，便于单段返工）。
+> **fl2v 专属（2026-11-29）**：fl2v **没有"预览低步数 + 出片高步数"两档设计**，只有一档底座（12 step / 960×544）。因此 `--dual` 产出的两份副本**底座相同**，它的作用是「留一份审片快照 + 一份出片正式件」并顺带跑一次 `segments` 一致性自检，**不是**低清/高清两档分工。EP001 实跑即按此执行（逐段独立提交，便于单段返工）。
+>
+> **fl2v 默认底座已切为通用00（2026-11-30）**：`csv_to_timeline.py` 的 `DEFAULT_WORKFLOW` / `DEFAULT_PREVIEW_WORKFLOW` 均指向 `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`，
+> 装配器按底座 `global.taskType` 自动分流 fl2v / r2v 段契约；**r2v 副本保持原样**（仍指向 `02-r2v/` 下的通用02），两版互不通用。
 
 ComfyUI 内：拖 fl2v 工作流副本 → 核对 `input/` 素材与 `segments[].genImage.imageFile` 首帧路径 → 整组一次提交 → 审片 → 出片。
 
@@ -1237,17 +1258,21 @@ ComfyUI 内：拖 fl2v 工作流副本 → 核对 `input/` 素材与 `segments[]
 | 参考图与提示词画风打架 | N7 删 negative 的「卡通／动画感」，改真人实拍词为漫画向 |
 | 跨镜变脸 | N4 板全片固定；`comic-drama-workflow.md:155`：只有 references 实际传入同一图片文件才共享像素依据 |
 | `<Picture N>` 顺序漂 | 槽位固定化，缺图留空不重排（`12-官方指南/README.md:109`） |
-| 4step + 对白 = 乱码语音 | 对白镜必须 25step + 参考音色 |
+| 4step + 对白 = 乱码语音 | fl2v 只有 12 step 一档，**不要降步数**（8 step 已验证失败）；有对白镜直接走完整对白配置 |
 | 中文 negative 几乎无效 | 重要禁项写进正向 prompt |
 | prompt token 完全一致不出新文件 | 微调几个字破缓存 |
 | 首帧元素被忠实放大 | 出片前审起始帧素材，画错重出图而非改 prompt |
 | 分多次提交连续组 | 22 帧 latent 接力失效，场景乱跳；同组一次提交 |
-| `genImage` 被误当成落点 | 6 个 EP001 实证全为空；漫画格挂 `refs` index 1 |
+| `genImage` 被当成落点 | **fl2v 下 `genImage.imageFile` 就是首帧锚**，必须写相对 `input/` 的全路径（`未说出口/frames/SHOT-EP001-005.png`）；只写文件名 → `Generation segment image could not be loaded` |
+| fl2v 下场景圣经"不生效" | 不是没传，是 `global.prompt` 在 fl2v 路径只是 fallback；装配器已把引导句+场景圣经**前置进每段 prompt**，若手改 timeline 删掉前缀就会静默失效 |
 
 **链路状态（2026-11-21 全迭代后更新）**：
 
 ✅ **已补齐（从设计态到可复现成片）**：
 1. **装配器实跑回灌** —— `csv_to_timeline.py` 已固化 0 基引用 + 路径拆分、`--scene-bible` 场景锁、`refAudioStamp` 破缓存、双声线 `ref_voice_2/3`、CSV seed 生效、对白节奏注入、`--dual` 时间线+拓扑校验（时间线不一致阻断；拓扑差异如 01 含 4step LoRA / 02 无 LoRA 属渲染档预期，仅提示不阻断）。换导演台用 `--ref-base 1`，先用 `probe_refs.py` 单镜实测。
+   - **路线自适应（2026-11-30）**：按底座 `global.taskType` 判定 fl2v / r2v，自动切换段契约与体检口径——fl2v 走首帧像素锚（`refs` 单槽 index0 / `genImage.imageFile` 全路径 / `taskType=fl2v — …` / prompt 不拼六段式 / 体检跳过 `<Picture 2>` 唯一性、改查 `frame_key` 非空）；r2v 走四槽 refs + 六段式。**两版规则不互通，改 r2v 副本不动 fl2v。**
+   - **fl2v 公共前缀前置（2026-11-30）**：因导演台 fl2v 路径不做 `concat_common_segment_prompt`，装配器把「底座首帧像素锁引导句 + 场景圣经」前置进**每段 prompt**（`common_prefix`），并保证 `global.prompt` 与段前缀逐字一致，避免 `--scene-bible` 静默失效。
+   - **默认底座已切换（2026-11-30）**：fl2v 副本的 `DEFAULT_WORKFLOW` / `DEFAULT_PREVIEW_WORKFLOW` → `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`；r2v 副本不动。
 2. **出帧脚本健壮性** —— `frames_common.py` / 两个 `frames_from_shotlist*.py`：seed 由 shot_id 派生（`--only` 单镜重跑可复现）、最终帧原子写+BOM、manifest 去重、>200KB 断点续跑、`wait_output` 按输出节点、MIME 修正（webp）、HTTP 错误结构化。
 3. **N4/N5 出帧模板** —— `工作流底座/n5_zimage_single.json`（本机可跑的单阶段 Z-Image，实测结构）、`n5_three_stage_skeleton.json`（有 2511 的环境对照搭建）。本机无 2511，默认走单阶段。
 4. **渲染提交与续跑层** —— `render_submit.py`（新增）：消费 `--per-shot` 单镜 workflow、GUI→API 转换（H3Director 特判）、提交/轮询/断点续跑/失败隔离/产物成对识别/状态回写。
@@ -1353,7 +1378,8 @@ ComfyUI 内：拖 fl2v 工作流副本 → 核对 `input/` 素材与 `segments[]
 | `frames_common.py` | 出帧共享层：CSV 读取、四段重组、路径契约、`frame_key` 回填、归档 manifest |
 | `frames_from_shotlist_comfy.py` | **默认**出帧脚本：本地 ComfyUI `/prompt` 三阶段（T2I → 2511 Pass1 → Pass2），支持 `--dry-run` / `--emit-workflows` / `--only` |
 | `frames_from_shotlist.py` | 备选出帧脚本：火山方舟 Seedream API |
-| `csv_to_timeline.py` | CSV → `timeline_data` 装配器：`--check-only` 体检（含路径契约 ERROR 校验、duration/qc 门禁）、`--strict-assets`、`--dual` 双份装配、`--compare` 一致性校验 |
+| `csv_to_timeline.py` | CSV → `timeline_data` 装配器：`--check-only` 体检（含路径契约 ERROR 校验、duration/qc 门禁）、`--strict-assets`、`--dual` 双份装配、`--compare` 一致性校验；**路线自适应**（按底座 `global.taskType` 分流 fl2v / r2v 段契约与体检口径），fl2v 默认底座 = `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json` |
 | `shotlist_vibe_template.csv` | 19 字段分镜表模板（S004 对白镜 / S006 静默镜）；路径已统一为 `EP001/{frames,chars,scenes,props,voices}/`，负向示范改英文 |
-| `out/H3-vibe-EP001-G01.json` | 实跑装配产物（底座通用02，按新路径重生成）：2 段 / 248 帧 / 10.333s，节点 13 连线 11；1344×768、`video/H3-vibe-EP001-G01`、`continuityEnabled=True` |
-| `out/H3-vibe-EP001-G01-dual_{preview,final}.json` | `--dual` 实跑产物：01 预览（通用01 / 960×544）+ 02 出片（通用02 / 1344×768），`--compare` 已验证 `segments` 完全一致 |
+| `out/H3-vibe-EP001-G01.json` | **历史产物（r2v 口径，已被通用00 取代）**：当时底座通用02 / 1344×768，2 段 / 248 帧 / 10.333s，节点 13 连线 11。**当前 fl2v 默认底座已切通用00（960×544 / 12step），重跑会覆盖为新规格** |
+| `out/H3-vibe-EP001-G01-dual_{preview,final}.json` | **历史产物（r2v 口径）**：01 预览（通用01 / 960×544）+ 02 出片（通用02 / 1344×768），`--compare` 已验证 `segments` 完全一致。fl2v 下 `--dual` 两份**同底座通用00** |
+| `out/_verify_fl2v_base/`（临时，已清理） | 通用00 底座装配回归产物：字段校验（`taskType`/`refs`/`genImage`/`prompt`）+ 导演台 fl2v 取帧逻辑模拟（segments→keyframes→shots），验证用不入库 |

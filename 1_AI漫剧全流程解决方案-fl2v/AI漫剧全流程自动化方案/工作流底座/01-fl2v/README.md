@@ -17,6 +17,24 @@
 - `H3-通用00-...12step-960x544.json.bak-before-dialog-20261129` —— 加入对白/口型支持**之前**的版本
 - `H3-通用00-...8step-960x544.json.bak-v1-LoRA失败` —— 8 步版，LoRA 路线实测失败
 
+### 装配契约（fl2v 段必须写成这样 · 2026-11-30）
+
+`csv_to_timeline.py`（fl2v 副本）已把**默认底座**切到本卡的通用00，并按底座 `global.taskType` 自动分流 fl2v / r2v 段契约。
+手写 timeline 或改脚本时守住这三条：
+
+| 字段 | 正确写法 | 写错的后果 |
+|---|---|---|
+| `segments[i].taskType` | `fl2v — 首尾帧生视频(First-Last Frame)` | 空值 → 回落 t2v／未知任务 |
+| `segments[i].genImage.imageFile` | **相对 `input/` 的全路径**（如 `未说出口/frames/SHOT-EP001-001.png`） | 只写文件名 → `Generation segment image could not be loaded`（导演台 `load_reference_tensor()` 只拼 `imageFile`，不认 `subfolder`） |
+| `segments[i].refs` | **只有 `index0` = 首帧**（角色板/场景板/服装板**不写**） | 身份由首帧像素继承，带身份板会诱发复制人 |
+
+> **★ `global.prompt` 在 fl2v 路径只是 fallback**：`build_fl2v_director_plan()` 里
+> `user_prompt = (shot.get("prompt") or "").strip() or fallback_prompt` ——
+> 段有 prompt 时 `global.prompt` **完全不进模型**（r2v 才有 `concat_common_segment_prompt` 合并）。
+> 所以**场景圣经与底座首帧像素锁引导句必须前置进每段 prompt**，
+> 装配器已做（内部参数 `common_prefix`，`global.prompt` 与段前缀逐字一致）。
+> 详见 `7_经验库/fl2v工作流优化经验库.md` §4.3。
+
 ---
 
 ## 二、⚠️ fl2v 分辨率与画质边界（**实测结论 · 2026-11-28《未说出口》EP001 · 最容易踩坑**）
