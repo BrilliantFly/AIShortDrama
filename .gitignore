@@ -3,8 +3,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
-# 本地安装的二进制依赖（318MB，重装方法见 6_剪辑/剪辑目录README.md）
-6_剪辑/tools/ffmpeg/
+# 本地编译缓存（ffmpeg 二进制改走 Git LFS 入库，见 .gitattributes）
 6_剪辑/tools/drama-edit/scripts/__pycache__/
 
 # 配音流水线本地验收产物（逐句 wav/成片音轨，可重跑生成）
