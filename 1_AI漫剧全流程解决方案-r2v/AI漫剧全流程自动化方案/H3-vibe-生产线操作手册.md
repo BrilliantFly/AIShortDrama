@@ -17,9 +17,9 @@
 > |---|---|
 > | 资料库根 | `<资料库根>` = 本仓库 clone 后的根目录（盘符因电脑而异；末尾含 U+200C） |
 > | 主干方案（本手册所在） | `<资料库根>/1_AI漫剧全流程解决方案-r2v/AI漫剧全流程自动化方案/` |
-> | 出片底座（N9 默认 `--workflow`） | 上列主干方案下 `工作流底座/H3-通用02-高清主线-参考音色对白-r2v-25step-1344x768.json` |
-> | 对白 source 档（N14 配音流水线配套） | `2_工作流/02-漫剧/02-H3漫剧流程/H3-通用04-对白原声-source-25step-1344x768.json`（底座与 GUI 副本已同步） |
-> | 现役工作流库（权威） | `<资料库根>/2_工作流/02-漫剧/02-H3漫剧流程/` |
+> | 出片底座（N9 默认 `--workflow`） | 上列主干方案下 `工作流底座/02-r2v/H3-通用02-高清主线-参考音色对白-r2v-25step-1344x768.json` |
+> | 对白 source 档（N14 配音流水线配套） | `2_工作流/02-漫剧/02-H3漫剧流程/02-r2v/H3-通用04-对白原声-source-25step-1344x768.json`（底座与 GUI 副本已同步） |
+> | 现役工作流库（权威） | `<资料库根>/2_工作流/02-漫剧/02-H3漫剧流程/`（**2026-11-30 按路线分区**：`01-fl2v/` `02-r2v/` `03-公共/`；本方案只用 `02-r2v/`） |
 > | 后续出图（现役 7 个工作流） | `<资料库根>/2_工作流/02-漫剧/01-分镜图片/`（根下平铺、统一命名；原版卡在 `_原版卡备份/`） |
 > | ComfyUI 安装根 | 环境变量 `COMFYUI_ROOT`（各电脑不同）；脚本经 `paths.py` 自动解析，见 `路径约定.md` |
 > | ComfyUI input / output | `$COMFYUI_ROOT/input`、`$COMFYUI_ROOT/output`（可用 `COMFYUI_INPUT`/`COMFYUI_OUTPUT` 或 `--input-root` 覆盖） |
@@ -285,7 +285,7 @@ H3 源码 `executor_core.py:_build_minimax_inputs()` 显示：r2v 把 `refs` 转
 └─ 05-成片/          mp4 + 归档清单
 ```
 
-2. 选底座工作流：`工作流底座/H3-通用02-高清主线-参考音色对白-r2v-25step-1344x768.json`（相对主干方案目录；绝对路径见「0. 当前实际路径总表」）（**母版／空白模板**）。
+2. 选底座工作流：`工作流底座/02-r2v/H3-通用02-高清主线-参考音色对白-r2v-25step-1344x768.json`（相对主干方案目录；绝对路径见「0. 当前实际路径总表」）（**母版／空白模板**）。
    - 6 个 `H3-EP001-出片-*` 工作流的文件内便签都写着「**由 `H3-通用02-高清主线` 填充生成，勿当模板复用**」——它们是已填好具体镜头内容的**出片实例**，不是模板。
    - 结构实证：通用02 与 EP001 S004 的 13 节点／11 连线、UNET／CLIP／VAE、25step／cfg 1.0／1344×768／res_multistep+simple／shift 12-3、frameRate 24、refMaxSize 1344 完全一致，连 Director 节点标题都叫「EP001 高清版」。差异集中在 `segments` 内容（通用02 = 1 段 124 帧 1 槽占位；S004 = 1 段 102 帧 4 槽实填）与三处底座残留。脚本整体替换 `segments` 并规范化残留，按便签意图用通用02 更规范。
    - **三处底座残留差异**（装配时已处理／说明）：
@@ -793,7 +793,7 @@ python csv_to_timeline.py --compare out\x_preview.json out\x_final.json
 
 ```
 python csv_to_timeline.py --csv shotlist.csv ^
-  --workflow "工作流底座/H3-通用02-高清主线-参考音色对白-r2v-25step-1344x768.json" ^
+  --workflow "工作流底座/02-r2v/H3-通用02-高清主线-参考音色对白-r2v-25step-1344x768.json" ^
   --out out/H3-vibe-<EP>-<组>.json --seed 42 ^
   --input-root "%COMFYUI_ROOT%/input" --strict-assets ^
   --scene-bible scene_bible.txt
@@ -813,7 +813,7 @@ python csv_to_timeline.py --csv shotlist.csv ^
 
 **验收**：`json.load` 可解析；对比底座节点数／连线数一致；UNET 仍是 `minimax_h3_ref2va_*`；`<Picture 1>` 逐镜换、2/3/4 全片固定；`--compare` 输出「segments 完全一致」。
 
-**source 镜补充（2026-11-22）**：CSV 里 `audio_tag=fully_copy` 的镜头（配音流水线切段音轨 → 通用04 source 档），装配前的 `length_frames` **不能沿用 generate 档的现成网格**，要先按 `对白时间线.csv` 的每句 start/end 反推帧长，再向上对齐 `5+17n` 网格（通用04 继承 124 帧 / 5.167s 网格），保证段长 ≥ 对应音轨时长；同步改 `duration_sec = length_frames / 24`。装配脚本本身不改：改好 CSV 后重跑 N9，`--workflow` 指向 `工作流底座/H3-通用04-对白原声-source-25step-1344x768.json`。**边界**：`--scene-bible` 目前无 source 特判，仍会套 generate 场景锁（`global.prompt` + `commonEnabled=True`），source 镜建议不传该参数。试装配实证见经验库 10.14。
+**source 镜补充（2026-11-22）**：CSV 里 `audio_tag=fully_copy` 的镜头（配音流水线切段音轨 → 通用04 source 档），装配前的 `length_frames` **不能沿用 generate 档的现成网格**，要先按 `对白时间线.csv` 的每句 start/end 反推帧长，再向上对齐 `5+17n` 网格（通用04 继承 124 帧 / 5.167s 网格），保证段长 ≥ 对应音轨时长；同步改 `duration_sec = length_frames / 24`。装配脚本本身不改：改好 CSV 后重跑 N9，`--workflow` 指向 `工作流底座/02-r2v/H3-通用04-对白原声-source-25step-1344x768.json`。**边界**：`--scene-bible` 目前无 source 特判，仍会套 generate 场景锁（`global.prompt` + `commonEnabled=True`），source 镜建议不传该参数。试装配实证见经验库 10.14。
 
 ---
 

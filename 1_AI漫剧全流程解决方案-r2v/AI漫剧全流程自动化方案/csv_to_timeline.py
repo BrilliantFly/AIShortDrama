@@ -86,12 +86,12 @@ DEFAULT_CSV = BASE / "shotlist_vibe_template.csv"
 # 通用02 是母版/空白模板。6 个 EP001 出片工作流的文件内便签都写着
 # 「由 H3-通用02-高清主线 填充生成，勿当模板复用」——它们是出片实例，不是模板。
 # 两者拓扑与采样参数完全一致，脚本整体替换 segments，用通用02 作底座更规范。
-DEFAULT_WORKFLOW = BASE / "工作流底座" / "H3-通用02-高清主线-参考音色对白-r2v-25step-1344x768.json"
+DEFAULT_WORKFLOW = BASE / "工作流底座" / "02-r2v" / "H3-通用02-高清主线-参考音色对白-r2v-25step-1344x768.json"
 DEFAULT_INPUT_ROOT = default_input_root()
 
 # --dual 的 01 预览底座。与 02 的 output.continuityEnabled 同为 True（实测），
 # 但尺寸 960x544 / 4step 不同；双份装配只允许这些「渲染档」字段不同。
-DEFAULT_PREVIEW_WORKFLOW = BASE / "工作流底座" / "H3-通用01-快出预览-r2v-4step-960x544.json"
+DEFAULT_PREVIEW_WORKFLOW = BASE / "工作流底座" / "02-r2v" / "H3-通用01-快出预览-r2v-4step-960x544.json"
 
 # 路径契约（A2 定线）：shotlist.csv 里一律写相对 input/ 根的
 # <项目>/<类别>/<文件名>。类别与列一一对应，杜绝 frames_v4/ 与裸文件名。

@@ -1,9 +1,14 @@
 # -*- coding: utf-8 -*-
-"""修正 fl2v 预览工作流模板：LoRA 接进主链 + 字段名 strength_model。"""
+"""修正 fl2v 预览工作流模板：LoRA 接进主链 + 字段名 strength_model。
+
+⚠️ 历史脚本（2026-11-28）：8step 版卡已废弃（LoRA 路线实测失败），
+现役卡是 `H3-通用00-快出预览-fl2v-12step-960x544.json`。
+本脚本仍指向 `.bak-v1-LoRA失败` 归档版，仅作历史留档与复现手段，**不进生产**。
+"""
 import json, os, shutil
 
-P = r'D:\AIShortDrama\2_工作流\02-漫剧\02-H3漫剧流程\H3-通用00-快出预览-fl2v-8step-960x544.json'
-GUI = r'D:\ComfyUI-aki-v3.2\ComfyUI\user\default\workflows\02-H3漫剧流程\H3-通用00-快出预览-fl2v-8step-960x544.json'
+P = r'D:\AIShortDrama\2_工作流\02-漫剧\02-H3漫剧流程\01-fl2v\H3-通用00-快出预览-fl2v-8step-960x544.json.bak-v1-LoRA失败'
+GUI = r'D:\ComfyUI-aki-v3.2\ComfyUI\user\default\workflows\02-H3漫剧流程\01-fl2v\H3-通用00-快出预览-fl2v-8step-960x544.json.bak-v1-LoRA失败'
 d = json.load(open(P, encoding='utf-8'))
 
 # 1. LoRA 节点17 inputs 补 lora_name/strength_model 的 widget 标记（让 gui_to_api 能自动映射）

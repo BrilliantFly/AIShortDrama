@@ -52,7 +52,7 @@ Z-Image Turbo 单图板卡能出，且主干 `工作流底座/n5_zimage_single.j
 |---|---|---|---|---|
 | Z-Image Turbo 板卡 | 现役 01、04~07 + N5 `n5_zimage_single.json` | 8 / 1.0 / res_multistep / simple | 3 | `ConditioningZeroOut`，不加负向 |
 | Qwen-Image-Edit 编辑 | 现役 02、03 | 20 / 3.0~4.0 / euler / simple | 3 | 约 10 词 |
-| H3 高清主线 | `02-H3漫剧流程/通用02`（不在此目录） | 25 / 1.0 / BasicGuider / res_multistep+simple | 12–3 | — |
+| H3 高清主线 | `02-H3漫剧流程/02-r2v/通用02`（不在此目录） | 25 / 1.0 / BasicGuider / res_multistep+simple | 12–3 | — |
 
 经验库 6.1「20 steps / cfg 4.0 / euler+simple / shift 3.0 / negative ≤10 词」属**第二族**，
 不适用于本目录的 Z-Image Turbo 板卡，也不适用于 H3 视频主线。
@@ -62,7 +62,7 @@ Z-Image Turbo 单图板卡能出，且主干 `工作流底座/n5_zimage_single.j
 - `2_工作流/01-基础源/06-QwenEdit-三视图/`：出图链**来源**（专项能力备份），不改。
 - `4_漫剧资产库/1_人物三视图/`：做漫剧时选角 / 锁脸 / 锁音色的**参考资产**（46 张三视图 + 提示词），是查表用的参考图，不是产线工作流。
 - `工作流底座/n5_zimage_single.json`：N5 每镜起始帧模板，与现役 04~07 同族。
-- `02-H3漫剧流程/`：出片三件套（预览 / 高清主线 / 二采精修），与出图链无关。
+- `02-H3漫剧流程/`：出片工作流与出片脚本（按路线分 `01-fl2v/` `02-r2v/` `03-公共/`），与出图链无关。
 
 ## 六、怎么用
 

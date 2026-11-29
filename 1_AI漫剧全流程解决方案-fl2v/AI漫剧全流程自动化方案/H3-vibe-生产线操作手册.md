@@ -39,9 +39,9 @@
 > |---|---|
 > | 资料库根 | `<资料库根>` = 本仓库 clone 后的根目录（盘符因电脑而异；末尾含 U+200C） |
 > | 主干方案（本手册所在） | `<资料库根>/1_AI漫剧全流程解决方案-fl2v/AI漫剧全流程自动化方案/` |
-> | 出片底座（N9 默认 `--workflow`） | 上列主干方案下 `工作流底座/H3-通用00-快出预览-fl2v-12step-960x544.json`（**fl2v 唯一底座**） |
-> | 对白 source 档（N14 配音流水线配套） | `2_工作流/02-漫剧/02-H3漫剧流程/H3-通用04-对白原声-source-25step-1344x768.json`（底座与 GUI 副本已同步） |
-> | 现役工作流库（权威） | `<资料库根>/2_工作流/02-漫剧/02-H3漫剧流程/` |
+> | 出片底座（N9 默认 `--workflow`） | 上列主干方案下 `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`（**fl2v 唯一底座**） |
+> | 对白 source 档（N14 配音流水线配套） | `2_工作流/02-漫剧/02-H3漫剧流程/02-r2v/H3-通用04-对白原声-source-25step-1344x768.json`（底座与 GUI 副本已同步） |
+> | 现役工作流库（权威） | `<资料库根>/2_工作流/02-漫剧/02-H3漫剧流程/`（**2026-11-30 按路线分区**：`01-fl2v/` `02-r2v/` `03-公共/`；出片脚本与规则回灌脚本已从原 `05-fl2v出片链/` 并入） |
 > | 后续出图（现役 7 个工作流） | `<资料库根>/2_工作流/02-漫剧/01-分镜图片/`（根下平铺、统一命名；原版卡在 `_原版卡备份/`） |
 > | ComfyUI 安装根 | 环境变量 `COMFYUI_ROOT`（各电脑不同）；脚本经 `paths.py` 自动解析，见 `路径约定.md` |
 > | ComfyUI input / output | `$COMFYUI_ROOT/input`、`$COMFYUI_ROOT/output`（可用 `COMFYUI_INPUT`/`COMFYUI_OUTPUT` 或 `--input-root` 覆盖） |
@@ -203,7 +203,7 @@ r2v（full-reference 六段式）要求把每镜关键帧与角色板/场景板/
 └─ 05-成片/          mp4 + 归档清单
 ```
 
-2. 选底座工作流：`工作流底座/H3-通用00-快出预览-fl2v-12step-960x544.json`（相对主干方案目录；绝对路径见「0. 当前实际路径总表」）（**母版／空白模板**）。
+2. 选底座工作流：`工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`（相对主干方案目录；绝对路径见「0. 当前实际路径总表」）（**母版／空白模板**）。
    - 6 个 `H3-EP001-出片-*` 工作流的文件内便签都写着「**由 `H3-通用02-高清主线` 填充生成，勿当模板复用**」——它们是已填好具体镜头内容的**出片实例**，不是模板。
    - 结构实证：通用02 与 EP001 S004 的 13 节点／11 连线、UNET／CLIP／VAE、25step／cfg 1.0／1344×768／res_multistep+simple／shift 12-3、frameRate 24、refMaxSize 1344 完全一致，连 Director 节点标题都叫「EP001 高清版」。差异集中在 `segments` 内容（通用02 = 1 段 124 帧 1 槽占位；S004 = 1 段 102 帧 4 槽实填）与三处底座残留。脚本整体替换 `segments` 并规范化残留，按便签意图用通用02 更规范。
    - **三处底座残留差异**（装配时已处理／说明）：
@@ -711,13 +711,13 @@ python csv_to_timeline.py --compare out\x_preview.json out\x_final.json
 
 ```
 python csv_to_timeline.py --csv shotlist.csv ^
-  --workflow "工作流底座/H3-通用00-快出预览-fl2v-12step-960x544.json" ^
+  --workflow "工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json" ^
   --out out/H3-vibe-<EP>-<组>.json --seed 42 ^
   --input-root "%COMFYUI_ROOT%/input" --strict-assets ^
   --scene-bible scene_bible.txt
 ```
 
-> **fl2v 专属（2026-11-29）**：fl2v 底座为 **`工作流底座/H3-通用00-快出预览-fl2v-12step-960x544.json`**，是本路线**唯一**出片底座。
+> **fl2v 专属（2026-11-29）**：fl2v 底座为 **`工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`**，是本路线**唯一**出片底座。
 > fl2v 无 `refs[0..3]` 四槽结构（身份由首帧像素继承），所以 CSV 里的 `ref_role_sheet` / `ref_scene_plate` / `ref_costume_pair` **不再写入 timeline**，只保留 `frame_key` → `genImage.imageFile`。
 > 规格锁定 **960×544 / 12 step**：EP001 实测 1344×768 与 25 step 均导致**首帧身份漂移**，且输出始终回落 960×544。**禁止改分辨率与步数。**
 
@@ -733,13 +733,13 @@ python csv_to_timeline.py --csv shotlist.csv ^
 
 **验收**：`json.load` 可解析；对比底座节点数／连线数一致；`segments[].genImage.imageFile` 指向真实存在的静帧；`output.width/height = 960/544`；`--compare` 输出「segments 完全一致」。
 
-**source 镜补充（2026-11-22）**：CSV 里 `audio_tag=fully_copy` 的镜头（配音流水线切段音轨 → 通用04 source 档），装配前的 `length_frames` **不能沿用 generate 档的现成网格**，要先按 `对白时间线.csv` 的每句 start/end 反推帧长，再向上对齐 `5+17n` 网格（通用04 继承 124 帧 / 5.167s 网格），保证段长 ≥ 对应音轨时长；同步改 `duration_sec = length_frames / 24`。装配脚本本身不改：改好 CSV 后重跑 N9，`--workflow` 指向 `工作流底座/H3-通用04-对白原声-source-25step-1344x768.json`。**边界**：`--scene-bible` 目前无 source 特判，仍会套 generate 场景锁（`global.prompt` + `commonEnabled=True`），source 镜建议不传该参数。试装配实证见经验库 10.14。
+**source 镜补充（2026-11-22）**：CSV 里 `audio_tag=fully_copy` 的镜头（配音流水线切段音轨 → 通用04 source 档），装配前的 `length_frames` **不能沿用 generate 档的现成网格**，要先按 `对白时间线.csv` 的每句 start/end 反推帧长，再向上对齐 `5+17n` 网格（通用04 继承 124 帧 / 5.167s 网格），保证段长 ≥ 对应音轨时长；同步改 `duration_sec = length_frames / 24`。装配脚本本身不改：改好 CSV 后重跑 N9，`--workflow` 指向 `工作流底座/02-r2v/H3-通用04-对白原声-source-25step-1344x768.json`。**边界**：`--scene-bible` 目前无 source 特判，仍会套 generate 场景锁（`global.prompt` + `commonEnabled=True`），source 镜建议不传该参数。试装配实证见经验库 10.14。
 
 ---
 
 ### N10 · 试错预览（fl2v）
 
-**fl2v 专属操作**：把 N9 产出的 fl2v 工作流副本拖进 ComfyUI（底座 = `工作流底座/H3-通用00-快出预览-fl2v-12step-960x544.json`，12 step / 960×544）→ 确认 `input/` 素材路径对得上 → 时间线**整组一次提交**，跑构图、动作、运镜、画风。
+**fl2v 专属操作**：把 N9 产出的 fl2v 工作流副本拖进 ComfyUI（底座 = `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`，12 step / 960×544）→ 确认 `input/` 素材路径对得上 → 时间线**整组一次提交**，跑构图、动作、运镜、画风。
 
 > **⏱ 耗时订正（EP001 实测，2026-11-29）**：16 段全片重渲实测 **30min32s**（约 2min/段）。排队/超时上限按 **30 min** 给，别按 2–4 min 设 timeout 就中断。
 >
@@ -776,7 +776,7 @@ python csv_to_timeline.py --csv shotlist.csv ^
 
 | 项 | 定线值 | 依据 |
 |---|---|---|
-| 底座 | `工作流底座/H3-通用00-快出预览-fl2v-12step-960x544.json` | fl2v 唯一底座 |
+| 底座 | `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json` | fl2v 唯一底座 |
 | 分辨率 | **960×544**（`output.mode=fixed`） | 1344×768 实测首帧身份漂移，输出仍回落 960×544 |
 | 步数 | **12 step** | 8 step 已验证失败；25 step 无收益且漂移 |
 | 段长 | 单段 ≤144 帧；EP001 实用 51–119 帧 | ≥209 帧必漂 |

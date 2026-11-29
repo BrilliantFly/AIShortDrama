@@ -11,7 +11,7 @@ import render_submit as rs
 
 # 项目基目录：可用环境变量 H3_PROJECT_BASE 覆盖（换项目只改环境变量，不用改代码）
 BASE = os.environ.get('H3_PROJECT_BASE', r'D:\剧本及分镜\未说出口\分镜')
-TEMPLATE = r'D:\AIShortDrama\2_工作流\02-漫剧\02-H3漫剧流程\H3-通用00-快出预览-fl2v-12step-960x544.json'
+TEMPLATE = r'D:\AIShortDrama\2_工作流\02-漫剧\02-H3漫剧流程\01-fl2v\H3-通用00-快出预览-fl2v-12step-960x544.json'
 OUT = os.path.join(BASE, 'out', 'fl2v_preview')
 os.makedirs(OUT, exist_ok=True)
 
