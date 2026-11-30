@@ -411,6 +411,11 @@ def build_segment(row: dict, seq: int, start: int, fps: float,
         #     4 槽 r2v 语义（身份板/场景板/服装板）在 fl2v 无效，且会诱发复制人
         #     （经验库 28.13）；这里只保留 index0 = 首帧，与 genImage 同源；
         #   · taskType 必须写 fl2v 任务名，否则段级回落 t2v/未知任务。
+        #   · refAudios 恒空：fl2v 分支 `ref_audios` 恒 None，导演台根本不读参考音频
+        #     （A/B 实测挂/不挂音轨 md5 相同，见经验库 fl2v §1.3/28.x）。写进去是
+        #     无效冗余且易误导，2026-11-30 起清空。台词/音色靠段 prompt 的台词句 +
+        #     `Audio: reference/none` 标签 + 首帧画面引导，不靠音频样本。
+        #     （refAudioStamp 随之无输入，自然不生成；底座本就无此字段。）
         sub, name = split_input_path(row.get("frame_key", ""))
         first_ref = {
             "index": 0,
@@ -429,7 +434,7 @@ def build_segment(row: dict, seq: int, start: int, fps: float,
             "negativePrompt": row.get("negative_prompt", ""),
             "taskType": FL2V_TASK_TYPE,
             "refs": [first_ref],
-            "refAudios": audios,
+            "refAudios": [],
             "refVideos": [],
             "genImage": dict(first_ref),
         }
@@ -591,7 +596,15 @@ def preflight(rows: list[dict], input_root: Path | None, fps: float,
             msg = f"input/ 下缺失 {len(miss)} 个资产（若尚未出帧可忽略）：\n        " + "\n        ".join(miss)
             (errors if strict_assets else warns).append(msg)
     elif input_root:
-        msg = f"[资产存在性检查未执行] input 根目录不存在：{input_root}"
+        # 换电脑未设 COMFYUI_ROOT 时 paths.py 回退到历史 D 盘 → 资产检查被跳过。
+        # 这里必须给明确 HOWTO，不能静默跳过掩盖素材缺失（2026-11-30 排查 L1）。
+        from paths import describe as _paths_describe
+        msg = (f"[资产存在性检查未执行] input 根目录不存在：{input_root}。"
+               "这通常因未设 COMFYUI_ROOT 而回退到历史盘符所致——请按下列任一方式修正后重跑："
+               "① 设环境变量 COMFYUI_ROOT 指向 ComfyUI 安装根；"
+               "② 或本命令加 --input-root <实际 input 目录>；"
+               "③ --strict-assets 可把本条升为 ERROR 强制拦截。\n"
+               "        当前路径解析：" + _paths_describe().replace("\n", " | "))
         (errors if strict_assets else warns).append(msg)
 
     return errors, warns

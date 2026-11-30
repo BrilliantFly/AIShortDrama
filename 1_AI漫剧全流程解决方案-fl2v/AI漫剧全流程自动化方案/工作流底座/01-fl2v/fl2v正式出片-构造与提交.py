@@ -12,12 +12,40 @@
   python 构造正式_fl2v.py all --submit          # 全片 16 段提交
 """
 import sys, json, os, time
-sys.path.insert(0, r'D:\AIShortDrama\1_AI漫剧全流程解决方案-fl2v\AI漫剧全流程自动化方案')
+from pathlib import Path
+
+# ── 跨电脑可移植（2026-11-30）：禁止硬编码盘符，见 路径约定.md ──────────────
+# 方案根（含 render_submit.py）：优先环境变量 H3_PIPELINE_ROOT；否则从脚本位置
+# 向上逐级探测含 render_submit.py 的目录（cover 权威库与主干底座两处位置）。
+def _find_pipeline_root():
+    env = os.environ.get('H3_PIPELINE_ROOT')
+    if env and (Path(env) / 'render_submit.py').is_file():
+        return str(Path(env))
+    here = Path(__file__).resolve()
+    parents = list(here.parents)
+    # 1) 自身/上级就是方案根（底座副本场景：.../工作流底座/01-fl2v/ 向上两级）
+    for parent in parents:
+        if (parent / 'render_submit.py').is_file():
+            return str(parent)
+    # 2) 资料库根向下找 fl2v 方案根（权威库场景：2_工作流/.../01-fl2v/ 向上到资料库根）
+    for parent in parents:
+        for sub in ('1_AI漫剧全流程解决方案-fl2v/AI漫剧全流程自动化方案',
+                    '1_AI漫剧全流程解决方案-r2v/AI漫剧全流程自动化方案'):
+            cand = parent / sub
+            if (cand / 'render_submit.py').is_file():
+                return str(cand)
+    raise RuntimeError('找不到 render_submit.py：请设 H3_PIPELINE_ROOT=<方案根>（含 render_submit.py 的目录）')
+
+sys.path.insert(0, _find_pipeline_root())
 import render_submit as rs
 
-# 项目基目录：可用环境变量 H3_PROJECT_BASE 覆盖（换项目只改环境变量，不用改代码）
-BASE = os.environ.get('H3_PROJECT_BASE', r'D:\剧本及分镜\未说出口\分镜')
-TEMPLATE = r'D:\AIShortDrama\2_工作流\02-漫剧\02-H3漫剧流程\01-fl2v\H3-通用00-快出预览-fl2v-12step-960x544.json'
+# 项目基目录：环境变量 H3_PROJECT_BASE 覆盖；未设则用当前工作目录并提示
+# （换项目/换电脑只改环境变量，不写死盘符）
+BASE = os.environ.get('H3_PROJECT_BASE') or os.getcwd()
+if not os.environ.get('H3_PROJECT_BASE'):
+    print('[提示] 未设 H3_PROJECT_BASE，使用当前工作目录作为项目基目录：' + BASE)
+# 底座模板与本脚本同目录，用 __file__ 推导（权威库/底座副本各自读自己的同目录模板）
+TEMPLATE = str(Path(__file__).resolve().parent / 'H3-通用00-快出预览-fl2v-12step-960x544.json')
 OUT = os.path.join(BASE, 'out', 'fl2v_final')
 os.makedirs(OUT, exist_ok=True)
 
@@ -78,6 +106,21 @@ DIALOGUE = {
     'seg_016': ('LINWAN', '下次吧。'),
 }
 # seg_001 / seg_009 / seg_015 无台词（纯环境/动作镜）
+def dlg_of(seg_id):
+    """按段号取台词，兼容 seg_XXX / 裸号 XXX（经验库 §12.1 静默无对白事故防护）。
+
+    事故根因：键格式写错（裸号 '008' vs 'seg_008'）时 DIALOGUE.get() 返回 None，
+    段有台词但 prompt 无台词句、refAudios 为空，status 仍 success——全片静默无对白。
+    统一走本函数后裸号也能命中；再配合 build_one() 的硬断言，彻底封死该故障。
+    """
+    if not seg_id:
+        return None
+    key = str(seg_id).strip()
+    if key in DIALOGUE:
+        return DIALOGUE[key]
+    if key.isdigit() and len(key) == 3:
+        return DIALOGUE.get('seg_' + key)
+    return None
 VOICE_FILE = {'SHENYU': 'REF-VOICE-SHENYU.wav', 'LINWAN': 'REF-VOICE-LINWAN.wav'}
 VOICE_TAG = {'SHENYU': '<Audio 1>', 'LINWAN': '<Audio 2>'}
 VOICES_SUBFOLDER = '未说出口/voices'
@@ -125,7 +168,7 @@ def prompt_for(shot, seg_id=None):
     micro = MICRO_ACTION.get(shot, '')
     micro_str = (' Key beats: ' + micro + ' ') if micro else ' '
     # 台词句（问题2/6）：有台词则注入逐字台词 + 音色引用，口型才有驱动
-    dlg = DIALOGUE.get(seg_id) if seg_id else None
+    dlg = dlg_of(seg_id)
     if dlg:
         who, text = dlg
         tag = VOICE_TAG[who]
@@ -169,7 +212,7 @@ def build_one(seg_id, frame, shot, fc):
     seg['refs'] = [imgref]
     seg['genImage'] = dict(imgref)
     # 对白音色（问题2/6）：有台词的段挂对应角色音色样本，无台词段留空
-    dlg = DIALOGUE.get(seg_id)
+    dlg = dlg_of(seg_id)
     audioref = ({'index': 0, 'audioFile': VOICE_FILE[dlg[0]], 'fileName': VOICE_FILE[dlg[0]],
                  'type': 'input', 'subfolder': VOICES_SUBFOLDER} if dlg else None)
     seg['refAudios'] = [audioref] if audioref else []
@@ -197,6 +240,21 @@ def build_one(seg_id, frame, shot, fc):
 
     sk = next(k for k, v in api.items() if v['class_type'] == 'SaveVideo')
     api[sk]['inputs']['filename_prefix'] = '未说出口/fl2v正式/SHOT-' + seg_id.replace('seg_', '')
+
+    # 提交前硬断言（经验库 §12.1 全片静默无对白事故防护，2026-11-30 落实）：
+    # 有台词的段 prompt 必须含 'Spoken dialogue' 且 refAudios 非空；
+    # 无台词的段两者都必须为空。任何键格式错误在这里立即暴露，不再静默出片。
+    dlg_chk = dlg_of(seg_id)
+    has_dlg_txt = 'Spoken dialogue' in seg['prompt']
+    has_ref = bool(seg.get('refAudios'))
+    if dlg_chk:
+        assert has_dlg_txt and has_ref, (
+            '%s 有台词但 prompt 缺 Spoken dialogue 或 refAudios 为空'
+            '（has_dlg_txt=%s, refAudios=%s）' % (seg_id, has_dlg_txt, seg.get('refAudios')))
+    else:
+        assert not has_dlg_txt and not has_ref, (
+            '%s 无台词但 prompt 含 Spoken dialogue 或 refAudios 非空'
+            '（has_dlg_txt=%s, refAudios=%s）' % (seg_id, has_dlg_txt, seg.get('refAudios')))
     return api
 
 

@@ -11,13 +11,14 @@ render_submit.py — N7 出片提交与断点续跑层（实跑 n7_submit.py 参
 * --shots-dir DIR（推荐，配合 csv_to_timeline.py --per-shot）：
   目录里每份 JSON 是一镜的完整 /prompt（已含 refs 0 基/场景锁/双声线/refAudioStamp）。
   文件名 SHOT-004.json → 镜号 004。脚本直接 POST 这份 JSON，不再现场构造。
-* --workflow TPL --segments JSON（兼容实跑 n7_submit 路线，**仅 r2v**）：
-  工作流底座 + N7-segments.json，用 build_api 现场构造单段 timeline。
-  ⚠️ 该构造器是 **r2v 口径**（4 步 ref2v LoRA / 1344×768 / `task_type: "r2v — …"` /
-  段 `taskType: ""` / `genImage: {"imageFile": ""}`）。
-  **fl2v 底座下会直接拒绝**（`is_fl2v_base()` 护栏）——否则会产出丢了首帧像素锚的
-  r2v 语义产物且不报错。fl2v 请走 --shots-dir 或权威库的
+* --workflow TPL --segments JSON（**本 fl2v 副本已彻底禁用**）：
+  该构造器是 r2v 口径（4 步 ref2v LoRA / 1344×768 / `task_type: "r2v — …"` /
+  段 `taskType: ""` / `genImage: {"imageFile": ""}` / 六段式 prompt），依赖的
+  N7-segments.json 全库无生产者，是死路径。在 fl2v 方案里无论底座为何都**无条件拒绝**
+  （2026-11-30 起，不再只看 is_fl2v_base() 判定，避免被绕过）。
+  fl2v 请走 --shots-dir，或权威库的
   `2_工作流/02-漫剧/02-H3漫剧流程/01-fl2v/fl2v正式出片-构造与提交.py`。
+  （r2v 方案副本 `1_AI漫剧全流程解决方案-r2v/` 中 --segments 仍是合法兼容路径，未禁用。）
 
 关键实跑回灌（均来自 <资料库根>/7_经验库/工作流优化经验库.md，已验证）
 ------------------------------------------------------------------
@@ -40,7 +41,7 @@ render_submit.py — N7 出片提交与断点续跑层（实跑 n7_submit.py 参
   # dry-run：只打印第一镜将 POST 的 JSON，不提交
   python render_submit.py --shots-dir out/shots --shots 004 --dry
 
-  # 兼容实跑路线（仅 r2v；fl2v 底座会被护栏拒绝）
+  # ✗ --segments 在本 fl2v 副本已禁用（r2v 构造器死路径），执行会直接报错退出
   python render_submit.py --workflow H3-通用02....json --segments N7-segments.json \\
       --shots 004 --mode hd --out-root <项目根>/导出
 """
@@ -206,6 +207,9 @@ def mark_status(csv_path: Path, shot: str, status: str, note: str = "") -> None:
 
 
 # ---- 兼容实跑路线：从 segments 现场构造 ----
+# ⚠️ 以下 timeline_of / is_fl2v_base / build_api_from_segments 及 WF_MODES 为
+# r2v 口径历史构造器，本 fl2v 副本的 --segments 入口已无条件禁用（见 collect_shots），
+# 这些函数不再有生产者调用。保留仅为与 r2v 副本同源对照，勿在 fl2v 下启用。
 
 def timeline_of(tpl: dict) -> dict:
     node = next(n for n in tpl["nodes"] if n.get("type") == "MiniMaxH3Director")
@@ -313,29 +317,19 @@ def collect_shots(args, shots_dir: Path | None, segments_path: Path | None) -> d
             prefix = f"video/SHOT-{m.group(1)}"
             result[m.group(1)] = {"api": api, "out_prefix": prefix}
     else:
-        if not segments_path or not segments_path.is_file():
-            die("需给 --shots-dir 或 --segments")
-        data = json.loads(segments_path.read_text(encoding="utf-8"))
-        tpl_path = args.workflow
-        if not tpl_path or not tpl_path.is_file():
-            die("--segments 模式需要 --workflow 底座 JSON")
-        tpl = json.loads(tpl_path.read_text(encoding="utf-8"))
-        # ⚠️ 路线护栏（fl2v 副本，2026-11-30）：
+        # ⚠️ 无条件禁用（fl2v 副本，2026-11-30 强化）：
         # build_api_from_segments() 是 **r2v 口径**——写死 `task_type: "r2v — …"`、
         # `timelineMode: "prompt_batch"`、段 `taskType: ""`、`genImage: {"imageFile": ""}`、
-        # 4 步 ref2v LoRA、1344×768。拿它给 fl2v 底座用，会产出**语义完全不符**的产物
-        # （丢了首帧像素锚 = 丢了 fl2v 全部身份锁定），且**不报错**。
-        # fl2v 的正确路线是 `--shots-dir`（消费 csv_to_timeline.py --per-shot 产出的
-        # 单镜 workflow，段契约已按 fl2v 写好）或权威库的 `fl2v正式出片-构造与提交.py`。
-        if is_fl2v_base(tpl):
-            die("--segments 模式是 r2v 口径构造器，不能用于 fl2v 底座"
-                f"（{tpl_path.name}）。\n"
-                "       fl2v 请改用 --shots-dir <csv_to_timeline.py --per-shot 的输出目录>，"
-                "或用权威库脚本 2_工作流/02-漫剧/02-H3漫剧流程/01-fl2v/fl2v正式出片-构造与提交.py。")
-        for s in data["shots"]:
-            n3 = s["shot"][-3:]
-            result[n3] = {"api": build_api_from_segments(s, args.mode, tpl, args.input_root),
-                          "out_prefix": s.get("out_prefix", f"video/SHOT-{n3}")}
+        # 4 步 ref2v LoRA、1344×768、六段式 prompt。且它依赖的 N7-segments.json
+        # 全库无生产者，属死路径。此前仅在 is_fl2v_base() 命中时拒绝，可被改底座判定绕过；
+        # 现改为**无条件拒绝**（本 fl2v 副本任何底座都不允许 --segments）。
+        # fl2v 正确路线：`--shots-dir`（csv_to_timeline.py --per-shot 产物）或权威库
+        # `2_工作流/02-漫剧/02-H3漫剧流程/01-fl2v/fl2v正式出片-构造与提交.py`。
+        # r2v 方案副本 1_AI漫剧全流程解决方案-r2v/ 中 --segments 仍合法，未禁用。
+        die("--segments 模式在本 fl2v 副本已禁用：它是 r2v 口径构造器（死路径），"
+            "用于 fl2v 会产出丢首帧像素锚的错误视频且不报错。\n"
+            "       fl2v 请改用 --shots-dir <csv_to_timeline.py --per-shot 的输出目录>，"
+            "或用权威库脚本 2_工作流/02-漫剧/02-H3漫剧流程/01-fl2v/fl2v正式出片-构造与提交.py。")
     return result
 
 

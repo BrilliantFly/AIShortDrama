@@ -31,8 +31,8 @@
 > 但请按以下回灌点执行，否则会复现已修好的坑：
 > 1. **对话戏别按"一句一镜 SOLO 正反打"拆**（经验库 3.0）：generate + 双声线档下 2~3 句合并 DUO 双人同框更流畅，
 >    16 镜 SOLO 的切换过频/单人漂移/并排都是实测踩坑产物。
-> 2. **场景锁定要开 `global.prompt` + `global.commonEnabled=True`**（经验库 2.3 / 3.2），不能只留空。
-> 3. **refs 已定线为 0 基 + 路径拆分**（2026-11-21 迭代）：`csv_to_timeline.py` 默认 0 基（`<Picture 1>`=index 0）、`imageFile` 只写文件名 + `subfolder` 分目录，与本项目实跑一致；换导演台版本用 `--ref-base 1`，换前用 `probe_refs.py` 单镜实测（经验库 2.1）。refAudioStamp 破缓存、双声线 `ref_voice_2/3`、场景锁均已固化进装配器。
+> 2. **场景锁定不能只写 `global.prompt`——fl2v 下必须前置进每段 prompt**（2026-11-30 fl2v 订正，取代 r2v 时代的 `commonEnabled` 口径）：fl2v 导演台 `user_prompt = shot.prompt or fallback_prompt`，段有 prompt 时 `global.prompt` 完全不进模型，`commonEnabled` 形同虚设（仅 r2v 有 `concat_common_segment_prompt`）。N9 装配器已自动把首帧锁引导句 + 场景圣经前置为段首公共前缀（见第 8 条 / N9），手改 timeline 时**不要删段首前缀**。（r2v 时代的 `global.prompt + commonEnabled=True` 口径已不适用于本 fl2v 版本。）
+> 3. **fl2v 首帧只认 `genImage.imageFile` 的相对 input 全路径**（2026-11-30 fl2v 订正）：fl2v 导演台 `load_reference_tensor` 只拼 `imageFile`，**不认 `subfolder`**——`imageFile` 必须写相对 input 根的全路径（如 `EP001/frames/SHOT-004.png`），只写文件名会报 `Generation segment image could not be loaded`。同时 fl2v 段 `refs` 被剥离重建为**仅 index0 首帧**（带身份板会诱发复制人）。r2v 时代的「0 基 + `imageFile` 只写文件名 + `subfolder` 分目录」口径仅适用于 r2v，不适用于本 fl2v 版本。refAudioStamp 破缓存、场景锁段前缀均已固化进装配器（见 N9）。
 > 4. **2026-11-21 路径勘误 · 当前实际路径总表**：本手册 2026-11-18 考证时的 `F:\skills\`、`D:\ComfyUI资产\`、`D:\new\第二版\`、`G:\BasicResources\`、`D:\剧本及分镜\` 均为当时环境的历史路径，**实测已失效**；以下为实测可用路径（资料库根目录名末尾含零宽字符 U+200C，脚本请用 `os.listdir` 前缀匹配，不要硬编码）：
 >
 > | 用途 | 实际路径 |
@@ -48,7 +48,7 @@
 > | ComfyUI GUI 工作流（同步副本） | `$COMFYUI_ROOT/user/default/workflows/` |
 > | 经验库（活文档） | `<资料库根>/7_经验库/工作流优化经验库.md` |
 >
-> 通用三件套在「现役库 / 主干 `工作流底座/` / GUI / `归档/`」四处 MD5 一致（2026-11-21 核验）。N9 装配命令须带 `--scene-bible <场景圣经文件>`（由 `prepare_project.py` 出草稿后人工定稿），省略则 `commonEnabled` 不生效、场景锁失效；引用表中 `工作流/09-H3导演台-NG版/...` 等为已归档历史目录，按上表现役目录检索。
+> 通用三件套在「现役库 / 主干 `工作流底座/` / GUI / `归档/`」四处 MD5 一致（2026-11-21 核验）。N9 装配命令须带 `--scene-bible <场景圣经文件>`（由 `prepare_project.py` 出草稿后人工定稿）——fl2v 下场景圣经是**前置进每段 prompt 的公共前缀**，省略则段首无场景锚、场景锁失效（不是 r2v 那条「`commonEnabled` 不生效」）；引用表中 `工作流/09-H3导演台-NG版/...` 等为已归档历史目录，按上表现役目录检索。
 > 4. **N13 归档之后还有后期合成环节**——**顺序是先 N14 音轨精修 → 再 N15 转场叠化拼接**（早期手册把两者顺序写反了；`--audio-fix` 要先有精修片段）。脚本已参数化交付在 `后期与质检/`，见手册末尾。
 > 5. **对白语速/情绪**：参考音频只锁音色不锁语速，情绪副词写进 `On-screen dialogue:` 音轨句（经验库 4.0 / 4.6）；装配器对挂音色镜自动注入对白节奏（`--no-dialogue-pace` 可关）。
 > 6. **2026-11-21 全链路脚本已补齐**：新增 `prepare_project.py`（上游）/`faceswap.py`（换脸）/`render_submit.py`（提交续跑）/`后期与质检/*`（后期+QC）/`probe_refs.py`（口径探针）。原"当前链路缺口"节已更新为交付状态。
@@ -221,8 +221,8 @@ r2v（full-reference 六段式）要求把每镜关键帧与角色板/场景板/
      且 `global.prompt` 与段前缀**逐字一致**——否则只写 `global.prompt` 会让 `--scene-bible` **静默失效**。
 3. **确认 ComfyUI 的 `input/` 真实路径**，填进 `--input-root`。跨电脑时统一设环境变量 `COMFYUI_ROOT`（见根目录 `路径约定.md`），或运行 `python paths.py` 看自动探测结果；11-18 设计态曾记"三处候选均不存在"，11-21 已更正为"input 实际存在且可访问"（见 0.3 第 3 条），此处按更正后的结论执行。
 4. 不要用 `09-H3导演台-NG版`：要求 ComfyUI ≥ 0.37，本机记录 0.30.2，打开会大面积红框。
-5. 保留权威原件：现役权威为 `2_工作流/02-漫剧/02-H3漫剧流程/`（改这里），主干 `工作流底座/` 与 GUI `D:/ComfyUI-aki-v3.2/ComfyUI/user/default/workflows/02-H3漫剧流程/` 为字节一致副本；原 README 标注的 `D:\ComfyUI资产\1-工作流\01-通用-H3\` 为历史路径、已失效。**任何改动都另存副本**。
-6. **工作流修改顺序（用户规定，强制 · 2026-11-21）**：规定原文——如果修改工作流，**先修改 `2_工作流\` 下的现役工作流，然后再同步到工作流底座**。即：第一步改 `2_工作流\02-漫剧\` 现役库；第二步同步主干 `工作流底座/`（字节一致，`csv_to_timeline.py` 默认读取处）；涉及 GUI 使用时第三步同步 `D:/ComfyUI-aki-v3.2/ComfyUI/user/default/workflows/` 副本。禁止反向操作（直接改底座或只改底座），禁止只改一处不同步。
+5. 保留权威原件：现役权威为 `2_工作流/02-漫剧/02-H3漫剧流程/`（改这里），主干 `工作流底座/` 与 GUI `$COMFYUI_ROOT/user/default/workflows/02-H3漫剧流程/` 为字节一致副本；原 README 标注的 `D:\ComfyUI资产\1-工作流\01-通用-H3\` 为历史路径、已失效。**任何改动都另存副本**。
+6. **工作流修改顺序（用户规定，强制 · 2026-11-21）**：规定原文——如果修改工作流，**先修改 `2_工作流\` 下的现役工作流，然后再同步到工作流底座**。即：第一步改 `2_工作流\02-漫剧\` 现役库；第二步同步主干 `工作流底座/`（字节一致，`csv_to_timeline.py` 默认读取处）；涉及 GUI 使用时第三步同步 `$COMFYUI_ROOT/user/default/workflows/` 副本。禁止反向操作（直接改底座或只改底座），禁止只改一处不同步。
 7. **项目卡归属（用户规定，强制 · 2026-11-22）**：规定原文——「项目卡工作流放在5漫剧里面，项目生成的工作流放5漫剧（不包括底座工作流），除非新增、修改工作流，不然一般02工作流一般不变。」项目/剧集装配产出的工作流（项目卡，如 `H3-EP001-出片-*`）放 `<资料库根>/5_漫剧/<项目名>/工作流/`；`2_工作流/02-漫剧/02-H3漫剧流程/` 只保留通用工作流，非新增/修改不动；底座工作流（`工作流底座/` 下通用卡）不迁，仍是 N9 装配默认基底。
 
 **验收**：`input/` 可写、底座 JSON 能被 `json.load` 解析、目录名不含空格与非 ASCII 路径问题。
@@ -591,7 +591,7 @@ drama 文字设定 → N4 参考板（少量、全片固定、管身份与空间
 
 **执行顺序（出完每一批分镜图片后必须逐步做）**：
 
-1. **自动问题分析（先做，参考分镜经验）**：逐张对照 `D:/AIShortDrama/7_经验库/分镜图片问题与处理经验总结_20261128.md` 的症状索引排查——人数（复制人/第三人/前景后脑勺/多只手）、几何、资产污染、全身、动作坐向。命中哪条按对应处理修，不盲目调词。
+1. **自动问题分析（先做，参考分镜经验）**：逐张对照 `<资料库根>/7_经验库/分镜图片问题与处理经验总结_20261128.md` 的症状索引排查——人数（复制人/第三人/前景后脑勺/多只手）、几何、资产污染、全身、动作坐向。命中哪条按对应处理修，不盲目调词。
 2. **机器门禁**：跑 `check_storyboard_frames.py`（机器查文件存在、尺寸统一、无拼图文件名污染），输出机器 PASS/FAIL。
 3. **出审核总览图**：脚本自动生成 16 张缩略拼图 `_审核总览.png`，供逐张 ViewImage 人工审片。
 4. **人工五道门禁**：逐张 ViewImage，按 通过/合格/部分/重出 打标签；只重出问题镜，旧版先备份。
@@ -700,8 +700,9 @@ python h3_lint/check_prompt_content.py shotlist.csv --prompt-md 分镜/视频提
 > **前置（必做，2026-11-21 补）**：上面两条命令里的 `scene_bible.txt` 由 N0 的
 > `python prepare_project.py --motion-md <视频提示词.md> --out-dir out/` 生成（见该脚本
 > `build_scene_bible_draft`），**是草稿**，必须人工补全「位置级道具锁定」（经验库 3.6）后再用于
-> `--scene-bible`；直接拿草稿装配，场景锁内容不完整。`--input-root` 用实测存在的
-> `D:/ComfyUI-aki-v3.2/ComfyUI/input`；`--workflow` 的相对路径以本主干方案目录为当前工作目录。
+> `--scene-bible`；直接拿草稿装配，场景锁内容不完整。`--input-root` 用环境变量
+> `COMFYUI_ROOT` 指向的 ComfyUI 安装根下的 `input/`（脚本经 `paths.py` 自动解析，跨电脑通用；本机原值
+> `D:/ComfyUI-aki-v3.2/ComfyUI/input` 仅作历史示例，勿照抄）；`--workflow` 的相对路径以本主干方案目录为当前工作目录。
 
 ```
 python csv_to_timeline.py --csv shotlist.csv --dual ^
