@@ -20,8 +20,10 @@ blocking_baseplate.py — 从站位契约生成「站位示意底图」（PNG，
        · 每个角色一个色块，色块所在列 = 其画面位置
        · 色块高度 = 景深（前景最大、后景最小）
        · 上下排列关系 = 前后遮挡关系
+       · **v2**：色块旁箭头 = 朝向（facing）；色块下方地标条 = 场景地标（anchor）
      用途有二：
-       a) **人工核对基准**：出图后与首帧并排看，一眼看出站位反没反
+       a) **人工核对基准**：出图后与首帧并排看，一眼看出站位反没反、
+          方向对不对、人还在不在原地
           （这是目前唯一不依赖模型的独立判据）
        b) **可选图像级锚**：当出图模板含 LoadImage 槽时，可把它作为
           pass1/pass2 的参考图挂进去，让编辑链"照着摆位重绘"
@@ -92,7 +94,8 @@ ZONE_X = {"LEFT": 0.0, "CENTER": 0.5, "RIGHT": 1.0}
 INSET = 0.13            # 相对半宽的收进比例
 
 # 标签条高度（底部）
-LABEL_H = 34
+# v2：加高一档——朝向图例放第二行，否则会画到画幅外被裁掉。
+LABEL_H = 48
 
 
 def _px(canvas: list[list[tuple[int, int, int]]], x: int, y: int,
@@ -200,6 +203,44 @@ def _draw_text(canvas, x: int, y: int, text: str, color, scale: int = 4) -> None
         cx += 4 * scale
 
 
+def _arrow_right(canvas, x: int, y: int, length: int, color, w: int = 3) -> None:
+    """朝右箭头（v2：朝向指示）。"""
+    # 箭杆
+    _rect(canvas, x, y - w // 2, x + length - 6, y + w // 2 + 1, color)
+    # 箭头（用逐行收窄的三角）
+    tip = x + length - 1
+    for i in range(6):
+        yy = y - 5 + i
+        _rect(canvas, tip - i, yy, tip, yy + 1, color)
+
+
+def _arrow_left(canvas, x: int, y: int, length: int, color, w: int = 3) -> None:
+    """朝左箭头（v2：朝向指示）。"""
+    _rect(canvas, x + 6, y - w // 2, x + length, y + w // 2 + 1, color)
+    tip = x
+    for i in range(6):
+        yy = y - 5 + i
+        _rect(canvas, tip, yy, tip + i, yy + 1, color)
+
+
+def _arrow_up(canvas, x: int, y: int, length: int, color, w: int = 3) -> None:
+    """朝上箭头 = 背对镜头走向纵深（facing AWAY）。"""
+    _rect(canvas, x - w // 2, y, x + w // 2 + 1, y + length - 6, color)
+    tip = y
+    for i in range(6):
+        xx = x - 5 + i
+        _rect(canvas, xx, tip, xx + 1, tip + i, color)
+
+
+def _arrow_down(canvas, x: int, y: int, length: int, color, w: int = 3) -> None:
+    """朝下箭头 = 面向镜头（facing CAMERA）。"""
+    _rect(canvas, x - w // 2, y - length + 6, x + w // 2 + 1, y, color)
+    tip = y
+    for i in range(6):
+        xx = x - 5 + i
+        _rect(canvas, xx, tip - i, xx + 1, tip, color)
+
+
 def draw_baseplate(items: list) -> list[list[tuple[int, int, int]]]:
     """按站位契约画构图示意。items = blocking.Blocking 列表。"""
     canvas = [[BG for _ in range(W)] for _ in range(H)]
@@ -226,9 +267,13 @@ def draw_baseplate(items: list) -> list[list[tuple[int, int, int]]]:
         box_h = int(field_h * h_ratio * 0.52)
         box_w = int(box_h * 0.42)
         cx = centers.get(b.horiz, W // 2)
-        # 色块往画面内侧收，避免贴边被裁
+        # 色块往画面内侧收，避免贴边被裁。
+        # v2：内收量还要给「朝向箭头」留出空间——箭头画在色块外侧，
+        # 若角色站在画面最左/最右，箭头会被画幅裁掉，看不出方向。
+        arrow_pad = 34 if b.facing else 0
         cx = int(cx + (0 if b.horiz == "CENTER" else
-                       (box_w * INSET * 2 if b.horiz == "LEFT" else -box_w * INSET * 2)))
+                       (box_w * INSET * 2 + arrow_pad if b.horiz == "LEFT"
+                        else -box_w * INSET * 2 - arrow_pad)))
         cx = max(box_w // 2 + 6, min(W - box_w // 2 - 6, cx))
         # 前景略偏下、后景略偏上，营造纵深
         baseline = int(field_h * (0.90 - 0.26 * (1 - h_ratio)))
@@ -245,6 +290,34 @@ def draw_baseplate(items: list) -> list[list[tuple[int, int, int]]]:
         tw = len(tag) * 4 * 4
         _draw_text(canvas, cx - tw // 2, y0 + 10, tag, (255, 255, 255), scale=4)
 
+        # ---- v2：朝向箭头 ----
+        # 放在色块头顶上方，指向人物面朝的方向。
+        # AWAY（背对镜头）画朝上箭头 = 走向画面纵深；
+        # CAMERA（面向镜头）画朝下箭头 = 面向观众。
+        if b.facing:
+            ay = y0 - 26
+            aw = 30
+            if b.facing == "LEFT":
+                _arrow_left(canvas, cx - aw - 4, ay, aw, (255, 232, 150), w=3)
+            elif b.facing == "RIGHT":
+                _arrow_right(canvas, cx + 4, ay, aw, (255, 232, 150), w=3)
+            elif b.facing == "AWAY":
+                _arrow_up(canvas, cx, ay - 14, 26, (255, 232, 150), w=3)
+            elif b.facing == "CAMERA":
+                _arrow_down(canvas, cx, baseline + 20, 26, (255, 232, 150), w=3)
+
+        # ---- v2：场景地标条 ----
+        # 画在色块脚下的地面上：一条横条 + 地标首字母缩写。
+        # 人工核对时看"人还站在那个地标旁没有"。
+        if b.anchor:
+            tag2 = b.anchor.replace("_", " ")[:12].upper()
+            bar_y = min(baseline + 4, field_h - 12)
+            bar_w = max(18, min(120, len(tag2) * 8))
+            # 地标条也留出画幅边距，避免贴边被裁（右侧角色尤其明显）
+            bar_x0 = max(2, min(W - bar_w - 2, cx - bar_w // 2))
+            _rect(canvas, bar_x0, bar_y, bar_x0 + bar_w, bar_y + 4, (120, 96, 60))
+            _draw_text(canvas, bar_x0 + 3, bar_y + 6, tag2, (200, 176, 120), scale=2)
+
     # 地面线
     _vline(canvas, 0, int(field_h * 0.90), field_h, AXIS, w=1)
 
@@ -259,15 +332,39 @@ def draw_baseplate(items: list) -> list[list[tuple[int, int, int]]]:
         _frame_rect(canvas, lx, field_h + 9, lx + 12, field_h + 25, LABEL_FG, w=1)
         _draw_text(canvas, lx + 16, field_h + 10, str(i + 1), LABEL_FG, scale=3)
         lx += 34
-    zone_label = {"CENTER": "FRAME CENTER", "RIGHT": "FRAME RIGHT"}
-    for zone in ("CENTER", "RIGHT"):
-        x = int(ZONE_X[zone] * (W - 1))
-        txt = zone_label[zone]
-        tw = len(txt) * 4 * 3
-        _draw_text(canvas, min(W - tw - 4, max(4, x - tw // 2)), field_h + 12,
-                   txt, LABEL_FG, scale=3)
     # 左侧区标签放在色例右侧
     _draw_text(canvas, lx + 6, field_h + 12, "FRAME LEFT", LABEL_FG, scale=3)
+    # 中区标签居中于画面中线
+    mid_txt = "FRAME CENTER"
+    mid_w = len(mid_txt) * 4 * 3
+    _draw_text(canvas, max(4, min(W - mid_w - 4, W // 2 - mid_w // 2)),
+               field_h + 12, mid_txt, LABEL_FG, scale=3)
+    # 右侧区标签靠右对齐（避开朝向图例）
+    right_txt = "FRAME RIGHT"
+    right_w = len(right_txt) * 4 * 3
+    _draw_text(canvas, max(4, W - right_w - 6), field_h + 2, right_txt, LABEL_FG, scale=3)
+
+    # ---- v2：朝向图例（第二行，靠右排，避开左上角色色例） ----
+    # 底图是人工核对基准，箭头含义必须自解释，否则看图的人不知道该期待什么。
+    legend_y = field_h + 26
+    lx2 = 8
+    _draw_text(canvas, lx2, legend_y, "FACING", (255, 232, 150), scale=2)
+    lx2 += 40
+    _arrow_left(canvas, lx2, legend_y + 6, 14, (255, 232, 150), w=2)
+    lx2 += 18
+    _draw_text(canvas, lx2, legend_y + 2, "L", LABEL_FG, scale=2)
+    lx2 += 12
+    _arrow_right(canvas, lx2, legend_y + 6, 14, (255, 232, 150), w=2)
+    lx2 += 18
+    _draw_text(canvas, lx2, legend_y + 2, "R", LABEL_FG, scale=2)
+    lx2 += 12
+    _arrow_down(canvas, lx2 + 6, legend_y + 14, 12, (255, 232, 150), w=2)
+    lx2 += 20
+    _draw_text(canvas, lx2, legend_y + 2, "CAM", LABEL_FG, scale=2)
+    lx2 += 26
+    _arrow_up(canvas, lx2 + 6, legend_y + 2, 12, (255, 232, 150), w=2)
+    lx2 += 20
+    _draw_text(canvas, lx2, legend_y + 2, "AWY", LABEL_FG, scale=2)
     return canvas
 
 
@@ -330,9 +427,11 @@ def main() -> int:
         json_path.write_text(json.dumps({
             "shot_id": sid,
             "blocking": raw,
-            "items": [{"name": b.name, "horiz": b.horiz, "depth": b.depth} for b in items],
+            "items": [{"name": b.name, "horiz": b.horiz, "depth": b.depth,
+                       "facing": b.facing, "anchor": b.anchor} for b in items],
             "canvas": [W, H],
-            "note": "站位示意底图：人工核对基准；模板含 LoadImage 时可作 pass1/pass2 参考图",
+            "note": "站位示意底图：人工核对基准；模板含 LoadImage 时可作 pass1/pass2 参考图。"
+                    "v2：色块上方箭头=朝向(facing)，脚下地标条=场景地标(anchor)。",
         }, ensure_ascii=False, indent=2), encoding="utf-8")
         made += 1
         print(f"[OK] {sid} -> {png_path}")

@@ -199,7 +199,7 @@ def build_plan(row: dict, inputs: dict | None, base_seed: int,
     sid = row["shot_id"]
     # 站位契约来自 CSV blocking 列（画面坐标：谁左谁右）。
     # 出图是唯一能把站位钉成像素的环节，缺了这里 H3 侧也救不回来。
-    prompt = compose_prompt(inputs, sid, errors, row.get("blocking") or "")
+    prompt = compose_prompt(inputs, sid, errors, row.get("blocking") or "", row)
     e1, e2 = edit_instructions(inputs)
     rel = frame_rel(row)
     base = work_rel(row, "base")

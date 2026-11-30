@@ -164,7 +164,7 @@ def main() -> None:
     for r in selected:
         sid = r["shot_id"]
         # 站位契约来自 CSV blocking 列（画面坐标：谁左谁右）
-        prompt = compose_prompt(inputs, sid, errors, r.get("blocking") or "")
+        prompt = compose_prompt(inputs, sid, errors, r.get("blocking") or "", r)
         # seed 从 shot_id 派生（实跑回灌）：全量/--only 单镜重跑一致，可复现
         single = seeds(args.seed, sid)[0]
         plans.append({

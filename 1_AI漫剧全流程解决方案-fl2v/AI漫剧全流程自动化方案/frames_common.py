@@ -40,6 +40,7 @@ from csv_to_timeline import (  # noqa: E402
 from blocking import (  # noqa: E402
     blocking_to_english,
     parse_blocking,
+    subject_is_character,
 )
 
 BASE = Path(__file__).resolve().parent
@@ -59,6 +60,24 @@ BLOCKING_CONSTRAINTS = (
     "The two characters must occupy exactly the screen sides stated in the "
     "blocking line above; never swap left and right, never overlap, never "
     "stand side by side"
+)
+# v2（2026-11-30 第二轮）：朝向 + 场景地标约束。
+#
+# 症状：多人物场景切换到单人物场景时，人物相对场景的位置、方向也会变。
+# 根因：契约只写了"谁左谁右"，没有写"面朝哪"和"站在场景的哪个固定物旁"，
+#       且单人镜一度豁免契约 → 切镜时模型无据可依。
+#
+# 这两句把 v2 的两个新维度也钉进像素：
+#   · 方向锁定：不得背对/转向，与上面声明的 facing 一致
+#   · 位置锁定：人物必须留在上面声明的场景地标旁，不得挪到场景别处
+BLOCKING_DIRECTION_CONSTRAINT = (
+    "Keep every character's facing direction exactly as stated in the "
+    "blocking line above; do not turn them around, do not show them from "
+    "the opposite side"
+)
+BLOCKING_ANCHOR_CONSTRAINT = (
+    "Keep every character beside the scene landmark stated in the blocking "
+    "line above; do not relocate them elsewhere in the scene"
 )
 DEFAULT_EDIT1 = (
     "Preserve exactly the opening composition, subject placement and light "
@@ -81,6 +100,56 @@ H3_LABELS = re.compile(
     r"顺序\s*[：:]|视觉依据\s*[：:]|用途\s*[：:]"
 )
 
+# 契约里的角色标识 → 出图侧名字。
+#
+# v2 新增场景：站位契约的 blocking 列里，角色名常写成 `<Subject N>`
+# （那是 **H3 侧**的标签，出图工具不认——H3_LABELS 会拦下）。
+# 但 blocking 是从分镜/CSV 抄来的，不能在契约层强制改名（会破坏与
+# subject_definitions、门禁、跨镜继承的对齐）。
+#
+# 折中：**出图这一层做一次翻译**——把 `<Subject N>` 换成该镜 subject_definitions
+# 里对应的**描述短语**（如 "the qin player"），出图模型能理解，且仍逐镜可核。
+# 换不到时退化为 "Subject 1" 这种无尖括号的写法（不含 H3 标签，不会被拦）。
+_SUBJECT_TAG_RE = re.compile(r"<Subject\s*(\d+)>\s*(?:is|are)\s*([^.,;\n]{2,60})", re.I)
+
+
+def _subject_display_names(row: dict) -> dict[str, str]:
+    """<Subject N> → 出图侧可读的名字（只取**人物** Subject）。
+
+    场景/道具/参考板不是人物，绝不能翻译成 "the corridor stands at ..." ——
+    那会让模型把场景当成一个角色来摆位。
+    非人物 Subject 一律降级为中性写法 "the <描述>"（去掉 H3 尖括号即可）。
+    """
+    out: dict[str, str] = {}
+    subj = row.get("subject_definitions") or ""
+    for m in _SUBJECT_TAG_RE.finditer(subj):
+        desc = m.group(2).strip()
+        # 描述里常带 "as shown in <Picture 2>" 之类从句，取第一个名词短语
+        desc = re.split(r"\s+(?:as shown|in <Picture|whose|with)\b", desc)[0].strip()
+        if not desc:
+            continue
+        tag = f"<Subject {m.group(1)}>"
+        if subject_is_character(desc):
+            out[tag] = desc
+        else:
+            # 非人物：标成中性短语，出图 prompt 里只作场景/道具，不参与"站位"
+            out[tag] = f"the {desc}"
+    return out
+
+
+def _localize_blocking_names(blocking_text: str, row: dict) -> str:
+    """把契约里的 `<Subject N>` 换成出图侧可读的名字。"""
+    if not blocking_text or "<Subject" not in blocking_text:
+        return blocking_text or ""
+    names = _subject_display_names(row)
+    if not names:
+        # 换不到描述 → 去掉尖括号（保留 H3 标签语义但不再触发门禁）
+        return re.sub(r"<Subject\s*(\d+)>", r"Subject \1", blocking_text)
+    def repl(m: re.Match) -> str:
+        tag = f"<Subject {m.group(1)}>"
+        return names.get(tag) or re.sub(r"<Subject\s*(\d+)>", r"Subject \1", tag)
+    return re.sub(r"<Subject\s*(\d+)>", repl, blocking_text)
+
 
 def out(msg: str) -> None:
     print(msg, flush=True)
@@ -102,7 +171,8 @@ def default_inputs_template(rows: list[dict]) -> dict:
             "不要把 视频提示词.md 的六段式或台词填进来。"
             "blocking 留空即可——站位以 CSV 的 blocking 列为准（那是唯一真源）；"
             "只有当 CSV 没这一列时才在这里补，格式："
-            "'<角色名> frame LEFT foreground; <角色名> frame RIGHT midground'。"
+            "'<角色名> frame LEFT foreground [facing LEFT] [anchor 地标]'。"
+            "facing 写朝向（LEFT/RIGHT/CAMERA/AWAY），anchor 写场景地标（舟首/矮几/石台）。"
         ),
         "style_sentence": "<项目视觉方向 + comic-keyframe-lexicon 基底，全片同一句>",
         "constraints": DEFAULT_CONSTRAINTS,
@@ -112,7 +182,7 @@ def default_inputs_template(rows: list[dict]) -> dict:
             r["shot_id"]: {
                 "identity_block": "<C 编号块逐字复制：脸型／发型／服装／辨识物，全片不变>",
                 "frozen_keyframe": "<该镜冻结关键帧提示词，去掉 H3 标签，只写这一瞬间>",
-                "blocking": "<可选：画面坐标站位；优先用 CSV blocking 列>",
+                "blocking": "<可选：画面坐标站位 + 朝向 + 场景地标；优先用 CSV blocking 列>",
             }
             for r in rows
         },
@@ -140,15 +210,35 @@ def load_n5_inputs(path: Path | None) -> dict | None:
     return doc
 
 
+def _replace_names(blocking_line: str, items: list, row: dict) -> str:
+    """把英文站位句里的 `<Subject N>` 换成出图侧可读名字。
+
+    blocking_to_english 用的是契约原始名（可能是 `<Subject 1>`），
+    出图层需要可读名。逐项替换，长名优先（避免 `<Subject 1>` 误替换
+    `<Subject 10>` 的前缀）。
+    """
+    names = _subject_display_names(row)
+    if not names:
+        return re.sub(r"<Subject\s*(\d+)>", r"Subject \1", blocking_line)
+    # 按名字长度倒序替换，保证 `<Subject 10>` 先于 `<Subject 1>`
+    for tag in sorted(names, key=len, reverse=True):
+        blocking_line = blocking_line.replace(tag, names[tag])
+    return re.sub(r"<Subject\s*(\d+)>", r"Subject \1", blocking_line)
+
+
 def compose_prompt(inputs: dict | None, shot_id: str,
-                   errors: list[str], blocking_text: str = "") -> str | None:
-    """五段重组（2026-11-30 起由四段扩为五段，新增 [2 站位]）。
+                   errors: list[str], blocking_text: str = "",
+                   row: dict | None = None) -> str | None:
+    """五段重组（2026-11-30 起由四段扩为五段，新增 [2 站位]；同日 v2 扩为四维契约）。
 
     材料缺失时返回 None 并把原因写进 errors（由调用方决定阻断还是演示）。
 
-    blocking_text：CSV `blocking` 列的站位契约（画面坐标）。
+    blocking_text：CSV `blocking` 列的站位契约（画面坐标 + 朝向 + 场景地标）。
     出图端是**唯一能把站位钉死成像素的环节**——H3 侧只能继承首帧，
     因此站位必须在这里以绝对画面坐标写进 prompt。
+
+    row：可选，本镜 CSV 行。用于把契约里的 `<Subject N>`（H3 侧标签，
+    出图工具不认）翻译成 subject_definitions 里的可读名字。
     """
     if inputs is None:
         errors.append(
@@ -179,11 +269,25 @@ def compose_prompt(inputs: dict | None, shot_id: str,
     if raw_blocking and not items:
         errors.append(
             f"{shot_id}: blocking 非空但格式无法解析：{raw_blocking!r}"
-            "（须为 '<角色名> frame LEFT foreground; <角色名> frame RIGHT midground'）"
+            "（须为 '<角色名> frame LEFT foreground [facing LEFT] [anchor 地标]'）"
         )
+    # v2：契约里的 `<Subject N>` 是 H3 侧标签，出图工具不认 → 在出图层翻译成
+    # subject_definitions 里的可读名字（"the qin player" 之类）。
+    # 翻译只影响**送进模型的文本**，CSV 原值不动 → 门禁与跨镜继承不受影响。
+    prompt_blocking = _localize_blocking_names(raw_blocking, row or {})
     blocking_line = blocking_to_english(items)
     if blocking_line:
+        # 用翻译后的名字重建英文句（英文句由 items 生成，故按名替换）
+        blocking_line = _replace_names(blocking_line, items, row or {})
         constraints = (constraints.rstrip(" .;") + ". " + BLOCKING_CONSTRAINTS).strip()
+        # v2：按契约实际声明的维度追加对应约束——
+        # 只有契约写了朝向/地标时才加对应约束句，否则是空话（还会稀释约束强度）。
+        if any(b.has_direction for b in items):
+            constraints = (constraints.rstrip(" .;") + ". "
+                           + BLOCKING_DIRECTION_CONSTRAINT).strip()
+        if any(b.has_anchor for b in items):
+            constraints = (constraints.rstrip(" .;") + ". "
+                           + BLOCKING_ANCHOR_CONSTRAINT).strip()
 
     sections = [
         f"[1 身份锚]\n{identity}",

@@ -13,13 +13,18 @@ check_blocking.py — 画面站位契约门禁（fl2v / r2v 共用）
         →✗ 门禁零站位断言，站位错必然逃逸
         →✗ fl2v 首帧像素锁把错误钉死并放大，且下游无独立基准可查
 
-本门禁把「站位」变成**可被拦截的显式契约**，检查五件事：
+本门禁把「站位」变成**可被拦截的显式契约**，检查七件事：
 
-  1. **格式**：blocking 列必须能解析成 `<角色名> frame <LEFT|RIGHT|CENTER> <depth>`
-  2. **缺项**：双人镜必须有站位契约（单人镜不要求——一个人没有谁左谁右的问题）
+  1. **格式**：blocking 列必须能解析成
+     `<角色名> frame <LEFT|RIGHT|CENTER> <depth> [facing <朝向>] [anchor <地标>]`
+  2. **缺项**：**凡有人物的镜头都必须有站位契约**（v2：单人镜不再豁免）
   3. **占用冲突**：同一画面位置不能被两个角色占用（画面上会重叠）
   4. **跨镜跳变**：同组内同一角色的左右忽然互换（最常见的可见症状）
   5. **与正文打架**：blocking 说左、正文只说右（经验库 §28.12 的语义/像素打架前兆）
+  6. **多→单切镜继承**（v2）：切到单人物镜时，必须承接前一镜的 facing 与 anchor，
+     且两者都不得变化 —— 这正是「切换到单人物场景，人物相对场景的位置、方向也会变」
+     的直接判据
+  7. **单人物镜缺地标**（v2）：单人物镜必须写 anchor，人物相对场景的位置才有着落
 
 用法：
   python check_blocking.py shotlist.csv
@@ -45,11 +50,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from blocking import (  # noqa: E402
     BLOCKING_COLUMN,
     blocking_syntax_errors,
+    blocking_warnings,
     cross_shot_jumps,
+    cut_inheritance_errors,
     detect_sides,
     needs_blocking,
     parse_blocking,
     sides_conflict,
+    solo_missing_anchor,
 )
 
 # 出图 prompt 里的站位段（frames_common.compose_prompt 生成）
@@ -57,6 +65,12 @@ PROMPT_BLOCKING_RE = re.compile(r"\[2\s*站位\]\s*\n(.*?)(?:\n\n|\Z)", re.S)
 # 站位句里的画面坐标关键词
 PROMPT_SIDE_RE = re.compile(r"\b(LEFT|RIGHT|CENTER)\b")
 PROMPT_DEPTH_RE = re.compile(r"\b(foreground|midground|background)\b", re.I)
+# v2：朝向与地标的英文痕迹
+PROMPT_FACING_RE = re.compile(
+    r"turned toward the (left|right) side of the frame|facing the camera|back to the camera",
+    re.I,
+)
+PROMPT_ANCHOR_RE = re.compile(r"positioned beside the [a-z0-9' ]+", re.I)
 
 
 def load_csv_rows(path: Path) -> list[dict]:
@@ -74,35 +88,54 @@ def check_csv(rows: list[dict], strict_unknown_cast: bool = False) -> tuple[list
     if not has_col:
         errors.append(
             f"分镜表没有 {BLOCKING_COLUMN} 列——站位无处安放，模型会逐镜自由决定左右。"
-            f"加列并按 '<角色名> frame LEFT foreground; <角色名> frame RIGHT midground' 填写；"
+            f"加列并按 '<角色名> frame LEFT foreground [facing LEFT] [anchor 地标]' 填写；"
             f"可用 blocking_from_storyboard.py 从分镜.md 半自动生成"
         )
         return errors, warns
 
     duo_count = 0
+    solo_count = 0
     for r in rows:
         sid = (r.get("shot_id") or "(空 shot_id)").strip()
         raw = (r.get(BLOCKING_COLUMN) or "").strip()
         if raw:
             errs = blocking_syntax_errors(raw, sid)
             errors.extend(errs)
+            warns.extend(blocking_warnings(raw, sid))
             items = parse_blocking(raw)
             errors.extend(sides_conflict(items, r.get("detailed_description")))
         else:
             if needs_blocking(r):
-                duo_count += 1
-                errors.append(
-                    f"{sid}: 双人镜缺 {BLOCKING_COLUMN} 站位契约——"
-                    "出图端无法写死谁在画面左/右，模型逐镜自由决定 → 跨镜左右跳变"
-                )
+                # v2：区分双人镜与单人物镜——两者的缺失后果不同，补法也不同
+                from blocking import shot_roster
+                roster = shot_roster(r)
+                if len(roster) >= 2:
+                    duo_count += 1
+                    errors.append(
+                        f"{sid}: 双人镜缺 {BLOCKING_COLUMN} 站位契约——"
+                        "出图端无法写死谁在画面左/右，模型逐镜自由决定 → 跨镜左右跳变"
+                    )
+                else:
+                    solo_count += 1
+                    errors.append(
+                        f"{sid}: 单人物镜缺 {BLOCKING_COLUMN} 站位契约——"
+                        "切到单人物镜时若不写死朝向(facing)与场景地标(anchor)，"
+                        "人物相对场景的位置与方向都会变。"
+                        "格式：'<角色名> frame CENTER foreground facing CAMERA anchor <地标>'"
+                    )
             elif strict_unknown_cast:
-                warns.append(f"{sid}: 无法判定角色数（未识别到双人特征），"
+                warns.append(f"{sid}: 无法判定角色数（未识别到人物特征），"
                              f"未强制要求 {BLOCKING_COLUMN}")
 
     errors.extend(cross_shot_jumps(rows))
+    # v2：多→单切镜继承一致性 + 单人物镜缺地标
+    errors.extend(cut_inheritance_errors(rows))
+    errors.extend(solo_missing_anchor(rows))
 
     if duo_count:
         warns.append(f"共 {duo_count} 个双人镜缺站位契约（已按 ERROR 计入）")
+    if solo_count:
+        warns.append(f"共 {solo_count} 个单人物镜缺站位契约（已按 ERROR 计入）")
     return errors, warns
 
 
@@ -137,6 +170,13 @@ def check_prompt_file(path: Path) -> tuple[list[str], list[str]]:
             errors.append(f"第 {i} 段 [2 站位] 段里没有 LEFT/RIGHT/CENTER 画面坐标")
         if not PROMPT_DEPTH_RE.search(seg):
             warns.append(f"第 {i} 段 [2 站位] 段缺景深（foreground/midground/background）")
+        # v2：朝向与场景地标
+        if not PROMPT_FACING_RE.search(seg):
+            warns.append(f"第 {i} 段 [2 站位] 段缺朝向（turned toward / facing the camera / "
+                         f"back to the camera）——人物切镜时方向会变")
+        if not PROMPT_ANCHOR_RE.search(seg):
+            warns.append(f"第 {i} 段 [2 站位] 段缺场景地标（positioned beside the ...）——"
+                         f"人物相对场景的位置会变")
     return errors, warns
 
 
@@ -181,7 +221,7 @@ def main() -> int:
         rows = load_csv_rows(path)
         errors, warns = check_csv(rows, args.strict_unknown_cast)
         print("=== 分镜表站位契约检查（route=%s）===" % args.route)
-        print("%-12s %-34s %s" % ("SHOT", "BLOCKING", "状态"))
+        print("%-12s %-30s %-10s %-10s %s" % ("SHOT", "BLOCKING", "朝向", "地标", "状态"))
         for r in rows:
             sid = (r.get("shot_id") or "(空)").strip()
             raw = (r.get(BLOCKING_COLUMN) or "").strip()
@@ -189,13 +229,18 @@ def main() -> int:
                 items = parse_blocking(raw)
                 state = "OK" if not blocking_syntax_errors(raw, sid) else "格式错"
                 shown = "; ".join(f"{b.name} {b.horiz}" for b in items)
+                fac = ", ".join(b.facing for b in items if b.facing) or "-"
+                anc = ", ".join(b.anchor for b in items if b.anchor) or "-"
             elif needs_blocking(r):
-                state = "缺(双人镜)"
+                from blocking import shot_roster
+                state = "缺(双人镜)" if len(shot_roster(r)) >= 2 else "缺(单人物镜)"
                 shown = "(空)"
+                fac = anc = "-"
             else:
-                state = "无需(单人镜)"
+                state = "无需(无人物)"
                 shown = "(空)"
-            print("%-12s %-34s %s" % (sid, shown[:34], state))
+                fac = anc = "-"
+            print("%-12s %-30s %-10s %-10s %s" % (sid, shown[:30], fac[:10], anc[:10], state))
 
     print()
     if errors:

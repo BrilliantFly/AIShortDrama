@@ -92,9 +92,11 @@ from blocking import (  # noqa: E402
     blocking_phrase,
     blocking_syntax_errors,
     cross_shot_jumps,
+    cut_inheritance_errors,
     needs_blocking,
     parse_blocking,
     sides_conflict,
+    solo_missing_anchor,
 )
 
 # ---------------------------------------------------------------- 常量配置
@@ -697,11 +699,20 @@ def preflight(rows: list[dict], input_root: Path | None, fps: float,
             b_items = parse_blocking(b_raw)
             errors.extend(sides_conflict(b_items, r.get("detailed_description")))
         elif needs_blocking(r):
-            errors.append(
-                f"{sid}: 双人镜缺 {BLOCKING_COLUMN} 站位契约——"
-                "出图端无法写死谁在画面左/右，模型会逐镜自由决定，导致跨镜左右跳变"
-                f"（格式：'<角色名> frame LEFT foreground; <角色名> frame RIGHT midground'）"
-            )
+            from blocking import shot_roster
+            if len(shot_roster(r)) >= 2:
+                errors.append(
+                    f"{sid}: 双人镜缺 {BLOCKING_COLUMN} 站位契约——"
+                    "出图端无法写死谁在画面左/右，模型会逐镜自由决定，导致跨镜左右跳变"
+                    f"（格式：'<角色名> frame LEFT foreground; <角色名> frame RIGHT midground'）"
+                )
+            else:
+                errors.append(
+                    f"{sid}: 单人物镜缺 {BLOCKING_COLUMN} 站位契约——"
+                    "切到单人物镜时若不写死朝向(facing)与场景地标(anchor)，"
+                    "人物相对场景的位置与方向都会变"
+                    f"（格式：'<角色名> frame CENTER foreground facing CAMERA anchor <地标>'）"
+                )
 
         # 槽位固定性
         role_sheets.add(r["ref_role_sheet"])
@@ -716,6 +727,12 @@ def preflight(rows: list[dict], input_root: Path | None, fps: float,
     # 是"站位经常不对"最常见的可见症状。有意越轴也走这条路径——换 LEFT/RIGHT 即可，
     # 但会在体检里被点名，人工确认一次。
     errors.extend(cross_shot_jumps(rows))
+
+    # 多→单切镜继承一致性（2026-11-30 v2）：「切换到单人物场景，人物相对场景的
+    # 位置、方向也会变」的直接判据。切到单人物镜时必须承接前一镜的 facing/anchor。
+    errors.extend(cut_inheritance_errors(rows))
+    # 单人物镜缺场景地标 → 人物相对场景的位置永远无从约束
+    errors.extend(solo_missing_anchor(rows))
 
     # fl2v 契约硬校验：frame_key 就是首帧锚，缺了导演台直接报
     # 「Generation segment image could not be loaded」（load_reference_tensor 只认 imageFile）。

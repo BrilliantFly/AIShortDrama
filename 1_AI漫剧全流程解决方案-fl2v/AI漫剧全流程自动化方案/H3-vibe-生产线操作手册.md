@@ -489,23 +489,52 @@ drama 文字设定 → N4 参考板（少量、全片固定、管身份与空间
 
 `<Picture N>` 一律改成工具的引用写法（Seedream：`Image 1` / `Image 2`…；Qwen：参考图槽位），并**按 drama `- 输入参考图` 的 `顺序` 固定不重排**；某镜缺图留空槽，绝不前移补位（`12-H3提示词-官方指南/README.md:109`）。
 
-##### 5.3.1 站位契约 ★（2026-11-30 新增 · 「人物站位经常不对」的根治项）
+##### 5.3.1 站位契约 ★（2026-11-30 新增 · v2 同日扩展 · 「站位经常不对」的根治项）
 
 **为什么加这一段**：`分镜.md` 的「对位」写的是**世界坐标 + 抽象关系**（「两人隔三步正面对峙」），模型重绘时会**重新解算**相对关系 → 每镜可能翻转 → 跨镜左右跳变。原 19 字段契约里**没有任何列能承接站位**，于是站位信息在进入出图前就整段丢失。四段重组的通用约束里只有「面对面、不并肩」，**不指定谁左谁右** → 模型每镜自由决定。
 
-**契约格式**（CSV 新增可选列 `blocking`，位于 `detailed_description` 之后）：
+**v2 为什么必须扩（治「多→单切换时位置与方向也变」）**：v1 只承接了「谁左谁右」这一维，实测仍出现
 
-```
-blocking = "<角色名> frame LEFT foreground; <角色名> frame RIGHT midground"
-```
+> 分镜出的图片**多人物场景切换单人物场景，人物相对场景的位置、方向也会变**
 
-| 字段 | 取值 | 含义 |
+拆开是三个独立缺口：
+
+| 缺口 | 现象 | v2 对策 |
 |---|---|---|
-| 角色名 | 与出图材料 `identity_block` / 分镜出场设定一致 | 谁 |
-| `frame` | `LEFT` / `RIGHT` / `CENTER` | **绝对画面坐标**（观众视角），不是「甲在乙左边」 |
-| 景深 | `foreground` / `midground` / `background` | 前后关系 |
+| **画面内朝向**没承接 | 切过去人物忽然转个向 | 契约加 `facing` |
+| **场景内位置**没承接 | 他还在舟首，切过去却跑到竹林空地 | 契约加 `anchor` |
+| **单人镜被豁免** | 切到单人物时契约列是空的 → 出图 prompt **没有 `[2 站位]` 段** → 模型完全自由发挥 | 单人镜**不再豁免** |
+
+**契约格式**（CSV 可选列 `blocking`，位于 `detailed_description` 之后）：
+
+```
+blocking = "<角色名> frame LEFT foreground [facing RIGHT] [anchor BOAT_BOW]; \
+            <角色名> frame RIGHT midground [facing LEFT] [anchor BOAT_STERN]"
+```
+
+| 字段 | 取值 | 含义 | 必填 |
+|---|---|---|---|
+| 角色名 | 与出图材料 `identity_block` / 分镜出场设定一致 | 谁 | 是 |
+| `frame` | `LEFT` / `RIGHT` / `CENTER` | **绝对画面坐标**（观众视角），不是「甲在乙左边」 | 是 |
+| 景深 | `foreground` / `midground` / `background` | 前后关系 | 是 |
+| `facing` | `LEFT` / `RIGHT` / `CAMERA` / `AWAY` | **朝向**：面朝画面左/右、正对镜头、背对镜头 | 单人镜必填 |
+| `anchor` | 场景地标 token（`BOAT_BOW` / `LOW_TABLE` / `STONE_TERRACE`…） | **人物相对场景固定物的位置** | 单人镜必填 |
 
 > **为什么必须是绝对画面坐标**：相对关系（"甲在乙左边"）在重绘时被重新解算，绝对坐标（"甲在画面左侧"）与首帧像素同一坐标系，才能逐镜核对。这与 fl2v 首帧像素锁是同一个坐标系。
+>
+> **为什么 `anchor` 不能省**：画面坐标是**画面内**关系（他在这张图的左边），`anchor` 是**场景内**关系（他在船上那一头）。切到单人物镜时画面坐标**本来就会变**（单人居中是合理的），但场景地标**不能变**——他还在舟首。少这一维，模型就会把人物挪到场景别处。
+
+**单人镜不再豁免（v2 的核心修正）**：v1 的 `needs_blocking()` 判定「一个人没有谁左谁右的问题」→ 单人镜豁免站位契约。**这个判断是错的**——多→单切换恰恰是继承断裂点：
+
+```
+双人镜有契约（谁左谁右 + 朝向 + 地标）
+   ↓ 切镜
+单人镜契约为空 → 出图 prompt 没有 [2 站位] 段 → 模型自由发挥
+   ↓
+人物相对场景的位置与朝向全变，且没有任何门禁能发现
+```
+
+v2 起：**凡是有人物的镜头都必须写站位契约**。
 
 **三个工具**：
 
@@ -515,22 +544,32 @@ python blocking_from_storyboard.py --storyboard 分镜/分镜.md --csv shotlist.
 
 # 2) 人工裁决某一镜（工具不做的艺术判断，交人）
 python blocking_from_storyboard.py --storyboard 分镜/分镜.md --csv shotlist.csv \
-    --override 'S003:"LUCHEN frame RIGHT foreground; SUWAN frame LEFT midground"'
+    --override 'S003:"LUCHEN frame RIGHT foreground facing LEFT anchor BOAT_BOW"'
 
 # 3) 生成站位示意底图（人工核对基准；模板含 LoadImage 时可作图像级锚）
 python blocking_baseplate.py --csv shotlist.csv --out-dir out/work
 ```
 
+> **翻译器 v2 能力**：从「对位」抽朝向（背对镜头/正面对峙/侧面）、从「出场设定」与「场景」抽地标（舟首/舟尾/矮几/石台/竹林空地…）；单人物镜**自动继承**同组前一镜的 `facing` 与 `anchor`（状态 `INHERITED`）。分镜中文角色名 ↔ CSV `<Subject N>` 的桥接走**出场顺序对齐**（分镜「出场设定」顺序 == CSV Subject 顺序），字面匹配只作兜底。
+>
+> **工具不猜**：分镜人数与 CSV 人物 Subject 数不符、或朝向/地标都抽不到时，标 `UNRESOLVED` **留空交人工**，绝不静默填猜测值。
+
 **门禁**（`h3_lint/check_blocking.py`，已接入质量链 `csv` 与 `frames` 阶段）：
 
 | 检查 | 级别 | 说明 |
 |---|---|---|
-| blocking 列缺失 | FAIL | 双人镜缺站位契约 |
+| blocking 列缺失 | FAIL | 无处安放站位 |
 | 格式无法解析 | FAIL | 写了自然语言而非契约格式 |
 | 同一画面位置被两人占用 | FAIL | 画面上会重叠 |
-| 跨镜左右跳变 | FAIL | 同组内同一角色忽然换边 |
+| 跨镜左右跳变 | FAIL | 同组**同场景**内同一角色忽然换边 |
 | 与正文方位词冲突 | FAIL | blocking 说左、正文只说右 |
+| **单人镜缺契约**（v2） | FAIL | 切镜继承断裂点 |
+| **多→单切镜缺 facing/anchor**（v2） | FAIL | 方向/位置会漂 |
+| **地标跳变 / 朝向跳变**（v2） | FAIL | 同场景内变了且无交代 |
+| **单人物镜缺 anchor**（v2） | FAIL | 相对场景的位置无从约束 |
 | 角色数判不出 | WARN | 不误伤 |
+
+> **换场景不检查（v2 的误报豁免）**：`continuity_group` 相同 **≠** 同一场景。实测一个组内可跨 `GROVE / LAKE / CLIFF / TRAIL` 四个场景——换场景时人物的位置与朝向**本就该**重设。门禁以 `ref_scene_plate`（场景板）判定同场景，只有同一场景内才比对。
 
 **端到端数据流**：
 
@@ -540,13 +579,29 @@ python blocking_baseplate.py --csv shotlist.csv --out-dir out/work
         ┌─────────────────────────────────────────────┼──────────────────┐
         ▼                                             ▼                  ▼
 出图 prompt [2 站位] 段                      H3 段 prompt           门禁 check_blocking
-（首帧像素即带正确站位）              r2v：注入 blocking 画面坐标      （缺项/跳变/打架）
+（首帧像素即带正确站位）              r2v：注入 blocking 画面坐标      （缺项/跳变/打架/继承）
                                           fl2v：**不复述**，由首帧说了算
 ```
 
 > **fl2v 为何不复述左右**：fl2v 首帧是唯一像素锚，段 prompt 里写死 `A stands LEFT` 一旦与首帧实际像素不符，就是经验库 §28.12 的「语义与像素打架」→ 男主被重画成第二个人。正确分工是：**出图阶段把站位钉进首帧像素，H3 段只继承**。因此站位的唯一落点是出图端。
 
-**本机现状**：`n5_zimage_single.json` 是 `_single_stage=true` 的**纯 T2I** 模板（stage0/pass1/pass2 三个阶段 `LoadImage` 计数均为 0），挂不上参考图。因此当前本机运行时站位底图**仅作人工核对基准**；底图自动挂载逻辑已实现（`pass2` 的 `image_3`），等有 2511 编辑链的机器上自动生效。
+**出图 prompt 的 v2 增量**：`[2 站位]` 段除画面坐标外，还写朝向与地标（`turned toward …` / `positioned beside …`），并按契约实际声明的维度追加两句约束：
+
+- `Keep every character's facing direction exactly as stated …`（方向锁定）
+- `Keep every character beside the scene landmark stated …`（位置锁定）
+
+只有契约写了 `facing` / `anchor` 才追加对应句——否则是空话，还会稀释约束强度。
+
+> **出图层的角色名翻译**：契约里的角色名常是 `<Subject N>`，那是 **H3 侧**标签，
+> 出图工具不认（`H3_LABELS` 会拦）。契约**不在数据层改名**（会破坏与
+> `subject_definitions`、门禁、跨镜继承的对齐），而是在**出图这一层翻译**成
+> `subject_definitions` 里的描述短语（如 "the qin player"）。CSV 原值不动。
+>
+> 场景 Subject（走廊、湖面）**本就不该进契约**；若误写，出图层降级为中性写法
+> "the corridor"，绝不翻译成 "the corridor stands at ..."——否则模型会把场景
+> 当成一个角色来摆位。
+
+**本机现状**：`n5_zimage_single.json` 是 `_single_stage=true` 的**纯 T2I** 模板（stage0/pass1/pass2 三个阶段 `LoadImage` 计数均为 0），挂不上参考图。因此当前本机运行时站位底图**仅作人工核对基准**（v2 起底图会画**朝向箭头**与**地标条**，一眼看出方向与位置对不对）；底图自动挂载逻辑已实现（`pass2` 的 `image_3`），等有 2511 编辑链的机器上自动生效。
 
 #### 5.4 输出与验收
 
