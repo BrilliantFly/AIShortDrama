@@ -28,9 +28,17 @@ r2v 现有门禁里，`check_camera_landing.py` 查的是景别**冲突**
   2. 【导演运镜诊断】段内的景别描述
   3. 焦段数字（24mm/35mm/50mm/85mm）
 
+降级开关：
+  `--allow-single-size` 把**创作决策类**维度降级为提醒不阻断：
+    - 维度 1「景别单调」——景别怎么排是创作选择
+    - 维度 2「缺特写落点」——纯空镜/道具段落本就不需要人物特写
+  维度 3「缺建立镜」、维度 4「焦段跨度不足」本来就是提醒级，不受影响。
+  **不能解析出任何景别**属解析失败（非创作决策），**始终阻断**——
+  否则「一条景别都没读到」会被当成「景别没问题」而静默放行。
+
 用法：
   python check_shot_size_ladder.py 分镜/分镜.md
-  python check_shot_size_ladder.py 分镜/分镜.md --allow-single-size   # 景别单调只提醒
+  python check_shot_size_ladder.py 分镜/分镜.md --allow-single-size   # 创作决策类只提醒
   python check_shot_size_ladder.py 分镜/分镜.md --expect-shots 5
 
 退出码：0 = 无问题（可有提醒）；1 = 有景别阶梯问题。
@@ -145,7 +153,7 @@ def main() -> int:
     ap.add_argument("storyboard", help="分镜.md")
     ap.add_argument("--expect-shots", type=int, default=None, help="预期镜数")
     ap.add_argument("--allow-single-size", action="store_true",
-                    help="景别单调只提醒不阻断")
+                    help="创作决策类维度只提醒不阻断（景别单调 + 缺特写落点）")
     ap.add_argument("--strict", action="store_true", help="提醒也视为失败")
     args = ap.parse_args()
 
@@ -214,6 +222,15 @@ def main() -> int:
         print("镜内变焦: " + " | ".join(transitions))
     print()
 
+    # --- 前置：景别能否解析出来 ---
+    #
+    # 若一镜景别都读不出来，四个维度会全部跳过（`known` 为空），
+    # 工具会「什么都没查到」却报 PASS——这是缺陷 37 那一类假安全感：
+    # **解析失败 ≠ 没问题**。所以这里单独阻断。
+    if shots and not known:
+        errors.append("全片 %d 镜都没解析出景别（景别行/诊断段/焦段均无），"
+                      "无法检查景别阶梯——请补「- 景别/焦段：」字段" % len(shots))
+
     # --- 维度 1：景别单调 ---
     if len(known) >= 3:
         run, run_start = 1, 0
@@ -232,9 +249,12 @@ def main() -> int:
             (warns if args.allow_single_size else errors).append(msg)
 
     # --- 维度 2：缺特写落点 ---
+    #
+    # 创作决策类：纯空镜/道具特写为主的段落本来就不需要人物特写，
+    # 用 --allow-single-size 降级为提醒（不删——提醒仍要让人看见）。
     if known and not (set(known) & CLOSE_SIZES):
-        errors.append("全片无任何近景/特写（%s），高潮没有落点"
-                      % "/".join(sorted(set(known))))
+        msg = "全片无任何近景/特写（%s），高潮没有落点" % "/".join(sorted(set(known)))
+        (warns if args.allow_single_size else errors).append(msg)
 
     # --- 维度 3：缺建立镜 ---
     if known and seq[0] not in ESTABLISH_SIZES:
@@ -253,7 +273,10 @@ def main() -> int:
         for e in errors:
             print("  - " + e)
     if warns:
-        print("=== 提醒 %d 项 ===" % len(warns))
+        label = "提醒"
+        if args.allow_single_size:
+            label += "（创作决策类，已按 --allow-single-size 降级）"
+        print("=== %s %d 项 ===" % (label, len(warns)))
         for w in warns:
             print("  - " + w)
     if not errors and not warns:
@@ -262,6 +285,9 @@ def main() -> int:
     print()
     print("（本工具只查景别阶梯。运镜类型多样性在 r2v 下不查——"
           "r2v 规则是节奏靠景别阶梯、不靠运镜，H3 r2v 横移/跟拍/环绕不可靠。）")
+    if args.allow_single_size:
+        print("（--allow-single-size 已生效：景别单调、缺特写落点只提醒不阻断；"
+              "解析不出景别仍阻断——解析失败不等于没问题。）")
 
     if errors:
         return 1

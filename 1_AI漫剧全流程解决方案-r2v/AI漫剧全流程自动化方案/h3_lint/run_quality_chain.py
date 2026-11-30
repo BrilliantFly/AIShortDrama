@@ -171,7 +171,7 @@ def main() -> int:
     ap.add_argument("--review-expect", default="preview,final", help="需要哪些审片报告档位，逗号分隔")
     ap.add_argument("--width", type=int); ap.add_argument("--height", type=int)
     ap.add_argument("--allow-single-size", action="store_true",
-                    help="景别单调只提醒不阻断（缺特写落点等硬项仍阻断）")
+                    help="创作决策类维度只提醒不阻断（景别单调 + 缺特写落点）")
     args = ap.parse_args()
 
     if args.list:

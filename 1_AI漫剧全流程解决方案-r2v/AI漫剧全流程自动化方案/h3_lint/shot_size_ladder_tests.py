@@ -135,15 +135,46 @@ class LadderDetectionTests(unittest.TestCase):
                                    ["35mm", "35mm", "35mm", "35mm", "35mm"]))
         self.assertIn("焦段跨度", out)
 
-    def test_allow_single_size_downgrades_only_that_check(self):
-        """--allow-single-size 只降级「景别单调」，缺特写落点仍阻断。"""
+    def test_allow_single_size_downgrades_creative_checks(self):
+        """--allow-single-size 降级「景别单调」与「缺特写落点」两个创作决策类维度。"""
         # 3 镜连续中景但仍有特写 → 降级后应 PASS
         rc, out = run_tool(make_sb(["全景", "中景", "中景", "中景", "特写"]),
                            "--allow-single-size")
         self.assertEqual(rc, 0, out)
-        # 3 镜连续中景且全片无特写 → 仍 FAIL
+        # 3 镜连续中景且全片无特写 → 降级后应 PASS（创作决策类）
         rc, out = run_tool(make_sb(["全景", "中景", "中景", "中景", "中景"]),
                            "--allow-single-size")
+        self.assertEqual(rc, 0, out)
+        # 但提醒仍必须可见，不能静默吞掉
+        self.assertIn("无任何近景/特写", out)
+        self.assertIn("同一景别", out)
+        self.assertIn("--allow-single-size", out)
+
+    def test_without_flag_closeup_still_blocks(self):
+        """不带开关时，缺特写落点仍必须阻断。"""
+        rc, out = run_tool(make_sb(["全景", "中景", "全景", "中景", "全景"]))
+        self.assertEqual(rc, 1, out)
+        self.assertIn("无任何近景/特写", out)
+
+    def test_unparseable_sizes_block_even_with_allow_flag(self):
+        """一条景别都解析不出来 → 必须阻断（解析失败 ≠ 没问题）。"""
+        # 去掉景别行、诊断段只写与景别无关的内容、焦段也不写
+        parts = ["# 测试分镜", ""]
+        for i in range(1, 4):
+            parts += [
+                f"## SHOT-EP001-{i:03d} · 镜{i}",
+                "",
+                "- 对白：某人说了句话。",
+                "",
+            ]
+        rc, out = run_tool("\n".join(parts), "--allow-single-size")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("都没解析出景别", out)
+
+    def test_strict_treats_downgraded_warns_as_failure(self):
+        """--strict：降级后的提醒也视为失败。"""
+        rc, out = run_tool(make_sb(["全景", "中景", "全景", "中景", "全景"]),
+                           "--allow-single-size", "--strict")
         self.assertEqual(rc, 1, out)
         self.assertIn("无任何近景/特写", out)
 
