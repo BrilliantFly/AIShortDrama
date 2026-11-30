@@ -90,6 +90,11 @@ GATES = [
          needed=["csv"],
          build=lambda c: [sys.executable, str(PLAN / "csv_to_timeline.py"), "--csv", str(c["csv"]),
                           "--check-only"] + (["--input-root", str(c["input_root"])] if c.get("input_root") else [])),
+    dict(stage="csv", key="check_blocking", label="CSV④ 站位契约：格式/缺项/跨镜跳变/正文打架",
+         needed=["csv"],
+         build=lambda c: [sys.executable, str(HERE / "check_blocking.py"), str(c["csv"]),
+                          "--route", "r2v"]
+                         + (["--strict-unknown-cast"] if c.get("blocking_strict_unknown_cast") else [])),
 
     dict(stage="delivery", key="check_delivery_media", label="交付 段数/规格/尾段误交",
          needed=["segs"],

@@ -37,6 +37,23 @@ SHOT_FILE_RE = re.compile(r"^SHOT-(\d{3}[A-Z]?)\.json$")
 SHOT_ANY_RE = re.compile(r"(?<!\d)(\d{3}[A-Z]?)(?!\d)")
 
 
+def safe_shot_key(sid: str) -> str:
+    """镜号安全化：数字补 3 位 + 保留字母后缀（S006B / S006-B -> 006B）。
+
+    插入镜（特写插入镜）用字母后缀编号（S003B = 插在 S003 之后）。
+    旧实现 re.sub(r"\\D", "", shot_id) 会把 S006B 与 S006 都压成 006，
+    per-shot 文件互相覆盖——插入镜直接吞掉母镜的内容，且不留任何报错。
+    render_submit 的 shot_anywhere() 按同规则解析，两侧必须保持一致。
+
+    本函数与 fl2v 侧 csv_to_timeline.safe_shot_key() 同规则（2026-11-30 P1-6 对齐）。
+    """
+    s = re.sub(r"[^A-Za-z0-9]", "", (sid or "").strip()).upper()
+    s = re.sub(r"^SHOT", "", s)
+    s = re.sub(r"^S", "", s)
+    m = re.match(r"^(\d+)([A-Z]*)$", s)
+    return (m.group(1).zfill(3) + m.group(2)) if m else (s or "UNKNOWN")
+
+
 def split_input_path(rel: str) -> tuple[str, str]:
     """<项目>/<类别>/<文件名> → (subfolder, imageFile)。实机引用分开两字段。"""
     p = (rel or "").replace("\\", "/").strip()

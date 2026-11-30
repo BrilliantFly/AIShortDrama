@@ -79,7 +79,21 @@ from pathlib import Path
 from paths import default_input_root  # 跨电脑可移植：env COMFYUI_ROOT > 探测 > 回退
 # O-15：widget 索引/路径拆分/音频指纹/镜号解析统一从公共模块取，杜绝多脚本口径漂移
 from pipeline_common import (W_SEED, W_FRAMERATE, W_TOTALFRAMES, W_TIMELINE,
-                             split_input_path, shot_anywhere, audio_stamp)
+                             split_input_path, shot_anywhere, audio_stamp,
+                             safe_shot_key)
+# 站位契约门禁（2026-11-30 自 fl2v 侧移植）：blocking.py 是**两条路线共用**的
+# 纯解析模块（无路线分支、无外部依赖），但 r2v 侧此前完全没有这套门禁——
+# 插入镜换机位导致左右互换，正是站位契约要拦的最高危场景。
+from blocking import (  # noqa: E402
+    blocking_phrase,
+    blocking_syntax_errors,
+    cross_shot_jumps,
+    cut_inheritance_errors,
+    needs_blocking,
+    parse_blocking,
+    sides_conflict,
+    solo_missing_anchor,
+)
 
 # ---------------------------------------------------------------- 常量配置
 
@@ -118,6 +132,13 @@ PROMPT_SECTIONS = [
     "overall_soundscape",
     "non_diegetic_music",
 ]
+
+# 站位契约列（2026-11-30 移植自 fl2v 侧）：
+# 分镜.md 的「对位」是抽象的世界坐标描述，19 字段契约里没有任何列能承接它，
+# 于是站位信息在进入出图前就整段丢失（"站位经常不对"的根因）。
+# r2v 下 refs 带角色板/服装板，语义与像素双约束 → 站位坐标必须写进段 prompt，
+# 让语义侧与像素侧同源，避免"文字说左、画面在右"。
+BLOCKING_COLUMN = "blocking"
 
 # 固定槽位：(Picture 序号 1..4, CSV 列名, 职责说明)。序号即 prompt 里的 <Picture N>，
 # 真正的 refs[].index 由 --ref-base 换算（默认 0 基 = 序号-1）。绝不重排、缺图留空槽。
@@ -350,6 +371,13 @@ def build_prompt(row: dict, dialogue_pace: bool = True, dialect: bool = True) ->
     for k in PROMPT_SECTIONS:
         lines.append(f"{k}:")
         lines.append(row.get(k, ""))
+    # 站位契约（2026-11-30 自 fl2v 侧移植）：r2v 下 refs 带角色板/服装板，
+    # 语义与像素双约束。把 blocking 的画面坐标写进 prompt，让语义侧与像素侧**同源**，
+    # 避免"文字说左、画面在右"。插入镜换机位时这一步尤其关键——
+    # 母镜与插入镜的左右互换必须在 prompt 与首帧之间保持一致。
+    b_items = parse_blocking(row.get(BLOCKING_COLUMN))
+    if b_items:
+        lines.append(f"blocking: {blocking_phrase(b_items)}")
     lines.append(f"Audio: {tag}")
     prompt = "\n".join(lines)
     if dialect:
@@ -400,6 +428,7 @@ def preflight(rows: list[dict], input_root: Path | None, fps: float,
     warns: list[str] = []
 
     seen_ids: set[str] = set()
+    seen_keys: set[str] = set()
     prompts: dict[str, str] = {}
     role_sheets: set[str] = set()
     frame_keys: list[str] = []
@@ -411,6 +440,13 @@ def preflight(rows: list[dict], input_root: Path | None, fps: float,
         if sid in seen_ids:
             errors.append(f"{sid}: shot_id 重复")
         seen_ids.add(sid)
+        # 安全化镜号去重：S006 与 S006-B 会生成同一 per-shot 文件 → 互相覆盖。
+        # 插入镜落地时必查，否则插入镜内容静默吞掉母镜，出片才发现就太晚。
+        key = safe_shot_key(r["shot_id"])
+        if key in seen_keys:
+            errors.append(f"{sid}: 安全化镜号 {key} 与前面镜重复"
+                          "（如 S006B 与 S006-B 会生成同一 per-shot 文件，请统一写法）")
+        seen_keys.add(key)
 
         # A2：路径契约硬校验（不合规直接阻断，不再静默跳过）
         check_path_contract(r, errors)
@@ -483,6 +519,31 @@ def preflight(rows: list[dict], input_root: Path | None, fps: float,
         if style_mode == "comic" and any(k in p or k.lower() in p.lower() for k in LIVE_PROMPT_BAD):
             warns.append(f"{sid}: prompt 里仍有真人实拍类画风词，vibe 漫画格需同步改成漫画向")
 
+        # ---- 站位契约体检（2026-11-30 自 fl2v 侧移植）----
+        # 双人镜必须有画面坐标站位，否则出图端无从写死谁左谁右
+        # → 模型每镜自由决定 → 跨镜左右跳变（"站位经常不对"的直接成因）。
+        # 插入镜（换机位、左右合法互换）正是这套门禁要保护的最高危场景。
+        b_raw = (r.get(BLOCKING_COLUMN) or "").strip()
+        if b_raw:
+            errors.extend(blocking_syntax_errors(b_raw, sid))
+            b_items = parse_blocking(b_raw)
+            errors.extend(sides_conflict(b_items, r.get("detailed_description")))
+        elif needs_blocking(r):
+            from blocking import shot_roster
+            if len(shot_roster(r)) >= 2:
+                errors.append(
+                    f"{sid}: 双人镜缺 {BLOCKING_COLUMN} 站位契约——"
+                    "出图端无法写死谁在画面左/右，模型会逐镜自由决定，导致跨镜左右跳变"
+                    f"（格式：'<角色名> frame LEFT foreground; <角色名> frame RIGHT midground'）"
+                )
+            else:
+                errors.append(
+                    f"{sid}: 单人物镜缺 {BLOCKING_COLUMN} 站位契约——"
+                    "切到单人物镜时若不写死朝向(facing)与场景地标(anchor)，"
+                    "人物相对场景的位置与方向都会变"
+                    f"（格式：'<角色名> frame CENTER foreground facing CAMERA anchor <地标>'）"
+                )
+
         # 槽位固定性
         role_sheets.add(r["ref_role_sheet"])
         frame_keys.append(r["frame_key"])
@@ -491,6 +552,17 @@ def preflight(rows: list[dict], input_root: Path | None, fps: float,
                 assets.add(r[col])
         for v in voices:
             assets.add(v)
+
+    # 跨镜站位跳变（2026-11-30 自 fl2v 侧移植）：同组内同一角色的画面左右位置忽然互换，
+    # 是"站位经常不对"最常见的可见症状。有意越轴也走这条路径——换 LEFT/RIGHT 即可，
+    # 但会在体检里被点名，人工确认一次。
+    errors.extend(cross_shot_jumps(rows))
+
+    # 多→单切镜继承一致性（2026-11-30 v2）：「切换到单人物场景，人物相对场景的
+    # 位置、方向也会变」的直接判据。切到单人物镜时必须承接前一镜的 facing/anchor。
+    errors.extend(cut_inheritance_errors(rows))
+    # 单人物镜缺场景地标 → 人物相对场景的位置永远无从约束
+    errors.extend(solo_missing_anchor(rows))
 
     # 单声线档：角色定妆板应全片唯一；双声线档：双人镜本就应挂双板，不告警
     has_duo = any(len([1 for c in VOICE_COLUMNS if (r.get(c) or "").strip()]) > 1 for r in rows)
@@ -617,9 +689,11 @@ def assemble_per_shot(rows: list[dict], workflow: Path, out_dir: Path,
     """实跑 A 方案：每镜一份单段 workflow，供 render_submit 逐镜提交 + xfade 拼接。"""
     out_dir.mkdir(parents=True, exist_ok=True)
     for r in rows:
-        sid_num = re.sub(r"\D", "", r["shot_id"]) or r["shot_id"]
-        target = out_dir / f"SHOT-{sid_num.zfill(3)}.json"
-        assemble([r], workflow, target, fps, seed, f"video/SHOT-{sid_num.zfill(3)}",
+        # 保留字母后缀：插入镜 S003B 不能与母镜 S003 压成同一个 SHOT-003.json
+        # （旧实现 re.sub(r"\D","") 会让插入镜直接覆盖母镜，且不留任何报错）
+        key = safe_shot_key(r["shot_id"])
+        target = out_dir / f"SHOT-{key}.json"
+        assemble([r], workflow, target, fps, seed, f"video/SHOT-{key}",
                  scene_bible, dialogue_pace, ref_base, input_root, dialect)
         out(f"  [OK] 单镜 {r['shot_id']} -> {target}")
 
