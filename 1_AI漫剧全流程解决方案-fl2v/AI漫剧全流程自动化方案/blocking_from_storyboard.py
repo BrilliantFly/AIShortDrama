@@ -85,7 +85,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from blocking import (  # noqa: E402
     BLOCKING_ITEM_RE,
     blocking_syntax_errors,
+    canonical_key,
     parse_blocking,
+    subject_definitions_map,
     subject_is_character,
 )
 
@@ -325,10 +327,9 @@ def _subject_name_map_row(row: dict) -> dict[int, str]:
     out: dict[int, str] = {}
     scene_words = ("grove", "lake", "boat", "cliff", "terrace", "corridor",
                    "path", "room", "hall", "night", "scene", "forest", "stone")
-    subj = row.get("subject_definitions") or ""
-    for m in re.finditer(r"<Subject\s*(\d+)>\s*(?:is|are)\s*([^.,;\n]{2,40})", subj):
-        idx = int(m.group(1))
-        name = m.group(2).strip()
+    for idx_s, name in subject_definitions_map(row).items():
+        idx = int(idx_s)
+        name = name.strip()
         low = name.lower()
         if any(w in low for w in scene_words):
             continue
@@ -346,13 +347,9 @@ def _person_subject_order(row: dict) -> list[int]:
     （分镜是中文「青衫客」，CSV 是英文 "the swordsman in grey-blue"，字面对不上）。
     """
     order: list[int] = []
-    subj = row.get("subject_definitions") or ""
-    for m in re.finditer(r"<Subject\s*(\d+)>\s*(?:is|are)\s*([^.,;\n]{2,60})", subj):
-        idx = int(m.group(1))
-        desc = m.group(2).strip()
-        if not subject_is_character(desc):
-            continue
-        order.append(idx)
+    for idx_s, desc in subject_definitions_map(row).items():
+        if subject_is_character(desc):
+            order.append(int(idx_s))
     return order
 
 
@@ -426,8 +423,21 @@ def _update_inherit(inherit_state: dict[str, dict], group: str,
                     row: dict, blocking_text: str) -> None:
     """把本镜的站位契约记进"组内上一镜状态"，供后续单人物镜继承。
 
-    键用**契约里的角色名原文**（blocking_from_storyboard 写的名字与
-    分镜中文名或 <Subject N> 一致），继承时按同名字母面匹配。
+    v2 修正（2026-11-30 第三轮排查）：**继承键必须是跨镜稳定的身份键**。
+
+      旧实现直接用契约里的角色名原文当键（多为 `<Subject N>`）。
+      但 Subject 编号是**本镜的槽位**，切到某人单独特写时编号会重排：
+
+          S003: <Subject 1>=红衣客(crimson)  <Subject 2>=青衫客(grey-blue)
+          S004: <Subject 1>=青衫客(grey-blue)   ← 单人镜，槽位被青衫客占了
+
+      旧键查 `<Subject 1>` → 拿到的是**红衣客**的 facing/anchor，
+      青衫客继承到别人的朝向与地标 → 切过去人物就"转向了/挪位置了"。
+      这正是「多→单切换时人物相对场景的位置、方向也会变」的直接来源。
+
+      新实现：键用 blocking.canonical_key 算出的**身份键**
+      （"C:<角色主语>"），跨镜同名即同键 → 编号重排也不影响继承。
+      同时保留原名作为副键，兼容手写契约（名字在两镜里写法一致）。
     """
     if not group:
         return
@@ -436,7 +446,9 @@ def _update_inherit(inherit_state: dict[str, dict], group: str,
         return
     state = inherit_state.setdefault(group, {})
     for b in items:
-        state[b.name] = b
+        state[canonical_key(row, b.name)] = b
+        # 副键：原名（手写契约时两镜写法一致，直接命中）
+        state.setdefault(b.name, b)
 
 
 def _compose_item(name: str, horiz: str, depth: str,
@@ -453,17 +465,20 @@ def _compose_item(name: str, horiz: str, depth: str,
 def suggest_blocking(shot: dict, shot_id: str,
                      subj_map: dict[int, str] | None = None,
                      inherit_from: dict | None = None,
-                     person_order: list[int] | None = None) -> tuple[str, str]:
+                     person_order: list[int] | None = None,
+                     row: dict | None = None) -> tuple[str, str]:
     """给一镜建议站位契约。返回 (blocking 文本, 状态)。
 
     状态：OK / NEEDS_REVIEW / SOLO / UNRESOLVED / INHERITED
 
     v2 变化：
       · 单人镜不再是"留空即可"——必须给 facing + anchor
-      · inherit_from：同组前一镜的契约（dict: 角色名 → Blocking），
+      · inherit_from：同组前一镜的契约（dict: 身份键 → Blocking），
         用于单人物镜继承朝向与地标
       · subj_map 传入的是**当前镜**的 <Subject N> 映射（不是全表聚合）
       · person_order：本镜人物 Subject 的编号顺序，用于**顺序对齐**角色
+      · row：当前镜的 CSV 行——用于按**身份键**（而非 Subject 槽位）
+        查继承，避免编号重排时继承到别人的朝向/地标
     """
     roles = shot.get("roles") or []
     text = shot.get("blocking_text") or ""
@@ -513,7 +528,14 @@ def suggest_blocking(shot: dict, shot_id: str,
         inh_facing = ""
         inh_anchor = anchors.get(roles[0], "")
         if inherit_from:
-            prev = inherit_from.get(name) or inherit_from.get(roles[0])
+            # v2 修正：按**身份键**查，而不是按 `<Subject N>` 槽位查。
+            # 槽位会随镜重排（切到某人单独特写时最常见），按槽位查会
+            # 把**别人**的朝向/地标继承给当前角色 → 人物方向与位置突变。
+            prev = None
+            if row is not None:
+                prev = inherit_from.get(canonical_key(row, name))
+            if prev is None:
+                prev = inherit_from.get(name) or inherit_from.get(roles[0])
             if prev is not None:
                 inh_facing = prev.facing or inh_facing
                 inh_anchor = prev.anchor or inh_anchor
@@ -656,7 +678,7 @@ def main() -> int:
             unresolved.append(sid)
             continue
         b, status = suggest_blocking(shot, sid, subj_map_for(r), prev_map,
-                                    _person_subject_order(r))
+                                    _person_subject_order(r), row=r)
         note = ""
         if status == "NEEDS_REVIEW":
             note = "左右为约定值，须人工确认 180° 轴线"

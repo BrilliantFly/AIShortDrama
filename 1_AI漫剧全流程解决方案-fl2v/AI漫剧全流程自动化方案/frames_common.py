@@ -40,6 +40,7 @@ from csv_to_timeline import (  # noqa: E402
 from blocking import (  # noqa: E402
     blocking_to_english,
     parse_blocking,
+    subject_definitions_map,
     subject_is_character,
 )
 
@@ -60,6 +61,20 @@ BLOCKING_CONSTRAINTS = (
     "The two characters must occupy exactly the screen sides stated in the "
     "blocking line above; never swap left and right, never overlap, never "
     "stand side by side"
+)
+# v2 修正（2026-11-30 第三轮排查）：**单人镜不能用双人的约束句**。
+#
+# 上面那句写死了 "The two characters"——落到单人物镜的 prompt 里，
+# 模型看到"两个角色"就可能凭空补出第二个人，或把本该居中的单人
+# 挪成并肩站位。症状正是「多人物场景切换到单人物场景」时画面里
+# 冒出多余人物 / 人物相对场景的位置方向乱变。
+#
+# 单人镜另配一句：只锁"这个人站在哪、朝哪、贴着哪个地标"，
+# 明确禁止画面里出现第二个人。
+BLOCKING_CONSTRAINTS_SOLO = (
+    "This shot contains exactly one character, who must stay at the screen "
+    "position and depth stated in the blocking line above; do not add any "
+    "second person, no background figure, no reflection of another character"
 )
 # v2（2026-11-30 第二轮）：朝向 + 场景地标约束。
 #
@@ -110,7 +125,11 @@ H3_LABELS = re.compile(
 # 折中：**出图这一层做一次翻译**——把 `<Subject N>` 换成该镜 subject_definitions
 # 里对应的**描述短语**（如 "the qin player"），出图模型能理解，且仍逐镜可核。
 # 换不到时退化为 "Subject 1" 这种无尖括号的写法（不含 H3 标签，不会被拦）。
-_SUBJECT_TAG_RE = re.compile(r"<Subject\s*(\d+)>\s*(?:is|are)\s*([^.,;\n]{2,60})", re.I)
+#
+# v2 修正：Subject 解析统一走 blocking.subject_definitions_map —— 旧版在本文件
+# 另存了一份正则，只排除了半角 ";"，遇真实数据里的**全角「；」**就会把
+# `<Subject 2>` 的描述吞进 `<Subject 1>` → 该 Subject 整个消失 →
+# 出图 prompt 残留 "Subject 2"（模型不知道那是谁，站位语义直接丢失）。
 
 
 def _subject_display_names(row: dict) -> dict[str, str]:
@@ -121,19 +140,22 @@ def _subject_display_names(row: dict) -> dict[str, str]:
     非人物 Subject 一律降级为中性写法 "the <描述>"（去掉 H3 尖括号即可）。
     """
     out: dict[str, str] = {}
-    subj = row.get("subject_definitions") or ""
-    for m in _SUBJECT_TAG_RE.finditer(subj):
-        desc = m.group(2).strip()
+    for idx, raw_desc in subject_definitions_map(row).items():
+        desc = raw_desc.strip()
         # 描述里常带 "as shown in <Picture 2>" 之类从句，取第一个名词短语
         desc = re.split(r"\s+(?:as shown|in <Picture|whose|with)\b", desc)[0].strip()
         if not desc:
             continue
-        tag = f"<Subject {m.group(1)}>"
+        tag = f"<Subject {idx}>"
         if subject_is_character(desc):
             out[tag] = desc
         else:
-            # 非人物：标成中性短语，出图 prompt 里只作场景/道具，不参与"站位"
-            out[tag] = f"the {desc}"
+            # 非人物：标成中性短语，出图 prompt 里只作场景/道具，不参与"站位"。
+            # 描述本身常已带冠词（"the third-floor corridor"），再拼 "the "
+            # 会得到 "the the third-floor corridor" → 去掉重复冠词。
+            low = desc.lower()
+            neutral = desc if low.startswith(("the ", "a ", "an ")) else f"the {desc}"
+            out[tag] = neutral
     return out
 
 
@@ -210,6 +232,22 @@ def load_n5_inputs(path: Path | None) -> dict | None:
     return doc
 
 
+def _shot_people_count(row: dict, items: list) -> int:
+    """本镜的**出场人数**（用于选单人/双人约束句）。
+
+    口径与 blocking.shot_roster 一致：优先 subject_definitions（权威出场表），
+    场景/道具/参考板不算人；判不出时回落到契约里写了几个角色。
+    两者取较大值——契约可能只写了一部分人，不能据此认为这是单人物镜。
+    """
+    n_contract = len(items)
+    n_roster = 0
+    for idx, desc in subject_definitions_map(row).items():
+        head = re.split(r"\s+(?:as shown|in <Picture|whose|with)\b", desc.strip())[0]
+        if subject_is_character(head):
+            n_roster += 1
+    return max(n_contract, n_roster)
+
+
 def _replace_names(blocking_line: str, items: list, row: dict) -> str:
     """把英文站位句里的 `<Subject N>` 换成出图侧可读名字。
 
@@ -279,7 +317,13 @@ def compose_prompt(inputs: dict | None, shot_id: str,
     if blocking_line:
         # 用翻译后的名字重建英文句（英文句由 items 生成，故按名替换）
         blocking_line = _replace_names(blocking_line, items, row or {})
-        constraints = (constraints.rstrip(" .;") + ". " + BLOCKING_CONSTRAINTS).strip()
+        # v2 修正：**按本镜人数选约束句**。单人物镜套用双人约束句
+        # （"The two characters must occupy…"）会让模型凭空补出第二个人，
+        # 或把本该居中的单人挪成并肩站位——正是「多→单切换」的画面崩坏。
+        n_people = _shot_people_count(row or {}, items)
+        base = (BLOCKING_CONSTRAINTS_SOLO if n_people == 1
+                else BLOCKING_CONSTRAINTS)
+        constraints = (constraints.rstrip(" .;") + ". " + base).strip()
         # v2：按契约实际声明的维度追加对应约束——
         # 只有契约写了朝向/地标时才加对应约束句，否则是空话（还会稀释约束强度）。
         if any(b.has_direction for b in items):

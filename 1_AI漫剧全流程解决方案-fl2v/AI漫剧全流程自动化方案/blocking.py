@@ -602,6 +602,42 @@ PERSON_WORDS = (
 _PERSON_PRONOUN_RE = re.compile(
     r"\b(he|she|his|her|him|hers)\b", re.I)
 
+#: ---------------------------------------------------------------- Subject 解析真源
+#:
+#: v2 缺陷修正（2026-11-30 第三轮排查）：
+#:
+#: 真实 CSV 的 subject_definitions 用**全角**分号「；」分隔各 Subject 的描述：
+#:
+#:     <Subject 1> is Jiang Chi in <Picture 2>：flat brow bones；short tousled
+#:     black hair；<Subject 2> is Lin Wan in <Picture 3>：long black hair；…
+#:
+#: 而旧正则 `([^.,;\n]{2,60})` 的字符类只排除了**半角** `.;,` 与换行，
+#: **全角「；」不在其中** → `<Subject 1>` 的描述一路吞掉 `<Subject 2>`，
+#: 于是 `<Subject 2>` 整个从解析结果里消失。
+#:
+#: 后果是三处连锁失效：
+#:   1. 出图层 `_subject_display_names` 丢 Subject → prompt 残留 "Subject 2"，
+#:      模型不知道那是谁（站位语义直接丢失）
+#:   2. `subject_is_character` 把被吞的描述当人物/场景判错
+#:   3. `canonical_key` 的名字→Subject 映射错位 → 跨镜继承比对张冠李戴
+#:
+#: 修复：把「描述终止符」显式列全（半角 + 全角 + 换行），并集中到本正则，
+#: 全模块共用一份，杜绝各处正则漂移。
+SUBJECT_DEF_RE = re.compile(
+    r"<Subject\s*(\d+)>\s*(?:is|are)\s*"
+    r"([^.,;；：:\n\r]{2,80})"
+)
+
+#: 从 subject_definitions 解析出的「Subject 编号 → 描述」映射。
+#: 编号用字符串键（"1"/"2"…），与 blocking 契约里的 `<Subject N>` 对应。
+def subject_definitions_map(row: dict) -> dict[str, str]:
+    """subject_definitions → {"1": "Jiang Chi in <Picture 2>：…", "2": "…"}。"""
+    out: dict[str, str] = {}
+    subj = row.get("subject_definitions") or ""
+    for m in SUBJECT_DEF_RE.finditer(subj):
+        out[m.group(1)] = m.group(2).strip()
+    return out
+
 
 def subject_is_character(desc: str) -> bool:
     """判断 <Subject N> 的描述是否是**人物**（而非场景/道具/参考图）。
@@ -670,13 +706,11 @@ def cast_names_from_row(row: dict) -> list[str]:
             names.append(b.name)
     if names:
         return names
-    subj = row.get("subject_definitions") or ""
-    for m in re.finditer(r"<Subject\s*(\d+)>\s*(?:is|are)\s*([^.,;\n]{2,60})", subj):
-        desc = m.group(2).strip()
+    for tag, desc in subject_definitions_map(row).items():
         if subject_is_character(desc):
-            tag = f"<Subject {m.group(1)}>"
-            if tag not in names:
-                names.append(tag)
+            t = f"<Subject {tag}>"
+            if t not in names:
+                names.append(t)
     return names
 
 
@@ -695,13 +729,11 @@ def shot_roster(row: dict) -> list[str]:
     判断"多→单切换"必须用 shot_roster，否则会被"契约只写了一半"误导。
     """
     out: list[str] = []
-    subj = row.get("subject_definitions") or ""
-    for m in re.finditer(r"<Subject\s*(\d+)>\s*(?:is|are)\s*([^.,;\n]{2,60})", subj):
-        desc = m.group(2).strip()
+    for tag, desc in subject_definitions_map(row).items():
         if subject_is_character(desc):
-            tag = f"<Subject {m.group(1)}>"
-            if tag not in out:
-                out.append(tag)
+            t = f"<Subject {tag}>"
+            if t not in out:
+                out.append(t)
     if out:
         return out
     return cast_names_from_row(row)
@@ -713,31 +745,75 @@ def canonical_key(row: dict, name: str) -> str:
     分镜.md 用中文名（白衣琴师）、CSV 用 <Subject N>、手写 blocking 又可能用
     英文名（LUCHEN）——同一角色在不同镜里写法可能不同，直接比对会漏判。
 
-    归一策略：
-      1. `<Subject N>` → "S<N>"
-      2. 名字能在某个 Subject 的描述里找到 → "S<N>"
-      3. 否则 → 名字本身（小写、压空白）
+    v2 修正（2026-11-30 第三轮排查）：**键必须跨镜稳定，不能用 Subject 编号**。
+
+      旧实现：`<Subject N>` → "S<N>"。但 Subject 编号是**本镜的槽位**，
+      同一角色在不同镜可以是不同编号（切到某人单独特写时最常见）：
+
+          S01: <Subject 1>=Jiang Chi  <Subject 2>=Lin Wan
+          S03: <Subject 1>=Lin Wan    <Subject 2>=Jiang Chi
+
+      用编号做键 → S03 的 Lin Wan 被当成 S01 的 Jiang Chi → 门禁拿两个
+      不同角色互比 → **误报**"地标/朝向跳变"；而真正该继承的那对反而漏检。
+
+      新实现：键取**角色的身份主语**（subject_definitions 描述的主语部分），
+      跨镜同名即同键 → 编号变了也不影响比对。
+
+      键的三种形态：
+        "C:<主语>"  已定位到某个**人物** Subject（跨镜可比）
+        "S<N>"      指向非人物 Subject（场景/道具/参考板）——按编号区分即可
+        "N:<字面>"  契约里的字面名在 subject_definitions 里找不到对应人物
     """
     n = (name or "").strip()
+    defs = subject_definitions_map(row)
+
+    def _by_slot(idx: str) -> str:
+        """<Subject N> → 键。"""
+        head = _identity_head(defs.get(idx, ""))
+        if head and subject_is_character(head):
+            return "C:" + _norm_identity(head)
+        return f"S{idx}"
+
     m = re.match(r"^<Subject\s*(\d+)>$", n, re.IGNORECASE)
     if m:
-        return f"S{m.group(1)}"
-    subj = row.get("subject_definitions") or ""
-    low = n.lower()
-    for mm in re.finditer(r"<Subject\s*(\d+)>\s*(?:is|are)\s*([^.,;\n]{2,60})", subj):
-        desc = mm.group(2).strip().lower()
-        if low and (low in desc or desc.startswith(low)):
-            return f"S{mm.group(1)}"
-    return re.sub(r"\s+", " ", low)
+        return _by_slot(m.group(1))
+
+    low = _norm_identity(n)
+    if low and low not in _STOPWORD_NAMES:
+        # 字面名 → 找回对应的**人物** Subject（名字能被描述里的主语覆盖）
+        for idx, desc in defs.items():
+            head = _identity_head(desc)
+            if not head or not subject_is_character(head):
+                continue
+            if re.search(r"\b" + re.escape(low) + r"\b", _norm_identity(head)):
+                return "C:" + _norm_identity(head)
+    return "N:" + low
+
+
+def _identity_head(desc: str) -> str:
+    """描述 → 身份主语短语。
+
+    "Jiang Chi in <Picture 2>：flat brow bones；…" → "Jiang Chi"
+    "the qin player"                              → "the qin player"
+    """
+    head = re.sub(r"\s+in\s*<Picture\s*\d+>", "", (desc or "").strip())
+    head = re.split(r"[：:；;]", head)[0].strip()
+    return head
+
+
+def _norm_identity(text: str) -> str:
+    """身份键归一：小写 + 压空白。"""
+    return re.sub(r"\s+", " ", (text or "").strip().lower())
+
+
+#: 过于常见、不可能作为角色标识的词——避免 "A" 匹配到
+#: "the night lake in a small boat" 里的冠词 "a"，把两个角色张冠李戴。
+_STOPWORD_NAMES = frozenset({"a", "an", "the"})
 
 
 def _subject_descriptions(row: dict) -> dict[str, str]:
     """<Subject N> → 描述原文。用于把 blocking 里的名字映射到 Subject 槽位。"""
-    out: dict[str, str] = {}
-    subj = row.get("subject_definitions") or ""
-    for m in re.finditer(r"<Subject\s*(\d+)>\s*(?:is|are)\s*([^.,;\n]{2,60})", subj):
-        out[f"S{m.group(1)}"] = m.group(2).strip()
-    return out
+    return {f"S{k}": v for k, v in subject_definitions_map(row).items()}
 
 
 def _row_cast_map(row: dict) -> dict[str, Blocking]:

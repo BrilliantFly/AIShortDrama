@@ -29,6 +29,16 @@ v2 回归点（治「多→单切换时位置与方向也变」）：
   19. **朝向跳变**：同一角色相邻两镜 facing 不同 → 报 ERROR
   20. 继承一致（facing/anchor 都承接）→ 不报 ERROR
 
+v3 回归点（治「端到端演示暴露的三个真实缺陷」，均为真实 CSV 全角标点下必触发）：
+  28. 全角「；」分隔 → 每个 <Subject N> 都能解析出（旧正则会吞掉后续 Subject）
+  28b. 出图层名字翻译表含全部 Subject（不留裸 "Subject N"）
+  28c. 场景 Subject 翻译无双冠词（不产生 "the the ..."）
+  29. canonical_key 跨镜按**身份**对齐，而非 Subject 编号
+  29b. Subject 编号重排 → 继承检查不误报
+  29c. 编号重排后仍能报出真跳变（检查能力不能被一起废掉）
+  30. 单人物镜用单人约束句（不含 "The two characters"）
+  30b. 双人镜仍用双人约束句（规则不能改过头）
+
 用法：python test_blocking_gates.py
 退出码：0 = 全部通过；1 = 有失败。
 """
@@ -376,6 +386,142 @@ def main() -> int:
     errs25 = bk.cross_shot_jumps(rows_scenechange)
     record("25. 跨场景位置互换 → 左右跳变门禁豁免",
            len(errs25) == 0, errs25[0][:70] if errs25 else "")
+
+    # ------------------------------------------------------------------
+    # v3 回归点（2026-11-30 第三轮：端到端演示暴露的三个真实缺陷）
+    #
+    # 这三个都不是"理论风险"，而是在真实 CSV 的**全角标点**下必然触发：
+    #   28. Subject 解析被全角「；」截断 → <Subject 2> 整个消失
+    #   29. canonical_key 用 Subject 编号做键 → 跨镜张冠李戴（误报 + 漏检）
+    #   30. 单人物镜套用双人约束句 → 模型可能凭空补出第二个人
+    # ------------------------------------------------------------------
+
+    # 28) **全角分号不再吞掉后续 Subject**
+    #     真实 CSV 的 subject_definitions 用全角「；」分隔各 Subject 描述，
+    #     旧正则只排除半角 ";" → <Subject 1> 的描述一路吞掉 <Subject 2>，
+    #     该 Subject 从解析结果里彻底消失（出图 prompt 残留 "Subject 2"）。
+    CN_SUBJ = ("<Subject 1> is Jiang Chi in <Picture 2>：short tousled black hair；"
+               "<Subject 2> is Lin Wan in <Picture 3>：long straight black hair；"
+               "<Subject 3> is the third-floor corridor in <Picture 4>：steel-framed windows")
+    cn_map = bk.subject_definitions_map({"subject_definitions": CN_SUBJ})
+    record("28. 全角「；」分隔 → 每个 Subject 都能解析出",
+           set(cn_map) == {"1", "2", "3"} and "Lin Wan" in cn_map.get("2", ""),
+           str(list(cn_map)))
+
+    # 28b) 出图层的名字翻译表不再丢 Subject（模型必须知道那是谁）
+    from frames_common import _subject_display_names
+    cn_names = _subject_display_names({"subject_definitions": CN_SUBJ})
+    record("28b. 出图翻译表含全部 Subject（不留裸 Subject N）",
+           cn_names.get("<Subject 1>") == "Jiang Chi"
+           and cn_names.get("<Subject 2>") == "Lin Wan"
+           and cn_names.get("<Subject 3>") == "the third-floor corridor",
+           str(cn_names))
+
+    # 28c) 场景 Subject 翻译不产生 "the the ..."（模型侧噪声）
+    record("28c. 场景 Subject 翻译无双冠词",
+           not str(cn_names.get("<Subject 3>", "")).startswith("the the"),
+           str(cn_names.get("<Subject 3>")))
+
+    # 29) **canonical_key 跨镜按身份对齐，而非 Subject 编号**
+    #     切到某人单独特写时，Subject 编号会重排：
+    #       S01: <Subject 1>=Jiang Chi  <Subject 2>=Lin Wan
+    #       S03: <Subject 1>=Lin Wan    <Subject 2>=Jiang Chi
+    #     用编号做键 → S03 的 Lin Wan 被当成 S01 的 Jiang Chi → 误报跳变。
+    SWAP_A = ("<Subject 1> is Jiang Chi in <Picture 2>：short tousled black hair；"
+              "<Subject 2> is Lin Wan in <Picture 3>：long straight black hair")
+    SWAP_B = ("<Subject 1> is Lin Wan in <Picture 2>：long straight black hair；"
+              "<Subject 2> is Jiang Chi in <Picture 3>：short tousled black hair")
+    row_a = {"subject_definitions": SWAP_A}
+    row_b = {"subject_definitions": SWAP_B}
+    key_lin_a = bk.canonical_key(row_a, "<Subject 2>")
+    key_lin_b = bk.canonical_key(row_b, "<Subject 1>")
+    key_jiang_a = bk.canonical_key(row_a, "<Subject 1>")
+    record("29. 同一角色跨镜同键（Subject 编号变了也能对上）",
+           key_lin_a == key_lin_b and key_lin_a != key_jiang_a,
+           f"Lin={key_lin_a} vs {key_lin_b}；Jiang={key_jiang_a}")
+
+    # 29b) 编号重排后，多→单切镜**不再误报**跳变（真正的 Lin Wan 承接了）
+    swap_rows = [
+        {"shot_id": "S01", "continuity_group": "G01",
+         "ref_scene_plate": "EP/scenes/CORRIDOR.png",
+         "subject_definitions": SWAP_A,
+         "blocking": ("<Subject 1> frame LEFT foreground facing RIGHT anchor CORRIDOR_WINDOW; "
+                      "<Subject 2> frame RIGHT midground facing LEFT anchor CORRIDOR_DOOR")},
+        {"shot_id": "S03", "continuity_group": "G01",
+         "ref_scene_plate": "EP/scenes/CORRIDOR.png",
+         "subject_definitions": SWAP_B,
+         "blocking": "<Subject 1> frame CENTER foreground facing LEFT anchor CORRIDOR_DOOR"},
+    ]
+    errs29 = bk.cut_inheritance_errors(swap_rows)
+    record("29b. Subject 编号重排 → 继承检查不误报",
+           len(errs29) == 0, errs29[0][:70] if errs29 else "")
+
+    # 29c) 但**真跳变**仍要报（编号重排不能把检查能力一起废掉）
+    swap_bad = [dict(swap_rows[0]),
+                dict(swap_rows[1], blocking="<Subject 1> frame CENTER foreground facing RIGHT anchor BOAT_BOW")]
+    errs29c = bk.cut_inheritance_errors(swap_bad)
+    record("29c. 编号重排后仍能报出真跳变（地标/朝向）",
+           len(errs29c) >= 1, errs29c[0][:70] if errs29c else "无错误")
+
+    # 30) **单人物镜用单人约束句**，不出现 "The two characters"
+    solo_inputs = {
+        "style_sentence": "test style",
+        "constraints": "no text",
+        "shots": {"X": {"identity_block": "Jiang Chi：黑发",
+                        "frozen_keyframe": "a student alone"}},
+    }
+    solo_row = {"subject_definitions": "<Subject 1> is Jiang Chi in <Picture 2>：short black hair"}
+    errs30 = []
+    p_solo = compose_prompt(solo_inputs, "X", errs30,
+                             "<Subject 1> frame CENTER foreground facing RIGHT anchor CORRIDOR_WINDOW",
+                             row=solo_row)
+    record("30. 单人物镜约束句不含 'The two characters'",
+           p_solo is not None and "The two characters" not in p_solo
+           and "exactly one character" in p_solo,
+           (p_solo or "").split("[5 约束]")[-1][:70])
+
+    # 30b) 双人镜仍用双人约束句（不能把规则改过头）
+    duo_row = {"subject_definitions": ("<Subject 1> is Jiang Chi in <Picture 2>：short black hair；"
+                                       "<Subject 2> is Lin Wan in <Picture 3>：long black hair")}
+    errs30b = []
+    p_duo = compose_prompt(solo_inputs, "X", errs30b,
+                            "<Subject 1> frame LEFT foreground facing RIGHT anchor CORRIDOR_WINDOW; "
+                            "<Subject 2> frame RIGHT midground facing LEFT anchor CORRIDOR_DOOR",
+                            row=duo_row)
+    record("30b. 双人镜仍用双人约束句",
+           p_duo is not None and "The two characters" in p_duo
+           and "exactly one character" not in p_duo,
+           (p_duo or "").split("[5 约束]")[-1][:70])
+
+    # 31) **翻译器继承链按身份键索引**（不按 Subject 槽位）
+    #     切到某人单独特写时 Subject 编号会重排：
+    #       S003: <Subject 1>=crimson  <Subject 2>=grey-blue
+    #       S004: <Subject 1>=grey-blue（单人物镜，槽位被占）
+    #     旧实现按 `<Subject N>` 查 → 青衫客继承到**红衣客**的朝向与地标
+    #     → 正是「切到单人物场景时人物相对场景的位置、方向也会变」的直接来源。
+    from blocking_from_storyboard import _update_inherit
+    duo_crimson = ("<Subject 1> is the swordsman in crimson；"
+                   "<Subject 2> is the swordsman in grey-blue")
+    solo_grey = "<Subject 1> is the swordsman in grey-blue"
+    row_duo = {"shot_id": "S003", "continuity_group": "G01",
+               "subject_definitions": duo_crimson,
+               "blocking": ("<Subject 1> frame LEFT foreground facing CAMERA anchor STONE_TERRACE; "
+                            "<Subject 2> frame RIGHT midground facing CAMERA anchor STONE_TERRACE_RIGHT")}
+    row_solo = {"shot_id": "S004", "continuity_group": "G01",
+                "subject_definitions": solo_grey, "blocking": ""}
+    state31: dict = {}
+    _update_inherit(state31, "G01", row_duo, row_duo["blocking"])
+    key31 = bk.canonical_key(row_solo, "<Subject 1>")
+    prev31 = state31["G01"].get(key31)
+    record("31. 继承链按身份键索引 → 继承到本人数据",
+           prev31 is not None and prev31.anchor == "STONE_TERRACE_RIGHT",
+           f"key={key31} → anchor={prev31.anchor if prev31 else None}")
+
+    # 31b) 旧键（Subject 槽位）确实会拿错人——锁定这个根因
+    wrong31 = state31["G01"].get("<Subject 1>")
+    record("31b. 旧槽位键会拿到别人的数据（根因锁定）",
+           wrong31 is not None and wrong31.anchor == "STONE_TERRACE",
+           f"旧键拿到 anchor={wrong31.anchor if wrong31 else None}（红衣客的）")
 
     print()
     passed = sum(1 for _, ok, _ in CHECKS if ok)

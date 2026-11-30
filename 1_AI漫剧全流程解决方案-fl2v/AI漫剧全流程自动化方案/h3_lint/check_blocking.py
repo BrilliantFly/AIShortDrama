@@ -221,7 +221,8 @@ def main() -> int:
         rows = load_csv_rows(path)
         errors, warns = check_csv(rows, args.strict_unknown_cast)
         print("=== 分镜表站位契约检查（route=%s）===" % args.route)
-        print("%-12s %-30s %-10s %-10s %s" % ("SHOT", "BLOCKING", "朝向", "地标", "状态"))
+        # 双人镜的 blocking 列有两项，30 字符会挤掉相邻列 → 按内容自适应列宽
+        rows_view: list[tuple[str, str, str, str, str]] = []
         for r in rows:
             sid = (r.get("shot_id") or "(空)").strip()
             raw = (r.get(BLOCKING_COLUMN) or "").strip()
@@ -240,7 +241,16 @@ def main() -> int:
                 state = "无需(无人物)"
                 shown = "(空)"
                 fac = anc = "-"
-            print("%-12s %-30s %-10s %-10s %s" % (sid, shown[:30], fac[:10], anc[:10], state))
+            rows_view.append((sid, shown, fac, anc, state))
+        w_shot = max([len("SHOT")] + [len(v[0]) for v in rows_view])
+        w_blk = max([len("BLOCKING")] + [len(v[1]) for v in rows_view])
+        w_fac = max([len("朝向")] + [len(v[2]) for v in rows_view])
+        w_anc = max([len("地标")] + [len(v[3]) for v in rows_view])
+        print("%-*s %-*s %-*s %-*s %s" % (w_shot, "SHOT", w_blk, "BLOCKING",
+                                         w_fac, "朝向", w_anc, "地标", "状态"))
+        for sid, shown, fac, anc, state in rows_view:
+            print("%-*s %-*s %-*s %-*s %s" % (w_shot, sid, w_blk, shown,
+                                              w_fac, fac, w_anc, anc, state))
 
     print()
     if errors:
