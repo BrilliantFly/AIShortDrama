@@ -241,16 +241,21 @@ def main() -> int:
     args.videos = args.videos or (args.out_root / "videos")
     if args.post_dir is None:
         # 从本文件位置反推，避免硬编码含零宽字符的根目录名
-        # 目录 2026-11-29 拆 fl2v/r2v 双版本：优先现役 fl2v，回退 r2v
-        for suffix in ("-fl2v", "-r2v"):
-            cand = (HERE.parent.parent / ("1_AI漫剧全流程解决方案" + suffix) /
-                    "AI漫剧全流程自动化方案" / "后期与质检")
-            if cand.is_dir():
-                args.post_dir = cand
-                break
-        else:
-            args.post_dir = (HERE.parent.parent / ("1_AI漫剧全流程解决方案-fl2v") /
-                             "AI漫剧全流程自动化方案" / "后期与质检")
+        # 2026-11-30 目录重组后结构：
+        #   1_AI漫剧全流程解决方案/{1_FL2V,2_R2V}-全流程解决方案/AI漫剧全流程自动化方案
+        # 优先现役 fl2v，回退 r2v；旧结构 1_AI漫剧全流程解决方案-{fl2v,r2v} 仍兼容。
+        _root = HERE.parent.parent
+        _cands = []
+        _new_base = _root / "1_AI漫剧全流程解决方案"
+        if _new_base.is_dir():
+            _hits = [p for p in _new_base.glob("*/AI漫剧全流程自动化方案/后期与质检")
+                     if p.is_dir()]
+            _fl = [p for p in _hits if "FL2V" in str(p).upper()]
+            _rv = [p for p in _hits if "FL2V" not in str(p).upper()]
+            _cands = _fl + _rv
+        _cands += [_root / ("1_AI漫剧全流程解决方案" + s) / "AI漫剧全流程自动化方案" / "后期与质检"
+                   for s in ("-fl2v", "-r2v")]
+        args.post_dir = next((c for c in _cands if c.is_dir()), _cands[0])
     film_out = args.film_out or (args.out_root / "成片" / f"{args.ep}-全片.mp4")
 
     found = collect_videos(args.videos, args.fixed_dir)

@@ -13,7 +13,7 @@
 
 | 问题 | 结论 |
 |---|---|
-| **fl2v 是不是缺少二采精修？** | **是，之前确实缺。** 现已补 `H3-通用01-二采精修-refine-fl2v-12step-960x544.json`（本次新增）。<br>但补的这张**不是"高清档"**——它同分辨率 960×544 重绘细节，不放大。 |
+| **fl2v 是不是缺少二采精修？** | **是，之前确实缺。** 现已补 `H3-通用02-二采精修-refine-fl2v-12step-960x544.json`（本次新增）。<br>但补的这张**不是"高清档"**——它同分辨率 960×544 重绘细节，不放大。 |
 | **插入镜能不能在 r2v 走？** | **原本不能**（插入镜内容被母镜静默覆盖）。本次已修，现两条路线都能走插入镜。 |
 | **r2v 侧站位门禁？** | **原本完全没有**（无 `blocking.py`、无 `check_blocking.py`、CSV 模板无 `blocking` 列）。本次已移植。 |
 
@@ -38,7 +38,7 @@
 
 ### 2.2 补的这张卡长什么样
 
-`H3-通用01-二采精修-refine-fl2v-12step-960x544.json`（14 节点 / 15 连线）：
+`H3-通用02-二采精修-refine-fl2v-12step-960x544.json`（14 节点 / 15 连线）：
 
 ```
 UNETLoader ──┬─────────────────────────→ Director.model
@@ -123,7 +123,7 @@ target = out_dir / f"SHOT-{sid_num.zfill(3)}.json"
 
 ### 3.2 已修（本次）
 
-**r2v 侧**（`1_AI漫剧全流程解决方案-r2v/AI漫剧全流程自动化方案/`）：
+**r2v 侧**（`1_AI漫剧全流程解决方案/2_R2V-全流程解决方案/AI漫剧全流程自动化方案/`）：
 
 1. `pipeline_common.py` 新增 `safe_shot_key()`——与 fl2v 侧**同规则**：
    数字补 3 位 + **保留字母后缀**（`S006B` / `S006-B` → `006B`）。
@@ -243,14 +243,14 @@ target = out_dir / f"SHOT-{sid_num.zfill(3)}.json"
 
 | 文件 | 改动 |
 |---|---|
-| `1_AI漫剧全流程解决方案-r2v/.../pipeline_common.py` | 新增 `safe_shot_key()`（保留字母后缀，与 fl2v 同规则） |
-| `1_AI漫剧全流程解决方案-r2v/.../csv_to_timeline.py` | ① `assemble_per_shot` 用 `safe_shot_key`（插入镜不再被覆盖）② `preflight` 加安全化镜号去重 ③ 接入站位契约门禁 ④ `build_prompt` 注入 `blocking:` ⑤ `BLOCKING_COLUMN` 常量 |
-| `1_AI漫剧全流程解决方案-r2v/.../blocking.py` | **新增**（从 fl2v 侧移植，MD5 一致，1016 行，两路线共用的纯解析模块） |
-| `1_AI漫剧全流程解决方案-r2v/.../h3_lint/check_blocking.py` | **新增**（从 fl2v 侧移植，MD5 一致） |
-| `1_AI漫剧全流程解决方案-r2v/.../h3_lint/run_quality_chain.py` | 新增 **CSV④ 站位契约** 阶段 |
-| `1_AI漫剧全流程解决方案-r2v/.../shotlist_vibe_template.csv` | 补 `blocking` 列（19 → 20） |
-| `2_工作流/.../01-fl2v/H3-通用01-二采精修-refine-fl2v-12step-960x544.json` | **新增卡**（14 节点 / 15 连线，refine 链 + 说明便签） |
-| `1_AI漫剧全流程解决方案-fl2v/.../工作流底座/01-fl2v/` | 同步新卡（MD5 一致） |
+| `1_AI漫剧全流程解决方案/2_R2V-全流程解决方案/.../pipeline_common.py` | 新增 `safe_shot_key()`（保留字母后缀，与 fl2v 同规则） |
+| `1_AI漫剧全流程解决方案/2_R2V-全流程解决方案/.../csv_to_timeline.py` | ① `assemble_per_shot` 用 `safe_shot_key`（插入镜不再被覆盖）② `preflight` 加安全化镜号去重 ③ 接入站位契约门禁 ④ `build_prompt` 注入 `blocking:` ⑤ `BLOCKING_COLUMN` 常量 |
+| `1_AI漫剧全流程解决方案/2_R2V-全流程解决方案/.../blocking.py` | **新增**（从 fl2v 侧移植，MD5 一致，1016 行，两路线共用的纯解析模块） |
+| `1_AI漫剧全流程解决方案/2_R2V-全流程解决方案/.../h3_lint/check_blocking.py` | **新增**（从 fl2v 侧移植，MD5 一致） |
+| `1_AI漫剧全流程解决方案/2_R2V-全流程解决方案/.../h3_lint/run_quality_chain.py` | 新增 **CSV④ 站位契约** 阶段 |
+| `1_AI漫剧全流程解决方案/2_R2V-全流程解决方案/.../shotlist_vibe_template.csv` | 补 `blocking` 列（19 → 20） |
+| `2_工作流/.../01-fl2v/H3-通用02-二采精修-refine-fl2v-12step-960x544.json` | **新增卡**（14 节点 / 15 连线，refine 链 + 说明便签） |
+| `1_AI漫剧全流程解决方案/1_FL2V-全流程解决方案/.../工作流底座/01-fl2v/` | 同步新卡（MD5 一致） |
 
 ### 5.2 文档
 

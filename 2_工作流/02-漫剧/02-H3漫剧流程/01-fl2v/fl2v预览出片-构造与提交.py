@@ -11,6 +11,28 @@ from pathlib import Path
 # ── 跨电脑可移植（2026-11-30）：禁止硬编码盘符，见 路径约定.md ──────────────
 # 方案根（含 render_submit.py）：优先环境变量 H3_PIPELINE_ROOT；否则从脚本位置
 # 向上逐级探测含 render_submit.py 的目录（cover 权威库与主干底座两处位置）。
+def _scheme_roots(parent, prefer):
+    """产出 parent 下的方案根候选目录（跨电脑可移植，不写死盘符）。
+
+    2026-11-30 目录重组后的结构：
+      1_AI漫剧全流程解决方案/1_FL2V-全流程解决方案/AI漫剧全流程自动化方案
+      1_AI漫剧全流程解决方案/2_R2V-全流程解决方案/AI漫剧全流程自动化方案
+    旧结构 1_AI漫剧全流程解决方案-{fl2v,r2v}/AI漫剧全流程自动化方案 仍兼容。
+    prefer 决定同层多方案根时的优先级：fl2v 脚本优先 *FL2V*，r2v 优先 *R2V*。
+    """
+    base = parent / '1_AI漫剧全流程解决方案'
+    if base.is_dir():
+        cands = [c for c in base.glob('*/AI漫剧全流程自动化方案') if c.is_dir()]
+        up = prefer.upper()
+        hit = [c for c in cands if up in c.parent.name.upper()]
+        miss = [c for c in cands if up not in c.parent.name.upper()]
+        for c in hit + miss:
+            yield c
+    for sub in ('1_AI漫剧全流程解决方案-fl2v/AI漫剧全流程自动化方案',
+                '1_AI漫剧全流程解决方案-r2v/AI漫剧全流程自动化方案'):
+        yield parent / sub
+
+
 def _find_pipeline_root():
     env = os.environ.get('H3_PIPELINE_ROOT')
     if env and (Path(env) / 'render_submit.py').is_file():
@@ -20,9 +42,7 @@ def _find_pipeline_root():
         if (parent / 'render_submit.py').is_file():
             return str(parent)
     for parent in here.parents:
-        for sub in ('1_AI漫剧全流程解决方案-fl2v/AI漫剧全流程自动化方案',
-                    '1_AI漫剧全流程解决方案-r2v/AI漫剧全流程自动化方案'):
-            cand = parent / sub
+        for cand in _scheme_roots(parent, 'FL2V'):
             if (cand / 'render_submit.py').is_file():
                 return str(cand)
     raise RuntimeError('找不到 render_submit.py：请设 H3_PIPELINE_ROOT=<方案根>（含 render_submit.py 的目录）')

@@ -466,7 +466,7 @@
 
 **完整版**：`7_经验库/未说出口EP001_fl2v实战经验_20261129.md`
 **同步文档**：`fl2v正式版六问题根因分析与修复经验_20261129.md` 第七节（源码级修正）
-**流程改造**：`1_AI漫剧全流程解决方案-fl2v/AI漫剧全流程自动化方案/H3-vibe-生产线操作手册.md`（已备份 `.bak-20261129-2108-fl2v专属化`，改造为 fl2v 单线指导文档）
+**流程改造**：`1_AI漫剧全流程解决方案/1_FL2V-全流程解决方案/AI漫剧全流程自动化方案/H3-vibe-生产线操作手册.md`（已备份 `.bak-20261129-2108-fl2v专属化`，改造为 fl2v 单线指导文档）
 
 ##### 35.1 规模与产出
 
@@ -758,7 +758,7 @@ fl2v 正式版是"只填了画面、丢弃了对白轨道"的半成品——构�
 
 > 本节为对前六节若干**表述性结论的源码级修正**，以及官方 fl2v 机制的完整核查。
 > 完整版见同目录 `未说出口EP001_fl2v实战经验_20261129.md`。
-> **配套改造**：`1_AI漫剧全流程解决方案-fl2v/AI漫剧全流程自动化方案/H3-vibe-生产线操作手册.md` 已改造为 fl2v 专属指导文档（新增第 2bis 章「fl2v 实战专章」）。
+> **配套改造**：`1_AI漫剧全流程解决方案/1_FL2V-全流程解决方案/AI漫剧全流程自动化方案/H3-vibe-生产线操作手册.md` 已改造为 fl2v 专属指导文档（新增第 2bis 章「fl2v 实战专章」）。
 
 ##### 7.1 ★ 修正：fl2v 不注入真实音频波形
 
@@ -869,7 +869,7 @@ def reinforce_fl2v_prompt(prompt, *, has_end_frame=False, has_start_frame=True):
 
 | # | 坑 | 正解 |
 |---|---|---|
-| 1 | `render_submit` / `concat_xfade` import 失败 | 方案目录已拆为 `1_AI漫剧全流程解决方案-fl2v` 与 `-r2v` 两个目录，**按路线选对 `sys.path`** |
+| 1 | `render_submit` / `concat_xfade` import 失败 | 方案目录已拆为 `1_AI漫剧全流程解决方案/1_FL2V-全流程解决方案` 与 `-r2v` 两个目录，**按路线选对 `sys.path`** |
 | 2 | `av` 模块不在默认 Python | `D:/ComfyUI-aki-v3.2/python/python.exe` |
 | 3 | 合并抓到旧版片段 | 用 `--latest`（按 mtime 取最新） |
 | 4 | 改段长后字幕全错位 | 改帧数 → 必须重转录 + 重生成 SRT |
@@ -878,7 +878,7 @@ def reinforce_fl2v_prompt(prompt, *, has_end_frame=False, has_start_frame=True):
 
 | 内容 | 位置 |
 |---|---|
-| fl2v 专属指导手册（新增第 2bis 章） | `1_AI漫剧全流程解决方案-fl2v/AI漫剧全流程自动化方案/H3-vibe-生产线操作手册.md` |
+| fl2v 专属指导手册（新增第 2bis 章） | `1_AI漫剧全流程解决方案/1_FL2V-全流程解决方案/AI漫剧全流程自动化方案/H3-vibe-生产线操作手册.md` |
 | 字幕规范（生成端 + 后期端） | 同上 2bis.4；`后期与质检/README.md` |
 | 本轮完整实战经验 | `7_经验库/未说出口EP001_fl2v实战经验_20261129.md` |
 | fl2v 底座 | `2_工作流/02-漫剧/02-H3漫剧流程/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`（已同步进 fl2v 方案 `工作流底座/`） |
@@ -894,7 +894,7 @@ def reinforce_fl2v_prompt(prompt, *, has_end_frame=False, has_start_frame=True):
 > **路线**：fl2v（首帧像素锁）· ComfyUI + MiniMax H3 Director
 > **规模**：16 段全片重渲 30min32s（约 2min/段）· 成片 58.62s / 960×544 / 24fps / AAC 32kHz stereo
 > **本文性质**：**源码级核验 + 实跑验证**的双重结论。涉及机制的部分均已读 H3 源码确认，涉及效果的部分均有转录/抽帧/F0 实测支撑。
-> **配套**：`1_AI漫剧全流程解决方案-fl2v/AI漫剧全流程自动化方案/H3-vibe-生产线操作手册.md` 第 2bis 章（已按本文改造）
+> **配套**：`1_AI漫剧全流程解决方案/1_FL2V-全流程解决方案/AI漫剧全流程自动化方案/H3-vibe-生产线操作手册.md` 第 2bis 章（已按本文改造）
 
 ---
 
@@ -1158,7 +1158,7 @@ Spoken dialogue, spoken verbatim in Mandarin Chinese by SHENYU: 「你还是加�
 
 | # | 坑 | 正解 |
 |---|---|---|
-| 1 | `render_submit` / `concat_xfade` import 失败 | 方案目录已拆分为 `1_AI漫剧全流程解决方案-fl2v` 与 `-r2v` **两个目录**，按路线选对 `sys.path` |
+| 1 | `render_submit` / `concat_xfade` import 失败 | 方案目录已拆分为 `1_AI漫剧全流程解决方案/1_FL2V-全流程解决方案` 与 `-r2v` **两个目录**，按路线选对 `sys.path` |
 | 2 | 合并抓到旧版片段 | 合并用 `--latest`（按 mtime 取最新）；字典序取第一个会抓到 `_00003_` 旧版（EP001 曾因此 seg007 出错） |
 | 3 | `av` 模块不在默认 Python | 在 `D:/ComfyUI-aki-v3.2/python/python.exe` |
 | 4 | 改段长后字幕全错位 | 改帧数 → 必须重转录 + 重生成 SRT |
@@ -3206,7 +3206,7 @@ r2v 侧未改动，回归 13/13 + 17/17 + 16/16 + 14/14 全通过。
 **没有** `BasicScheduler`、Director **没有** `refine` 输入口。
 → fl2v 路线出片是**单采到底**，细节不满意时**没有任何加档手段**，只能改 prompt 重跑一采。
 
-### 21.2 补了 `H3-通用01-二采精修-refine-fl2v-12step-960x544.json`
+### 21.2 补了 `H3-通用02-二采精修-refine-fl2v-12step-960x544.json`
 
 链路：`UNETLoader → BasicScheduler(beta,3,denoise 0.2) → Refine(mode=refine, 960×544, mp=0.5) → Director.refine`。
 
@@ -3322,7 +3322,7 @@ fl2v 的首帧像素锁是**像素级**锁定：首帧必须以**与输出画布
    - `REF_MAX_SIZE` 不再独立硬编码，改为 `= WIDTH`；
    - 新增 `assert_resolution_consistency()`：提交前硬断言，
      `refMaxSize`/`ref_max_size` 必须 == 输出宽度，否则**当场抛错**，绝不带病出片。
-2. **建 `H3-通用02-高清主线-fl2v-25step-1344x768.json`**：
+2. **建 `H3-通用01-高清主线-fl2v-25step-1344x768.json`**：
    全字段自洽（output / 顶层 / refMaxSize / sourceWidth·Height / Director 四处同步 1344×768），
    steps=25、`res_multistep`+`simple`+cfg 1.0+shift 12/3（与 r2v 高清同配置）。
    **卡内便签明确标注「待实测 · 非现役」。**

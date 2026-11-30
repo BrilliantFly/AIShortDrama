@@ -93,7 +93,7 @@ python 静音化处理.py
 ```
 
 **依赖**：`render_submit` 模块在
-`D:\AIShortDrama\1_AI漫剧全流程解决方案-fl2v\AI漫剧全流程自动化方案\render_submit.py`
+`D:\AIShortDrama\1_AI漫剧全流程解决方案/1_FL2V-全流程解决方案\AI漫剧全流程自动化方案\render_submit.py`
 （脚本头部已 `sys.path.insert`）。
 
 ---
