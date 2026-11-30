@@ -10,13 +10,16 @@ prompt 内容体检门禁：拦住「写对了但没用上」的装配层空模�
 
 检查项（经验库 18.4 第 5 条「prompt 内容体检」门禁，四条断言）：
   1. [Shot N] 的 N 必须等于该行 shot_id 的镜号（六段式六列全部扫描）。
-  2. subject_definitions 的 <Picture 2> 描述 > 80 字符，且不含孤立 on-screen speaker。
+  2. r2v：subject_definitions 的 <Picture 2> 描述 > 80 字符，且不含孤立 on-screen speaker。
+     fl2v：身份由首帧像素锁，改查 frame_key 首帧锚（相对 input 正斜杠路径、非空）
+     与 audio_tag=reference 时的「逐字台词」——照抄 r2v 口径会误杀合法 fl2v CSV。
   3. detailed_description 含该镜具体动作，不是 "Fixed camera + 台词" 通用模板。
   4. 跨镜 detailed_description 不得完全相同（模板复制的硬特征）。
 可选 --prompt-md：若视频提示词.md 的对应镜描述远丰富于 CSV，给「写对了没用上」提醒。
 
 用法：
-  python check_prompt_content.py shotlist.csv
+  python check_prompt_content.py shotlist.csv                    # 默认 r2v
+  python check_prompt_content.py shotlist.csv --route fl2v       # fl2v 首帧锚口径
   python check_prompt_content.py shotlist.csv --prompt-md 分镜/视频提示词.md
   python check_prompt_content.py shotlist.csv --allow-content      # 只统计不阻断
 
@@ -63,11 +66,15 @@ ACTION_VERBS_RE = re.compile(
     r"rises?|opens?|closes?|touches?|grabs?|drops?|points?|watches?)\b",
     re.I,
 )
-SHOT_ID_NUM_RE = re.compile(r"(\d+)\s*$")
+SHOT_ID_NUM_RE = re.compile(r"(\d+)[A-Za-z]?\s*$")
 
 
 def shot_num(sid):
-    """从 S004 / SHOT-EP001-004 / 004 提取镜号整数；提取不到返回 None。"""
+    """从 S004 / SHOT-EP001-004 / 004 / S006B 提取镜号整数；提取不到返回 None。
+
+    2026-11-30：per-shot 文件名改为保留字母后缀（S006B），门禁也要能识别，
+    否则会误报「shot_id 无法提取镜号」。
+    """
     m = SHOT_ID_NUM_RE.search((sid or "").strip())
     return int(m.group(1)) if m else None
 
@@ -102,6 +109,8 @@ def main():
     ap.add_argument("--prompt-md", help="可选：视频提示词.md，用于「写对了没用上」提醒")
     ap.add_argument("--min-pic2", type=int, default=80, help="<Picture 2> 描述最小字符数，默认 80")
     ap.add_argument("--min-desc", type=int, default=40, help="detailed_description 最小字符数，默认 40")
+    ap.add_argument("--route", choices=("r2v", "fl2v"), default="r2v",
+                    help="路线：r2v 查 Picture2 身份板；fl2v 改查 frame_key 首帧锚与逐字台词（默认 r2v）")
     ap.add_argument("--allow-content", action="store_true", help="只统计不阻断")
     args = ap.parse_args()
 
@@ -118,8 +127,9 @@ def main():
     md_shots = load_md_shots(args.prompt_md)
     seen_desc = {}   # 归一化 detailed_description -> 首个 shot_id
 
+    anchor_col = "PIC2" if args.route == "r2v" else "FRAME"
     print("%-10s %-9s %-8s %-8s %-8s %s" % (
-        "SHOT", "SHOT#N", "PIC2", "DESC", "MD", "状态"))
+        "SHOT", "SHOT#N", anchor_col, "DESC", "MD", "状态"))
 
     for r in rows:
         sid = (r.get("shot_id") or "?").strip()
@@ -139,24 +149,44 @@ def main():
             errors.append("%s [%s] 的 [Shot %d] 镜号错，应为 [Shot %d]——H3 会当成第 %d 镜开头"
                           % (sid, k, n, want, n))
 
-        # 2) Picture2 身份描述：>80 字符 + 非孤立 speaker
-        p2 = pic2_desc(six["subject_definitions"])
-        if not p2:
-            errors.append("%s subject_definitions 缺 <Picture 2> 身份板描述" % sid)
-            pic2_bad = True
-        elif EMPTY_SPEAKER_RE.match(p2):
-            errors.append("%s <Picture 2> 只有孤立 %r，无身份/服装/发型锚"
-                          % (sid, p2))
-            pic2_bad = True
-        elif len(p2) <= args.min_pic2 and not REUSE_RE.search(p2):
-            errors.append("%s <Picture 2> 描述仅 %d 字符（≤%d），且非明确复用上文——须写全身份"
-                          "（如 29yo East Asian man, navy suit, mid-length black hair...）"
-                          % (sid, len(p2), args.min_pic2))
-            pic2_bad = True
-        elif len(p2) <= args.min_pic2:
-            warnings.append("%s <Picture 2> 仅 %d 字符，靠复用上文 %r——若非同一人连续镜请补写"
-                            % (sid, len(p2), p2[:50]))
-            pic2_warn = True
+        # 2) 路线相关的身份锚检查
+        if args.route == "fl2v":
+            # fl2v：身份由首帧像素锁，Picture2 身份板根本不进 timeline（refs 只留
+            # index0 首帧）。照抄 r2v 口径会误杀合法 fl2v CSV（2026-11-30 P0-3）。
+            fk = (r.get("frame_key") or "").strip()
+            if not fk:
+                errors.append("%s fl2v 下 frame_key 为空——首帧像素锚缺失，导演台会报 "
+                              "'Generation segment image could not be loaded'" % sid)
+                pic2_bad = True
+            elif re.match(r"^[A-Za-z]:", fk) or "\\" in fk or fk.startswith("/"):
+                errors.append("%s frame_key=%r 不是相对 ComfyUI input 的正斜杠路径"
+                              "（fl2v 只拼 imageFile，不认 subfolder）" % (sid, fk))
+                pic2_bad = True
+            tag = (r.get("audio_tag") or "").strip()
+            quoted = "".join(re.findall(r"「(.+?)」", six["detailed_description"]))
+            if tag == "reference" and not quoted:
+                errors.append("%s audio_tag=reference 但 detailed_description 无「逐字台词」"
+                              "（fl2v 不读 refAudios，无台词则口型无驱动）" % sid)
+                pic2_bad = True
+        else:
+            # r2v：Picture2 身份描述 >80 字符 + 非孤立 speaker
+            p2 = pic2_desc(six["subject_definitions"])
+            if not p2:
+                errors.append("%s subject_definitions 缺 <Picture 2> 身份板描述" % sid)
+                pic2_bad = True
+            elif EMPTY_SPEAKER_RE.match(p2):
+                errors.append("%s <Picture 2> 只有孤立 %r，无身份/服装/发型锚"
+                              % (sid, p2))
+                pic2_bad = True
+            elif len(p2) <= args.min_pic2 and not REUSE_RE.search(p2):
+                errors.append("%s <Picture 2> 描述仅 %d 字符（≤%d），且非明确复用上文——须写全身份"
+                              "（如 29yo East Asian man, navy suit, mid-length black hair...）"
+                              % (sid, len(p2), args.min_pic2))
+                pic2_bad = True
+            elif len(p2) <= args.min_pic2:
+                warnings.append("%s <Picture 2> 仅 %d 字符，靠复用上文 %r——若非同一人连续镜请补写"
+                                % (sid, len(p2), p2[:50]))
+                pic2_warn = True
 
         # 3) detailed_description 具体动作
         desc = six["detailed_description"].strip()
@@ -217,7 +247,9 @@ def main():
         for w in warnings:
             print("  -", w)
     if not errors and not warnings:
-        print("=== PASS：镜号/Picture2/动作描述/跨镜差异 全部合格 ===")
+        scope = ("镜号/首帧锚/台词/动作描述/跨镜差异" if args.route == "fl2v"
+                 else "镜号/Picture2/动作描述/跨镜差异")
+        print("=== PASS：%s 全部合格 ===" % scope)
 
     if errors and args.allow_content:
         print("\n（--allow-content：仅统计，不阻断）")

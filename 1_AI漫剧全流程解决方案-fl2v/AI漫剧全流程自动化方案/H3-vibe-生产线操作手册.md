@@ -1040,13 +1040,13 @@ python tools\delivery_qc.py --episode 剧集/EP001 --film <混音成片.mp4> --r
 
 | 官方项 | 源码位置 | 结论 / 是否值得做 |
 |---|---|---|
-| **`shots[]` 首选 schema** | `fl2v_timeline.py` 头部注释 + `_normalize_shots()` | **暂不迁移**。`shots[]` 会按官方公式把帧数 snap 到 `17k+5`（`_duration_to_minimax_frames`），段长全变 → 字幕时间轴与拼接参数必须全部重算。legacy `segments[]` 仍完全支持且帧数按请求值精确生成（102 帧 = 4.25s）。**除非要做长视频自动分段，否则维持现状。** |
+| **`shots[]` 首选 schema** | `fl2v_timeline.py` 头部注释 + `_normalize_shots()` | **默认不迁移**。`shots[]` 会按官方公式把帧数 snap 到 `17k+5`（`_duration_to_minimax_frames`），段长全变 → 字幕时间轴与拼接参数必须全部重算。legacy `segments[]` 仍完全支持且帧数按请求值精确生成（102 帧 = 4.25s）。**2026-11-30 起 `csv_to_timeline.py` 提供 `--use-shots-schema` 可选开关（默认关闭），需要尾帧双锚时才开。** |
 | **帧数 `17k+5` 对齐** | `_duration_to_minimax_frames()` | 仅作用于 `shots[]` 路径。当前 legacy 路径**不 snap**，与我们的 SRT 对齐。若未来迁移需同步改字幕。 |
 | **`reinforce_fl2v_prompt()` 不再注入锁帧句** | `fl2v_timeline.py` | **重要**：官方认为关键帧以 latent 硬锁，prompt 只写用户描述。我们手写的英文锁帧句（"The provided first frame is the exact pixel starting point..."）属**冗余**——可保留（实测稳定）但不是必需；**中文锁帧句（"完全保持首帧"）会被官方剥离，等于白写**。 |
 | **`output.mode` = fixed / long_edge** | `build_fl2v_director_plan()` | 用 `fixed`（960×544）。`long_edge` 会按源图长边自适应，长边 ≤848 的源图会降分辨率。 |
 | **`continuityEnabled` / `continuityOverlapFrames`** | `segment_continuity.py` + `executor_core.py:556` | fl2v **在支持列表内**（"t2v/i2v/fl2v/r2v/v2v/rv2v"）。但**单段提交时显示 OFF**——因为段索引 0 没有"上一段尾帧"可接力。多段放进**同一 timeline 一次提交**才会启用 latent 接力。EP001 为逐段独立提交（便于单段重渲），故 OFF 属预期。 |
 | **`runSelection` 选跑** | `executor_core.py:543` | 支持勾选只跑部分段，**本路线用不上**（逐段独立提交更利于返工）。 |
-| **`endImage` 尾帧软锚** | `_build_fl2v_endpoint_source()` | 尾帧取上一段成片按时间点抽（人物仍在、构图已推进）。**是软约束，治本靠拆段。** |
+| **`endImage` 尾帧软锚** | `_build_fl2v_endpoint_source()` | 尾帧取上一段成片按时间点抽（人物仍在、构图已推进）。**是软约束，治本靠拆段。** 2026-11-30 起可用：CSV 可选列 `end_frame_key`（相对 input 全路径）+ 装配加 `--use-shots-schema` → 生成 `shots[]` 的 `startImage`/`endImage` 双锚。**legacy `segments[]` 不读 `endImage`，只填列不开开关不会生效**；开则帧数 snap 到 17k+5，字幕/拼接需重算。 |
 | **负向词默认 `bad video`** | `fl2v_timeline.py:DEFAULT_FL2V_NEGATIVE` | 保留默认，另加本镜专属负向词（如 `duplicated face`）。 |
 | **fl2v 不注入真实音频** | `executor_core.py:211` | **已确认**：`ref_audios = None`。见 2bis.2。 |
 

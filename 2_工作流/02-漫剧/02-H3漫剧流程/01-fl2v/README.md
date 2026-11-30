@@ -77,17 +77,20 @@
 
 | 环境变量 | 作用 | 默认 |
 |---|---|---|
-| `H3_PROJECT_BASE` | 项目基目录（`分镜/` 所在层） | `D:\剧本及分镜\未说出口\分镜` |
-| `H3_PROJECT_OUT` | 输出目录（仅 `音轨体检.py`） | `D:\剧本及分镜\未说出口\分镜\out` |
+| `H3_PROJECT_BASE` | 项目基目录（`分镜/` 所在层） | 未设置时用当前工作目录 |
+| `H3_PIPELINE_ROOT` | 方案根（含 `render_submit.py` 的目录） | 未设置时从脚本位置向上探测 |
+| `H3_PROJECT_OUT` | 输出目录（仅 `音轨体检.py`） | 未设置时用 `<项目基目录>/out` |
+| `COMFYUI_ROOT` | ComfyUI 安装根（input/output/GUI 定位） | 未设置时按 `paths.py` 自动探测 |
+| `COMFYUI_HOST` | ComfyUI 服务地址 | `http://127.0.0.1:8188` |
 
-换项目时只改环境变量，不用改代码。
+换项目/换电脑只改环境变量，不用改代码（见 `<资料库根>/路径约定.md`）。
 
 ---
 
 ## 五、用法
 
 ```bat
-cd "D:\AIShortDrama\2_工作流\02-漫剧\02-H3漫剧流程\01-fl2v"
+cd "<资料库根>/2_工作流/02-漫剧/02-H3漫剧流程/01-fl2v"
 
 REM 只构造不渲染（先看参数与段长）
 python fl2v正式出片-构造与提交.py --dryrun
@@ -103,8 +106,8 @@ python 静音化处理.py
 ```
 
 **依赖**：`render_submit` 模块在
-`D:\AIShortDrama\1_AI漫剧全流程解决方案-fl2v\AI漫剧全流程自动化方案\render_submit.py`
-（脚本头部已 `sys.path.insert`）。
+`<资料库根>/1_AI漫剧全流程解决方案-fl2v/AI漫剧全流程自动化方案/render_submit.py`
+（脚本头部用 `_find_pipeline_root()` 从 `__file__` 向上探测，也可用 `H3_PIPELINE_ROOT` 指定）。
 
 ---
 

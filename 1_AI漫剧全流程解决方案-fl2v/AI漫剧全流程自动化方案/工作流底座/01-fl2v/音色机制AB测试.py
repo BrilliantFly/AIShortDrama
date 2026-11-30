@@ -13,10 +13,15 @@
 用法：python 音色机制AB测试.py --submit
 """
 import os, sys, json, time, urllib.request, urllib.error
+from pathlib import Path
 
-BASE = r'D:\ComfyUI-aki-v3.2\ComfyUI\output\未说出口\音色AB'
-SRC_JSON = r'D:\剧本及分镜\未说出口\分镜\out\fl2v_final\seg_004.json'
-COMFY = 'http://127.0.0.1:8188'
+# 跨电脑可移植（2026-11-30）：全部由环境变量推导，不硬编码盘符
+BASE_DIR = Path(os.environ.get('H3_PROJECT_BASE') or os.getcwd())
+PROJECT = os.environ.get('H3_COMFY_PROJECT') or BASE_DIR.parent.name or '未说出口'
+COMFY_ROOT = os.environ.get('COMFYUI_ROOT')
+BASE = str((Path(COMFY_ROOT) / 'output' / PROJECT / '音色AB') if COMFY_ROOT else (BASE_DIR / 'out' / '音色AB'))
+SRC_JSON = str(BASE_DIR / 'out' / 'fl2v_final' / 'seg_004.json')
+COMFY = os.environ.get('COMFYUI_HOST', 'http://127.0.0.1:8188').rstrip('/')
 
 GROUPS = {
     'A_挂女声参考': {'index': 0, 'audioFile': 'REF-VOICE-LINWAN.wav',
@@ -65,7 +70,7 @@ def main():
     do_submit = '--submit' in sys.argv
     for name, ref in GROUPS.items():
         api = build(name, ref)
-        p = os.path.join(r'D:\剧本及分镜\未说出口\分镜\out', 'ab_%s.json' % name)
+        p = os.path.join(str(BASE_DIR / 'out'), 'ab_%s.json' % name)
         json.dump(api, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print('构造:', name, '->', p, flush=True)
         if not do_submit:

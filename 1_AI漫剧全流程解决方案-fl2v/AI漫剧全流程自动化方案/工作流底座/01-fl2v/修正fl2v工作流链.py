@@ -3,12 +3,30 @@
 
 ⚠️ 历史脚本（2026-11-28）：8step 版卡已废弃（LoRA 路线实测失败），
 现役卡是 `H3-通用00-快出预览-fl2v-12step-960x544.json`。
-本脚本仍指向 `.bak-v1-LoRA失败` 归档版，仅作历史留档与复现手段，**不进生产**。
+本脚本指向 `_历史备份/` 下的 `.bak-v1-LoRA失败` 归档版，仅作历史留档与复现手段，
+**不进生产**。路径从 __file__ 向上探测，不硬编码盘符（2026-11-30 P1-8）。
 """
 import json, os, shutil
+from pathlib import Path
 
-P = r'D:\AIShortDrama\2_工作流\02-漫剧\02-H3漫剧流程\01-fl2v\H3-通用00-快出预览-fl2v-8step-960x544.json.bak-v1-LoRA失败'
-GUI = r'D:\ComfyUI-aki-v3.2\ComfyUI\user\default\workflows\02-H3漫剧流程\01-fl2v\H3-通用00-快出预览-fl2v-8step-960x544.json.bak-v1-LoRA失败'
+
+def find_archived(name: str) -> Path:
+    """从脚本位置向上找 _历史备份/ 下的指定备份卡（跨机可移植）。"""
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        arch = parent / "_历史备份"
+        if arch.is_dir():
+            hits = list(arch.rglob(name))
+            if hits:
+                return hits[0]
+    raise RuntimeError(f"找不到归档备份 {name}：请确认 _历史备份/ 已随仓库同步")
+
+
+P = find_archived("H3-通用00-快出预览-fl2v-8step-960x544.json.bak-v1-LoRA失败")
+GUI = None
+if os.environ.get("COMFYUI_ROOT"):
+    GUI = (Path(os.environ["COMFYUI_ROOT"]) / "user" / "default" / "workflows"
+           / "02-H3漫剧流程" / "01-fl2v" / P.name)
 d = json.load(open(P, encoding='utf-8'))
 
 # 1. LoRA 节点17 inputs 补 lora_name/strength_model 的 widget 标记（让 gui_to_api 能自动映射）
@@ -35,6 +53,8 @@ print('节点14 model link:', old_link, '->', 24)
 print('LoRA widgets:', n17['widgets_values'])
 
 json.dump(d, open(P, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-if os.path.exists(GUI):
+if GUI and GUI.exists():
     shutil.copy2(P, GUI)
-print('已修正并同步 GUI 副本')
+    print('已修正并同步 GUI 副本：' + str(GUI))
+else:
+    print('已修正归档备份（未设 COMFYUI_ROOT 或 GUI 副本不存在，跳过同步）：' + str(P))

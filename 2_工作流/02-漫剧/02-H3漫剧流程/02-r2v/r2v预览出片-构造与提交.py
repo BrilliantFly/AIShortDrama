@@ -5,12 +5,32 @@ r2v 用参考图锁主体语义：refs = [首帧静帧, 男主身份板, 女主�
 （首帧像素锁用 fl2v；r2v 锁的是主体身份语义，两者对比出预览。）
 """
 import sys, json, os, time
-sys.path.insert(0, r'D:\AIShortDrama\1_AI漫剧全流程解决方案-r2v\AI漫剧全流程自动化方案')
+from pathlib import Path
+
+# ── 跨电脑可移植（2026-11-30）：禁止硬编码盘符 ─────────────────────────────
+def _find_pipeline_root():
+    env = os.environ.get('H3_PIPELINE_ROOT')
+    if env and (Path(env) / 'render_submit.py').is_file():
+        return str(Path(env))
+    here = Path(__file__).resolve()
+    for parent in here.parents:                      # 优先 r2v 方案根
+        cand = parent / '1_AI漫剧全流程解决方案-r2v/AI漫剧全流程自动化方案'
+        if (cand / 'render_submit.py').is_file():
+            return str(cand)
+    for parent in here.parents:                      # 再就近找含 render_submit.py 的上级
+        if (parent / 'render_submit.py').is_file():
+            return str(parent)
+    raise RuntimeError('找不到 render_submit.py：请设 H3_PIPELINE_ROOT=<方案根>')
+
+sys.path.insert(0, _find_pipeline_root())
 import render_submit as rs
 
-# 项目基目录：可用环境变量 H3_PROJECT_BASE 覆盖（换项目只改环境变量，不用改代码）
-BASE = os.environ.get('H3_PROJECT_BASE', r'D:\剧本及分镜\未说出口\分镜')
-TEMPLATE = r'D:\AIShortDrama\2_工作流\02-漫剧\02-H3漫剧流程\02-r2v\H3-通用01-快出预览-r2v-4step-960x544.json'
+# 项目基目录：H3_PROJECT_BASE 覆盖；未设用当前工作目录
+BASE = os.environ.get('H3_PROJECT_BASE') or os.getcwd()
+if not os.environ.get('H3_PROJECT_BASE'):
+    print('[提示] 未设 H3_PROJECT_BASE，使用当前工作目录作为项目基目录：' + BASE)
+# 底座模板与本脚本同目录
+TEMPLATE = str(Path(__file__).resolve().parent / 'H3-通用01-快出预览-r2v-4step-960x544.json')
 OUT = os.path.join(BASE, 'out', 'r2v_preview')
 os.makedirs(OUT, exist_ok=True)
 

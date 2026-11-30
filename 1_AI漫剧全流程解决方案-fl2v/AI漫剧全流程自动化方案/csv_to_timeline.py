@@ -4,7 +4,8 @@
 csv_to_timeline.py
 把分镜表 (shotlist CSV) 机械装配成 H3 导演台的 timeline_data。
 
-路线：novelist + drama + vibe + H3 导演台 (r2v)
+路线：novelist + drama + vibe + H3 导演台（默认 fl2v 首帧像素锚；r2v 亦支持）
+由底座 workflow 的 taskType 自动切换：含 fl2v 走首帧单槽契约，否则走 r2v 四槽语义。
 
 设计原则
 --------
@@ -27,21 +28,31 @@ csv_to_timeline.py
 5. 脚本只做机械翻译 + 体检，不隐式改写画风词。
    画风冲突以 WARN 形式报出，由人在 CSV 里改（避免"改了不知道改了啥"）。
 
-实跑回灌（2026-11-21，来源 <资料库根>/7_经验库/工作流优化经验库.md，均已验证）
+实跑回灌（2026-11-30 更新：fl2v 与 r2v 规则**不互通**，勿照抄；来源 <资料库根>/7_经验库/）
 ---------------------------------------------------------------------------
-* refs 引用：本项目导演台是 **0 基**（<Picture 1>=index 0），且 imageFile 只写
-  文件名、目录进 subfolder。旧版本脚本用 1 基 + 整路径塞 imageFile，实机会
-  引用错位 / 找不到图。默认已改为 0 基 + 路径拆分；换导演台版本时用
-  --ref-base 1 切回，并用一张已知身份板做单镜实测。
-  ⚠️ refAudios 恒 0 基，不随 --ref-base 改（经验库明确「audio 勿与图片一起改」）。
-* 场景锁定：generate 档必须 global.prompt + global.commonEnabled=True 才会把
-  场景圣经拼进每镜（prompt_batch 会强制 editMode=segment，留空 = 无锁定）。
-  用 --scene-bible <文本> 注入；source/TTS 单轨档留空即可，两档勿混用。
-* refAudioStamp：同名替换参考音频会命中缓存造成 8 秒「假完成」。装配时按音频
-  md5[:10]+size 生成指纹戳写入 timeline 顶层，破缓存、不进提示词。
-* 双声线：generate 档双人镜挂双板 + 双 <Audio>，CSV 用 ref_voice / ref_voice_2
-  / ref_voice_3 声明，按声明顺序进 refAudios（0 基）。
-* 对白节奏：挂音色的镜自动注入首句起点 + 0.3~0.5s 接话（--dialogue-pace，默认开）。
+* refs 引用：
+  - r2v：导演台 **0 基**（<Picture 1>=index 0），imageFile 只写文件名、目录进
+    subfolder；换导演台版本用 --ref-base 1 切回，并用已知身份板单镜实测。
+  - fl2v：**只有 index0 首帧槽**，genImage.imageFile 写**相对 ComfyUI input 的
+    全路径**（如 EP001/frames/SHOT-004.png）。上游 load_reference_tensor() 只拼
+    imageFile、不认 subfolder；只写文件名会报「Generation segment image could
+    not be loaded」。
+  ⚠️ refAudios 恒 0 基，不随 --ref-base 改；fl2v 下恒空。
+* 场景锁定：
+  - r2v generate 档：global.prompt + global.commonEnabled=True 才把场景圣经拼进
+    每镜（prompt_batch 强制 editMode=segment，留空 = 无锁定），用 --scene-bible 注入。
+  - fl2v：**没有 commonEnabled 合并动作**。段有 prompt 时 global.prompt 完全不进
+    模型（build_fl2v_director_plan 里 `user_prompt = shot.prompt or fallback`）。
+    本脚本把 --scene-bible **逐字前置到每段 prompt**（公共前缀），否则静默失效。
+* refAudioStamp：r2v 同名替换音频会命中缓存造成 8 秒「假完成」，按音频
+  md5[:10]+size 生成指纹戳写入 timeline 顶层破缓存、不进提示词；fl2v 下
+  refAudios 恒空，不生成此字段。
+* 双声线：r2v generate 档双人镜挂双板 + 双 <Audio>，CSV 用 ref_voice /
+  ref_voice_2 / ref_voice_3 声明，按声明顺序进 refAudios（0 基）。fl2v 下
+  refAudios 恒空、音色靠段 prompt 的台词句 + Audio 标签驱动，ref_voice 仅作上游记录。
+* 对白节奏：两档都生效（--dialogue-pace，默认开）。r2v 挂音色时注入首句起点 +
+  0.3~0.5s 接话；fl2v 在 audio_tag=reference 时把「逐字台词」提为 On-screen
+  dialogue 行再注入节奏（2026-11-30 前 fl2v 走早退，此参数曾是死参数）。
 * seed 列生效：--seed 优先；不传则取本组第一行 seed 列；再无则沿用底座值。
 
 用法
@@ -346,8 +357,42 @@ def inject_dialogue_timing(prompt: str, has_voice: bool) -> str:
     return new + "\n" + PACE_GLOBAL
 
 
+def official_prompt_text(row: dict, fl2v: bool = True) -> str:
+    """严格官方 base-en.txt 格式：首行关键帧对齐句 + 空行 + 三段核心字段。
+
+    仅 --official-prompt 时使用；默认生产走本地导演台方言（锁帧句 + Ambience +
+    Audio: 标签），因为上游 fl2v 分支不解析官方三段式，强塞会误导且与经验库
+    28.13 的「r2v 语义指令诱发复制人」风险相冲突。
+    有 end_frame_key 时用 FL2VA 双图对齐句，否则用 I2VA 单图对齐句。
+    """
+    sid = str(row.get("shot_id") or "")
+    m = re.search(r"(\d+)\s*$", sid)
+    n = int(m.group(1)) if m else 1
+    try:
+        dur = float(row.get("duration_sec") or (int(row.get("length_frames")) / 24.0))
+    except (TypeError, ValueError):
+        dur = 5.0
+    end_key = (row.get("end_frame_key") or "").strip()
+    if fl2v and end_key:
+        head = ("How the reference pictures align with the target video — "
+                f"Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; "
+                f"Picture 2 (from Shot {n}) aligns with the {dur:.2f}-second mark of the target video.")
+    else:
+        head = ("For the target video, at 0.00 seconds into the target video, "
+                f"<Picture 1> (from [Shot {n}]) is fully referenced.")
+    body = (row.get("detailed_description") or "").strip()
+    # CSV 的 detailed_description 通常已自带 [Shot N]，不要重复加镜次前缀
+    integrated = body if re.match(r"^\[Shot\s+\d+\]", body, re.I) else f"[Shot {n}] {body}"
+    sound = (row.get("overall_soundscape") or "").strip() or "N/A"
+    music = (row.get("non_diegetic_music") or "").strip() or "N/A"
+    return (f"{head}\n\n"
+            f"integrated_multimodal_description: {integrated}\n\n"
+            f"overall_soundscape: {sound}\n\n"
+            f"non_diegetic_music: {music}")
+
+
 def build_prompt(row: dict, dialogue_pace: bool = True, fl2v: bool = False,
-                 common_prefix: str = "") -> str:
+                 common_prefix: str = "", official_prompt: bool = False) -> str:
     """装配段提示词。
 
     fl2v=True 时走 fl2v 契约：**不拼官方六段式**（官方 reinforce_fl2v_prompt()
@@ -370,10 +415,34 @@ def build_prompt(row: dict, dialogue_pace: bool = True, fl2v: bool = False,
       EP001 实跑脚本（2_工作流/.../01-fl2v/fl2v正式出片-构造与提交.py）的
       `prompt_for()` 也是把锁帧引导句拼在**段 prompt** 里的，与本实现同构。
     """
+    if official_prompt:
+        return official_prompt_text(row, fl2v)
     tag = row.get("audio_tag", "none")
     if fl2v:
         desc = (row.get("detailed_description") or "").strip()
         parts = [p for p in ((common_prefix or "").strip(), desc) if p]
+        # 声音列必须进 fl2v prompt（2026-11-30 P0-2：旧实现只取 detailed_description，
+        # overall_soundscape / non_diegetic_music 在 fl2v 下完全静默丢失）。
+        # 追加为**本地方言的自然语言句子**，不是官方三段式标签，也不含 <Picture N>
+        # 身份指令（经验库 28.13：r2v 语义指令在 fl2v 下会诱发复制人）。
+        ambience = [
+            s for s in ((row.get("overall_soundscape") or "").strip(),
+                        (row.get("non_diegetic_music") or "").strip())
+            if s and s.lower() not in ("n/a", "na", "none")
+        ]
+        if ambience:
+            parts.append("Ambience: " + "; ".join(ambience) + ".")
+        # 台词节奏：fl2v 下 refAudios 恒空，台词只能靠 prompt 里逐字文本驱动口型。
+        # audio_tag=reference 时把 detailed_description 里的「...」提为 On-screen
+        # dialogue 行，再复用 inject_dialogue_timing 注入首句起点 + 0.3~0.5s 接话节奏。
+        # 旧实现 inject_dialogue_timing 只在 r2v 分支执行，fl2v 的 --dialogue-pace
+        # 是死参数（P0-2）。
+        if dialogue_pace and tag == "reference":
+            quoted = re.findall(r"「(.+?)」", desc)
+            if quoted:
+                dlg_line = "On-screen dialogue:" + "".join(f"「{q}」" for q in quoted)
+                parts.append(dlg_line)
+                parts = [inject_dialogue_timing("\n".join(parts), has_voice=True)]
         body = "\n\n".join(parts)
         return f"{body}\nAudio: {tag}" if body else f"Audio: {tag}"
     lines = [f"{k}: {row.get(k, '')}" for k in PROMPT_SECTIONS]
@@ -389,7 +458,8 @@ def build_prompt(row: dict, dialogue_pace: bool = True, fl2v: bool = False,
 
 def build_segment(row: dict, seq: int, start: int, fps: float,
                   base: int, dialogue_pace: bool = True,
-                  fl2v: bool = False, common_prefix: str = "") -> dict:
+                  fl2v: bool = False, common_prefix: str = "",
+                  official_prompt: bool = False) -> dict:
     try:
         n = int(row["length_frames"])
     except ValueError:
@@ -399,7 +469,7 @@ def build_segment(row: dict, seq: int, start: int, fps: float,
 
     voices = [v.strip() for c in VOICE_COLUMNS if (v := (row.get(c) or ""))]
     audios = [voice_obj(v, i) for i, v in enumerate(voices)]
-    prompt = build_prompt(row, dialogue_pace, fl2v, common_prefix)
+    prompt = build_prompt(row, dialogue_pace, fl2v, common_prefix, official_prompt)
 
     if fl2v:
         # fl2v 段契约（导演台源码实证，见 fl2v_timeline._normalize_keyframes /
@@ -458,6 +528,20 @@ def build_segment(row: dict, seq: int, start: int, fps: float,
 
 # ---------------------------------------------------------------- 体检门禁
 
+def safe_shot_key(sid: str) -> str:
+    """镜号安全化：数字补 3 位 + 保留字母后缀（S006B / S006-B -> 006B）。
+
+    旧实现 re.sub(r"\\D", "", shot_id) 会把 S006B 与 S006 都压成 006，
+    per-shot 文件互相覆盖（2026-11-30 P1-6）。render_submit 的
+    shot_key_from_name() 按同规则解析，两侧必须保持一致。
+    """
+    s = re.sub(r"[^A-Za-z0-9]", "", (sid or "").strip()).upper()
+    s = re.sub(r"^SHOT", "", s)
+    s = re.sub(r"^S", "", s)
+    m = re.match(r"^(\d+)([A-Z]*)$", s)
+    return (m.group(1).zfill(3) + m.group(2)) if m else (s or "UNKNOWN")
+
+
 def preflight(rows: list[dict], input_root: Path | None, fps: float,
               style_mode: str, strict_assets: bool = False,
               ref_base: int = 0, fl2v: bool = False) -> tuple[list[str], list[str]]:
@@ -474,6 +558,7 @@ def preflight(rows: list[dict], input_root: Path | None, fps: float,
     warns: list[str] = []
 
     seen_ids: set[str] = set()
+    seen_keys: set[str] = set()
     prompts: dict[str, str] = {}
     role_sheets: set[str] = set()
     frame_keys: list[str] = []
@@ -485,6 +570,11 @@ def preflight(rows: list[dict], input_root: Path | None, fps: float,
         if sid in seen_ids:
             errors.append(f"{sid}: shot_id 重复")
         seen_ids.add(sid)
+        key = safe_shot_key(r["shot_id"])
+        if key in seen_keys:
+            errors.append(f"{sid}: 安全化镜号 {key} 与前面镜重复"
+                          "（如 S006B 与 S006-B 会生成同一 per-shot 文件，请统一写法）")
+        seen_keys.add(key)
 
         # A2：路径契约硬校验（不合规直接阻断，不再静默跳过）
         check_path_contract(r, errors)
@@ -536,16 +626,27 @@ def preflight(rows: list[dict], input_root: Path | None, fps: float,
         else:
             prompts[p] = sid
 
-        # 音频标签与音色文件配套
+        # 音频标签与音色文件配套（fl2v / r2v 规则不互通）
         tag = r["audio_tag"]
         voices = [v.strip() for c in VOICE_COLUMNS if (v := (r.get(c) or "").strip())]
         if tag not in ("reference", "none", "fully_copy"):
             errors.append(f"{sid}: audio_tag 只能是 reference / none / fully_copy，实为 {tag!r}")
-        if tag in ("reference", "fully_copy") and not voices:
-            errors.append(f"{sid}: audio_tag={tag} 但没有 ref_voice"
-                          f"（source 档需挂配音流水线切段音轨）")
-        if tag == "none" and voices:
-            warns.append(f"{sid}: audio_tag=none 却挂了 ref_voice（静默段保留 ref 写 'no speech' 也可，但要清楚选了哪种）")
+        if fl2v:
+            # fl2v 下 refAudios 恒空、导演台不读参考音色：audio_tag=reference 必须
+            # 靠 detailed_description 里的「逐字台词」+ Audio 标签驱动口型。
+            # 旧实现照抄 r2v 的「reference 必须有 ref_voice」会误杀合法 fl2v CSV（P0-2/P0-3）。
+            if tag == "reference" and not quoted:
+                errors.append(f"{sid}: audio_tag=reference 但 detailed_description 无「逐字台词」"
+                              f"（fl2v 不读 refAudios，无台词则口型无驱动）")
+            if tag == "none" and quoted:
+                warns.append(f"{sid}: audio_tag=none 但 detailed_description 含「台词」，"
+                             f"fl2v 按静音处理，请确认是否有意为之")
+        else:
+            if tag in ("reference", "fully_copy") and not voices:
+                errors.append(f"{sid}: audio_tag={tag} 但没有 ref_voice"
+                              f"（source 档需挂配音流水线切段音轨）")
+            if tag == "none" and voices:
+                warns.append(f"{sid}: audio_tag=none 却挂了 ref_voice（静默段保留 ref 写 'no speech' 也可，但要清楚选了哪种）")
         if len(voices) > 3:
             errors.append(f"{sid}: 声线最多 3 条（ref_voice/2/3），实得 {len(voices)}")
 
@@ -666,10 +767,40 @@ def is_fl2v_base(td: dict) -> bool:
     return str(tt).split("—")[0].strip().lower() == "fl2v"
 
 
+def minimax_frames(n: int, fps: float) -> int:
+    """官方 _duration_to_minimax_frames：max(5, round(a*fps)) 后 snap 到 17k+5。"""
+    rate = max(1.0, float(fps))
+    v = max(5, int(round(max(0.1, float(n) / rate) * rate)))
+    return v + (5 - (v % 17)) % 17
+
+
+def shots_from_segments(segments: list[dict], rows: list[dict], fps: float) -> list[dict]:
+    """可选 shots[] schema：上游首选，支持 startImage + endImage 双锚。
+
+    代价：上游会按官方公式把帧数 snap 到 17k+5，字幕时间轴与拼接参数必须重算。
+    legacy segments[] 不读 endImage，故尾帧锚定只在 shots[] 下真正生效。
+    """
+    shots = []
+    for seg, row in zip(segments, rows):
+        n = minimax_frames(int(seg.get("length") or 5), fps)
+        shot = {
+            "startImage": {"imageFile": (seg.get("genImage") or {}).get("imageFile", "")},
+            "durationSec": round(n / fps, 3),
+            "prompt": seg.get("prompt", ""),
+            "negativePrompt": seg.get("negativePrompt", ""),
+        }
+        end_key = (row.get("end_frame_key") or "").strip()
+        if end_key:
+            shot["endImage"] = {"imageFile": end_key}
+        shots.append(shot)
+    return shots
+
+
 def assemble(rows: list[dict], workflow: Path, out_path: Path,
              fps: float, seed: int | None, save_prefix: str = "",
              scene_bible: str = "", dialogue_pace: bool = True,
-             ref_base: int = 0, input_root: Path | None = None) -> None:
+             ref_base: int = 0, input_root: Path | None = None,
+             use_shots_schema: bool = False, official_prompt: bool = False) -> None:
     doc = json.loads(workflow.read_text(encoding="utf-8"))
     node, widgets = find_director(doc)
     ti, td = find_timeline(widgets)
@@ -695,13 +826,23 @@ def assemble(rows: list[dict], workflow: Path, out_path: Path,
                 "= 首帧像素锁引导句 + 场景圣经")
     for i, r in enumerate(rows, 1):
         segments.append(build_segment(r, i, start, fps, ref_base,
-                                      dialogue_pace, fl2v, common_prefix))
+                                      dialogue_pace, fl2v, common_prefix, official_prompt))
         start += int(r["length_frames"])
 
     total = start
     td["segments"] = segments
     td["totalFrames"] = total
     td["durationSec"] = round(total / fps, 3)
+
+    # P2-10：可选 shots[] schema（上游首选）。只有它消费 endImage 尾帧锚；
+    # legacy segments[] 不读 endImage，故默认不开。开则帧数 snap 到 17k+5。
+    if use_shots_schema and fl2v:
+        td["shots"] = shots_from_segments(segments, rows, fps)
+        snapped = sum(minimax_frames(int(r["length_frames"]), fps) for r in rows)
+        td["totalFrames"] = snapped
+        td["durationSec"] = round(snapped / fps, 3)
+        out(f"[fl2v] 已生成 shots[]（{len(td['shots'])} 段，含 startImage/endImage）；"
+            f"帧数按官方 17k+5 snap：{total} → {snapped}，字幕与拼接参数必须重算")
 
     # 场景锁（generate 档）：global.prompt + commonEnabled=True
     if scene_bible:
@@ -765,9 +906,10 @@ def assemble_per_shot(rows: list[dict], workflow: Path, out_dir: Path,
     """实跑 A 方案：每镜一份单段 workflow，供 render_submit 逐镜提交 + xfade 拼接。"""
     out_dir.mkdir(parents=True, exist_ok=True)
     for r in rows:
-        sid_num = re.sub(r"\D", "", r["shot_id"]) or r["shot_id"]
-        target = out_dir / f"SHOT-{sid_num.zfill(3)}.json"
-        assemble([r], workflow, target, fps, seed, f"video/SHOT-{sid_num.zfill(3)}",
+        # P1-6：保留字母后缀，S006 / S006B / S006-B 生成不同文件，互不覆盖
+        key = safe_shot_key(r["shot_id"])
+        target = out_dir / f"SHOT-{key}.json"
+        assemble([r], workflow, target, fps, seed, f"video/SHOT-{key}",
                  scene_bible, dialogue_pace, ref_base, input_root)
         out(f"  [OK] 单镜 {r['shot_id']} -> {target}")
 
@@ -900,7 +1042,8 @@ def run_dual(args, rows: list[dict], fps: float, groups: list[str],
                 die(f"--out 不能等于底座工作流，禁止覆盖权威原件：{out_path}")
         for out_path, wf in ((p_out, pw), (f_out, fw)):
             assemble(grp_rows, wf, out_path, fps, args.seed, "",
-                     scene_bible, not args.no_dialogue_pace, args.ref_base, args.input_root)
+                     scene_bible, not args.no_dialogue_pace, args.ref_base, args.input_root,
+                     args.use_shots_schema, args.official_prompt)
         total = sum(int(r["length_frames"]) for r in grp_rows)
         out(f"\n[OK] {g}: {len(grp_rows)} 段 / {total} 帧 / {total / fps:.3f}s")
         out(f"       01 预览 -> {p_out}")
@@ -953,6 +1096,12 @@ def main() -> None:
                     help="refs[].index 基数：0=本项目实跑验证（默认），1=旧版/部分导演台；audio 恒 0 基")
     ap.add_argument("--per-shot", action="store_true",
                     help="每镜单独装配成一份单段 workflow（实跑 A 方案：逐镜提交 + xfade 拼接）")
+    ap.add_argument("--use-shots-schema", action="store_true",
+                    help="fl2v 可选：同时生成 shots[]（上游首选，支持 end_frame_key 尾帧锚）；"
+                         "帧数会 snap 到 17k+5，字幕/拼接需重算。默认关闭，保持 legacy segments[]")
+    ap.add_argument("--official-prompt", action="store_true",
+                    help="可选：按官方 base-en.txt 生成首行对齐句 + 三段式 prompt（严格验收用）。"
+                         "默认关闭：本地 fl2v 导演台不解析官方三段式，生产请用本地方言")
     args = ap.parse_args()
 
     if args.compare:
@@ -1039,7 +1188,8 @@ def main() -> None:
         if out_path.exists():
             out(f"[NOTE] 覆盖已有副本 {out_path}")
         assemble(grp_rows, args.workflow, out_path, fps, args.seed, args.save_prefix,
-                 scene_bible, not args.no_dialogue_pace, args.ref_base, args.input_root)
+                 scene_bible, not args.no_dialogue_pace, args.ref_base, args.input_root,
+                 args.use_shots_schema, args.official_prompt)
         total = sum(int(r["length_frames"]) for r in grp_rows)
         out(f"\n[OK] {g}: {len(grp_rows)} 段 / {total} 帧 / {total/fps:.3f}s  ->  {out_path}")
         for r in grp_rows:

@@ -50,20 +50,60 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import re
 import shutil
+import subprocess
 import sys
 import time
 import urllib.request
 from pathlib import Path
 from paths import default_input_root, default_output_root  # 跨电脑可移植
 
-HOST = "http://127.0.0.1:8188"
+# ComfyUI 服务地址：默认本机 8188，可用 COMFYUI_HOST 覆盖（换机/改端口不改代码）
+HOST = os.environ.get("COMFYUI_HOST", "http://127.0.0.1:8188").rstrip("/")
 WF_MODES = {
     "preview": ("H3-通用01-快出预览-r2v-4step-960x544.json", 4, 960, 544),
     "hd": ("H3-通用02-高清主线-参考音色对白-r2v-25step-1344x768.json", 25, 1344, 768),
 }
-DONE_MIN_BYTES = 200_000
+DONE_MIN_BYTES = 200_000  # 仅在 ffprobe 不可用时的回退阈值
+
+
+def is_valid_video(p: Path) -> bool:
+    """断点续跑判定：ffprobe 校验时长 >0，避免旧「>200KB」把坏大文件当完成。
+
+    ffprobe 不存在时回退到文件大小阈值；ffprobe 存在但探测失败（损坏/空文件）
+    一律判 False，即使文件很大也不跳过。
+    """
+    try:
+        r = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "default=noprint_wrappers=1:nokey=1", str(p)],
+            capture_output=True, text=True, timeout=15,
+        )
+    except (FileNotFoundError, OSError):
+        return p.is_file() and p.stat().st_size > DONE_MIN_BYTES
+    except subprocess.TimeoutExpired:
+        return False
+    if r.returncode != 0:
+        return False
+    try:
+        return float((r.stdout or "").strip()) > 0
+    except ValueError:
+        return False
+
+
+def shot_key_from_name(name: str) -> str:
+    """从 SHOT-006B.json 的 stem 提取规范镜号 006B（兼容旧 SHOT-006.json）。
+
+    与 csv_to_timeline.safe_shot_key() 同规则：保留字母后缀，避免 S006B 与
+    S006 被压成同一镜号而互相覆盖（2026-11-30 P1-6）。
+    """
+    s = re.sub(r"[^A-Za-z0-9]", "", (name or "").strip()).upper()
+    s = re.sub(r"^SHOT", "", s)
+    s = re.sub(r"^S", "", s)
+    m = re.match(r"^(\d+)([A-Z]*)$", s)
+    return (m.group(1).zfill(3) + m.group(2)) if m else (s or "UNKNOWN")
 
 
 def out(msg: str) -> None:
@@ -308,14 +348,15 @@ def collect_shots(args, shots_dir: Path | None, segments_path: Path | None) -> d
         if not shots_dir.is_dir():
             die(f"--shots-dir 不存在：{shots_dir}")
         for f in sorted(shots_dir.glob("*.json")):
-            m = re.search(r"(\d{3})", f.stem)
+            m = re.search(r"SHOT-([A-Za-z0-9]+)", f.stem)
             if not m:
                 out(f"  [WARN] 跳过无法解析镜号的文件：{f.name}")
                 continue
+            key = shot_key_from_name(m.group(1))
             doc = json.loads(f.read_text(encoding="utf-8"))
             api = normalize_api(doc)  # --per-shot 产出 GUI 格式，转 /prompt API 格式
-            prefix = f"video/SHOT-{m.group(1)}"
-            result[m.group(1)] = {"api": api, "out_prefix": prefix}
+            prefix = f"video/SHOT-{key}"
+            result[key] = {"api": api, "out_prefix": prefix}
     else:
         # ⚠️ 无条件禁用（fl2v 副本，2026-11-30 强化）：
         # build_api_from_segments() 是 **r2v 口径**——写死 `task_type: "r2v — …"`、
@@ -337,7 +378,7 @@ def run(args) -> int:
     shots_map = collect_shots(args, args.shots_dir, args.segments)
     all_keys = sorted(shots_map)
     if args.shots:
-        keys = [k.strip().zfill(3) for k in args.shots.split(",") if k.strip()]
+        keys = [shot_key_from_name(k) for k in args.shots.split(",") if k.strip()]
     elif args.all:
         keys = all_keys
     else:
@@ -359,9 +400,8 @@ def run(args) -> int:
     total, ok, skip, fails = len(keys), 0, 0, []
 
     for i, key in enumerate(keys, 1):
-        # 断点续跑：>200KB 成片跳过
-        existing = [p for p in outdir.glob(f"SHOT-*-{key}*.mp4")
-                    if p.stat().st_size > DONE_MIN_BYTES]
+        # 断点续跑：ffprobe 校验成片有效才跳过（旧 >200KB 会把坏大文件误当完成）
+        existing = [p for p in outdir.glob(f"SHOT-*-{key}*.mp4") if is_valid_video(p)]
         if existing and not args.force:
             out(f"[{i}/{total}] SHOT-{key} 已有成片，跳过（--force 强制重出）")
             skip += 1

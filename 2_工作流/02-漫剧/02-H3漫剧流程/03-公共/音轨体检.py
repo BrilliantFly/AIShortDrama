@@ -20,15 +20,27 @@
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
 import wave
 
 import numpy as np
 
-FFMPEG = r'D:\ComfyUI-aki-v3.2\ffmpeg-bin\ffmpeg.exe'
-# 输出目录：可用环境变量 H3_PROJECT_OUT 覆盖
-OUT = os.environ.get('H3_PROJECT_OUT', r'D:\剧本及分镜\未说出口\分镜\out')
+# ffmpeg：优先 PATH，其次 imageio-ffmpeg（跨电脑可移植，2026-11-30）
+FFMPEG = shutil.which('ffmpeg')
+if not FFMPEG:
+    try:
+        import imageio_ffmpeg
+        FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        FFMPEG = None
+if not FFMPEG:
+    print('[ERROR] 找不到 ffmpeg：请安装并加入 PATH，或 pip install imageio-ffmpeg')
+    sys.exit(2)
+# 输出目录：H3_PROJECT_OUT > H3_PROJECT_BASE/out > 当前工作目录/out
+OUT = os.environ.get('H3_PROJECT_OUT') or os.path.join(
+    os.environ.get('H3_PROJECT_BASE') or os.getcwd(), 'out')
 DEFAULT_VIDEO = os.path.join(OUT, '未说出口-EP001-正式版-fl2v-统一字幕.mp4')
 DEFAULT_SRT = os.path.join(OUT, '台词字幕.srt')
 MERGE_SRC = os.path.join(OUT, '合并源_静音修复')

@@ -1792,3 +1792,144 @@ with the mouth moving in sync with every word.
 **F0 不可信的证据**：qc_gate 报 009 F0=100Hz、015 F0=390Hz，
 但 ASR 说话人分离完全正确（speaker 0=沈屿、speaker 1=林晚，7 段全对）。
 
+---
+
+## 13. 官方文档口径二次复核：装配产物能否导入 fl2v（2026-11-30）
+
+### 13.1 双层结论
+
+| 层级 | 结论 | 含义 |
+|---|---|---|
+| 导入 ComfyUI / 本地 fl2v 导演台的 JSON 结构 | **符合** | 装配出的完整工作流 JSON 可直接拖进 ComfyUI；Director 节点能读到 timeline 并取到首帧，不必先改格式 |
+| MiniMax 官方 I2VA / FL2VA 提示词规范 | **不符合** | 段 prompt 是“首帧锁前缀 + 用户描述 + Audio 标签”，没有官方要求的首行对齐句与三段式字段；这是项目本地导演台方言，不是官方格式 |
+
+> 两者不矛盾：ComfyUI 官方文档页主要描述 API 节点与官方提示词指南；本项目跑的是
+> `ComfyUI_MiniMaxH3_Director` 本地导演台插件。该插件的 fl2v 分支不解析官方三段式，
+> 按上游源码实测，段 prompt 有值时 `global.prompt` 不进模型，`refAudios` 也不进 fl2v plan。
+
+### 13.2 实跑复核证据
+
+复现：默认底座 `H3-通用00-快出预览-fl2v-12step-960x544.json` +
+`shotlist_vibe_template.csv`，执行 `csv_to_timeline.py`，产物 2 段 / 248 帧。
+检查入口：`nodes[].widgets_values[11]`（timeline_data 是 JSON 字符串）。
+
+| 检查点 | 实测值 | 判定 |
+|---|---|---|
+| `timelineMode` | `fl2v` | 符合 |
+| `global.taskType` | `fl2v — 首尾帧生视频(First-Last Frame)` | 符合 |
+| 段 `taskType` | 同上，非空 | 符合 |
+| `genImage.imageFile` | `EP001/frames/SHOT-EP001-004.png` | 符合：相对 input 全路径 |
+| `refs` | 仅 `index0` = 首帧 | 符合：fl2v 多槽会被剥离重建 |
+| `refAudios` / `refVideos` | `[]` / `[]` | 符合：fl2v plan 不消费 |
+| 帧长 / 网格 | 124 帧 = `5 + 17×7` | 符合 |
+| 分辨率 | 960×544 | 符合：32 的倍数 |
+| 尾帧 | 未提供 | 符合：官方 `last_frame` 可选 |
+| 公共前缀 | 244 字首帧像素锁引导句逐字前置到每段 prompt | 符合真实 `user_prompt` 逻辑 |
+
+上游源码核对（AIMixer `ComfyUI_MiniMaxH3_Director` main 分支）：
+
+- `fl2v_timeline.py::_normalize_keyframes()`：legacy `segments[]` 仍支持，取 `genImage.imageFile`；
+  无 `isStartFrame` 时默认按 start shot 处理。
+- `gen_timeline.py::_fl2v_image_raw()`：首帧优先级 `startImage` → `genImage` → `refs[0]`。
+- `plan.py::load_reference_tensor()`：以 ComfyUI input 目录为根拼 `imageFile`，**不读 `subfolder`**。
+- `fl2v_timeline.py::build_fl2v_director_plan()`：`user_prompt = shot.prompt or fallback_prompt`，
+  调用 `reinforce_fl2v_prompt()`，不读 `refAudios`。
+- `image_prep.py::assert_minimax_canvas()`：宽高必须是 32 的倍数。
+
+官方示例 `minimax_h3_director_fl2v.json` 也使用 legacy `segments[]` 结构，故本产物的结构层级与官方示例同构；
+上游注释虽写“preferred schema: `shots[]`”，但 `segments[]` 仍为受支持格式，不是错误。
+
+### 13.3 官方提示词规范差在哪
+
+官方 `base-en.txt`（T2VA / I2VA / FL2VA / L2VA）要求：
+
+1. 首行写关键帧对齐句，例如 I2VA：
+   `For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.`
+2. 随后按固定顺序写三段：
+   `integrated_multimodal_description` / `overall_soundscape` / `non_diegetic_music`
+
+当前装配段 prompt 形如：
+
+```text
+The provided first frame is the exact pixel starting point ...（244 字前缀）
+
+[Shot 4] Over her blurred shoulder ...
+
+Audio: reference
+```
+
+即用户描述型 prompt，不是官方三段式；也没有 `<Picture 1>` 标签。
+另外，`Audio: reference` / `Audio: none` 在上游 Director 源码中没有解析器，
+只是本项目下游脚本与人工核对用的语义标记，不是官方控制 token。
+
+### 13.4 格式不对时，怎么保证正确生成视频
+
+先判断“格式不对”是哪一层，处置完全不同：
+
+- **导入结构不对**（`timelineMode` / `taskType` / 首帧路径 / 帧网格 / 分辨率错）：不能直接出片，必须先修结构，禁止手工改 JSON 绕过。
+- **仅官方提示词规范不对、但本地导演台契约对**：可以出片，走下面的五道闸做质量保障；不要为了“像官方”把六段式 / `<Picture N>` 塞回 fl2v prompt，会重新诱发复制人（见 §28.13）。
+
+**闸 1：导入结构硬校验（提交前必过）**
+
+- `timelineMode == "fl2v"`
+- `global.taskType` 以 `fl2v` 开头；段 `taskType` 非空且同为 fl2v
+- 每段 `genImage.imageFile` 非空、相对 input、不带盘符 / 绝对前缀
+- 每段 `refs` 不多于 1 个；`refAudios` / `refVideos` 为空
+- 段长 `<=144` 且符合 `17n` 或 `5+17n`
+- `output.width/height` 均为 32 的倍数，现役卡固定 960×544
+
+任一项 FAIL：停止提交，回 `csv_to_timeline.py` 的 CSV / 底座 / 参数修，不要在产物 JSON 上手改。
+
+**闸 2：资产真实存在**
+
+- 设 `COMFYUI_ROOT` 指向 ComfyUI 安装根，确保装配时资产检查真的跑起来；
+- 建议加 `--strict-assets`，把“input 根不存在”从提醒升级为 ERROR；
+- 逐段确认 `imageFile` 指向的图片真实存在于 `<COMFYUI_ROOT>/input/<imageFile>`。
+  上游 `load_reference_tensor()` 只拼 `imageFile`，找不到就报
+  `Generation segment image could not be loaded`。
+
+**闸 3：首帧单镜烟测（批量前必做）**
+
+先只渲 1 段（如 S004），通过后再批量。验收项：
+
+- 无 `Generation segment image could not be loaded` / 分辨率 / patchify 报错；
+- 视频第 0 帧与 `frame_key` 构图、主体、光向一致（首帧像素锁生效）；
+- 无复制人、身份 / 服装稳定；
+- 帧率 24fps、分辨率 960×544、帧长符合段声明；
+- 有台词段用整片 ASR 逐字核对，无台词段无乱语且按 `audio_tag` 静音；
+- 不通过就不要批量，先改 CSV / 首帧图 / prompt 再重跑单镜。
+
+**闸 4：批量提交纪律**
+
+- 同一 `continuity_group` 一次提交，不拆多次跑；
+- fl2v 副本禁用 `--segments`（那是 r2v 死路径），只走 `csv_to_timeline.py` 默认路线或 `fl2v正式出片-构造与提交.py`；
+- fl2v `out/` 根不保留 r2v 语义产物，历史产物放 `out/_历史-r2v语义产物/` 并带 `_R2V_勿用于fl2v` 后缀；
+- prompt 保留 `[Shot N]` 与逐字台词，不写 `<Picture N>` / 六段式标签；
+- `Audio:` 行只作标记，不要指望它控制导演台音频；音频行为由 `output.audioMode` 与 prompt 中的声音描述决定。
+
+**闸 5：成片后验收**
+
+- 逐段抽帧与首帧对照，确认跨镜身份不漂移；
+- 台词用整片 ASR 验收，不信 `status_str=success`（见 §12.1 静默无对白事故）；
+- 无台词段按 `audio_tag` 静音，避免 `generate` 模式吐韩语碎词；
+- 交付规格 24fps / 960×544 / 44.1kHz 或按项目交付约定核对。
+
+### 13.5 严格官方格式：已落地为可选模式（2026-11-30）
+
+`csv_to_timeline.py --official-prompt` 已实现，按 `base-en.txt` 生成：
+首行关键帧对齐句（有 `end_frame_key` 时走 FL2VA 双图句，否则 I2VA 单图句）
++ 空行 + `integrated_multimodal_description` / `overall_soundscape` /
+`non_diegetic_music` 三段。段首 `[Shot N]` 不重复加（CSV 的 `detailed_description`
+多已自带）。`check_fl2v_timeline.py` 已兼容该模式（识别三段字段、跳过 `Audio:` 标签检查）。
+
+**默认仍走本地方言**：上游 fl2v 分支不解析官方三段式，`Audio:` 标签也只是下游语义标记；
+直接替换默认提示词会与 §28.13 的复制人结论冲突。严格官方模式仅用于对接官方 API 节点
+或内置 `MiniMaxH3ImageToVideo` 的兼容测试，需另行实跑验收。
+
+### 13.6 残留已清理（2026-11-30）
+
+原先 `csv_to_timeline.py` 文件头保留的 r2v 注释（imageFile 只写文件名 + subfolder、
+commonEnabled 场景锁）已改为 fl2v/r2v 分述口径；`--scene-bible` 在 fl2v 下逐字前置
+到段 prompt 的源码依据也已写入。现役脚本已无残留硬编码盘符，历史迁移脚本与 `.bak`
+统一归档到各方案根的 `_历史备份/`。
+

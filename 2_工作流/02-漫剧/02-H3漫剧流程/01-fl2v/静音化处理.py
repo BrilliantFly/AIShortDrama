@@ -14,9 +14,23 @@ generate 模式下无台词段没有台词文本锚定，模型会自由生成�
 import os, sys, shutil, subprocess
 from pathlib import Path
 
-SRC = Path(r'D:\ComfyUI-aki-v3.2\ComfyUI\output\未说出口\fl2v正式')
-DST = Path(r'D:\剧本及分镜\未说出口\分镜\out\合并源_静音修复')
-FFMPEG = r'D:\ComfyUI-aki-v3.2\python\Lib\site-packages\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v7.1.exe'
+# ── 跨电脑可移植（2026-11-30）：不硬编码盘符 ─────────────────────────────
+BASE = Path(os.environ.get('H3_PROJECT_BASE') or os.getcwd())
+PROJECT = os.environ.get('H3_COMFY_PROJECT') or BASE.parent.name or '未说出口'
+COMFY_ROOT = os.environ.get('COMFYUI_ROOT')
+SRC = (Path(COMFY_ROOT) / 'output' / PROJECT / 'fl2v正式') if COMFY_ROOT else (BASE / 'out' / 'fl2v正式')
+DST = BASE / 'out' / '合并源_静音修复'
+FFMPEG = shutil.which('ffmpeg')
+if not FFMPEG:
+    try:
+        import imageio_ffmpeg
+        FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        FFMPEG = None
+if not FFMPEG:
+    print('[ERROR] 找不到 ffmpeg：请安装并加入 PATH，或 pip install imageio-ffmpeg')
+    sys.exit(2)
+print('[路径] SRC=%s  DST=%s  PROJECT=%s' % (SRC, DST, PROJECT))
 SILENT_SHOTS = {'001', '009', '015'}  # 无台词段
 SHOTS = ['001', '002', '003', '004', '005', '006', '007', '008',
          '009', '010', '011', '012', '013', '014', '015', '016']
