@@ -15,14 +15,14 @@ ROOT = Path(__file__).resolve().parent
 UB = Path.home() / '.workbuddy' / 'skills'
 
 # ---- 三源路径 ----
-D_LOCAL = os.path.join(ROOT, r'2_分镜\1_主SKILLS\_backup_20261121_v0.9.2\drama-skills-main')
+D_LOCAL = os.path.join(ROOT, r'2_分镜\1_主SKILLS\_备份\历史内容\_backup_20261121_v0.9.2\drama-skills-main')
 D_GIT   = os.path.join(ROOT, r'2_分镜\1_主SKILLS\drama-skills-main\drama-skills-main')
-D_SNAP  = os.path.join(ROOT, r'2_分镜\1_主SKILLS\_git_v0.12.1_纯净快照_20261122')
+D_SNAP  = os.path.join(ROOT, r'2_分镜\1_主SKILLS\_备份\历史内容\_git_v0.12.1_纯净快照_20261122')
 
 N_UB    = os.path.join(UB, 'chinese-novelist')
-N_LOCAL = os.path.join(ROOT, r'1_剧本\1_主SKILLS\chinese-novelist-skill-master.backup-v1-20261121')
+N_LOCAL = os.path.join(ROOT, r'1_剧本\1_主SKILLS\_备份\历史内容\chinese-novelist-skill-master.backup-v1-20261121')
 N_GIT   = os.path.join(ROOT, r'1_剧本\1_主SKILLS\chinese-novelist-skill-master')
-N_SNAP  = os.path.join(ROOT, r'1_剧本\1_主SKILLS\_git_v2.3.2_纯净快照_20261122')
+N_SNAP  = os.path.join(ROOT, r'1_剧本\1_主SKILLS\_备份\历史内容\_git_v2.3.2_纯净快照_20261122')
 
 REPORT  = os.path.join(ROOT, 'SKILLS融合报告_20261122.md')
 TODAY   = '2026-11-22'
@@ -200,8 +200,8 @@ def main():
 - VERSION 保持本地 `0.9.2` 不擅自改写；本版实为 `0.9.2-local + upstream-v0.12.1-increment`
 
 ## 回退 / 取用（绝对路径）
-- 本地基础版完整快照：`D:/AIShortDrama/3_漫剧SKILLS/2_分镜/1_主SKILLS/_backup_20261121_v0.9.2/drama-skills-main/`
-- git v0.12.1 纯净快照：`D:/AIShortDrama/3_漫剧SKILLS/2_分镜/1_主SKILLS/_git_v0.12.1_纯净快照_20261122/`
+- 本地基础版完整快照：`D:/AIShortDrama/3_漫剧SKILLS/2_分镜/1_主SKILLS/_备份/历史内容/_backup_20261121_v0.9.2/drama-skills-main/`
+- git v0.12.1 纯净快照：`D:/AIShortDrama/3_漫剧SKILLS/2_分镜/1_主SKILLS/_备份/历史内容/_git_v0.12.1_纯净快照_20261122/`
 - 全量差异与集成清单：`D:/AIShortDrama/3_漫剧SKILLS/SKILLS融合报告_20261122.md`
 '''
     man_n = f'''# MERGE MANIFEST — chinese-novelist 融合版
@@ -217,8 +217,8 @@ def main():
 
 ## 回退 / 取用（绝对路径）
 - 工作台加载版：`C:/Users/Administrator/.workbuddy/skills/chinese-novelist/`（未改动）
-- D 盘本地备份版：`D:/AIShortDrama/3_漫剧SKILLS/1_剧本/1_主SKILLS/chinese-novelist-skill-master.backup-v1-20261121/`
-- git v2.3.2 纯净快照：`D:/AIShortDrama/3_漫剧SKILLS/1_剧本/1_主SKILLS/_git_v2.3.2_纯净快照_20261122/`
+- D 盘本地备份版：`D:/AIShortDrama/3_漫剧SKILLS/1_剧本/1_主SKILLS/_备份/历史内容/chinese-novelist-skill-master.backup-v1-20261121/`
+- git v2.3.2 纯净快照：`D:/AIShortDrama/3_漫剧SKILLS/1_剧本/1_主SKILLS/_备份/历史内容/_git_v2.3.2_纯净快照_20261122/`
 - 全量差异与集成清单：`D:/AIShortDrama/3_漫剧SKILLS/SKILLS融合报告_20261122.md`
 '''
     materialize(F_D, D_GIT, man_d)
@@ -265,8 +265,8 @@ def main():
     A('')
     A('| 源 | 位置 | 性质 |')
     A('|---|---|---|')
-    A('| ① 本地基础版(D) | `2_分镜/1_主SKILLS/_backup_20261121_v0.9.2/drama-skills-main/` | v0.9.2，617 文件，含 11-21 四处实验扩写（`.bak-20261121-exp` 为证） |')
-    A('| ② 本地基础版(N) | 工作台 `~/.workbuddy/skills/chinese-novelist/` ∪ `1_剧本/.../chinese-novelist-skill-master.backup-v1-20261121/` | 8 问流程；工作台版 11-19 更新（SKILL.md 27319、多 2 文件），备份版含 11-21 扩写 |')
+    A('| ① 本地基础版(D) | `2_分镜/1_主SKILLS/_备份/历史内容/_backup_20261121_v0.9.2/drama-skills-main/` | v0.9.2，617 文件，含 11-21 四处实验扩写（`.bak-20261121-exp` 为证） |')
+    A('| ② 本地基础版(N) | 工作台 `~/.workbuddy/skills/chinese-novelist/` ∪ `1_剧本/.../_备份/历史内容/chinese-novelist-skill-master.backup-v1-20261121/` | 8 问流程；工作台版 11-19 更新（SKILL.md 27319、多 2 文件），备份版含 11-21 扩写 |')
     A('| ③ git 最新版 | 现装 v0.12.1 / v2.3.2 | 上游 11-16；主动精简 SKILL.md、合并 references、新增 breakdown skill |')
     A('')
     A('三源均**无 `.git`**，无法用 git merge；novelist v2.3.2 目录结构重写（`references/` → `flows/`+`guides/`，`.py`→`.mjs`），与本地同名且内容相同文件 **0 个**，字节级合并无意义。')
@@ -341,10 +341,10 @@ def main():
     A('')
     A('| 快照 | 路径 | 说明 |')
     A('|---|---|---|')
-    A('| 本地基础版(D) | `2_分镜/1_主SKILLS/_backup_20261121_v0.9.2/` | 未改动 |')
-    A('| 本地基础版(N) | `1_剧本/1_主SKILLS/chinese-novelist-skill-master.backup-v1-20261121/` + 工作台 `~/.workbuddy/skills/chinese-novelist/` | 均未改动 |')
-    A('| git v0.12.1 纯净版 | `2_分镜/1_主SKILLS/_git_v0.12.1_纯净快照_20261122/` | 本次新建，同名冲突的 git 版在此可取 |')
-    A('| git v2.3.2 纯净版 | `1_剧本/1_主SKILLS/_git_v2.3.2_纯净快照_20261122/` | 本次新建 |')
+    A('| 本地基础版(D) | `2_分镜/1_主SKILLS/_备份/历史内容/_backup_20261121_v0.9.2/` | 未改动 |')
+    A('| 本地基础版(N) | `1_剧本/1_主SKILLS/_备份/历史内容/chinese-novelist-skill-master.backup-v1-20261121/` + 工作台 `~/.workbuddy/skills/chinese-novelist/` | 均未改动 |')
+    A('| git v0.12.1 纯净版 | `2_分镜/1_主SKILLS/_备份/历史内容/_git_v0.12.1_纯净快照_20261122/` | 本次新建，同名冲突的 git 版在此可取 |')
+    A('| git v2.3.2 纯净版 | `1_剧本/1_主SKILLS/_备份/历史内容/_git_v2.3.2_纯净快照_20261122/` | 本次新建 |')
     A('| 融合版(D) | `2_分镜/1_主SKILLS/drama-skills-main/drama-skills-main/` | 就地升级 |')
     A('| 融合版(N) | `1_剧本/1_主SKILLS/chinese-novelist-skill-master/` | 就地升级 |')
     A('')

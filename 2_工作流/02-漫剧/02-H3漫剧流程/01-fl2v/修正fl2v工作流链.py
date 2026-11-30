@@ -3,23 +3,32 @@
 
 ⚠️ 历史脚本（2026-11-28）：8step 版卡已废弃（LoRA 路线实测失败），
 现役卡是 `H3-通用00-快出预览-fl2v-12step-960x544.json`。
-本脚本指向 `_历史备份/` 下的 `.bak-v1-LoRA失败` 归档版，仅作历史留档与复现手段，
+本脚本指向历史内容目录下的 `.bak-v1-LoRA失败` 归档版，仅作历史留档与复现手段，
 **不进生产**。路径从 __file__ 向上探测，不硬编码盘符（2026-11-30 P1-8）。
+
+2026-11-30 目录归置：备份/历史内容统一落到各目录 `_备份/` 下
+（`_备份/文件备份/` + `_备份/历史内容/`），查找逻辑同时兼容新旧结构。
 """
 import json, os, shutil
 from pathlib import Path
 
 
 def find_archived(name: str) -> Path:
-    """从脚本位置向上找 _历史备份/ 下的指定备份卡（跨机可移植）。"""
+    """从脚本位置向上找历史内容目录下的指定备份卡（跨机可移植）。
+
+    新结构（2026-11-30 起）：<上级>/_备份/历史内容/**/<name>
+    旧结构（兼容）：        <上级>/_历史备份/**/<name>
+    """
     here = Path(__file__).resolve()
     for parent in here.parents:
-        arch = parent / "_历史备份"
-        if arch.is_dir():
-            hits = list(arch.rglob(name))
-            if hits:
-                return hits[0]
-    raise RuntimeError(f"找不到归档备份 {name}：请确认 _历史备份/ 已随仓库同步")
+        for rel in (Path("_备份") / "历史内容", Path("_历史备份")):
+            arch = parent / rel
+            if arch.is_dir():
+                hits = list(arch.rglob(name))
+                if hits:
+                    return hits[0]
+    raise RuntimeError(
+        f"找不到归档备份 {name}：请确认 _备份/历史内容/ 已随仓库同步")
 
 
 P = find_archived("H3-通用00-快出预览-fl2v-8step-960x544.json.bak-v1-LoRA失败")

@@ -14,7 +14,7 @@ import hashlib
 
 R = Path(__file__).resolve().parent
 BASE = os.path.join(R, r'2_分镜\1_主SKILLS\drama-skills-main\drama-skills-main\skills\short-drama-storyboard')
-BACKUP = os.path.join(R, r'_分镜档位调整前备份_20261122')
+BACKUP = os.path.join(R, r'_备份\历史内容\_分镜档位调整前备份_20261122')
 
 NOTE = (
     '> **档位分支（2026-11-22 补全回灌）**：上文「一句一镜 / DUO 不得带台词」**只在 '

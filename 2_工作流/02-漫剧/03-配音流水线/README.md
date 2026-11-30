@@ -110,8 +110,8 @@ $PY voice_pipeline.py run --script "<项目根>/小说/剧本.md" \
 
 | 路线 | 怎么用 | 约束 |
 |---|---|---|
-| **source 档原声** | `2_工作流/归档/H3-通用02-对白原声-source-4step-1152x640.json`：`audioMode=source` + `Audio: fully_copy`，音轨原样 mux、参考音频驱动口型 | 4step turbo 档；**台词文本必须与音频逐字一致**，段长 ≥ 音频时长。README 标注该路线「已弃用」，取用前自行评估 |
-| **LatentSync 对口型** | `归档/_备份-2026-11-15/.../H3-LatentSync-口型对齐-单段.json` | 输出 25fps 而原段 24fps，要按时间线裁剪、不能直接拼；音频补静音到段尾会让嘴动到段尾 |
+| **source 档原声** | `2_工作流/_备份/历史内容/归档/H3-通用02-对白原声-source-4step-1152x640.json`：`audioMode=source` + `Audio: fully_copy`，音轨原样 mux、参考音频驱动口型 | 4step turbo 档；**台词文本必须与音频逐字一致**，段长 ≥ 音频时长。README 标注该路线「已弃用」，取用前自行评估 |
+| **LatentSync 对口型** | `_备份/历史内容/归档/_备份-2026-11-15/.../H3-LatentSync-口型对齐-单段.json` | 输出 25fps 而原段 24fps，要按时间线裁剪、不能直接拼；音频补静音到段尾会让嘴动到段尾 |
 | **只当带情绪参考音频** | 把产出的 wav 挂到现役 `generate` 档的 `<Audio 1>` | 经验库 4.0：参考音频只锁音色 F0，情绪不会随之迁移；4.6 第③点把它列为最后手段，音色也会跟着变 |
 
 > 现役主线 `H3-通用02-高清主线-参考音色对白` 是 `generate` + `Audio: reference` 音画同生，H3 源码**没有 emotion/prosody 参数**。要精确控情绪，只能走本流水线先出配音，再决定贴音轨的方式。

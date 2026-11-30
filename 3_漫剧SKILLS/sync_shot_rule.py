@@ -8,7 +8,7 @@ import hashlib
 R = Path(__file__).resolve().parent
 SRC = os.path.join(R, r'2_分镜\1_主SKILLS\drama-skills-main\drama-skills-main\skills\short-drama-storyboard')
 DST = Path.home() / '.workbuddy' / 'skills' / 'short-drama-storyboard'
-BACKUP = os.path.join(R, r'_工作台档位同步前备份_20261122')
+BACKUP = os.path.join(R, r'_备份\历史内容\_工作台档位同步前备份_20261122')
 
 FILES = [
     r'references\shot-craft.md',

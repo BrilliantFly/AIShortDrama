@@ -569,7 +569,7 @@ Spoken dialogue, spoken verbatim in Mandarin Chinese by NAME: 「台词」 using
 
 ### 2.1 fl2v正式版六问题根因分析与修复经验 20261129
 
-> 原文件：`7_经验库/fl2v正式版六问题根因分析与修复经验_20261129.md`（已移入 `_备份-20261129-整合/`）
+> 原文件：`7_经验库/fl2v正式版六问题根因分析与修复经验_20261129.md`（已移入 `_备份/历史内容/_备份-20261129-整合/`）
 
 ### fl2v 正式版六问题根因分析与修复经验（2026-11-29）
 
@@ -886,7 +886,7 @@ def reinforce_fl2v_prompt(prompt, *, has_end_frame=False, has_start_frame=True):
 
 ### 2.2 未说出口EP001 fl2v实战经验 20261129
 
-> 原文件：`7_经验库/未说出口EP001_fl2v实战经验_20261129.md`（已移入 `_备份-20261129-整合/`）
+> 原文件：`7_经验库/未说出口EP001_fl2v实战经验_20261129.md`（已移入 `_备份/历史内容/_备份-20261129-整合/`）
 
 ### 《未说出口》EP001 · fl2v 全链实战经验（2026-11-29）
 
@@ -1913,7 +1913,7 @@ Audio: reference
 
 - 同一 `continuity_group` 一次提交，不拆多次跑；
 - fl2v 副本禁用 `--segments`（那是 r2v 死路径），只走 `csv_to_timeline.py` 默认路线或 `fl2v正式出片-构造与提交.py`；
-- fl2v `out/` 根不保留 r2v 语义产物，历史产物放 `out/_历史-r2v语义产物/` 并带 `_R2V_勿用于fl2v` 后缀；
+- fl2v `out/` 根不保留 r2v 语义产物，历史产物放 `out/_备份/历史内容/_历史-r2v语义产物/` 并带 `_R2V_勿用于fl2v` 后缀；
 - prompt 保留 `[Shot N]` 与逐字台词，不写 `<Picture N>` / 六段式标签；
 - `Audio:` 行只作标记，不要指望它控制导演台音频；音频行为由 `output.audioMode` 与 prompt 中的声音描述决定。
 
@@ -1941,7 +1941,7 @@ Audio: reference
 原先 `csv_to_timeline.py` 文件头保留的 r2v 注释（imageFile 只写文件名 + subfolder、
 commonEnabled 场景锁）已改为 fl2v/r2v 分述口径；`--scene-bible` 在 fl2v 下逐字前置
 到段 prompt 的源码依据也已写入。现役脚本已无残留硬编码盘符，历史迁移脚本与 `.bak`
-统一归档到各方案根的 `_历史备份/`。
+统一归档到各方案根的 `_备份/历史内容/_历史备份/`。
 
 
 ---

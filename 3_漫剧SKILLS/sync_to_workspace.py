@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent
 FUS_D = os.path.join(ROOT, r'2_分镜\1_主SKILLS\drama-skills-main\drama-skills-main')
 FUS_N = os.path.join(ROOT, r'1_剧本\1_主SKILLS\chinese-novelist-skill-master')
 UB = Path.home() / '.workbuddy' / 'skills'
-BACKUP = os.path.join(ROOT, '_工作台同步前备份_20261122')
+BACKUP = os.path.join(ROOT, r'_备份\历史内容\_工作台同步前备份_20261122')
 TODAY = '2026-11-22'
 
 
