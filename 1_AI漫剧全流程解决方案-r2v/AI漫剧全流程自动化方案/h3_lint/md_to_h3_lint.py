@@ -42,7 +42,8 @@ EFFECTIVE_CHAR_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaffA-Za-z0
 
 
 def esc(s: str) -> str:
-    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    # 属性也可能用这个值（data-*），必须连引号一起转义（O-12）
+    return html.escape(str(s), quote=True)
 
 
 def split_motions(md: str) -> list[dict]:
@@ -143,8 +144,13 @@ def build_english_block(m: dict) -> tuple[str, list[tuple[str, str]]]:
                 hit = sx
                 break
         if hit is None and entries:
-            # 兜底：按 <Audio N> 序号对齐到第一个未绑定的说话人
-            pass
+            # 兜底：按 <Audio N> 序号对齐到第一个未绑定的说话人（原 pass 是死代码，O-12）
+            used = set(audio_sx.values())
+            candidates = [sx for sx in sorted(set(subject_to_sx.values()),
+                                              key=lambda x: int(x[1:])) if sx not in used]
+            if candidates:
+                n = int(re.sub(r"\D", "", label) or 1)
+                hit = candidates[(n - 1) % len(candidates)]
         if hit is not None:
             audio_sx[label] = hit
     if len(audio_sx) < len(audio_entries):
@@ -294,7 +300,8 @@ def build_html(motions: list[dict]) -> str:
         en, dialogues = build_english_block(m)
         built.append((m, en, dialogues))
 
-    total = sum(int(m["duration"]) for m in motions)
+    # 用浮点求和再取整：原 int() 逐项截断让 4.9s 算成 4s，总时长偏小（O-12）
+    total = round(sum(float(m["duration"]) for m in motions))
     parts = [
         "<!doctype html><html lang=\"zh\"><head><meta charset=\"utf-8\">",
         "<title>drama → H3 lint 校验视图</title>",

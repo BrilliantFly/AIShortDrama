@@ -77,6 +77,9 @@ import re
 import sys
 from pathlib import Path
 from paths import default_input_root  # 跨电脑可移植：env COMFYUI_ROOT > 探测 > 回退
+# O-15：widget 索引/路径拆分/音频指纹/镜号解析统一从公共模块取，杜绝多脚本口径漂移
+from pipeline_common import (W_SEED, W_FRAMERATE, W_TOTALFRAMES, W_TIMELINE,
+                             split_input_path, shot_anywhere, audio_stamp)
 
 # ---------------------------------------------------------------- 常量配置
 
@@ -135,11 +138,7 @@ REQUIRED_COLUMNS = (
     + ["ref_voice", "negative_prompt"]
 )
 
-# widgets_values 索引（经 6 个 EP001 出片工作流实证）
-W_SEED = 4
-W_FRAMERATE = 6
-W_TOTALFRAMES = 10
-W_TIMELINE = 11   # timeline_data JSON 字符串
+# widgets_values 索引已迁至 pipeline_common.py（唯一权威，经 6 个 EP001 出片工作流实证）
 
 # 对白节奏（generate 档；实跑 v4 定版：删掉音节读满与句末留白，避免字级碎片与 2s 空档）
 PACE_GLOBAL = (
@@ -164,17 +163,6 @@ def die(msg: str) -> None:
     sys.exit(2)
 
 
-def split_input_path(rel: str) -> tuple[str, str]:
-    """<项目>/<类别>/<文件名> → (subfolder, imageFile)。实机引用分开两字段。"""
-    p = (rel or "").replace("\\", "/").strip()
-    if not p:
-        return "", ""
-    if "/" in p:
-        sub, name = p.rsplit("/", 1)
-        return sub, name
-    return "", p
-
-
 def ref_obj(slot: int, rel_path: str, base: int) -> dict:
     """slot=<Picture N> 的 N；base=0 → index=N-1，base=1 → index=N。"""
     sub, name = split_input_path(rel_path)
@@ -197,20 +185,6 @@ def voice_obj(rel_path: str, index: int) -> dict:
         "type": "input",
         "subfolder": sub,
     }
-
-
-def ref_audio_stamp(audios: list[dict], input_root: Path | None) -> str:
-    """同名替换参考音频时破缓存：每条 md5[:10]-size，| 拼接，不进提示词。"""
-    if not input_root or not audios:
-        return ""
-    parts: list[str] = []
-    for a in audios:
-        p = input_root / a.get("subfolder", "") / a.get("audioFile", "")
-        if not p.is_file():
-            continue
-        h = hashlib.md5(p.read_bytes()).hexdigest()[:10]
-        parts.append(f"{a['index']}:{h}-{p.stat().st_size}")
-    return "|".join(parts)
 
 
 def check_path_contract(row: dict, errors: list[str]) -> None:
@@ -285,13 +259,17 @@ def find_timeline(widgets: list) -> tuple[int, dict]:
 def read_fps(workflow: Path, fallback: float) -> float:
     """帧率以底座工作流的 timeline_data.frameRate 为准，避免手填错。"""
     if not workflow.is_file():
+        out(f"[WARN] 底座工作流不存在，帧率用回退值 {fallback}：{workflow}")
         return fallback
     try:
         doc = json.loads(workflow.read_text(encoding="utf-8"))
         _, widgets = find_director(doc)
         _, td = find_timeline(widgets)
         return float(td.get("frameRate") or widgets[W_FRAMERATE] or fallback)
-    except Exception:
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as e:
+        # 不再吞掉一切：底座损坏/结构异常必须显式告警，否则产出错误 duration（O-14）
+        out(f"[WARN] 底座工作流帧率读取失败（{type(e).__name__}: {str(e)[:120]}），"
+            f"用回退值 {fallback}：{workflow}")
         return fallback
 
 
@@ -501,7 +479,8 @@ def preflight(rows: list[dict], input_root: Path | None, fps: float,
         neg_l = neg.lower()
         if style_mode == "comic" and any(k in neg or k.lower() in neg_l for k in COMIC_NEG_BAD):
             warns.append(f"{sid}: vibe 是漫画格，但 negative_prompt 仍禁卡通/动画感（cartoon/anime）→ 参考图与提示词打架，必须删掉")
-        if any(k in p or k.lower() in p.lower() for k in LIVE_PROMPT_BAD):
+        # 真人实拍词只在 comic 档是冲突；live 档本就走真人向，提示属误报（O-14）
+        if style_mode == "comic" and any(k in p or k.lower() in p.lower() for k in LIVE_PROMPT_BAD):
             warns.append(f"{sid}: prompt 里仍有真人实拍类画风词，vibe 漫画格需同步改成漫画向")
 
         # 槽位固定性
@@ -531,7 +510,14 @@ def preflight(rows: list[dict], input_root: Path | None, fps: float,
             msg = f"input/ 下缺失 {len(miss)} 个资产（若尚未出帧可忽略）：\n        " + "\n        ".join(miss)
             (errors if strict_assets else warns).append(msg)
     elif input_root:
-        msg = f"[资产存在性检查未执行] input 根目录不存在：{input_root}"
+        # 未设 COMFYUI_ROOT 时会回退到历史盘符，导致资产检查被静默跳过、掩盖素材缺失
+        from paths import describe as _paths_describe
+        msg = (f"[资产存在性检查未执行] input 根目录不存在：{input_root}。"
+               "这通常因未设 COMFYUI_ROOT 而回退到历史盘符所致——请按下列任一方式修正后重跑："
+               "① 设环境变量 COMFYUI_ROOT 指向 ComfyUI 安装根；"
+               "② 或本命令加 --input-root <实际 input 目录>；"
+               "③ --strict-assets 可把本条升为 ERROR 强制拦截。\n"
+               "        当前路径解析：" + _paths_describe().replace("\n", " | "))
         (errors if strict_assets else warns).append(msg)
 
     return errors, warns
@@ -590,7 +576,7 @@ def assemble(rows: list[dict], workflow: Path, out_path: Path,
 
     # refAudioStamp：同名替换音频时破缓存（不进提示词）
     all_audios = [a for s in segments for a in s["refAudios"]]
-    stamp = ref_audio_stamp(all_audios, input_root)
+    stamp = audio_stamp(all_audios, input_root)
     if stamp:
         td["refAudioStamp"] = stamp
 

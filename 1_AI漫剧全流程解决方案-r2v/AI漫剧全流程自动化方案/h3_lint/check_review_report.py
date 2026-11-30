@@ -7,7 +7,7 @@
 
 用法：
   python check_review_report.py <目录> --expect preview,final
-  python check_review_report.py <目录> --expect preview,final,delivery --strict
+  python check_review_report.py <目录> --expect preview,final,delivery --strict   # 每档至少 2 份（复核痕迹）
   # 自定义命名：--pattern '审片报告_*.md'（默认）
 
 识别规则（报告文件名需含档位关键字，大小写不敏感）：
@@ -32,7 +32,8 @@ def main() -> int:
     ap.add_argument("directory", help="审片报告所在目录（如 生产线/out）")
     ap.add_argument("--expect", default="preview,final", help="需要哪些档位，逗号分隔（默认 preview,final）")
     ap.add_argument("--pattern", default="审片报告_*.md", help="报告文件 glob 模式")
-    ap.add_argument("--strict", action="store_true", help="报告数不足即 FAIL；默认也 FAIL，--strict 额外要求每档至少一份")
+    ap.add_argument("--strict", action="store_true",
+                    help="严格模式：每档至少 2 份报告（初审+复核痕迹）；默认每档至少 1 份")
     args = ap.parse_args()
 
     d = Path(args.directory)
@@ -55,21 +56,24 @@ def main() -> int:
     for f in files:
         print("  -", f.name)
 
+    need = 2 if args.strict else 1
     missing = []
     for stage in expect:
         kws = LABELS[stage]
         hit = [f for f in files if any(k.lower() in f.name.lower() for k in kws)]
-        mark = "OK" if hit else "MISS"
-        print(f"  [{mark:4}] {stage} -> {', '.join(f.name for f in hit) if hit else '无匹配报告'}")
-        if not hit:
-            missing.append(stage)
+        enough = len(hit) >= need
+        mark = "OK" if enough else "MISS"
+        print(f"  [{mark:4}] {stage} -> {', '.join(f.name for f in hit) if hit else '无匹配报告'}"
+              f"（{len(hit)}/{need}）")
+        if not enough:
+            missing.append(f"{stage}({len(hit)}<{need})")
 
     print("=" * 60)
     if missing:
-        print("FAIL：缺审片报告档位 -> " + ", ".join(missing))
+        print("FAIL：审片报告不足 -> " + ", ".join(missing))
         print("提示：回对应节点重跑 H3成片质量审片；门禁绿≠Skill调用过，核对会话 Skill(...) 记录")
         return 1
-    print(f"PASS：{len(expect)} 个档位审片报告齐全（{', '.join(expect)}）")
+    print(f"PASS：{len(expect)} 个档位审片报告齐全（{', '.join(expect)}，每档≥{need}）")
     return 0
 
 

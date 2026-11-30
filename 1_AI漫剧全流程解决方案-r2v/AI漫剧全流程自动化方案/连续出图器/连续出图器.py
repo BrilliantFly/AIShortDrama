@@ -21,7 +21,7 @@
   python 连续出图器.py --config 项目配置_办公室.json --only 1 --submit
   python 连续出图器.py --config 项目配置_办公室.json --submit     # 全量
 """
-import os, sys, csv, json, time, glob, shutil, socket, urllib.request, urllib.parse
+import os, sys, csv, json, time, glob, shutil, socket, urllib.request, urllib.parse, argparse
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
@@ -210,7 +210,9 @@ def check(cfg, rows):
         print('  G:%s S%03d route%s base=%s den=%.2f seed=%d %s %s'
               % (r['group'], r['shot'], r['route'], r['base'], r['denoise'], r['seed'],
                  ' '.join(msg), 'OK' if ok else 'XX'))
-        assert ok, 'S%03d 体检失败' % r['shot']
+        # 显式 die 而非 assert：python -O 下门禁仍生效（O-18）
+        if not ok:
+            raise SystemExit('[ERROR] S%03d 体检失败' % r['shot'])
         wf = os.path.join(BASE, '工作流输出', '%s-S%03d-%s.json' % (r['group'], r['shot'], r['route']))
         os.makedirs(os.path.dirname(wf), exist_ok=True)
         with open(wf, 'w', encoding='utf-8') as f:
@@ -218,19 +220,23 @@ def check(cfg, rows):
 
 
 def main():
-    args = sys.argv[1:]
-    cfg_path = args[args.index('--config') + 1]
+    # argparse 替代裸 argv：缺参数/参数在末尾不再 IndexError，未知参数显式拒绝（O-18）
+    ap = argparse.ArgumentParser(description='连续出图器：分镜表 → 工作流体检/提交/归集')
+    ap.add_argument('--config', required=True, help='项目配置 JSON（相对本目录或绝对路径）')
+    ap.add_argument('--only', type=int, default=None, help='只处理指定镜号')
+    ap.add_argument('--submit', action='store_true', help='提交到 ComfyUI（默认只体检）')
+    a = ap.parse_args()
+    cfg_path = a.config
     cfg = load_config(cfg_path if os.path.isabs(cfg_path) else os.path.join(BASE, cfg_path))
     rows = load_shots(cfg)
-    if '--only' in args:
-        only = int(args[args.index('--only') + 1])
-        rows = [r for r in rows if r['shot'] == only]
-    submit = '--submit' in args
+    if a.only is not None:
+        rows = [r for r in rows if r['shot'] == a.only]
     check(cfg, rows)
-    if not submit:
+    if not a.submit:
         print('\n[体检模式] ComfyUI: %s' % ('在线' if alive(cfg['host']) else '未监听'))
         return
-    assert alive(cfg['host']), 'ComfyUI 未监听: %s' % cfg['host']
+    if not alive(cfg['host']):
+        raise SystemExit('[ERROR] ComfyUI 未监听: %s' % cfg['host'])
     print('\n=== 提交 + 轮询 ===')
     for r in rows:
         api = build(cfg, r)[0] if r['route'] == 'B' else build(cfg, r)
@@ -240,11 +246,18 @@ def main():
             print('  [FAIL] S%03d -> %s' % (r['shot'], json.dumps(resp, ensure_ascii=False)[:400]))
             continue
         print('  G:%s S%03d prompt_id=%s' % (r['group'], r['shot'], pid), flush=True)
+        net_fails = 0
         for _ in range(300):
             time.sleep(2)
             try:
                 h = get(cfg['host'], '/history/' + pid)
-            except Exception:
+                net_fails = 0
+            except Exception as e:
+                net_fails += 1
+                # 连续失败提前退出，不再吞异常空转 10 分钟（O-18）
+                if net_fails >= 10:
+                    print('        [网络连续失败] %s — 提前停止轮询' % str(e)[:120], flush=True)
+                    break
                 continue
             if pid in h:
                 print('        %s' % ('完成' if h[pid].get('status', {}).get('completed') else '异常'), flush=True)

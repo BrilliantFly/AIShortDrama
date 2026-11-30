@@ -18,17 +18,24 @@
   python 音轨体检.py --video <mp4> --srt <srt> --mode final
 """
 import argparse
+import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import wave
 
 import numpy as np
 
-FFMPEG = r'D:\ComfyUI-aki-v3.2\ffmpeg-bin\ffmpeg.exe'
-# 输出目录：可用环境变量 H3_PROJECT_OUT 覆盖
-OUT = os.environ.get('H3_PROJECT_OUT', r'D:\剧本及分镜\未说出口\分镜\out')
+# O-20：去硬编码盘符。ffmpeg 优先 PATH 探测，可用 FFMPEG_BIN 覆盖。
+FFMPEG = os.environ.get('FFMPEG_BIN') or shutil.which('ffmpeg') or 'ffmpeg'
+# 输出目录：环境变量 H3_PROJECT_OUT 优先；未设时给出明确告警，不再指向失效的历史 D 盘。
+OUT = os.environ.get('H3_PROJECT_OUT', '')
+if not OUT:
+    print('[音轨体检 警告] 未设 H3_PROJECT_OUT，本脚本需在目标项目 out 目录下运行或用环境变量指定；'
+          '原历史 D 盘默认值已移除', file=sys.stderr, flush=True)
+    OUT = os.getcwd()
 DEFAULT_VIDEO = os.path.join(OUT, '未说出口-EP001-正式版-fl2v-统一字幕.mp4')
 DEFAULT_SRT = os.path.join(OUT, '台词字幕.srt')
 MERGE_SRC = os.path.join(OUT, '合并源_静音修复')
@@ -41,8 +48,9 @@ REF_BASE = {
     'REF-VOICE-LINWAN.wav': 326.5,   # 女声样音
 }
 
-# 段内语音窗（由段级 ASR 实测得出，单位秒）
-SEG_SPEECH = {
+# 段内语音窗（由段级 ASR 实测得出，单位秒）。O-20：可用 H3_SEG_SPEECH_JSON 外置覆盖，
+# 换项目无需改代码；默认保留原实测值。
+_SEG_SPEECH_DEFAULT = {
     'seg_002': (1.290, 4.040), 'seg_003': (1.180, 2.705),
     'seg_004': (2.900, 3.900), 'seg_005': (0.300, 1.500),
     'seg_006': (2.880, 3.930), 'seg_007': (1.660, 4.605),
@@ -51,9 +59,19 @@ SEG_SPEECH = {
     'seg_013': (2.600, 3.875), 'seg_014': (0.780, 3.670),
     'seg_016': (0.700, 1.450),
 }
+SEG_SPEECH = _SEG_SPEECH_DEFAULT
+if os.environ.get('H3_SEG_SPEECH_JSON'):
+    try:
+        _ov = json.loads(os.environ['H3_SEG_SPEECH_JSON'])
+        SEG_SPEECH = {k: tuple(v) for k, v in _ov.items()}
+    except (ValueError, TypeError) as e:
+        print('[音轨体检 警告] H3_SEG_SPEECH_JSON 解析失败，用默认值：%s' % e,
+              file=sys.stderr, flush=True)
+# 男声角色标签：可用 H3_MALE_LABEL 覆盖（默认 SHENYU）
+MALE_LABEL = os.environ.get('H3_MALE_LABEL', 'SHENYU')
 
-MALE_MAX = 160.0   # 男声 F0 上限
-FEMALE_MIN = 165.0  # 女声 F0 下限
+MALE_MAX = float(os.environ.get('H3_MALE_F0_MAX', '160.0'))   # 男声 F0 上限
+FEMALE_MIN = float(os.environ.get('H3_FEMALE_F0_MIN', '165.0'))  # 女声 F0 下限
 
 
 def load_dialogue():
@@ -127,7 +145,7 @@ def measure_f0(x, sr, thr=0.02):
 def judge(med, who):
     if med is None:
         return '无有效语音'
-    male = who == 'SHENYU'
+    male = who == MALE_LABEL
     if male:
         return '男区间' if med <= MALE_MAX else '★异常(女声化)'
     return '女区间' if med >= FEMALE_MIN else '★异常(男声化)'
@@ -160,12 +178,12 @@ def run_segment():
         v = judge(med, who)
         rows.append((seg, who, text, med, n, v))
         print('%-9s %-9s %-24s %-9s %-11s %-5d %s' % (
-            seg, who + ('(男)' if who == 'SHENYU' else '(女)'), text[:12],
+            seg, who + ('(男)' if who == MALE_LABEL else '(女)'), text[:12],
             ('%.1f' % med) if med else 'NA',
             ('%.0f-%.0f' % (lo, hi)) if lo else 'NA', n, v))
     print('-' * 100)
-    male = [(s, m) for s, w, t, m, n, v in rows if w == 'SHENYU' and m]
-    fem = [(s, m) for s, w, t, m, n, v in rows if w != 'SHENYU' and m]
+    male = [(s, m) for s, w, t, m, n, v in rows if w == MALE_LABEL and m]
+    fem = [(s, m) for s, w, t, m, n, v in rows if w != MALE_LABEL and m]
     if male:
         ok = sorted(m for _, m in male if m <= MALE_MAX)
         bad = [(s, m) for s, m in male if m > MALE_MAX]

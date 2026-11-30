@@ -35,12 +35,14 @@ MIN_GAP = 0.75
 
 
 def vox_segments(path: Path) -> tuple[list[tuple[float, float]], float]:
-    tp = os.path.join(tempfile.gettempdir(), "h3_audio_tighten_vox.wav")
-    subprocess.run([FF, "-y", "-loglevel", "error", "-i", str(path), "-vn",
-                    "-ac", "1", "-ar", str(SR), "-f", "wav", tp], check=True)
-    with wave.open(tp, "rb") as w:
-        n = w.getnframes()
-        data = np.frombuffer(w.readframes(n), dtype=np.int16).astype(float) / 32768
+    # 每镜独占临时目录，避免并发跑两镜互相覆盖 wav（O-09）
+    with tempfile.TemporaryDirectory(prefix="h3_audio_tighten_") as td:
+        tp = os.path.join(td, "vox.wav")
+        subprocess.run([FF, "-y", "-loglevel", "error", "-i", str(path), "-vn",
+                        "-ac", "1", "-ar", str(SR), "-f", "wav", tp], check=True)
+        with wave.open(tp, "rb") as w:
+            n = w.getnframes()
+            data = np.frombuffer(w.readframes(n), dtype=np.int16).astype(float) / 32768
     dur = len(data) / SR
     rms = np.array([np.sqrt(np.mean(data[i:i + HOP] ** 2))
                     for i in range(0, len(data) - HOP, HOP)])
@@ -132,7 +134,10 @@ def main() -> None:
             print("[ERROR] --all 需配 --talk-shots 给出对白镜列表")
             raise SystemExit(2)
     else:
-        shots = [s.strip() for s in a.shots.split(",") if s.strip()] or ["008"]
+        shots = [s.strip() for s in a.shots.split(",") if s.strip()]
+        if not shots:
+            print("[ERROR] 未指定镜号：请用 --shots 003,004 或 --all --talk-shots ...（不再静默默认 008）")
+            raise SystemExit(2)
 
     for shot in shots:
         src = a.videos / a.pattern.format(shot=shot)

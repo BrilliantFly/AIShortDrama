@@ -11,21 +11,40 @@
   python 锁脸阶段.py --config ... --only 3 --submit
   python 锁脸阶段.py --config ... --submit                     # 全量
 """
-import os, sys, json, time, glob, shutil, importlib.util
+import os, sys, json, time, glob, shutil, importlib.util, argparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-DUAL = (1, 5, 8, 14)          # 双人镜：单段直接锁女主（男主前景背影脸不可见）
-MALE_SHOTS = (3, 7, 9, 10, 12, 15)
+# O-24：镜号分类/项目专属路径改为「配置优先、默认值兜底」，换项目只改配置不改代码。
+# 默认值保留办公室项目现值，现有行为完全不变。
+_DUAL = (1, 5, 8, 14)          # 双人镜：单段直接锁女主（男主前景背影脸不可见）
+_MALE_SHOTS = (3, 7, 9, 10, 12, 15)
 # 其余 = 女主单人镜 (2,4,6,11,13)
 
 RETRY_SEED_OFFSET = 30000     # 失败重跑时换种子（拼贴/劣化是种子相关随机失败）
-RETRY_SHOTS = {3}             # 本轮拼贴失败，换种子重跑
+_RETRY_SHOTS = {3}             # 本轮拼贴失败，换种子重跑
+TOTAL_SHOTS = 15               # 项目总镜数（默认值，配置可覆盖）
 
 CFG_PATH = '项目配置_办公室.json'
-IN_SUB = '办公室/frames_gen'
-OUT_PREFIX = '办公室/LOCKED-G'
-LOCKED_IN = '办公室/frames_locked'
+_IN_SUB = '办公室/frames_gen'
+_OUT_PREFIX = '办公室/LOCKED-G'
+_LOCKED_IN = '办公室/frames_locked'
 PROJECT_DIR = os.environ.get('PROJECT_DIR', '')  # 跨机：由环境变量指定项目根，勿硬编码盘符
+
+DUAL, MALE_SHOTS, RETRY_SHOTS = _DUAL, _MALE_SHOTS, _RETRY_SHOTS
+IN_SUB, OUT_PREFIX, LOCKED_IN = _IN_SUB, _OUT_PREFIX, _LOCKED_IN
+
+
+def apply_lockface_config(cfg):
+    """从 cfg['lockface'] 覆盖项目专属常量（缺则保留默认值）。"""
+    global DUAL, MALE_SHOTS, RETRY_SHOTS, TOTAL_SHOTS, IN_SUB, OUT_PREFIX, LOCKED_IN
+    lf = cfg.get('lockface') or {}
+    DUAL = tuple(lf.get('dual_shots', _DUAL))
+    MALE_SHOTS = tuple(lf.get('male_shots', _MALE_SHOTS))
+    RETRY_SHOTS = set(lf.get('retry_shots', _RETRY_SHOTS))
+    TOTAL_SHOTS = int(lf.get('total_shots', TOTAL_SHOTS))
+    IN_SUB = lf.get('in_subdir', _IN_SUB)
+    OUT_PREFIX = lf.get('out_prefix', _OUT_PREFIX)
+    LOCKED_IN = lf.get('locked_in', _LOCKED_IN)
 
 POS_TMPL = (
     "Image 1 is the original film still that must be preserved exactly. Image 2 is the target person's full-body "
@@ -73,7 +92,7 @@ def spec(cfg, char_name, image1, seed, out_prefix):
 def jobs(cfg, only=None):
     """返回 [(shot, pass_idx, char, input_image, seed, out_prefix)]"""
     out = []
-    for s in range(1, 16):
+    for s in range(1, TOTAL_SHOTS + 1):
         if only and s != only:
             continue
         base_img = '%s/SHOT-%03d.png' % (IN_SUB, s)
@@ -103,14 +122,19 @@ def wait_file(comfy_out, prefix, timeout=600):
 def main():
     if not PROJECT_DIR:
         raise SystemExit('请先设置环境变量 PROJECT_DIR 指向本项目的连续出图目录（勿在脚本里写死盘符，见 路径约定.md）')
-    args = sys.argv[1:]
-    p = args[args.index('--config') + 1] if '--config' in args else CFG_PATH
+    # argparse 替代裸 argv（O-18）
+    ap = argparse.ArgumentParser(description='锁脸阶段：QwenEdit v3 温和锁脸（保构图只换脸）')
+    ap.add_argument('--config', default=CFG_PATH, help='项目配置 JSON（相对本目录或绝对路径）')
+    ap.add_argument('--only', type=int, default=None, help='只处理指定镜号')
+    ap.add_argument('--submit', action='store_true', help='提交到 ComfyUI（默认只体检）')
+    a = ap.parse_args()
+    p = a.config
     cfg = importlib.import_module('连续出图器').load_config(p if os.path.isabs(p) else os.path.join(HERE, p))
+    apply_lockface_config(cfg)  # O-24：配置覆盖项目专属常量
     # 复用连续出图器的 post/get/alive
     eng = importlib.import_module('连续出图器')
-    only = int(args[args.index('--only') + 1]) if '--only' in args else None
-    submit = '--submit' in args
-    list_jobs = jobs(cfg, only)
+    submit = a.submit
+    list_jobs = jobs(cfg, a.only)
 
     print('=== 锁脸阶段 体检 ===')
     comfy_out = os.path.join(cfg['comfy_root_out'], '办公室', 'LOCKED-G')
@@ -120,17 +144,21 @@ def main():
               and len(api['30']['inputs']['prompt']) > 400
               and api['12']['inputs']['image'] == cfg['chars'][ch]['face'])
         print('  S%03d pass%d %s seed=%d %s' % (s, pi, ch, seed, 'OK' if ok else 'XX'))
-        assert ok
+        if not ok:
+            raise SystemExit('[ERROR] S%03d pass%d 体检失败' % (s, pi))  # python -O 下仍生效
     if not submit:
         print('\n[体检模式] ComfyUI: %s' % ('在线' if eng.alive(cfg['host']) else '未监听'))
         return
-    assert eng.alive(cfg['host']), 'ComfyUI 未监听'
+    if not eng.alive(cfg['host']):
+        raise SystemExit('[ERROR] ComfyUI 未监听')
     print('\n=== 提交（串行，两段式依赖中间帧）===')
     for s, pi, ch, img, seed, prefix in list_jobs:
         # 两段式 pass2 依赖 pass1 输出文件
         if pi == 2:
-            src = wait_file(comfy_out, prefix.rsplit('/', 1)[-1] if False else 'PASS1-SHOT-%03d' % s)
-            assert src, 'S%03d PASS1 未产出' % s
+            # 删除原 `if False else` 死表达式（O-24）
+            src = wait_file(comfy_out, 'PASS1-SHOT-%03d' % s)
+            if not src:
+                raise SystemExit('[ERROR] S%03d PASS1 未产出' % s)
             dst = os.path.join(cfg['comfy_root_in'], '办公室', 'frames_gen', 'PASS1-SHOT-%03d.png' % s)
             shutil.copy2(src, dst)
             img = '%s/frames_gen/PASS1-SHOT-%03d.png' % ('办公室', s)
@@ -141,11 +169,17 @@ def main():
             print('  [FAIL] S%03d p%d -> %s' % (s, pi, json.dumps(resp, ensure_ascii=False)[:300]))
             continue
         print('  S%03d pass%d %s prompt_id=%s' % (s, pi, ch, pid), flush=True)
+        net_fails = 0
         for _ in range(300):
             time.sleep(2)
             try:
                 h = eng.get(cfg['host'], '/history/' + pid)
-            except Exception:
+                net_fails = 0
+            except Exception as e:
+                net_fails += 1
+                if net_fails >= 10:
+                    print('        [网络连续失败] %s — 提前停止轮询' % str(e)[:120], flush=True)
+                    break
                 continue
             if pid in h:
                 st = h[pid].get('status', {})

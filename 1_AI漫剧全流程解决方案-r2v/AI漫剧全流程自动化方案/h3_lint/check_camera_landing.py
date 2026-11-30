@@ -68,7 +68,8 @@ def diagnosis_of(shot_block):
 
 
 def detailed_of(motion_block):
-    m = re.search(r"^>\s*detailed_description:\s*(.+)$", motion_block, re.M)
+    # 与 check_castset_slot.section 同口径：抓首行 + 所有 `>` 续行，避免多行运镜词整段漏检（O-11）
+    m = re.search(r"^>\s*detailed_description:\s*(.*(?:\n>\s.*)*)", motion_block, re.M)
     return m.group(1) if m else ""
 
 

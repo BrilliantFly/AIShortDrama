@@ -1,23 +1,115 @@
 # -*- coding: utf-8 -*-
 """用「H3-通用01-快出预览-r2v-4step」构造 EP001 预览 doc 并提交。
 
-r2v 用参考图锁主体语义：refs = [首帧静帧, 男主身份板, 女主身份板, 场景板]。
-（首帧像素锁用 fl2v；r2v 锁的是主体身份语义，两者对比出预览。）
-"""
-import sys, json, os, time
-sys.path.insert(0, r'D:\AIShortDrama\1_AI漫剧全流程解决方案-r2v\AI漫剧全流程自动化方案')
-import render_submit as rs
+【2026-11-30 官方 Ref2VA 对齐重写】本脚本曾是全仓库唯一残留旧 r2v 语义的
+出片脚本（<Picture 1> 像素首帧 + <Picture 2/3> 身份板、单段自由 prompt、
+1 基 refs、硬编码 D 盘）。现按 0.5/0.6 与官方 ref-en.txt 重写：
 
-# 项目基目录：可用环境变量 H3_PROJECT_BASE 覆盖（换项目只改环境变量，不用改代码）
-BASE = os.environ.get('H3_PROJECT_BASE', r'D:\剧本及分镜\未说出口\分镜')
-TEMPLATE = r'D:\AIShortDrama\2_工作流\02-漫剧\02-H3漫剧流程\02-r2v\H3-通用01-快出预览-r2v-4step-960x544.json'
-OUT = os.path.join(BASE, 'out', 'r2v_preview')
-os.makedirs(OUT, exist_ok=True)
+* prompt 由 csv_to_timeline.build_prompt() 生成——官方六段式、字段名独占行、
+  summary 方括号任务类型、retention 官方标记集、正文英文 + <d>/(Sx) 作者层形态，
+  与 N9 主装配器同一实现，不再自建自由 prompt（杜绝两层分叉）。
+* 身份板写进 <Subject N>（在其中注明 as shown in <Picture 2/3>），
+  <Picture 1> 只作每镜构图软锚——r2v 锁主体语义、不锚像素（像素锁属 fl2v）。
+* refs 0 基，槽位固定：index 0 = 每镜帧 / 1 = 沈屿身份板 / 2 = 林晚身份板。
+  本项目预览只有这 3 张真实资产；场景板与服装站位板缺失，留空不重排，
+  场景改由 <Subject 3> 文字定义 + global.prompt 几何锚承载。
+* global.prompt 只写场景几何（桌沿/窗台水平、窗边木桌、光向），
+  不写人物站位与动作——站位由每段 detailed_description 决定（经验库 18.6）。
+* 段级 taskType 留空，与 4 个 r2v 底座逐字节一致；仅 global.taskType 非空。
+* 路径全部可移植：方案根用环境变量 H3_PIPELINE_ROOT 或按 __file__ 向上探测，
+  项目基目录用 H3_PROJECT_BASE 或 cwd，模板用 __file__ 同目录——无硬编码盘符。
+
+用法:
+  python r2v预览出片-构造与提交.py 001          # 单镜构造
+  python r2v预览出片-构造与提交.py all --submit  # 全片构造并提交
+"""
+import sys, json, os, time, argparse
+from pathlib import Path
+
+
+# ── 跨电脑可移植：禁止硬编码盘符，见 路径约定.md ────────────────────────────
+def _find_pipeline_root():
+    """含 render_submit.py / csv_to_timeline.py 的方案根。"""
+    env = os.environ.get('H3_PIPELINE_ROOT')
+    if env and (Path(env) / 'render_submit.py').is_file():
+        return str(Path(env))
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / 'render_submit.py').is_file():
+            return str(parent)
+    for parent in here.parents:
+        cand = parent / '1_AI漫剧全流程解决方案-r2v/AI漫剧全流程自动化方案'
+        if (cand / 'render_submit.py').is_file():
+            return str(cand)
+    raise RuntimeError('找不到 render_submit.py：请设 H3_PIPELINE_ROOT=<方案根>')
+
+
+PIPELINE_ROOT = _find_pipeline_root()
+sys.path.insert(0, PIPELINE_ROOT)
+import render_submit as rs
+import csv_to_timeline as ct
+
+# 项目基目录：环境变量覆盖，未设则用 cwd（换项目/换电脑只改环境变量）
+BASE = os.environ.get('H3_PROJECT_BASE') or os.getcwd()
+if not os.environ.get('H3_PROJECT_BASE'):
+    print('[提示] 未设 H3_PROJECT_BASE，使用当前工作目录作为项目基目录：' + BASE)
+# 底座模板与本脚本同目录，用 __file__ 推导（权威库 / 底座副本各读自己的模板）
+TEMPLATE = str(Path(__file__).resolve().parent / 'H3-通用01-快出预览-r2v-4step-960x544.json')
+
+
+def _default_out():
+    """默认产物目录（每次调用现算，不在 import 时建目录）。"""
+    return os.path.join(BASE, 'out', 'r2v_preview')
 
 TASK = 'r2v — 参考主体生视频(Reference to Video)'
 LORA = 'minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors'
+# input/ 下的相对路径，3 段 <项目>/<类别>/<文件名>（与 CSV 路径契约一致）
 FRAMES = '未说出口/frames'
+ROLE_SHENYU = '未说出口/chars/IMG-SHENYU-SHEET.png'
+ROLE_LINWAN = '未说出口/chars/IMG-LINWAN-SHEET.png'
 
+# 角色定义（官方 <Subject N> 语义单元，身份板来源写在定义内，不独立建 Picture 条目）
+SUBJECT_DEFS = (
+    "<Picture 1> is the opening composition anchor of [Shot 1], a reference-image cue "
+    "for the framing, the standing positions and the light direction rather than a "
+    "pixel-locked first frame.\n"
+    "<Subject 1> is SHENYU, a man with black center-parted shoulder-length hair, a silver "
+    "ear line, a navy suit and a brown tie; his face, hairstyle and outfit stay identical "
+    "in every shot, as shown in <Picture 2>.\n"
+    "<Subject 2> is LINWAN, a woman with a high ponytail, dark brown air bangs, a cream "
+    "knit vest, a white shirt and a brown tie; her face, hairstyle and outfit stay "
+    "identical in every shot, as shown in <Picture 3>.\n"
+    "<Subject 3> is the cafe interior beside a rain-streaked window, with a wooden table, "
+    "cool grey window light and a warm pendant light; the table edge and the windowsill "
+    "stay horizontal."
+)
+RETENTION = (
+    "<Picture 1> (appears in [Shot 1]): partially_preserved - the opening framing, the "
+    "standing positions and the light direction are retained as a soft cue rather than a "
+    "pixel lock.\n"
+    "<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hairstyle, silver ear "
+    "line, navy suit and brown tie are retained.\n"
+    "<Subject 2> (appears in [Shot 1]): fully_preserved - the face, high ponytail, cream "
+    "knit vest and white shirt are retained.\n"
+    "<Subject 3> (appears in [Shot 1]): partially_preserved - the window-side table, the "
+    "cool daylight and the warm pendant light are retained."
+)
+SUMMARY = ("[reference generation] <Subject 1> and <Subject 2> act inside <Subject 3>, "
+           "with the opening framing taken from <Picture 1>.")
+SOUNDSCAPE = "A quiet cafe ambience with soft rain against the window, and no speech in this shot."
+MUSIC = "N/A"
+NEG = ("text, subtitles, watermark, occlusion, panel grid, split screen, multi-panel "
+       "layout, poster layout, extra persons, modern objects, blur, ghosting, deformed "
+       "fingers, cropped feet, blood, bloodstains, wounds")
+# global.prompt 只锁场景几何，不写站位/动作（经验库 18.6：global 抹平镜间差异）
+SCENE_GEOMETRY = (
+    "Cafe interior beside a rain-streaked window, a wooden table flush against the window, "
+    "the table edge and the windowsill horizontal, cool grey daylight through the window "
+    "and a warm pendant light above. Scene geometry only; no blocking, no character "
+    "positions, no actions."
+)
+
+# 每镜：首帧文件名 / 首帧真实人数 / 动作提示（身份由身份板锁定，prompt 只写动作）
 SHOTS = {
     '001': ('SHOT-EP001-001.png', 2, 'The man in the navy suit pushes the cafe door open holding an umbrella and walks toward the woman seated by the rainy window. Slow cinematic motion, warm cafe light, shallow depth of field.'),
     '002': ('SHOT-EP001-002.png', 2, 'The two people sit facing each other across the wooden table, the man leaning slightly forward, the woman lifting her gaze. Subtle restrained movement, warm cafe light.'),
@@ -37,7 +129,13 @@ FC = {'001': 102, '002': 102, '002-B': 68, '003': 102, '003-B': 51, '004': 102,
       '008': 102, '009': 102, '009-B': 102, '010': 119}
 
 
-def build(sid, fc):
+def frame_counts():
+    return dict(FC)
+
+
+def build(sid, fc, out_dir=None):
+    out_dir = out_dir or _default_out()
+    os.makedirs(out_dir, exist_ok=True)
     src = ALIAS.get(sid, sid)
     shot = SHOTS[src]
     frame, n, action = shot[0], shot[1], shot[2]
@@ -58,51 +156,64 @@ def build(sid, fc):
     ti = api[dk]['inputs']
     tl = json.loads(ti['timeline_data']) if isinstance(ti['timeline_data'], str) else ti['timeline_data']
 
+    # 人数约束沿用原脚本实证值（0/1/2 人 + 过肩镜特例），写进正文而非独立 prompt
     count = custom_count or ('No people, no faces in frame.' if n == 0 else
              ('EXACTLY ONE person in frame.' if n == 1 else 'EXACTLY TWO people in frame.'))
-    # 场景一致性：首帧已锁构图/场景/光向，明确要求沿用，防止 r2v 漂移
     no_extra = ('No third person, no duplicate person.' if n == 0 else
                 'Never add a third person, no duplicate person.')
-    prompt = ('<Picture 1> is the frozen keyframe of this shot — preserve its exact composition, framing, blocking, '
-              'the window-side table, and the cool grey window light / warm pendant light. '
-              '<Picture 2> is SHENYU identity board (black center-parted shoulder-length hair, silver ear line, navy suit, brown tie). '
-              '<Picture 3> is LINWAN identity board (high ponytail, dark brown air bangs, cream knit vest, white shirt, brown tie). '
-              'Keep both characters\' faces, hairstyles and costumes identical to the identity boards. '
-              + count + ' ' + action + ' ' + no_extra +
-              ' Real person, cinematic cafe, no text, no watermark. Audio: none')
+    detailed = (
+        "The target video uses a restrained live-action cinematic style in a rainy cafe "
+        "with no subtitles, captions or on-screen text.\n"
+        "[Shot 1] The shot begins from <Picture 1> in a fixed eye-level framing: "
+        "<Subject 1> in the navy suit and <Subject 2> in the cream knit vest act inside "
+        "<Subject 3>. " + action + " " + count + " " + no_extra
+    )
+    # 与 N9 主装配器同一实现：官方六段式 + 作者层 <d> 方言适配（本片无对白，音频段 none）
+    row = {
+        'subject_definitions': SUBJECT_DEFS,
+        'summary': SUMMARY,
+        'retention_analysis': RETENTION,
+        'detailed_description': detailed,
+        'overall_soundscape': SOUNDSCAPE,
+        'non_diegetic_music': MUSIC,
+        'audio_tag': 'none',
+    }
+    prompt = ct.build_prompt(row, dialogue_pace=False, dialect=True)
 
-    def ref(idx, fname, sub):
-        return {'index': idx, 'imageFile': fname, 'fileName': fname, 'type': 'input', 'subfolder': sub}
-
+    # 0 基 refs：slot N → index N-1；缺场景板/服装板留空不重排
     refs = [
-        ref(1, frame, FRAMES),
-        ref(2, 'IMG-SHENYU-SHEET.png', '未说出口/chars'),
-        ref(3, 'IMG-LINWAN-SHEET.png', '未说出口/chars'),
+        ct.ref_obj(1, f'{FRAMES}/{frame}', 0),  # index 0 = 每镜帧
+        ct.ref_obj(2, ROLE_SHENYU, 0),          # index 1 = 沈屿身份板
+        ct.ref_obj(3, ROLE_LINWAN, 0),          # index 2 = 林晚身份板
     ]
     seg = tl['segments'][0]
     seg.update({
         'id': 'seg_' + sid.replace('-', '_'), 'start': 0, 'length': fc, 'frameCount': fc,
-        'durationSec': round(fc / 24.0, 3), 'taskType': TASK, 'prompt': prompt, 'refs': refs,
+        'durationSec': round(fc / 24.0, 3), 'taskType': '', 'prompt': prompt,
+        'negativePrompt': NEG, 'refs': refs,
+        'refAudios': [], 'refVideos': [], 'genImage': {'imageFile': '', 'fileName': ''},
     })
     tl['segments'] = [seg]
     tl['totalFrames'] = fc
     tl['durationSec'] = round(fc / 24.0, 3)
-    tl['global'].update({'taskType': TASK, 'prompt': prompt, 'refs': refs})
+    tl['global'].update({'taskType': TASK, 'prompt': SCENE_GEOMETRY, 'refs': refs})
     tl['output']['continuityEnabled'] = True
     ti['timeline_data'] = json.dumps(tl, ensure_ascii=False)
     ti['task_type'] = TASK
-    ti['global_prompt'] = prompt
+    ti['global_prompt'] = SCENE_GEOMETRY
     ti['total_frames'] = fc
 
     sk = next(k for k, v in api.items() if v['class_type'] == 'SaveVideo')
     api[sk]['inputs']['filename_prefix'] = '未说出口/r2v预览/SHOT-EP001-' + sid
 
-    path = os.path.join(OUT, 'SHOT-EP001-%s-r2v.json' % sid)
+    path = os.path.join(out_dir, 'SHOT-EP001-%s-r2v.json' % sid)
     json.dump(api, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     return api, path
 
 
-def submit(api, sid):
+def submit(api, sid, out_dir=None):
+    out_dir = out_dir or _default_out()
+    os.makedirs(out_dir, exist_ok=True)
     r = rs.post('/prompt', {'prompt': api, 'client_id': 'r2v-preview-' + sid})
     pid = r.get('prompt_id')
     print('提交返回:', json.dumps(r, ensure_ascii=False)[:300])
@@ -118,7 +229,7 @@ def submit(api, sid):
                 if isinstance(m, list) and m and m[0] == 'execution_error':
                     print('执行错误:', json.dumps(m[1], ensure_ascii=False)[:600])
             json.dump({'prompt_id': pid, 'status': st, 'outputs': v.get('outputs', {})},
-                      open(os.path.join(OUT, 'SHOT-EP001-%s-r2v_result.json' % sid), 'w', encoding='utf-8'),
+                      open(os.path.join(out_dir, 'SHOT-EP001-%s-r2v_result.json' % sid), 'w', encoding='utf-8'),
                       ensure_ascii=False, indent=1)
             return v.get('outputs', {})
         q = rs.get('/queue')
@@ -127,13 +238,24 @@ def submit(api, sid):
     return None
 
 
-if __name__ == '__main__':
-    args = [a for a in sys.argv[1:] if not a.startswith('--')]
-    arg = args[0] if args else '001'
-    do_submit = '--submit' in sys.argv
-    ids = list(SHOTS.keys()) if arg == 'all' else [arg]
+def main(argv=None):
+    ap = argparse.ArgumentParser(description='r2v 快出预览：构造 EP001 预览工作流（可选提交）')
+    ap.add_argument('shot', nargs='?', default='001',
+                    help='镜号（如 001/005/006B）或 all 表示全部')
+    ap.add_argument('--submit', action='store_true', help='构造后提交到 ComfyUI')
+    ap.add_argument('--out-dir', default=None,
+                    help='产物目录；优先于环境变量 R2V_PREVIEW_OUT，默认 <项目基>/out/r2v_preview')
+    args = ap.parse_args(argv)
+    out_dir = args.out_dir or os.environ.get('R2V_PREVIEW_OUT') or _default_out()
+    os.makedirs(out_dir, exist_ok=True)
+    ids = list(SHOTS.keys()) if args.shot == 'all' else [args.shot]
     for sid in ids:
-        api, path = build(sid, FC.get(sid, 102))
+        api, path = build(sid, FC.get(sid, 102), out_dir)
         print('构造:', path, 'frames', FC.get(sid, 102))
-        if do_submit:
-            submit(api, sid)
+        if args.submit:
+            submit(api, sid, out_dir)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -578,6 +578,9 @@ def process_line(ffmpeg: str, src: Path, dst: Path, gain_db: float,
         filters.append(f"volume={gain_db}dB")
     if post_speed and abs(speed - 1.0) > 1e-6:
         s = max(0.5, min(2.0, float(speed)))
+        # 静默钳制会让用户设的 speed=3 实际变 2 却无提示（O-19）
+        if abs(s - float(speed)) > 1e-6:
+            out(f"[WARN] speed={speed} 超出 atempo 安全区间 [0.5, 2.0]，已钳制为 {s}")
         filters.append(f"atempo={s:.3f}")
     af = ",".join(filters) if filters else "anull"
     cmd = [ffmpeg, "-y", "-i", str(src), "-af", af,
@@ -669,6 +672,9 @@ def cmd_assemble(args) -> None:
                      mapping, not args.no_loudnorm)
     out(f"OK  分镜音轨 {len(shots)} 份 → {shot_dir}")
 
+    # 空 timeline 提前 die，避免末尾 timeline[0] 崩裸栈（O-19）
+    if not timeline:
+        die("对白时间线为空：检查 --plan 是否有有效台词行")
     tl_path = out_dir / "对白时间线.csv"
     with tl_path.open("w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(timeline[0].keys()))
@@ -725,7 +731,8 @@ def cmd_run(args) -> None:
     out("=== 4/4 assemble ===")
     cmd_assemble(argparse.Namespace(plan=str(plan), map=args.map, wav_dir=str(wav_dir),
                                     out_dir=str(final), ffmpeg=args.ffmpeg,
-                                    post_speed=args.post_speed, no_loudnorm=False))
+                                    post_speed=args.post_speed,
+                                    no_loudnorm=args.no_loudnorm))
     out(f"全部完成 → {final}")
 
 
@@ -788,6 +795,8 @@ def main() -> None:
     p.add_argument("--timeout", type=int, default=900)
     p.add_argument("--ffmpeg", default=None)
     p.add_argument("--post-speed", action="store_true")
+    p.add_argument("--no-loudnorm", action="store_true",
+                   help="不做响度归一化（与 assemble 子命令同义，O-19）")
     p.add_argument("--dry", action="store_true")
     common(p)
     p.set_defaults(func=cmd_run)

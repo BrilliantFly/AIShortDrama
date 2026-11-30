@@ -19,10 +19,16 @@
   Git Bash / Linux:    export COMFYUI_ROOT=/opt/ComfyUI
 """
 from pathlib import Path
+from functools import lru_cache
 import os
 import sys
 
 HISTORICAL_ROOT = Path("D:/ComfyUI-aki-v3.2/ComfyUI")
+
+
+def _warn(msg: str) -> None:
+    """路径回退告警：写 stderr，避免污染脚本 stdout 的结构化输出。"""
+    print(f"[paths 警告] {msg}", file=sys.stderr, flush=True)
 
 
 def _first_existing(candidates):
@@ -36,14 +42,16 @@ def _first_existing(candidates):
     return None
 
 
+@lru_cache(maxsize=1)
 def comfy_root():
-    """探测 ComfyUI 安装根目录，找不到返回 None。"""
+    """探测 ComfyUI 安装根目录，找不到返回 None（结果缓存，避免每次调用遍历 A-Z 盘）。"""
     # 1) 环境变量（最高优先级）
     env_root = os.environ.get("COMFYUI_ROOT")
     if env_root:
         p = Path(env_root).expanduser()
         if p.is_dir():
             return p
+        _warn(f"COMFYUI_ROOT 已设置但不是有效目录：{env_root}，继续自动探测")
 
     # 2) 常见位置探测：从环境变量指定的搜索根 + 各盘符 + 用户目录
     names = ["ComfyUI", "ComfyUI-aki-v3.2/ComfyUI", "ComfyUI_windows_portable/ComfyUI",
@@ -75,29 +83,39 @@ def comfy_root():
 def default_input_root():
     """ComfyUI input 目录：环境变量 > 探测 > 历史默认值。"""
     env_in = os.environ.get("COMFYUI_INPUT")
-    if env_in and Path(env_in).is_dir():
-        return Path(env_in)
+    if env_in:
+        if Path(env_in).is_dir():
+            return Path(env_in)
+        _warn(f"COMFYUI_INPUT 已设置但不是有效目录：{env_in}，继续解析")
     env_root = os.environ.get("COMFYUI_ROOT")
     if env_root and (Path(env_root) / "input").is_dir():
         return Path(env_root) / "input"
     root = comfy_root()
     if root:
         return root / "input"
-    return HISTORICAL_ROOT / "input"   # 回退：原行为不变
+    if not (HISTORICAL_ROOT / "input").is_dir():
+        _warn(f"未探测到 ComfyUI，回退到历史默认值 {HISTORICAL_ROOT / 'input'}（该路径当前不存在，"
+              "跨机请设置 COMFYUI_ROOT 或 COMFYUI_INPUT）")
+    return HISTORICAL_ROOT / "input"   # 回退：原行为不变，但不再静默
 
 
 def default_output_root():
     """ComfyUI output 目录：环境变量 > 探测 > 历史默认值。"""
     env_out = os.environ.get("COMFYUI_OUTPUT")
-    if env_out and Path(env_out).is_dir():
-        return Path(env_out)
+    if env_out:
+        if Path(env_out).is_dir():
+            return Path(env_out)
+        _warn(f"COMFYUI_OUTPUT 已设置但不是有效目录：{env_out}，继续解析")
     env_root = os.environ.get("COMFYUI_ROOT")
     if env_root and (Path(env_root) / "output").is_dir():
         return Path(env_root) / "output"
     root = comfy_root()
     if root:
         return root / "output"
-    return HISTORICAL_ROOT / "output"  # 回退：原行为不变
+    if not (HISTORICAL_ROOT / "output").is_dir():
+        _warn(f"未探测到 ComfyUI，回退到历史默认值 {HISTORICAL_ROOT / 'output'}（该路径当前不存在，"
+              "跨机请设置 COMFYUI_ROOT 或 COMFYUI_OUTPUT）")
+    return HISTORICAL_ROOT / "output"  # 回退：原行为不变，但不再静默
 
 
 def describe():

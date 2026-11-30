@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import glob
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -54,16 +55,16 @@ GATES = [
                           str(c["storyboard"])] + (["--csv", str(c["storyboard_csv"])] if c.get("storyboard_csv") else [])),
     dict(stage="n2", key="check_n2_skills", label="N2② 防忘：每镜诊断段+情绪曲线",
          needed=["storyboard"],
-         build=lambda c: [sys.executable, str(HERE / "check_n2_skills.py"), str(c["storyboard"]),
-                          "--expect-shots", str(c.get("expect_shots", 0))]),
+         build=lambda c: [sys.executable, str(HERE / "check_n2_skills.py"), str(c["storyboard"])]
+                         + (["--expect-shots", str(c["expect_shots"])] if c.get("expect_shots") else [])),
     dict(stage="n2", key="check_camera_landing", label="N2③a 运镜落地：诊断 vs 提示词+景别+道具尺度",
          needed=["storyboard", "prompts"],
          build=lambda c: [sys.executable, str(HERE / "check_camera_landing.py"),
                           str(c["storyboard"]), str(c["prompts"])]),
     dict(stage="n2", key="check_castset_slot", label="N2③b CAST+SET/四槽/镜型分流/镜号",
          needed=["prompts"],
-         build=lambda c: [sys.executable, str(HERE / "check_castset_slot.py"), str(c["prompts"]),
-                          "--expect-shots", str(c.get("expect_shots", 0))]
+         build=lambda c: [sys.executable, str(HERE / "check_castset_slot.py"), str(c["prompts"])]
+                         + (["--expect-shots", str(c["expect_shots"])] if c.get("expect_shots") else [])
                          + (["--storyboard", str(c["storyboard"])] if c.get("storyboard") else [])
                          + (["--solo-shots", c["solo_shots"]] if c.get("solo_shots") else [])),
     dict(stage="n2", key="md_to_h3_lint", label="N2④ H3 提示词 lint（桥接校验视图）",
@@ -127,8 +128,18 @@ def run_gate(g: dict, ctx: dict) -> tuple[str, str]:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
     except Exception as e:
         return "FAIL", f"执行异常: {type(e).__name__}: {e}"
-    tail = (r.stdout + r.stderr).strip().splitlines()
-    detail = " / ".join(tail[-3:])[:300] if tail else "(无输出)"
+    lines = (r.stdout + r.stderr).strip().splitlines()
+    if not lines:
+        return ("PASS" if r.returncode == 0 else "FAIL"), "(无输出)"
+    # O-21：FAIL 时优先保留「首条 FAIL 行 + 总数 + 末 3 行」，避免关键失败项被裁掉
+    if r.returncode != 0:
+        fail_lines = [ln for ln in lines if "FAIL" in ln or "✗" in ln]
+        head = fail_lines[0] if fail_lines else lines[0]
+        summary = next((ln for ln in lines if re.search(r"FAIL\s*\d+\s*项", ln)), "")
+        detail = " | ".join(x for x in (head[:300], summary[:120],
+                                        " / ".join(lines[-3:])[:300]) if x)
+    else:
+        detail = " / ".join(lines[-3:])[:300]
     return ("PASS" if r.returncode == 0 else "FAIL"), detail
 
 

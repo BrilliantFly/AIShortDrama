@@ -40,7 +40,7 @@ class MiniMaxQwenSDTokenizer(Qwen3VLSDTokenizer):
 
 - 官方 Ref2VA 六段式的对白写作 `<d>[Language] ...</d>`；`</d>` 与 `<d>` 必须被
   tokenizer 识别为**整体 special token**，否则会被切成碎片 token，模型读不出对白边界。
-- 实测（`D:/ComfyUI-aki-v3.2/python/python.exe`）：
+- 实测（历史机为 `D:/ComfyUI-aki-v3.2/python/python.exe`，跨机用 `$COMFYUI_ROOT/../python/python.exe` 或本机 Python）：
   - 补丁前：`<d>` → `None`（不在 vocab）
   - 补丁后：`<d>` → **151669**、`</d>` → **151670**，与补丁里硬编码的 id **完全吻合**
     （说明整合包作者是照 tokenizer 的实际分配写的，不是瞎猜）
@@ -56,8 +56,9 @@ class MiniMaxQwenSDTokenizer(Qwen3VLSDTokenizer):
 ### 复现方法
 
 ```bash
-cd /d/ComfyUI-aki-v3.2/ComfyUI
-git apply "D:/AIShortDrama/2_工作流/02-漫剧/02-H3漫剧流程/03-公共/ComfyUI补丁/minimax.py-MiniMaxH3特殊token.patch"
+cd "$COMFYUI_ROOT"
+git apply "<资料库根>/2_工作流/02-漫剧/02-H3漫剧流程/03-公共/ComfyUI补丁/minimax.py-MiniMaxH3特殊token.patch"
+# 历史机写法（勿照抄）：cd /d/ComfyUI-aki-v3.2/ComfyUI
 ```
 
 ### 已知的上游差异
@@ -104,7 +105,7 @@ git checkout -- comfy/memory_management.py
 | `ComfyUI/user/`（含 `default/workflows/`） | ComfyUI 工作区，**被 `.gitignore` 排除**（第 20 行 `/user/`） |
 
 > `user/default/workflows/` 下的 GUI 副本**不随 ComfyUI 仓库提交**——
-> 权威库是 `D:/AIShortDrama/2_工作流/`，GUI 副本靠「权威库 → 工作流底座 → GUI」三处同步维护
+> 权威库是 `<资料库根>/2_工作流/`（历史机为 `D:/AIShortDrama/2_工作流/`，勿照抄），GUI 副本靠「权威库 → 工作流底座 → GUI」三处同步维护
 > （见项目记忆「权威方向与同步纪律」）。
 
 ---

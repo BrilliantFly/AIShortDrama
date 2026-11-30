@@ -61,14 +61,27 @@ def pick(shot: str, videos: Path, pattern: str, fixed_dir: Path | None,
 
 
 def duration_of(path: Path, fps: int) -> float:
+    """取真实时长：帧数 > 容器 duration > 报错。绝不用文件大小冒充时长（O-07）。"""
     c = av.open(str(path))
-    st = c.streams.video[0]
-    n = st.frames or 0
-    rate = float(st.average_rate or fps)
-    c.close()
+    try:
+        st = c.streams.video[0]
+        n = st.frames or 0
+        rate = float(st.average_rate or fps)
+        # 容器 duration（PyAV 的 format.duration 单位为微秒）
+        container_dur = float(c.format.duration or 0) / 1_000_000
+        stream_dur = float(st.duration or 0) / 1_000_000 if st.time_base else 0.0
+    finally:
+        c.close()
     if n:
         return n / rate
-    return path.stat().st_size / 1000
+    if container_dur > 0:
+        return container_dur
+    if stream_dur > 0:
+        return stream_dur
+    raise RuntimeError(
+        f"{path.name} 无法读取帧数或时长（容器与流 duration 均为 0）——拒绝拼接，"
+        "请检查文件是否损坏或用 ffprobe 核实"
+    )
 
 
 def build_filter(files: list[Path], durs: list[float], fps: int, t: float) -> tuple[str, str, str, float]:

@@ -151,12 +151,20 @@ def main() -> None:
         frames = snap(dur * a.fps)
         p1, p2, p3, p4 = refs_paths(s["meta"].get("refs", ""), n, a.project, plan_map, a.ep)
         block = s["prompt"]
-        # 台词可能在 detailed_description（lips synced）或 overall_soundscape，扫全部六段式
-        dialogue = " / ".join(re.findall(r"「(.+?)」", " ".join(block.values())))
-        sound = block.get("overall_soundscape", "")
-        has_dlg = bool(dialogue)
+        # 台词可能在 detailed_description（lips synced）或 overall_soundscape，扫全部六段式。
+        # 兼容两种作者层写法：官方 <d>[Lang]...</d> 与本地「台词」（O-05）。
+        all_text = " ".join(block.values())
+        bracket = re.findall(r"「(.+?)」", all_text)
+        tagged = re.findall(r"<d>(?:\[[^\]]+\])?(.+?)</d>", all_text, flags=re.S)
+        dialogue = " / ".join(bracket + tagged)
+        has_dlg = bool(dialogue.strip())
         audio_tag = "reference" if has_dlg else "none"
         voice = plan_map.get("PLAN-VOICE", "")
+        if has_dlg and not voice:
+            raise SystemExit(
+                f"[ERROR] MOTION-{n} 含对白（{dialogue[:40]}…）但 --plan-map 未给 PLAN-VOICE，"
+                "下游装配会丢失配音。请补 PLAN-VOICE=<音色相对input路径> 后重跑。"
+            )
         row = {
             "shot_id": f"S{n}", "continuity_group": "G01",
             "length_frames": frames, "duration_sec": round(frames / a.fps, 3),

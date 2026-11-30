@@ -21,27 +21,33 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
-
-def split_path(rel: str) -> tuple[str, str]:
-    p = (rel or "").replace("\\", "/").strip()
-    if "/" in p:
-        sub, name = p.rsplit("/", 1)
-        return sub, name
-    return "", p
+# O-15：路径拆分与装配器共用同一实现，避免口径漂移
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pipeline_common import split_input_path as split_path
 
 
 def build_probe(workflow: Path, sheet: str, voice: str, base: int,
                 seed: int, fps: float) -> dict:
-    doc = json.loads(workflow.read_text(encoding="utf-8"))
+    try:
+        doc = json.loads(workflow.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as e:
+        raise SystemExit(f"底座工作流读取/解析失败：{workflow}（{type(e).__name__}: {e}）")
     node = next((n for n in doc.get("nodes", []) if n.get("type") == "MiniMaxH3Director"), None)
     if not node:
         raise SystemExit("底座里找不到 MiniMaxH3Director")
     wv = node["widgets_values"]
-    ti = next(i for i, x in enumerate(wv)
-              if isinstance(x, str) and x.strip().startswith("{") and "segments" in x)
-    td = json.loads(wv[ti])
+    # O-17：找不到 timeline_data 时给明确错误，不再抛裸 StopIteration
+    ti = next((i for i, x in enumerate(wv)
+               if isinstance(x, str) and x.strip().startswith("{") and "segments" in x), None)
+    if ti is None:
+        raise SystemExit("底座 MiniMaxH3Director 的 widgets_values 里找不到 timeline_data JSON")
+    try:
+        td = json.loads(wv[ti])
+    except json.JSONDecodeError as e:
+        raise SystemExit(f"底座 timeline_data 不是合法 JSON：{e}")
 
     sub, name = split_path(sheet)
     # 关键：base=0 → index=1（<Picture 2>）；base=1 → index=2
@@ -85,8 +91,18 @@ def main() -> None:
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--fps", type=float, default=24.0)
+    ap.add_argument("--input-root", type=Path, default=None,
+                    help="可选：ComfyUI input 根；给了就先核实 --sheet/--voice 资产真实存在（O-17）")
     a = ap.parse_args()
 
+    if a.input_root and not a.input_root.is_dir():
+        raise SystemExit(f"--input-root 不是有效目录：{a.input_root}")
+    for label, rel in (("身份板 --sheet", a.sheet), ("音色 --voice", a.voice)):
+        if a.input_root and rel:
+            sub, name = split_path(rel)
+            if not (a.input_root / sub / name).is_file():
+                print(f"[WARN] {label} 资产在 input 根下不存在：{a.input_root / sub / name}——"
+                      "探针出片后无法据此判断基数，请先核对")
     a.out_dir.mkdir(parents=True, exist_ok=True)
     for base in (0, 1):
         doc = build_probe(a.workflow, a.sheet, a.voice, base, a.seed, a.fps)

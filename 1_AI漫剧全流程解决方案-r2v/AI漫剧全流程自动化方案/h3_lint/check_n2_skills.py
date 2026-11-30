@@ -75,7 +75,7 @@ def main():
             print("  %-22s %s" % (shot_id, "OK" if c == 1 else "缺(%d)" % c))
         print()
 
-    if args.expect_shots is not None and n_shots != args.expect_shots:
+    if args.expect_shots and n_shots != args.expect_shots:
         errors.append("镜头数 %d != 期望 %d" % (n_shots, args.expect_shots))
 
     if not has_curve:

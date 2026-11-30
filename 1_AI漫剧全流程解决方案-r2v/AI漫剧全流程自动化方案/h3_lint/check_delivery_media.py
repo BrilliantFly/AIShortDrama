@@ -21,18 +21,23 @@ import subprocess
 import argparse
 
 
+FFPROBE_MISSING = object()  # 哨兵：环境无 ffprobe（SKIP）；与「文件探测失败」（FAIL）区分
+
+
 def probe(path, ffprobe=None):
     ff = ffprobe or shutil.which("ffprobe")
     if not ff:
-        return None
+        return FFPROBE_MISSING
     cmd = [ff, "-v", "error", "-select_streams", "v:0",
            "-show_entries", "stream=width,height,r_frame_rate,bit_rate:format=duration,bit_rate",
            "-of", "json", path]
     try:
-        out = subprocess.check_output(cmd, stderr=subprocess.DEVNULL, timeout=30)
+        out = subprocess.check_output(cmd, stderr=subprocess.PIPE, timeout=30)
         d = json.loads(out.decode("utf-8", "replace"))
         st = (d.get("streams") or [{}])[0]
         fm = d.get("format") or {}
+        if not st.get("width") and not fm.get("duration"):
+            raise ValueError("ffprobe 未返回有效视频流")
         bit = st.get("bit_rate") or fm.get("bit_rate") or 0
         return {
             "w": st.get("width"), "h": st.get("height"),
@@ -40,8 +45,8 @@ def probe(path, ffprobe=None):
             "kbps": round(int(bit) / 1000) if str(bit).isdigit() else 0,
             "dur": round(float(fm.get("duration", 0)), 2),
         }
-    except Exception:
-        return None
+    except (subprocess.SubprocessError, ValueError, OSError) as e:
+        return ("PROBE_FAIL", f"{type(e).__name__}: {str(e)[:160]}")
 
 
 def main():
@@ -66,12 +71,16 @@ def main():
     if args.expect is not None and len(segs) != args.expect:
         errors.append("分段数 %d != 期望 %d" % (len(segs), args.expect))
 
+    ff_unavailable = False
     infos = []
     for p in sorted(segs):
         info = probe(p, args.ffprobe)
         infos.append((p, info))
-        if info is None:
-            warnings.append("%s 无法探测（ffprobe 不可用或损坏），只做文件级检查" % os.path.basename(p))
+        if info is FFPROBE_MISSING:
+            ff_unavailable = True
+        elif isinstance(info, tuple) and info[0] == "PROBE_FAIL":
+            # 具体文件探测失败 = 真 FAIL，不再降级为「只做文件级检查」
+            errors.append("%s 媒体探测失败（%s）——可疑损坏成片，禁止交付" % (os.path.basename(p), info[1]))
         else:
             print("  %-40s %sx%s  %s  %dkbps  %.2fs" % (
                 os.path.basename(p), info["w"], info["h"], info["fps"], info["kbps"], info["dur"]))
@@ -81,11 +90,15 @@ def main():
                 errors.append("%s 高度 %s != %d" % (os.path.basename(p), info["h"], args.height))
             if args.min_bitrate and info["kbps"] and info["kbps"] < args.min_bitrate:
                 errors.append("%s 码率 %d < %dkbps" % (os.path.basename(p), info["kbps"], args.min_bitrate))
+    if ff_unavailable:
+        warnings.append("ffprobe 不可用——本轮只做段数与文件级检查，未验证媒体完整性（建议安装 ffprobe 或 --ffprobe 指定）")
 
     if args.archive and os.path.isfile(args.archive):
         ai = probe(args.archive, args.ffprobe)
         last = infos[-1][1] if infos else None
-        if ai and last:
+        if isinstance(ai, tuple) and ai[0] == "PROBE_FAIL":
+            errors.append("归档整片媒体探测失败（%s）" % ai[1])
+        elif ai and ai is not FFPROBE_MISSING and isinstance(last, dict):
             print("归档整片: %.2fs %dkbps  末段: %.2fs %dkbps" % (
                 ai["dur"], ai["kbps"], last["dur"], last["kbps"]))
             if len(segs) > 1 and abs(ai["dur"] - last["dur"]) < max(0.3, last["dur"] * 0.05):

@@ -44,6 +44,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import re
 import shutil
 import sys
@@ -51,8 +52,11 @@ import time
 import urllib.request
 from pathlib import Path
 from paths import default_input_root, default_output_root  # 跨电脑可移植
+# O-15：镜号解析/音频指纹统一从公共模块取，与装配器/探针同一口径
+from pipeline_common import SHOT_FILE_RE, shot_anywhere, audio_stamp
 
-HOST = "http://127.0.0.1:8188"
+# ComfyUI 地址：CLI --host > 环境变量 COMFYUI_HOST > 默认本机端口
+HOST = os.environ.get("COMFYUI_HOST", "http://127.0.0.1:8188")
 WF_MODES = {
     "preview": ("H3-通用01-快出预览-r2v-4step-960x544.json", 4, 960, 544),
     "hd": ("H3-通用02-高清主线-参考音色对白-r2v-25step-1344x768.json", 25, 1344, 768),
@@ -154,7 +158,7 @@ def submit_workflow(api: dict, client_id: str) -> str:
     return resp["prompt_id"]
 
 
-def wait(pid: str, limit_min: int = 30) -> dict:
+def wait(pid: str, limit_min: int = 30, poll_sec: int = 8) -> dict:
     t0 = time.time()
     while time.time() - t0 < limit_min * 60:
         h = get(f"/history/{pid}")
@@ -164,7 +168,7 @@ def wait(pid: str, limit_min: int = 30) -> dict:
                 return h[pid]
             if st.get("status_str") == "error":
                 raise RuntimeError(json.dumps(st, ensure_ascii=False)[:1200])
-        time.sleep(8)
+        time.sleep(poll_sec)
     raise TimeoutError(f"{pid} 超时（{limit_min} 分钟）")
 
 
@@ -189,7 +193,8 @@ def mark_status(csv_path: Path, shot: str, status: str, note: str = "") -> None:
     if not key_col:
         return
     for r in rows:
-        if str(r[key_col]).endswith(shot):
+        # 精确镜号：S004 / 004 / SHOT-004 命中；004 不再误命中 1004
+        if shot_anywhere(r[key_col]) == shot:
             if "status" in r:
                 r["status"] = status
             if note and "note" in r:
@@ -234,15 +239,10 @@ def build_api_from_segments(seg: dict, mode: str, tpl: dict, input_root: Path) -
         "refAudios": ref_audios, "refVideos": [], "genImage": {"imageFile": ""},
     }]
     tl["shots"] = []
-    # 同名换音频破缓存（2.2）
-    parts = []
-    for a in ref_audios:
-        p = input_root / a["subfolder"] / a["audioFile"]
-        if p.exists():
-            import hashlib
-            parts.append(f"{a['index']}:{hashlib.md5(p.read_bytes()).hexdigest()[:10]}-{p.stat().st_size}")
-    if parts:
-        tl["refAudioStamp"] = "|".join(parts)
+    # 同名换音频破缓存（2.2）——与装配器共用 audio_stamp，口径一致
+    stamp = audio_stamp(ref_audios, input_root)
+    if stamp:
+        tl["refAudioStamp"] = stamp
     has_lora = any(n["type"] == "LoraLoaderModelOnly" for n in tpl["nodes"])
     model_src = ["17", 0] if has_lora else ["1", 0]
     api = {
@@ -281,14 +281,22 @@ def collect_shots(args, shots_dir: Path | None, segments_path: Path | None) -> d
         if not shots_dir.is_dir():
             die(f"--shots-dir 不存在：{shots_dir}")
         for f in sorted(shots_dir.glob("*.json")):
-            m = re.search(r"(\d{3})", f.stem)
+            # 严格文件名契约 SHOT-004.json（含 006B 变体），杜绝 1344x768 被当成镜号 134
+            m = SHOT_FILE_RE.match(f.name)
             if not m:
-                out(f"  [WARN] 跳过无法解析镜号的文件：{f.name}")
+                out(f"  [WARN] 跳过文件名不符 SHOT-<3位镜号>.json 契约的文件：{f.name}")
                 continue
-            doc = json.loads(f.read_text(encoding="utf-8"))
-            api = normalize_api(doc)  # --per-shot 产出 GUI 格式，转 /prompt API 格式
-            prefix = f"video/SHOT-{m.group(1)}"
-            result[m.group(1)] = {"api": api, "out_prefix": prefix}
+            try:
+                doc = json.loads(f.read_text(encoding="utf-8"))
+                api = normalize_api(doc)  # --per-shot 产出 GUI 格式，转 /prompt API 格式
+            except (OSError, ValueError) as e:
+                out(f"  [WARN] 跳过损坏的工作流 {f.name}：{type(e).__name__}: {str(e)[:120]}")
+                continue
+            shot_key = m.group(1)
+            if shot_key in result:
+                die(f"镜号 {shot_key} 有多份工作流：{f.name}（拒绝任选覆盖）")
+            prefix = f"video/SHOT-{shot_key}"
+            result[shot_key] = {"api": api, "out_prefix": prefix}
     else:
         if not segments_path or not segments_path.is_file():
             die("需给 --shots-dir 或 --segments")
@@ -313,6 +321,8 @@ def run(args) -> int:
         keys = all_keys
     else:
         die("给 --shots 或 --all")
+    if not keys:
+        die("--shots 未解析出任何镜号（检查逗号分隔值）")
     missing = [k for k in keys if k not in shots_map]
     if missing:
         die(f"镜号不存在：{missing}；可选：{all_keys}")
@@ -330,9 +340,11 @@ def run(args) -> int:
     total, ok, skip, fails = len(keys), 0, 0, []
 
     for i, key in enumerate(keys, 1):
-        # 断点续跑：>200KB 成片跳过
+        # 断点续跑：>200KB 且镜号精确匹配的成片才跳过（004 不再误命中 1004）
         existing = [p for p in outdir.glob(f"SHOT-*-{key}*.mp4")
-                    if p.stat().st_size > DONE_MIN_BYTES]
+                    if shot_anywhere(p.stem) == key and p.stat().st_size > DONE_MIN_BYTES]
+        if len(existing) > 1 and not args.force:
+            out(f"  [WARN] SHOT-{key} 匹配到 {len(existing)} 份成片，逐一核对")
         if existing and not args.force:
             out(f"[{i}/{total}] SHOT-{key} 已有成片，跳过（--force 强制重出）")
             skip += 1
@@ -348,7 +360,7 @@ def run(args) -> int:
                     node["inputs"]["filename_prefix"] = f"video/SHOT-{key}"
             pid = submit_workflow(api, f"render-{key}")
             out(f"  prompt_id {pid}  等待出片…")
-            wait(pid, args.wait_min)
+            wait(pid, args.wait_min, args.poll_sec)
         except Exception as e:
             out(f"  ✗ 失败：{type(e).__name__}: {str(e)[:300]}")
             mark_status(args.csv, key, f"{args.mode} 失败")
@@ -378,6 +390,7 @@ def run(args) -> int:
 
 
 def main() -> None:
+    global HOST
     ap = argparse.ArgumentParser(description="每镜 H3 workflow → ComfyUI 提交 + 断点续跑")
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--shots-dir", type=Path, help="--per-shot 产出的单镜 workflow 目录")
@@ -395,9 +408,13 @@ def main() -> None:
                     help="ComfyUI output 根（快照 diff 找产物）")
     ap.add_argument("--csv", type=Path, default=None, help="出片清单 CSV（回写 status）")
     ap.add_argument("--wait-min", type=int, default=30, help="单镜等待上限分钟")
+    ap.add_argument("--poll-sec", type=int, default=8, help="出片轮询间隔秒（默认 8）")
+    ap.add_argument("--host", default=HOST, help=f"ComfyUI 地址（默认 {HOST}，可用 COMFYUI_HOST 环境变量）")
     ap.add_argument("--force", action="store_true", help="已有成片也重出")
-    ap.add_argument("--dry", action="store_true", help="只打印将提交的 JSON，不提交")
+    ap.add_argument("--dry-run", "--dry", dest="dry", action="store_true",
+                    help="只打印将提交的 JSON，不提交（--dry 为兼容别名）")
     args = ap.parse_args()
+    HOST = args.host.rstrip("/")
     sys.exit(run(args))
 
 

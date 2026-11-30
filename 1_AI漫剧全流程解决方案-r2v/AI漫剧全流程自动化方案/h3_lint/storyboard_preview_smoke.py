@@ -1,13 +1,26 @@
-"""Offline DOM/interaction test of the reusable preview template, not storyboard artwork."""
+"""Offline DOM/interaction test of the reusable preview template, not storyboard artwork.
+
+依赖 playwright + templates/STORYBOARD_PREVIEW.md；缺失时明确 SKIP（返回 0），
+不再一运行就 ImportError/FileNotFoundError（O-23）。
+"""
 import base64
 import re
+import sys
 from pathlib import Path
-
-from playwright.sync_api import sync_playwright
 
 
 def main():
-    source = (Path(__file__).resolve().parents[1] / 'templates' / 'STORYBOARD_PREVIEW.md').read_text(encoding='utf-8')
+    tpl = Path(__file__).resolve().parents[1] / 'templates' / 'STORYBOARD_PREVIEW.md'
+    if not tpl.is_file():
+        print(f'SKIP：预览模板不存在（{tpl}），本自检未运行。'
+              '如需启用，请补 templates/STORYBOARD_PREVIEW.md（含 html/css/javascript 三个代码块）')
+        return 0
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        print('SKIP：未安装 playwright（pip install playwright && playwright install chromium），本自检未运行')
+        return 0
+    source = tpl.read_text(encoding='utf-8')
     def block(language):
         return re.search(r'```' + language + r'\n(.*?)\n```', source, re.S).group(1)
     markup = block('html')
@@ -60,7 +73,8 @@ def main():
         assert not failures, failures
         browser.close()
     print('PASS：离线图片加载、放大/关闭/Esc、镜号跳转、中文复制降级、窄屏、视频计数隔离')
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
