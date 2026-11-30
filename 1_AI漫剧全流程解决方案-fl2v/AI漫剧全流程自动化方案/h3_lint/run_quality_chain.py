@@ -65,10 +65,11 @@ GATES = [
          needed=["storyboard", "prompts"],
          build=lambda c: [sys.executable, str(HERE / "check_camera_landing.py"),
                           str(c["storyboard"]), str(c["prompts"])]),
-    dict(stage="n2", key="check_camera_craft", label="N2③a2 电影运镜合理性：景别/运镜种类/焦点落地/负面运镜",
+    dict(stage="n2", key="check_camera_craft", label="N2③a2 电影运镜合理性：景别/特写落点/运镜种类/焦点落地/负面运镜",
          needed=["storyboard", "prompts"],
-         # 创作决策类问题（景别是否要切、离场镜用推还是拉）默认只提醒不阻断，
-         # 须人工裁决；焦点落地率这类**可自动判定**的仍按 ERROR 阻断。
+         # 创作决策类问题（景别是否要切、有无特写落点、离场镜用推还是拉）
+         # 默认只提醒不阻断，须人工裁决；
+         # 焦点落地率这类**可自动判定**的仍按 ERROR 阻断。
          build=lambda c: [sys.executable, str(HERE / "check_camera_craft.py"),
                           str(c["storyboard"]), str(c["prompts"])]
                          + (["--allow-single-size", "--allow-negative-move"]

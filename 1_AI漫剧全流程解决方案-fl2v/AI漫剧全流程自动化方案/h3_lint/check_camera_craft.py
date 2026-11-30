@@ -15,6 +15,14 @@
      观众没有视觉落点。且「全身入镜」与「特写级落点」自相矛盾
      （如"两指夹住剑锋"在全身中景里根本看不清）。
 
+  1b. 缺特写落点：全片无任何近景/特写 → 报。
+     电影的高潮必须有一个"拍得清楚"的落点镜。
+     本链路有「全身入镜、露脚踩地」硬约束，全片景别天然偏 FS，
+     所以正解是**另起一镜特写插入镜**（加一镜，不改现有镜），
+     而不是把现有镜裁成特写（那会违反硬约束）。
+     若全片已有焦点转移承担注意力落点，降级为提醒——
+     但焦点转移是**同一镜内**的浅景深变化，不能替代景别跳切。
+
   2. 运镜种类：全片只用了 1–2 种运镜 → 报。
      真实的电影运镜词汇：推(push)/拉(pull)/摇(pan)/移(truck)/
      升(crane)/跟(tracking)/变焦(zoom)/手持(handheld)/固定(static)。
@@ -28,6 +36,14 @@
   4. 负面运镜：镜头运动方向与画面内容相悖 → 报。
      例：人物「没入山口」「离场」配「缓推」= 越推越近，跟"走远"打架；
      「背对镜头走远」配推 = 观众想看他走远，镜头却往他脸上怼。
+
+降级开关：
+  `--allow-single-size` 把**创作决策类**维度降级为提醒不阻断：
+    维度 1「全片同一景别」与 1b「缺特写落点」。
+  `--allow-negative-move` 降级维度 4「负面运镜」。
+  **焦点转移落地率**是可自动判定的硬项，**任何开关都不能豁免**。
+  **一镜景别都解析不出来**属解析失败（非创作决策），**始终阻断**——
+  否则工具会「什么都没查到」却报 OK，给出虚假安全感。
 
 用法：
   python check_camera_craft.py 分镜/分镜.md 分镜/视频提示词.md
@@ -87,15 +103,28 @@ FIXED_WORDS = ("机位锁死", "相机固定", "固定机位", "彻底固定", "
 #: **顺序即优先级，长词在前**——「全身中景」必须先于「中景」命中，
 #: 否则「全身中景」会被判成 MS，掩盖"景别零变化"的问题。
 #: 同理「中近景」先于「近景」，「大远景」先于「远景」。
+#:
+#: **「近景」(NC) 是独立景别，不可与「中近景」(MCU) 合并**：
+#: 合并会让「从近景升到中近景」这种层级变化被漏检，
+#: 且**用「近景」落点的项目会被误判成「全片无任何近景/特写」**
+#: （因为「近景」匹配不到任何词 → 解析成空 → 不算落点）。
+#: r2v 侧的回归测试曾抓出同类缺陷（当时把「近景」也归 MCU），
+#: 此处保持两套词表口径一致。
 SHOT_SIZES: tuple[tuple[str, str], ...] = (
     ("大特写", "ECU"), ("大远景", "ELS"),
     ("特写", "CU"), ("面部", "CU"),
     ("中近景", "MCU"), ("胸部以上", "MCU"), ("腰部以上", "MCU"),
+    ("近景", "NC"),
     ("全身中景", "FS"), ("全身景", "FS"), ("全身", "FS"),
     ("中全景", "MS"),
     ("中景", "MS"),
     ("全景", "FS"), ("远景", "LS"),
 )
+
+#: 可作「视觉落点」的近景档（高潮镜能拍清楚的范围）
+#:
+#: 含 NC（近景）——否则用「近景」落点的项目会被误报。
+CLOSE_SIZES = {"ECU", "CU", "NC", "MCU"}
 
 #: 提示词层的景别线索
 SIZE_PROMPT = (
@@ -270,7 +299,9 @@ def main() -> int:
     ap.add_argument("prompts", help="视频提示词.md 路径")
     ap.add_argument("--strict", action="store_true", help="提醒也当失败")
     ap.add_argument("--allow-single-size", action="store_true",
-                    help="豁免「全片同一景别」（工程上常有「全身入镜露脚」硬约束，"
+                    help="创作决策类维度只提醒不阻断"
+                         "（全片同一景别 + 缺特写落点；"
+                         "工程上常有「全身入镜露脚」硬约束，"
                          "景别变化需靠切镜而非裁切，须人工裁决）")
     ap.add_argument("--allow-negative-move", action="store_true",
                     help="豁免「负面运镜」（离场配缓推等创作决策，须人工裁决）")
@@ -281,8 +312,10 @@ def main() -> int:
             print("[ERROR] 文件不存在：%s" % p, file=sys.stderr)
             return 2
 
-    sb = open(args.storyboard, encoding="utf-8").read()
-    pr = open(args.prompts, encoding="utf-8").read()
+    with open(args.storyboard, encoding="utf-8") as f:
+        sb = f.read()
+    with open(args.prompts, encoding="utf-8") as f:
+        pr = f.read()
 
     shot_blocks = {shot_key(k): v for k, v in blocks_from(sb, SHOT_HEAD)}
     motion_blocks = {shot_key(k): v for k, v in blocks_from(pr, MOTION_HEAD)}
@@ -354,6 +387,17 @@ def main() -> int:
 
     # 1) 景别单调
     size_seq = [s for s in all_sizes if s]
+
+    # 前置：一镜景别都解析不出来 → 四个景别维度会全部跳过，
+    # 工具「什么都没查到」却报 PASS（缺陷 37 那一类假安全感）。
+    # **解析失败 ≠ 没问题**，必须阻断。
+    if shot_blocks and not size_seq:
+        errors.append(
+            f"全片 {len(shot_blocks)} 镜都没解析出景别"
+            f"（分镜「景别：」行与提示词层均无景别线索），"
+            f"无法检查景别阶梯——请补「- 景别：」字段"
+        )
+
     if size_seq:
         runs = 1
         max_run = 1
@@ -374,6 +418,49 @@ def main() -> int:
                 f"连续 {max_run} 镜同一景别（{size_seq}）——"
                 f"建议插入一镜不同景别做节奏断开"
             )
+
+    # 1b) 缺特写落点
+    #
+    # 电影的高潮必须有一个「拍得清楚」的落点镜（近景/特写）。
+    # 全片只有远景/中景 → 高潮处观众看不清细节，情绪无处附着。
+    #
+    # **fl2v 的特殊性**：本链路有「全身入镜、露脚踩地」硬约束，
+    # 全片景别天然偏 FS。所以这个检查**不是**在要求"把现有镜裁成特写"
+    # （那会违反硬约束），而是在提示：**需要另起一镜特写插入镜**
+    # ——即"加一镜，不改现有镜"。
+    #
+    # 与「焦点转移」的关系：焦点转移是**同一镜内**用浅景深换注意力，
+    # 是最省成本的替代方案，但它**不能替代景别变化**——
+    # 全身中景里"两指夹住剑锋"仍然看不清。所以：
+    #   有特写落点            → 通过
+    #   无特写但有焦点转移落点 → 提醒（焦点承担了落点，但景别仍平）
+    #   无特写也无焦点转移     → 报错（高潮真的无处落地）
+    if size_seq:
+        close_hits = [s for s in size_seq if s in CLOSE_SIZES]
+        if not close_hits:
+            # 该片是否有焦点转移落点（焦点转移是同镜内的注意力落点）
+            focus_designed = 0
+            for sid, sblk in shot_blocks.items():
+                fm = FOCUS_LINE.search(diagnosis_of(sblk))
+                if fm and "→" in fm.group(1):
+                    focus_designed += 1
+            if focus_designed:
+                warns.append(
+                    f"全片无任何近景/特写（{'/'.join(sorted(set(size_seq)))}）——"
+                    f"高潮没有景别落点。已有 {focus_designed} 镜用焦点转移承担注意力落点，"
+                    f"但焦点转移是**同一镜内**的浅景深变化，"
+                    f"不能替代景别跳切（全身景里细节仍看不清）；"
+                    f"建议另起一镜特写插入镜（加一镜，不改现有镜）"
+                )
+            else:
+                msg = (
+                    f"全片无任何近景/特写（{'/'.join(sorted(set(size_seq)))}）——"
+                    f"高潮没有落点：既无特写景别，也无焦点转移，"
+                    f"观众在情绪最高点看不清任何细节。"
+                    f"本链路有「全身入镜、露脚踩地」硬约束，"
+                    f"正解是**另起一镜特写插入镜**（加一镜，不改现有镜）"
+                )
+                (warns if args.allow_single_size else errors).append(msg)
 
     # 2) 运镜种类
     mv_counts = Counter([m for m in all_moves if m])
