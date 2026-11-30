@@ -53,18 +53,33 @@ TASK = 'fl2v — 首尾帧生视频(First-Last Frame)'
 FRAMES = '未说出口/frames'
 
 # ── 画质参数：fl2v 锁定 960×544 / 12 步（实测结论，不是保守取值）────────────
-# 【实测 2026-11-28《未说出口》EP001】fl2v 首帧像素锁身份 **仅在 960×544 有效**：
+# 【实测 2026-11-28《未说出口》EP001】fl2v 首帧像素锁身份在 960×544 有效：
 #   · 1344×768 时首帧 conditioning 失效 → 25步/1344 与 12步/1344 **均锁不住身份**
-#     （实测：齐肩短发 + 开衫漂移），且 Director 输出实测始终是 960×544；
-#   · 即 fl2v 与高清分辨率互斥：高画质请走 r2v 通用02（1344×768 / 25step）。
-# 因此「正式版」与「预览整片」的差别**不在分辨率**（同为 960×544），
-# 而在：16 段完整分镜填充 + 独立成片 + 统一字幕 + 对白口型驱动。
-# 若改 WIDTH/HEIGHT/STEPS 为 1344/768/25，必须先重测身份一致性。
+#     （实测：齐肩短发 + 开衫漂移），且 Director 输出实测始终是 960×544。
+#   · 因此「正式版」与「预览整片」的差别**不在分辨率**（同为 960×544），
+#     而在：16 段完整分镜填充 + 独立成片 + 统一字幕 + 对白口型驱动。
+#
+# 【2026-11-30 第十一轮 · 原实测配置不自洽，结论需重测】
+#   上面的 1344 实测是**在分辨率字段互相矛盾的配置下**跑的，不是 fl2v 的能力上限：
+#   当时只把 tl['output'] 改成 1344×768，而 tl 顶层 width/height/refMaxSize、
+#   global.sourceWidth/Height 仍是残留的 960×544/960，REF_MAX_SIZE 也没跟着 WIDTH 走。
+#   → 首帧按 ref_max_size=960 注入（缩到 960 宽），却要落进 1344 宽的输出画布，
+#     **首帧与画布不是 1:1** → 像素锁必然失效 → 这才是"身份漂移"的机制，
+#     而不是"fl2v 不能上 768p"。
+#   同时"输出恒回落 960×544"恰好证明当时 tl 顶层与 output 打架、Director 取了 960。
+#   结论：把**所有**分辨率字段同步到 1344×768 后重测，才谈得上 fl2v 能不能上高清。
+#   参考：r2v 通用02（能正常出 1344×768）就是全字段自洽的形态。
+#
+# 现役仍是 960×544 / 12 步（已实跑验证）。要上高清必须走下面 build() 的
+# assert_resolution_consistency() —— 字段不自洽直接抛错，绝不带病出片。
 WIDTH, HEIGHT, STEPS = 960, 544, 12
 CFG, SEED, FPS = 1.0, 42, 24.0
 SAMPLER, SCHEDULER = 'res_multistep', 'simple'
 SHIFT_VIDEO, SHIFT_AUDIO = 12.0, 3.0
-REF_MAX_SIZE = 960
+# REF_MAX_SIZE 跟随输出宽度（不再独立硬编码）：
+# 首帧像素锁的前提是「首帧注入尺寸 == 输出画布宽度」，ref_max_size 必须等于 WIDTH，
+# 否则首帧被降采样后与画布错配，像素锁失效（身份漂移）。
+REF_MAX_SIZE = WIDTH
 
 # 每镜动作提示（身份由首帧像素锁定，prompt 只写动作）——沿用已修正的 fl2v 预览版
 SHOTS = {
@@ -106,6 +121,71 @@ DIALOGUE = {
     'seg_016': ('LINWAN', '下次吧。'),
 }
 # seg_001 / seg_009 / seg_015 无台词（纯环境/动作镜）
+
+
+def apply_resolution(tl, ti, width, height, ref_max_size):
+    """把分辨率写进**所有**相关字段，保证首帧像素锁的尺寸前提成立。
+
+    2026-11-30 新增。此前只更新 tl['output']，导致 tl 顶层 width/height/refMaxSize、
+    global.sourceWidth/Height 残留旧值 —— 换分辨率时首帧注入尺寸与输出画布错配，
+    像素锁失效（表现为"身份漂移"）。2026-11-28 的 1344 实测即栽在这里，
+    使"fl2v 与高清互斥"的结论失真。
+
+    tl : timeline dict（会被就地修改）
+    ti : Director 的 inputs dict（会被就地修改）
+    """
+    long_edge = max(width, height)
+    # 1) 输出画布（真正决定成片分辨率）
+    tl['output'].update({'mode': 'fixed', 'width': width, 'height': height,
+                         'longEdge': long_edge})
+    # 2) timeline 顶层尺寸与参考图上限
+    tl['width'] = width
+    tl['height'] = height
+    tl['refMaxSize'] = ref_max_size
+    # 3) global 里的源尺寸（r2v 通用02 也残留 960，但输出画布仍正确；
+    #    这里同步写入，避免再出现"字段之间互相打架"的形态）
+    tl.setdefault('global', {})['sourceWidth'] = width
+    tl['global']['sourceHeight'] = height
+    # 4) Director 顶层字段
+    ti['width'] = width
+    ti['height'] = height
+    ti['ref_max_size'] = ref_max_size
+
+
+def assert_resolution_consistency(tl, ti):
+    """提交前硬断言：所有分辨率字段必须互相自洽。
+
+    不自洽 = 首帧注入尺寸 ≠ 输出画布宽度 = 像素锁必然失效 = 身份漂移。
+    这里宁可当场抛错，也不让配置错配静默出片（与 build_one() 里对白硬断言同一思路）。
+    """
+    out = tl.get('output', {})
+    checks = {
+        'tl.output.width': out.get('width'),
+        'tl.output.height': out.get('height'),
+        'tl.width': tl.get('width'),
+        'tl.height': tl.get('height'),
+        'tl.refMaxSize': tl.get('refMaxSize'),
+        'tl.global.sourceWidth': tl.get('global', {}).get('sourceWidth'),
+        'tl.global.sourceHeight': tl.get('global', {}).get('sourceHeight'),
+        'Director.width': ti.get('width'),
+        'Director.height': ti.get('height'),
+        'Director.ref_max_size': ti.get('ref_max_size'),
+    }
+    width = out.get('width')
+    height = out.get('height')
+    # 首帧注入尺寸必须等于输出画布宽度 —— 像素锁的硬前提
+    if checks['tl.refMaxSize'] != width or checks['Director.ref_max_size'] != width:
+        raise AssertionError(
+            '分辨率不自洽：首帧注入尺寸(refMaxSize=%s / Director.ref_max_size=%s)'
+            '必须等于输出画布宽度 %s，否则首帧像素锁失效（身份漂移）'
+            % (checks['tl.refMaxSize'], checks['Director.ref_max_size'], width))
+    for key, val in checks.items():
+        if val is None:
+            raise AssertionError('分辨率字段缺失：%s' % key)
+    if checks['tl.output.height'] != height or checks['tl.height'] != height:
+        raise AssertionError('分辨率不自洽：高度字段互相矛盾 %s' % checks)
+
+
 def dlg_of(seg_id):
     """按段号取台词，兼容 seg_XXX / 裸号 XXX（经验库 §12.1 静默无对白事故防护）。
 
@@ -224,9 +304,13 @@ def build_one(seg_id, frame, shot, fc):
     # （实测冒 "Ma的/那gamaitis/My goddess"）。mute 模式实测触发 SaveVideo 内存 bug，不可用。
     # 解决方案：保持 generate，合并前用 ffmpeg 把无台词段音轨替换为静音（见 out/静音化处理.py）。
     tl['output']['audioMode'] = 'generate'
-    # 输出分辨率由 timeline.output 控制（Director 顶层 width/height 不覆盖它）
-    tl['output'].update({'mode': 'fixed', 'width': WIDTH, 'height': HEIGHT,
-                         'longEdge': max(WIDTH, HEIGHT)})
+    # ── 分辨率单一真源：WIDTH/HEIGHT 驱动**所有**分辨率字段 ──────────────
+    # 为什么要全字段同步（2026-11-30 订正）：
+    #   首帧像素锁的前提是「首帧注入尺寸 == 输出画布宽度」。
+    #   只改 tl['output'] 而漏改 tl 顶层 / refMaxSize / sourceWidth，
+    #   会让首帧按旧尺寸注入、新尺寸出画布 → 错配 → 身份漂移。
+    #   2026-11-28 那次"1344 锁不住身份"就是这么跑出来的，不是能力上限。
+    apply_resolution(tl, ti, WIDTH, HEIGHT, REF_MAX_SIZE)
     ti['timeline_data'] = json.dumps(tl, ensure_ascii=False)
     ti['task_type'] = TASK
     ti['global_prompt'] = seg['prompt']
@@ -237,6 +321,10 @@ def build_one(seg_id, frame, shot, fc):
                'cfg': CFG, 'seed': SEED, 'frame_rate': FPS,
                'sampler': SAMPLER, 'scheduler': SCHEDULER,
                'shift_video': SHIFT_VIDEO, 'shift_audio': SHIFT_AUDIO})
+
+    # 提交前硬断言：分辨率字段必须全自洽（首帧注入尺寸 == 输出画布宽度）。
+    # 错配不会报错、只会静默出"身份漂移"的片 —— 所以在这里当场拦住。
+    assert_resolution_consistency(tl, ti)
 
     sk = next(k for k, v in api.items() if v['class_type'] == 'SaveVideo')
     api[sk]['inputs']['filename_prefix'] = '未说出口/fl2v正式/SHOT-' + seg_id.replace('seg_', '')
