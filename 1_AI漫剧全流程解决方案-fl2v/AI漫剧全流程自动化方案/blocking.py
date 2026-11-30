@@ -150,13 +150,70 @@ FACING = ("LEFT", "RIGHT", "CAMERA", "AWAY")
 #: v2：`<name> frame LEFT foreground facing RIGHT anchor BOAT_BOW`
 #:
 #: facing / anchor 均为**可选**：老 CSV（v1 格式）继续可解析，不破坏兼容。
+# v3：加 "angle <机位角度>" 维度。
+#   契约格式：<角色名> frame LEFT foreground facing RIGHT anchor BOAT_BOW [angle PROFILE]
+#
+#   为什么要有它：同一场景里从**正面机位**换到**侧面机位**（都在 180° 轴线
+#   同侧），人物相对场景**没动**，但画面左右必然互换、朝向表达必然改写。
+#   这是合法的机位变化，不是人物跳位。没有这一维，门禁分不清
+#   「换机位」与「人物乱动」——只能一律报错，把真问题淹在假问题里。
+#
+#   机位角度：FRONT 正面 / PROFILE 侧面 / BACK 背面 / OTS 过肩 / HIGH 俯拍 / LOW 仰拍
 BLOCKING_ITEM_RE = re.compile(
     r"(?P<name>[^;]+?)\s+frame\s+(?P<horiz>LEFT|RIGHT|CENTER)\s+"
     r"(?P<depth>foreground|midground|background)"
     r"(?:\s+facing\s+(?P<facing>LEFT|RIGHT|CAMERA|AWAY))?"
-    r"(?:\s+anchor\s+(?P<anchor>[A-Za-z0-9_\u4e00-\u9fff]+))?",
+    r"(?:\s+anchor\s+(?P<anchor>[A-Za-z0-9_\u4e00-\u9fff]+))?"
+    r"(?:\s+angle\s+(?P<angle>FRONT|PROFILE|BACK|OTS|HIGH|LOW))?",
     re.IGNORECASE,
 )
+
+# ---------------------------------------------------------------- 台词提取（真源）
+
+#: CSV 里逐字台词的两种实测格式：
+#:   1. 中文引号： 「这酒，敬无名。」        —— 视频提示词.md / 早期 CSV
+#:   2. 官方标签： <d>[Chinese] 这酒，敬无名。</d>  —— 东方不败等按官方 base-en
+#:      格式产出的 CSV
+#:
+#: v4：旧实现只认第 1 种，第 2 种会被静默漏掉 → fl2v 下台词不进 prompt，
+#: **口型无驱动**，而门禁又因找不到「」而报"无逐字台词"——
+#: 看起来像数据缺失，实际是提取器认不出格式。
+_DIALOGUE_PATTERNS = (
+    re.compile(r"「(.+?)」"),
+    re.compile(r"<d>\s*\[Chinese\]\s*(.+?)\s*</d>", re.I | re.S),
+    re.compile(r"<d>\s*(?:\[Chinese\]\s*)?(.+?)\s*</d>", re.I | re.S),
+)
+
+
+def extract_dialogue(text: str) -> list[str]:
+    """从正文里抽出逐字台词列表（支持两种实测格式）。
+
+    返回按出现顺序的台词文本（不含引号/标签本身）。
+    """
+    if not text:
+        return []
+    # 按**出现位置**收集再排序去重——同一句台词可能被多个 pattern 命中
+    # （如 <d>[Chinese] X。</d> 同时匹配第 2、3 条），按内容去重会漏。
+    hits: list[tuple[int, str]] = []
+    for pat in _DIALOGUE_PATTERNS:
+        for m in pat.finditer(text):
+            q = m.group(1).strip()
+            if q:
+                hits.append((m.start(), q))
+    hits.sort(key=lambda kv: kv[0])
+    out: list[str] = []
+    for _, q in hits:
+        # 剥掉语言标记（[Chinese] / [English]…），那是标签不是台词
+        q = re.sub(r"^\[[A-Za-z]+\]\s*", "", q).strip()
+        if q and (not out or out[-1] != q):
+            out.append(q)
+    return out
+
+
+def has_dialogue(text: str) -> bool:
+    """正文里是否含逐字台词（任一格式）。"""
+    return bool(extract_dialogue(text))
+
 
 #: 中文方位词（检测 detailed_description 里是否有方位描述）
 _CN_BODY_PARTS = (
@@ -182,6 +239,7 @@ class Blocking(NamedTuple):
     depth: str      # foreground / midground / background
     facing: str = ""   # v2：LEFT / RIGHT / CAMERA / AWAY，空=未声明
     anchor: str = ""   # v2：场景地标锚点（舟首 / 矮几 / 石台…），空=未声明
+    angle: str = ""    # v3：机位角度 FRONT/PROFILE/BACK/OTS/HIGH/LOW，空=未声明
 
     @property
     def short(self) -> str:
@@ -196,6 +254,11 @@ class Blocking(NamedTuple):
     def has_anchor(self) -> bool:
         """是否声明了场景地标。单人镜靠它保证"人物还站在原地"。"""
         return bool(self.anchor)
+
+    @property
+    def has_angle(self) -> bool:
+        """是否声明了机位角度。"""
+        return bool(self.angle)
 
 
 class BlockingError(ValueError):
@@ -222,6 +285,7 @@ def parse_blocking(text: str | None) -> list[Blocking]:
             depth=m.group("depth").lower(),
             facing=(m.group("facing") or "").upper(),
             anchor=(m.group("anchor") or "").strip(),
+            angle=(m.group("angle") or "").upper(),
         ))
     return out
 
@@ -409,6 +473,7 @@ def cross_shot_jumps(rows: list[dict]) -> list[str]:
     for group, items in _group_rows(rows).items():
         last_pos: dict[str, tuple[str, str]] = {}   # key -> (horiz, shot_id)
         last_scene = ""
+        last_angle = ""
         for r in items:
             sid = (r.get("shot_id") or "").strip()
             scene = _scene_key(r)
@@ -416,17 +481,62 @@ def cross_shot_jumps(rows: list[dict]) -> list[str]:
                 # 换场景 → 画面坐标重新起算，清空基准
                 last_pos.clear()
                 last_scene = scene
+                last_angle = ""
+            angle = _row_angle(r)
+            # v3：**换了机位角度时，画面左右互换是合法结果**。
+            # 同一场景从正面机位换到侧面机位（仍在 180° 轴线同侧），
+            # 人物相对场景没动，但观众视角转了 90° → 左右必然互换。
+            # 这不是越轴，不该报错——否则真问题会被假问题淹没。
+            moved = angle_changed(last_angle, angle)
+            if moved:
+                last_pos.clear()
             for key, b in _row_cast_map(r).items():
                 if b.horiz == "CENTER":
                     continue
                 prev = last_pos.get(key)
-                if prev and prev[0] != b.horiz:
+                if prev and prev[0] != b.horiz and not moved:
                     errs.append(
                         f"{sid}: 角色 {b.name} 画面位置从 {prev[0]}（{prev[1]}）跳到 {b.horiz}"
                         f"（同组 {group}）——跨镜左右互换，若非有意越轴请改 blocking"
                     )
                 last_pos[key] = (b.horiz, sid)
+            if angle:
+                last_angle = angle
     return errs
+
+
+#: 机位角度对「画面左右 / 朝向」的约束力。
+#:
+#: 电影常识：**180° 轴线**约束的是「谁在轴线哪一侧」，不是「谁在画面左」。
+#: 同一场景里从正面机位换到侧面机位（仍在轴线同侧），人物相对场景没动，
+#: 但画面左右必然互换——因为观众视角转了 90°。
+#:
+#: 所以：
+#:   · angle 相同或未声明 → 画面左右/朝向变化 = 真的跳位，要报
+#:   · angle 不同（合法的换机位）→ 画面左右/朝向变化 = 视角变化的必然结果，不报
+#:   · **场景地标（anchor）任何情况下都不该变** —— 换机位不改变人物在场景里的位置
+_ANGLE_ORIENTATION_LOOSE = {"FRONT", "PROFILE", "BACK", "OTS", "HIGH", "LOW"}
+
+
+def angle_changed(prev_angle: str, cur_angle: str) -> bool:
+    """两镜机位角度是否发生了**有意义的**变化。
+
+    都未声明 → False（无从判断，按没变处理，保持严格）。
+    声明了不同的角度 → True（换机位，屏幕左右/朝向的改写是合法结果）。
+    """
+    a = (prev_angle or "").upper()
+    b = (cur_angle or "").upper()
+    if not a or not b:
+        return False
+    return a != b
+
+
+def _row_angle(row: dict) -> str:
+    """取本镜的机位角度（契约里任一项声明了 angle 即取之）。"""
+    for b in parse_blocking(row.get(BLOCKING_COLUMN) or ""):
+        if b.angle:
+            return b.angle
+    return ""
 
 
 def _shot_sort_key(sid: str) -> tuple:
@@ -501,6 +611,10 @@ def cut_inheritance_errors(rows: list[dict]) -> list[str]:
             if not prev_cast or not cur_cast:
                 # 前镜有契约、后镜没有 → 单独在 needs_blocking 报；这里不重复
                 continue
+            # v3：换了机位角度 → 朝向的改写是视角变化的必然结果（合法）。
+            # 但**地标（anchor）任何情况下都不该变**——换机位不改变人物
+            # 在场景里的位置，那是人物自己走了。
+            angle_moved = angle_changed(_row_angle(prev), _row_angle(cur))
             # 只对两镜共有的人物做继承检查
             for key, cb in cur_cast.items():
                 pb = prev_cast.get(key)
@@ -528,7 +642,7 @@ def cut_inheritance_errors(rows: list[dict]) -> list[str]:
                         f"若确为走位，请在分镜「对位」里写明并同步更新契约"
                     )
                 if (pb.has_direction and cb.has_direction
-                        and pb.facing != cb.facing):
+                        and pb.facing != cb.facing and not angle_moved):
                     errs.append(
                         f"{cid}: 角色 {cb.name} 的朝向从 {pb.facing}（{pid}）"
                         f"变成 {cb.facing}——人物方向跳变；"

@@ -93,6 +93,7 @@ from blocking import (  # noqa: E402
     blocking_syntax_errors,
     cross_shot_jumps,
     cut_inheritance_errors,
+    extract_dialogue,
     needs_blocking,
     parse_blocking,
     sides_conflict,
@@ -459,7 +460,11 @@ def build_prompt(row: dict, dialogue_pace: bool = True, fl2v: bool = False,
         # 旧实现 inject_dialogue_timing 只在 r2v 分支执行，fl2v 的 --dialogue-pace
         # 是死参数（P0-2）。
         if dialogue_pace and tag == "reference":
-            quoted = re.findall(r"「(.+?)」", desc)
+            # v4：台词提取走真源 blocking.extract_dialogue，
+            # 同时认「」与 <d>[Chinese]…</d> 两种实测格式
+            # （旧实现只认前者 → 官方格式 CSV 的台词在 fl2v 下静默丢失，
+            #   口型无驱动）。
+            quoted = extract_dialogue(desc)
             if quoted:
                 dlg_line = "On-screen dialogue:" + "".join(f"「{q}」" for q in quoted)
                 parts.append(dlg_line)
@@ -643,7 +648,7 @@ def preflight(rows: list[dict], input_root: Path | None, fps: float,
             warns.append(f"{sid}: {n} 帧不在 17n / 5+17n 网格上（H3 token 网格），建议 102/124/136")
 
         # 段长 vs 台词朗读时长：只数「」内中文（旧版数整段 detailed_description，英文模板永不告警）
-        quoted = "".join(re.findall(r"「(.+?)」", r["detailed_description"]))
+        quoted = "".join(extract_dialogue(r["detailed_description"]))
         dialogue = "".join(re.findall(r"[\u4e00-\u9fff]", quoted))
         need = len(dialogue) / 4.0
         dur = n / fps

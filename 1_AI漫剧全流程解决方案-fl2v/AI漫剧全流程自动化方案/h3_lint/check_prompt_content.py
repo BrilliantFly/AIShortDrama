@@ -31,6 +31,9 @@ import sys
 import csv
 import argparse
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from blocking import extract_dialogue  # noqa: E402
+
 # 与 csv_to_timeline.py 的 PROMPT_SECTIONS 严格一致（官方 Ref2VA 六段式，顺序不可改）
 PROMPT_SECTIONS = [
     "subject_definitions",
@@ -43,6 +46,15 @@ PROMPT_SECTIONS = [
 
 SHOT_TAG_RE = re.compile(r"\[Shot\s+(\d+)\]", re.I)
 PIC2_RE = re.compile(r"<Picture\s*2>(.*?)(?=<Picture\s*\d>|<Subject\s*\d>|$)", re.I | re.S)
+# v4：**引用式**身份板写法——实测东方不败 CSV 用的是
+#   「<Subject 1> is the swordsman, a 30-year-old East Asian man in a
+#     moon-white long robe ..., as shown in <Picture 2>.」
+# 即身份描述挂在 Subject 上、Picture 2 只作**引用**，没有 "<Picture 2> is ..."。
+# 旧正则只认定义式 → 5 镜全误报"缺 <Picture 2> 身份板描述"。
+PIC2_REF_RE = re.compile(
+    r"<Subject\s*\d+>\s*(?:is|are)\s*(.+?)(?:,\s*)?as shown in\s*<Picture\s*2>",
+    re.I | re.S,
+)
 REUSE_RE = re.compile(
     r"same (?:identity|as|costume|outfit)|identical to|as (?:defined|above)|see above|above", re.I
 )
@@ -80,8 +92,23 @@ def shot_num(sid):
 
 
 def pic2_desc(text):
+    """取 Picture 2 的身份板描述。
+
+    两种实测写法都认：
+      · 定义式：<Picture 2> shows a 28-year-old man in a plain white robe …
+      · 引用式：<Subject 1> is the swordsman, a 30-year-old …, as shown in <Picture 2>
+    """
     m = PIC2_RE.search(text or "")
-    return (m.group(1) if m else "").strip(" \t\r\n：:；;，,。.")
+    if m:
+        got = m.group(1).strip(" \t\r\n：:；;，,。.")
+        # "<Picture 2> shows …" → 剥掉引导动词
+        got = re.sub(r"^(?:shows|is|are)\s+", "", got, flags=re.I).strip()
+        if got:
+            return got
+    m2 = PIC2_REF_RE.search(text or "")
+    if m2:
+        return m2.group(1).strip(" \t\r\n：:；;，,。.")
+    return ""
 
 
 def norm_text(s):
@@ -163,7 +190,7 @@ def main():
                               "（fl2v 只拼 imageFile，不认 subfolder）" % (sid, fk))
                 pic2_bad = True
             tag = (r.get("audio_tag") or "").strip()
-            quoted = "".join(re.findall(r"「(.+?)」", six["detailed_description"]))
+            quoted = "".join(extract_dialogue(six["detailed_description"]))
             if tag == "reference" and not quoted:
                 errors.append("%s audio_tag=reference 但 detailed_description 无「逐字台词」"
                               "（fl2v 不读 refAudios，无台词则口型无驱动）" % sid)

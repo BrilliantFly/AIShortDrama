@@ -198,10 +198,62 @@ _ANCHOR_WORDS: tuple[tuple[str, str], ...] = (
 
 
 def detect_anchor(text: str) -> str:
-    """从「出场设定」或「对位」抽场景地标 → 英文 anchor token。抽不出返回 ""。"""
+    """从「出场设定」或「对位」抽场景地标 → 英文 anchor token。抽不出返回 ""。
+
+    v3 修正：token **只表示场景里真实存在的固定物**，绝不掺入画面方位。
+    旧实现为了区分同处一地的两人，会给第二人加 `_RIGHT` 后缀
+    （STONE_TERRACE_RIGHT）——那等于把「画面坐标」写进「场景坐标」字段：
+      · 出图 prompt 会变成 "positioned beside the stone terrace right"，
+        场景里根本没有这个东西，模型只能瞎猜 → 人物相对场景的位置漂移；
+      · 换个机位（正面↔侧面）画面左右本就该互换，于是 anchor 跟着假跳变，
+        门禁误报、切镜时人物也会真的挪位置。
+    画面左右由 blocking 的 frame 维度单独表达，anchor 只管「贴在场景哪个固定物旁」。
+    """
     if not text:
         return ""
     for kw, token in _ANCHOR_WORDS:
+        if kw in text:
+            return token
+    return ""
+
+
+# ---------------------------------------------------------------- v3：机位角度
+
+#: 分镜「对位」行里的机位角度 → 标准角度 token。
+#: 电影上「正面/侧面/背面」决定了人物的**画面左右**与**朝向**该如何表达：
+#: 同一场景里从正面机位换到侧面机位，人物相对场景没动，
+#: 但画面左右必然互换、朝向表达也必然改写——这是**合法**的机位变化，
+#: 不是人物跳位。契约里带上这一维，门禁才能区分「越轴」与「换机位」。
+# 注意：**不能用单字「侧」**——分镜里「机位守 180° 轴线同侧」这句
+# 几乎每镜都有，单字规则会把「正面双人中景」误判成 PROFILE。
+# 只认「侧面」「侧拍」这类成词。
+_CAMERA_ANGLES: tuple[tuple[str, str], ...] = (
+    ("背面", "BACK"),
+    ("背影", "BACK"),
+    ("背对", "BACK"),
+    ("侧面", "PROFILE"),
+    ("侧拍", "PROFILE"),
+    ("正侧", "PROFILE"),
+    ("正面", "FRONT"),
+    ("正对", "FRONT"),
+    ("过肩", "OTS"),
+    ("俯拍", "HIGH"),
+    ("仰拍", "LOW"),
+)
+
+
+def detect_camera_angle(text: str) -> str:
+    """从「对位」行抽机位角度 → FRONT / PROFILE / BACK / OTS / HIGH / LOW。
+
+    分镜实测写法：
+        「两人隔三步正面对峙，机位守 180° 轴线同侧，固定正面双人中景」→ FRONT
+        「攻守两相位在一镜内交替，机位守 180° 轴线同侧，固定侧面双人中景」→ PROFILE
+        「两人并肩同向，机位守 180° 轴线同侧，固定背面双人中景」→ BACK
+    抽不到返回 ""。
+    """
+    if not text:
+        return ""
+    for kw, token in _CAMERA_ANGLES:
         if kw in text:
             return token
     return ""
@@ -267,7 +319,8 @@ def parse_storyboard(path: Path) -> dict[str, dict]:
                 flush()
                 cur_id = normalize_shot_id(m.group("id"))
                 cur = {"roles": [], "blocking_text": "", "shot_head": stripped,
-                       "role_text": "", "scene_text": "", "shot_type": ""}
+                       "role_text": "", "scene_text": "", "shot_type": "",
+                       "camera_angle": ""}
                 continue
             # 其它标题（如 # 项目名）不打断当前镜次
             continue
@@ -276,6 +329,8 @@ def parse_storyboard(path: Path) -> dict[str, dict]:
         m = _PAIR_LINE_RE.match(line)
         if m:
             cur["blocking_text"] = m.group(1).strip()
+            if not cur.get("camera_angle"):
+                cur["camera_angle"] = detect_camera_angle(cur["blocking_text"])
             continue
         m = _SCENE_LINE_RE.match(line)
         if m:
@@ -395,7 +450,8 @@ def _match_subject_by_alias(cn_name: str, subj_map: dict[int, str]) -> int | Non
     return None
 
 
-def _role_anchors(shot: dict) -> dict[str, str]:
+def _role_anchors(shot: dict, inherit_from: dict | None = None,
+                  row: dict | None = None) -> dict[str, str]:
     """逐个角色抽场景地标。
 
     「出场设定」实测格式：
@@ -416,7 +472,100 @@ def _role_anchors(shot: dict) -> dict[str, str]:
                  or detect_anchor(scene))
         if token:
             out[role] = token
+    # v3：两人落到同一个固定物 → 场景里有成对的同类固定物时，各分一个。
+    # 不能编画面左右后缀（那会把画面坐标写进场景坐标字段）。
+    #
+    # **但必须按角色身份稳定分配**：谁靠 A 块、谁靠 B 块，要跨镜保持一致。
+    # 若按本镜出场顺序分，分镜换个出场书写顺序就串位：
+    #     S003 出场 红衣客→青衫客  → 红衣客=A块
+    #     S004 出场 青衫客→红衣客  → 红衣客=B块
+    # → 人物相对场景的位置在切镜时真的挪了 → 门禁报「地标跳变」，属实。
+    # 修法：优先沿用 inherit_from 里该角色**上一镜已定的 anchor**；
+    # 没有历史（本场景首镜）才按出场顺序分，且一经确定即固定。
+    if len(roles) >= 2:
+        vals = [out.get(r, "") for r in roles]
+        if vals[0] and vals[0] == vals[1]:
+            pair_tokens = _paired_scene_tokens(scene) or _paired_scene_tokens(pair)
+            if len(pair_tokens) >= 2:
+                taken = {out.get(r, "") for r in roles}
+                assigned: dict[str, str] = {}
+                used: set[str] = set()
+                # 第一轮：沿用上一镜已定的（身份键索引）
+                for r in roles:
+                    prev = _prev_anchor_for(r, inherit_from, row, roles)
+                    if prev in pair_tokens and prev not in used:
+                        assigned[r] = prev
+                        used.add(prev)
+                # 第二轮：没历史（或历史冲突）的，按出场顺序取剩余的
+                for i, r in enumerate(roles):
+                    if r in assigned:
+                        continue
+                    for t in pair_tokens:
+                        if t not in used:
+                            assigned[r] = t
+                            used.add(t)
+                            break
+                if len(assigned) == len(roles):
+                    out.update(assigned)
     return out
+
+
+def _csv_subject_name(row: dict, pos: int) -> str:
+    """本镜第 pos 个出场序号对应的 CSV Subject 标签。
+
+    分镜按出场顺序列角色，CSV 的 <Subject N> 也按同一顺序列人物，
+    故按**顺序对齐**取编号（名字字面永远对不上）。
+    """
+    order = _person_subject_order(row)
+    if 0 <= pos < len(order):
+        return f"<Subject {order[pos]}>"
+    return ""
+
+
+def _prev_anchor_for(role: str, inherit_from: dict | None, row: dict | None,
+                      roles: list[str]) -> str:
+    """查某角色在**上一镜**已定的 anchor（按身份键，不按出场序号）。
+
+    分镜用中文角色名，CSV 用 <Subject N>，两边靠**出场顺序**对齐，
+    故先按顺序找到该角色在本镜的 Subject，再按身份键查继承态。
+    """
+    if not inherit_from or row is None:
+        return ""
+    try:
+        pos = roles.index(role)
+    except ValueError:
+        return ""
+    name = _csv_subject_name(row, pos)
+    if not name:
+        return ""
+    prev = inherit_from.get(canonical_key(row, name)) or inherit_from.get(name)
+    return prev.anchor if prev is not None else ""
+
+
+#: 分镜里「成对固定物」的写法 → 英文 token 对。
+#: 「两块断石位置固定」→ BROKEN_ROCK_A / BROKEN_ROCK_B
+_PAIRED_SCENE_OBJECTS: tuple[tuple[str, str], ...] = (
+    ("断石", "BROKEN_ROCK"),
+    ("歪脖松", "CROOKED_PINE"),
+    ("粗竹", "THICK_BAMBOO"),
+    ("芦苇", "REEDS"),
+    ("松", "PINE"),
+    ("石", "ROCK"),
+)
+
+
+def _paired_scene_tokens(text: str) -> list[str]:
+    """从场景行抽「成对固定物」→ 两个 token 列表。
+
+    只在场景行明确出现「两/一对 + 固定物」时才给，抽不到返回 []。
+    这样 anchor 始终落在场景里**真实存在**的两件东西上，而不是编出来的方位。
+    """
+    if not text:
+        return []
+    for kw, base in _PAIRED_SCENE_OBJECTS:
+        if kw in text and re.search(r"(两|一对|双)\s*(?:株|块|棵|丛|片)?\s*" + re.escape(kw), text):
+            return [f"{base}_A", f"{base}_B"]
+    return []
 
 
 def _update_inherit(inherit_state: dict[str, dict], group: str,
@@ -444,6 +593,10 @@ def _update_inherit(inherit_state: dict[str, dict], group: str,
     items = parse_blocking(blocking_text or "")
     if not items:
         return
+    # v3：继承态按「组 + 场景」分桶（bucket 由调用方拼好）。
+    # 换了场景（场景板不同），人物的朝向与地标本就该重设——
+    # 否则 S001（竹林）的朝向会"继承"到 S002（湖心），
+    # 人物跨场景却还朝着上镜的方向。
     state = inherit_state.setdefault(group, {})
     for b in items:
         state[canonical_key(row, b.name)] = b
@@ -451,14 +604,70 @@ def _update_inherit(inherit_state: dict[str, dict], group: str,
         state.setdefault(b.name, b)
 
 
+def _scene_bucket(row: dict | None) -> str:
+    """场景板标识——用于给继承态分桶。取不到时退回空串（= 不分桶）。"""
+    if not row:
+        return ""
+    return (row.get("ref_scene_plate") or "").strip()
+
+
+def _prev_angle(inherit_from: dict | None, row: dict | None,
+                names: list[str]) -> str:
+    """查上一镜的机位角度（取本镜首个能查到的角色的 angle）。"""
+    if not inherit_from or row is None:
+        return ""
+    for name in names:
+        prev = inherit_from.get(canonical_key(row, name)) or inherit_from.get(name)
+        if prev is not None and prev.angle:
+            return prev.angle
+    return ""
+
+
+def _prev_depth_map(inherit_from: dict | None, row: dict | None,
+                    names: list[str]) -> dict[int, str]:
+    """查「本镜这两个角色上一镜各在哪个景深」（按身份键）。"""
+    out: dict[int, str] = {}
+    if not inherit_from or row is None:
+        return out
+    for i, name in enumerate(names):
+        prev = inherit_from.get(canonical_key(row, name)) or inherit_from.get(name)
+        if prev is not None and prev.depth in ("foreground", "midground", "background"):
+            out[i] = prev.depth
+    return out
+
+
+def _prev_horiz_map(inherit_from: dict | None, row: dict | None,
+                     names: list[str]) -> dict[int, str]:
+    """从继承态里查「本镜这两个角色**上一镜各在画面哪边**」。
+
+    返回 {出场序号: "LEFT"/"RIGHT"}。查不到就不给（调用方回落到约定值）。
+
+    继承态的键是跨镜稳定的身份键（canonical_key），所以即使
+    `<Subject N>` 编号在两镜之间重排，也能对上同一个人。
+    """
+    out: dict[int, str] = {}
+    if not inherit_from or row is None:
+        return out
+    for i, name in enumerate(names):
+        prev = inherit_from.get(canonical_key(row, name))
+        if prev is None:
+            prev = inherit_from.get(name)
+        if prev is not None and prev.horiz in ("LEFT", "RIGHT"):
+            out[i] = prev.horiz
+    return out
+
+
 def _compose_item(name: str, horiz: str, depth: str,
-                  facing: str = "", anchor: str = "") -> str:
-    """拼一条契约项（v2 格式）。"""
+                  facing: str = "", anchor: str = "",
+                  angle: str = "") -> str:
+    """拼一条契约项（v3 格式，含机位角度）。"""
     seg = f"{name} frame {horiz} {depth}"
     if facing:
         seg += f" facing {facing}"
     if anchor:
         seg += f" anchor {anchor}"
+    if angle:
+        seg += f" angle {angle}"
     return seg
 
 
@@ -503,7 +712,10 @@ def suggest_blocking(shot: dict, shot_id: str,
             return f"<Subject {hit}>"
         return cn
 
-    anchors = _role_anchors(shot)
+    anchors = _role_anchors(shot, inherit_from, row)
+    # v3：机位角度（正面/侧面/背面…）——决定画面左右与朝向该怎么表达，
+    # 也是门禁区分「换机位」与「人物乱动」的依据。
+    cam_angle = shot.get("camera_angle") or ""
     # v2：朝向线索可能出现在「对位」「出场设定」「场景」任一行——
     # 实测 S005 的「背对镜头」写在「出场设定」里，而不是「对位」。
     facing = detect_facing(text, _is_together(text))
@@ -552,7 +764,8 @@ def suggest_blocking(shot: dict, shot_id: str,
             # 既没继承到也没抽到 → 无法自动补，留空由人工填（标 UNRESOLVED）
             return "", "UNRESOLVED"
         # 单人物镜画面坐标置 CENTER（单人居中是常规且正确的）
-        item = _compose_item(name, "CENTER", "foreground", inh_facing, inh_anchor)
+        item = _compose_item(name, "CENTER", "foreground", inh_facing, inh_anchor,
+                             cam_angle)
         return item, "INHERITED"
 
     if not roles:
@@ -566,34 +779,83 @@ def suggest_blocking(shot: dict, shot_id: str,
         parts = []
         for i, n in enumerate(names):
             a = anchors.get(roles[i], "") or detect_anchor(text)
-            parts.append(_compose_item(n, "CENTER", "midground", tf, a))
+            parts.append(_compose_item(n, "CENTER", "midground", tf, a, cam_angle))
         return "; ".join(parts), "NEEDS_REVIEW"
 
     if is_duo and len(roles) >= 2:
         names = [csv_name(i, n) for i, n in enumerate(roles[:2])]
-        # 首次出场者左、后者右——这是**约定**，必须人工确认轴线
         # 面朝对方：左侧的人面朝 RIGHT，右侧的人面朝 LEFT
         pair_facing = facing
         if not pair_facing:
             pair_facing = "SIDE"
         f_left = {"SIDE": "RIGHT"}.get(pair_facing, pair_facing)
         f_right = {"SIDE": "LEFT"}.get(pair_facing, pair_facing)
-        # 公共地标：两人都在同一场景物件附近（如都在石台上对峙）时，
-        # 用场景级地标兜底，但要在名字上区分左右，避免两人 anchor 相同
-        # 导致后续继承判断失效（同名 anchor 无法区分谁是谁）。
+
+        # v3 修正：**画面左右是「机位」的函数，不是「出场顺序」的函数**。
+        #
+        # 旧实现恒按「首次出场者左、后者右」分配。分镜作者换个出场书写
+        # 顺序（很常见：S004 把进攻方写在前面），同一个人跨镜就换了边：
+        #     S003 出场顺序 红衣客→青衫客  → 红衣客 LEFT
+        #     S004 出场顺序 青衫客→红衣客  → 红衣客 RIGHT
+        # → 切过去人物左右互换，正是「人物相对场景的位置会变」。
+        #
+        # v3 按**电影几何**处理，分两种情况：
+        #
+        #  1. **机位角度不变**（同角度换镜）→ 人物在场景里没动，
+        #     画面左右与景深**必须延续**。左右由上一镜沿用，
+        #     景深也由上一镜沿用。
+        #
+        #  2. **机位角度变了**（正面 ↔ 侧面 ↔ 背面）→ 观众视角转了 90°，
+        #     画面左右是**几何必然互换**，不是延续也不是跳位：
+        #     正面机位时在左的人，转到侧面机位后必然出现在右。
+        #     此时景深是**新机位下重建的前后关系**（攻方在前），
+        #     按本镜出场顺序重排即可（分镜把攻方写在前面）。
+        #
+        # 两种情况下，**场景地标（anchor）都不变**——换机位不改变人物
+        # 在场景里的位置，那是人物自己走了。
+        prev_h = _prev_horiz_map(inherit_from, row, names)
+        prev_angle = _prev_angle(inherit_from, row, names)
+        if cam_angle and prev_angle and cam_angle != prev_angle:
+            # 换机位 → 左右几何必然互换（两人都换，不能一人换一人不换）
+            sides = ["RIGHT" if s == "LEFT" else "LEFT" for s in
+                     (prev_h.get(i) or ("LEFT" if i == 0 else "RIGHT")
+                      for i in range(len(names)))]
+        else:
+            sides = [prev_h.get(i) or ("LEFT" if i == 0 else "RIGHT")
+                     for i in range(len(names))]
+        # 两人不能同边（前镜已确立的一左一右若被改坏，以首次出场顺序为准）
+        if sides[0] == sides[1]:
+            sides = ["LEFT", "RIGHT"]
+        # 公共地标兜底：两人都在同一场景物件附近（如都在石台上对峙）时，
+        # 用场景级地标。
+        #
+        # v3：**绝不**给第二人编画面左右后缀（STONE_TERRACE_RIGHT）——
+        # 那是把画面坐标写进场景坐标字段：出图会变成 "beside the stone
+        # terrace right"（场景里没这东西），且换机位时 anchor 跟着假跳变。
+        # 两人若必须区分，_role_anchors 已按场景里成对的真实固定物分好
+        # （如两块断石 → BROKEN_ROCK_A / BROKEN_ROCK_B）；
+        # 这里若两人 anchor 仍相同，就让它们相同——**画面左右由 frame
+        # 维度单独表达**，这才是两个正交坐标。
         scene_anchor = detect_anchor(shot.get("scene_text") or "")
         parts = []
         for i, n in enumerate(names):
-            a = anchors.get(roles[i], "") or detect_anchor(text)
-            if not a and scene_anchor:
-                a = f"{scene_anchor}_LEFT" if i == 0 else f"{scene_anchor}_RIGHT"
-            # 两人都落到同一个 anchor → 加左右后缀区分（对峙时天然分处两侧）
-            if a and i == 1 and parts and f" anchor {a}" in parts[0]:
-                a = f"{a}_RIGHT" if not a.endswith("_LEFT") else a.replace("_LEFT", "_RIGHT")
+            a = anchors.get(roles[i], "") or detect_anchor(text) or scene_anchor
+            # 景深：同机位时延续（人物没动，前后关系没变）；
+            # 换机位时按本镜出场顺序重排（新机位下前后关系重建，
+            # 分镜通常把攻方写在前面 → 攻方在前景）。
+            if cam_angle and prev_angle and cam_angle != prev_angle:
+                depths = ["foreground" if i == 0 else "midground"
+                          for i in range(len(names))]
+            else:
+                prev_depth = _prev_depth_map(inherit_from, row, names)
+                depths = [prev_depth.get(i)
+                          or ("foreground" if i == 0 else "midground")
+                          for i in range(len(names))]
             parts.append(_compose_item(names[0] if i == 0 else names[1],
-                                       "LEFT" if i == 0 else "RIGHT",
-                                       "foreground" if i == 0 else "midground",
-                                       f_left if i == 0 else f_right, a))
+                                       sides[i],
+                                       depths[i],
+                                       f_left if i == 0 else f_right, a,
+                                       cam_angle))
         return "; ".join(parts), "NEEDS_REVIEW"
 
     return "", "UNRESOLVED"
@@ -661,7 +923,9 @@ def main() -> int:
         if only and sid not in only:
             continue
         group = (r.get("continuity_group") or "").strip()
-        prev_map = inherit_state.get(group, {}) if group else {}
+        # v3：继承态按「组 + 场景板」分桶——换场景时朝向/地标不继承
+        bucket = f"{group}@{_scene_bucket(r)}" if group else ""
+        prev_map = inherit_state.get(bucket, {}) if bucket else {}
         if sid in overrides:
             b = overrides[sid]
             errs = blocking_syntax_errors(b, sid)
@@ -670,7 +934,7 @@ def main() -> int:
                 return 2
             results.append((sid, b, "OVERRIDE", "人工裁决"))
             r["blocking"] = b
-            _update_inherit(inherit_state, group, r, b)
+            _update_inherit(inherit_state, bucket, r, b)
             continue
         shot = shots.get(normalize_shot_id(sid))
         if shot is None:
@@ -694,7 +958,7 @@ def main() -> int:
         results.append((sid, b, status, note))
         if b:
             r["blocking"] = b
-        _update_inherit(inherit_state, group, r, b)
+        _update_inherit(inherit_state, bucket, r, b)
 
     print("\n===== 站位契约翻译结果 =====")
     print("%-10s %-14s %s" % ("SHOT", "状态", "blocking"))

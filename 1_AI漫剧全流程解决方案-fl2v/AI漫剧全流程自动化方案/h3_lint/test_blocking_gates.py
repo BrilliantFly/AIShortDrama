@@ -523,6 +523,78 @@ def main() -> int:
            wrong31 is not None and wrong31.anchor == "STONE_TERRACE",
            f"旧键拿到 anchor={wrong31.anchor if wrong31 else None}（红衣客的）")
 
+    # ============ v4（2026-11-30 第四轮：东方不败试切挖出的三个缺陷）============
+
+    # 32) **anchor 不含画面坐标**——旧实现给第二人编 `_LEFT/_RIGHT` 后缀，
+    #     出图 prompt 变成 "positioned beside the stone terrace right"，
+    #     场景里根本没这个东西 → 人物相对场景的位置漂移。
+    it32 = bk.parse_blocking(
+        "<Subject 1> frame LEFT foreground facing CAMERA anchor BROKEN_ROCK_A; "
+        "<Subject 2> frame RIGHT midground facing CAMERA anchor BROKEN_ROCK_B")
+    record("32. anchor 是场景坐标，不掺画面方位（无 _LEFT/_RIGHT 后缀）",
+           all("_LEFT" not in b.anchor and "_RIGHT" not in b.anchor for b in it32)
+           and it32[0].anchor == "BROKEN_ROCK_A" and it32[1].anchor == "BROKEN_ROCK_B",
+           f"anchor={[b.anchor for b in it32]}")
+
+    # 32b) 出图 prompt 里不能出现 "the terrace right" 这类荒谬短语
+    p32 = compose_prompt(solo_inputs, "X", [], 
+                          "<Subject 1> frame LEFT foreground facing CAMERA anchor BROKEN_ROCK_A",
+                          row=solo_row)
+    record("32b. 出图 prompt 的 anchor 短语干净（无 'terrace right'）",
+           p32 is not None and "positioned beside the broken rock a" in p32
+           and "terrace right" not in p32,
+           (p32 or "").split("[2 站位]")[-1].split("[3")[0].strip()[:70])
+
+    # 33) **换机位（角度变了）→ 左右互换是合法结果，不报跳变**
+    #     S003 正面机位 → S004 侧面机位，人物相对场景没动，
+    #     但观众视角转 90°，左右必然互换。
+    ANG = [
+        {"shot_id": "S01", "continuity_group": "G01",
+         "ref_scene_plate": "P/CLIFF.png",
+         "subject_definitions": "<Subject 1> is the swordsman in crimson；<Subject 2> is the swordsman in grey-blue",
+         "blocking": ("<Subject 1> frame LEFT foreground facing CAMERA anchor BROKEN_ROCK_A angle FRONT; "
+                      "<Subject 2> frame RIGHT midground facing CAMERA anchor BROKEN_ROCK_B angle FRONT")},
+        {"shot_id": "S02", "continuity_group": "G01",
+         "ref_scene_plate": "P/CLIFF.png",
+         "subject_definitions": "<Subject 1> is the swordsman in grey-blue；<Subject 2> is the swordsman in crimson",
+         "blocking": ("<Subject 1> frame RIGHT foreground facing RIGHT anchor BROKEN_ROCK_B angle PROFILE; "
+                      "<Subject 2> frame LEFT midground facing LEFT anchor BROKEN_ROCK_A angle PROFILE")},
+    ]
+    errs33 = bk.cross_shot_jumps(ANG) + bk.cut_inheritance_errors(ANG)
+    record("33. 换机位（正面→侧面）左右互换 → 不报跳变", len(errs33) == 0,
+           errs33[0][:70] if errs33 else "")
+
+    # 33b) 但**地标跳变任何时候都要报**——换机位不改变人物在场景里的位置
+    ANG_BAD = [dict(ANG[0]),
+               dict(ANG[1], blocking=(
+                   "<Subject 1> frame RIGHT foreground facing RIGHT anchor BROKEN_ROCK_A angle PROFILE; "
+                   "<Subject 2> frame LEFT midground facing LEFT anchor BROKEN_ROCK_B angle PROFILE"))]
+    errs33b = bk.cut_inheritance_errors(ANG_BAD)
+    record("33b. 换机位但地标跳变 → 仍报（场景位置变了就是变了）",
+           any("地标" in e for e in errs33b),
+           errs33b[0][:70] if errs33b else "无错误")
+
+    # 33c) **同机位**时左右互换 → 仍要报（那是真跳位/越轴）
+    SAME_ANG = [dict(ANG[0]),
+                dict(ANG[1], blocking=(
+                    "<Subject 1> frame LEFT foreground facing RIGHT anchor BROKEN_ROCK_B angle FRONT; "
+                    "<Subject 2> frame RIGHT midground facing LEFT anchor BROKEN_ROCK_A angle FRONT"))]
+    errs33c = bk.cross_shot_jumps(SAME_ANG)
+    record("33c. 同机位左右互换 → 仍报跳变", len(errs33c) >= 1,
+           errs33c[0][:70] if errs33c else "无错误")
+
+    # 34) **机位角度提取**：不能用单字「侧」（"机位守 180° 轴线同侧"每镜都有）
+    try:
+        from blocking_from_storyboard import detect_camera_angle
+        a34 = detect_camera_angle("两人隔三步正面对峙，机位守 180° 轴线同侧，固定正面双人中景。")
+        b34 = detect_camera_angle("攻守两相位在一镜内交替，机位守 180° 轴线同侧，固定侧面双人中景。")
+        c34 = detect_camera_angle("两人并肩同向，机位守 180° 轴线同侧，固定背面双人中景。")
+        record("34. 机位角度提取正确（正面/侧面/背面，不被「同侧」误伤）",
+               a34 == "FRONT" and b34 == "PROFILE" and c34 == "BACK",
+               f"{a34}/{b34}/{c34}")
+    except Exception as e:  # noqa: BLE001
+        record("34. 机位角度提取正确（正面/侧面/背面，不被「同侧」误伤）", False, str(e)[:60])
+
     print()
     passed = sum(1 for _, ok, _ in CHECKS if ok)
     print("=" * 60)

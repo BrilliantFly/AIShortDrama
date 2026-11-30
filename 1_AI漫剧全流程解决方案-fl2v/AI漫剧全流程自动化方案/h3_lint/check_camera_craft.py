@@ -1,0 +1,374 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+"""
+电影运镜合理性体检：检查分镜的运镜设计是否**像电影**，而不只是"落地了没有"。
+
+背景：
+  现有 check_camera_landing.py 查的是「诊断里写的运镜有没有落进提示词」——
+  那是**落地**检查（二元：推/固定，对或不��）。
+  本脚本查的是另一层：**这套运镜设计本身合不合电影语言**。
+
+四个维度（均为实测返工根因，不是审美偏好）：
+
+  1. 景别单调度：连续多镜同一景别 → 报。
+     电影靠景别跳切制造节奏；5 镜全是"全身中景"= 5 个一样的画面，
+     观众没有视觉落点。且「全身入镜」与「特写级落点」自相矛盾
+     （如"两指夹住剑锋"在全身中景里根本看不清）。
+
+  2. 运镜种类：全片只用了 1–2 种运镜 → 报。
+     真实的电影运镜词汇：推(push)/拉(pull)/摇(pan)/移(truck)/
+     升(crane)/跟(tracking)/变焦(zoom)/手持(handheld)/固定(static)。
+     全片一种 = 视频广告，不是电影。
+
+  3. 焦点转移落地：分镜诊断里写了「焦点：A → B」但提示词里没有
+     rack focus / focus shift → 报。
+     焦点转移是**最省成本的电影感**手法：不用切镜，观众的注意力
+     就能被导演牵着走。写了不落地 = 白设计。
+
+  4. 负面运镜：镜头运动方向与画面内容相悖 → 报。
+     例：人物「没入山口」「离场」配「缓推」= 越推越近，跟"走远"打架；
+     「背对镜头走远」配推 = 观众想看他走远，镜头却往他脸上怼。
+
+用法：
+  python check_camera_craft.py 分镜/分镜.md 分镜/视频提示词.md
+  python check_camera_craft.py 分镜/分镜.md 分镜/视频提示词.md --strict
+
+退出码：0 = 无冲突（可有提醒）；1 = 有电影语言层面的冲突。
+"""
+import os
+import re
+import sys
+import argparse
+from collections import Counter
+
+SHOT_HEAD = re.compile(r"^##\s+(SHOT-[^\s]+)", re.M)
+MOTION_HEAD = re.compile(r"^##\s+(MOTION-[^\s]+)", re.M)
+DIAG_START = "【导演运镜诊断"
+
+# ---------------------------------------------------------------- 运镜词汇
+
+#: 诊断层与提示词层的运镜关键词 → 归一化运镜类型
+CAMERA_MOVES: tuple[tuple[str, str], ...] = (
+    # 推
+    ("缓推", "PUSH"), ("极缓推", "PUSH"), ("缓慢推", "PUSH"),
+    ("推轨", "PUSH"), ("推近", "PUSH"), ("推进", "PUSH"),
+    ("slow push", "PUSH"), ("gentle push", "PUSH"), ("very slow push", "PUSH"),
+    ("dolly in", "PUSH"), ("push in", "PUSH"), ("pushes in", "PUSH"),
+    # 拉
+    ("缓拉", "PULL"), ("拉远", "PULL"), ("后退", "PULL"), ("拉开", "PULL"),
+    ("pull back", "PULL"), ("pull out", "PULL"), ("dolly out", "PULL"),
+    # 摇
+    ("摇镜", "PAN"), ("摇摄", "PAN"), ("横摇", "PAN"), ("摇", "PAN"),
+    ("pan ", "PAN"), ("pan.", "PAN"),
+    # 移
+    ("横移", "TRUCK"), ("平移", "TRUCK"), ("侧移", "TRUCK"), ("移镜", "TRUCK"),
+    ("truck", "TRUCK"), ("lateral move", "TRUCK"),
+    # 升 / 降
+    ("升镜", "CRANE"), ("升起", "CRANE"), ("下降", "CRANE"), ("俯拍升", "CRANE"),
+    ("crane", "CRANE"), ("boom", "CRANE"),
+    # 跟
+    ("跟拍", "TRACK"), ("跟随", "TRACK"), ("跟镜", "TRACK"),
+    ("tracking", "TRACK"), ("follows", "TRACK"),
+    # 变焦
+    ("变焦", "ZOOM"), ("zoom", "ZOOM"),
+    # 手持
+    ("手持", "HANDHELD"), ("晃动", "HANDHELD"), ("handheld", "HANDHELD"),
+)
+
+#: 固定类（"没有运动"本身也是一种运镜选择）
+FIXED_WORDS = ("机位锁死", "相机固定", "固定机位", "彻底固定", "固定中景",
+               "locked", "static shot", "camera fixed", "no push",
+               "does not move", "camera holds", "holds a static")
+
+# ---------------------------------------------------------------- 景别
+
+#: 分镜景别行 → 归一化景别（由近到远）
+#:
+#: **顺序即优先级，长词在前**——「全身中景」必须先于「中景」命中，
+#: 否则「全身中景」会被判成 MS，掩盖"景别零变化"的问题。
+#: 同理「中近景」先于「近景」，「大远景」先于「远景」。
+SHOT_SIZES: tuple[tuple[str, str], ...] = (
+    ("大特写", "ECU"), ("大远景", "ELS"),
+    ("特写", "CU"), ("面部", "CU"),
+    ("中近景", "MCU"), ("胸部以上", "MCU"), ("腰部以上", "MCU"),
+    ("全身中景", "FS"), ("全身景", "FS"), ("全身", "FS"),
+    ("中全景", "MS"),
+    ("中景", "MS"),
+    ("全景", "FS"), ("远景", "LS"),
+)
+
+#: 提示词层的景别线索
+SIZE_PROMPT = (
+    ("extreme close-up", "CU"), ("close-up", "CU"), ("close up", "CU"),
+    ("medium close-up", "MCU"), ("waist-up", "MCU"), ("chest-up", "MCU"),
+    ("medium shot", "MS"), ("medium framing", "MS"),
+    ("full-body", "FS"), ("full body", "FS"), ("wide shot", "LS"),
+    ("long shot", "LS"), ("wide framing", "LS"),
+)
+
+# ---------------------------------------------------------------- 焦点
+
+#: 诊断层「焦点：A → B」
+FOCUS_LINE = re.compile(r"[-*]\s*焦点\s*[：:]\s*(.+)")
+#: 提示词层的焦点转移
+FOCUS_PROMPT = re.compile(
+    r"rack focus|focus (?:shift|pull|moves|travels|racks)|"
+    r"the focus (?:shifts|pulls|moves|racks)|"
+    r"brings .* into focus|into focus", re.I)
+
+
+def blocks_from(text: str, head_re) -> list[tuple[str, str]]:
+    matches = list(head_re.finditer(text))
+    out = []
+    for i, m in enumerate(matches):
+        end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+        out.append((m.group(1), text[m.start():end]))
+    return out
+
+
+def shot_key(shot_id: str) -> str:
+    """把 SHOT-/MOTION- 头归一成可对齐的键。
+
+    两边编号体系可能不同：
+        分镜    SHOT-S001        → 尾号 001
+        提示词  MOTION-DFBZJ-001 → 尾号 001
+    所以取**尾部数字**对齐，比取前缀可靠（项目代号可以任意，
+    但同一次生产的镜号尾数一定一致）。
+    """
+    s = shot_id.strip()
+    for pre in ("SHOT-", "MOTION-"):
+        if s.startswith(pre):
+            s = s[len(pre):]
+            break
+    m = re.search(r"(\d+)\s*$", s)
+    if m:
+        return m.group(1).lstrip("0") or "0"
+    return s
+
+
+def diagnosis_of(shot_block: str) -> str:
+    """取该镜的【导演运镜诊断】段全文。"""
+    i = shot_block.find(DIAG_START)
+    if i < 0:
+        return ""
+    return shot_block[i:]
+
+
+def moves_in(text: str) -> set[str]:
+    """文本里出现的运镜类型集合（归一化）。"""
+    if not text:
+        return set()
+    low = text.lower()
+    found = set()
+    for kw, token in CAMERA_MOVES:
+        if kw.lower() in low:
+            found.add(token)
+    if not found and any(w in low for w in FIXED_WORDS):
+        found.add("STATIC")
+    return found
+
+
+def size_in_diag(text: str) -> str:
+    """从分镜的「景别：」行取归一化景别。"""
+    if not text:
+        return ""
+    m = re.search(r"[-*]\s*景别\s*[：:]\s*(.+)", text)
+    seg = m.group(1) if m else text
+    for kw, token in SHOT_SIZES:
+        if kw in seg:
+            return token
+    return ""
+
+
+def size_in_prompt(text: str) -> str:
+    if not text:
+        return ""
+    for kw, token in SIZE_PROMPT:
+        if kw.lower() in text.lower():
+            return token
+    return ""
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="电影运镜合理性体检")
+    ap.add_argument("storyboard", help="分镜.md 路径")
+    ap.add_argument("prompts", help="视频提示词.md 路径")
+    ap.add_argument("--strict", action="store_true", help="提醒也当失败")
+    ap.add_argument("--allow-single-size", action="store_true",
+                    help="豁免「全片同一景别」（工程上常有「全身入镜露脚」硬约束，"
+                         "景别变化需靠切镜而非裁切，须人工裁决）")
+    ap.add_argument("--allow-negative-move", action="store_true",
+                    help="豁免「负面运镜」（离场配缓推等创作决策，须人工裁决）")
+    args = ap.parse_args()
+
+    for p in (args.storyboard, args.prompts):
+        if not os.path.isfile(p):
+            print("[ERROR] 文件不存在：%s" % p, file=sys.stderr)
+            return 2
+
+    sb = open(args.storyboard, encoding="utf-8").read()
+    pr = open(args.prompts, encoding="utf-8").read()
+
+    shot_blocks = {shot_key(k): v for k, v in blocks_from(sb, SHOT_HEAD)}
+    motion_blocks = {shot_key(k): v for k, v in blocks_from(pr, MOTION_HEAD)}
+
+    errors: list[str] = []
+    warns: list[str] = []
+
+    # ---------------------------------------------------------- 逐镜体检
+    print("=" * 76)
+    print("电影运镜合理性体检")
+    print("=" * 76)
+    print("%-14s %-10s %-10s %-8s %-10s %s" % (
+        "SHOT", "运镜", "景别", "焦点", "提示词焦点", "状态"))
+    print("-" * 76)
+
+    all_moves: list[str] = []
+    all_sizes: list[str] = []
+
+    for sid, sblk in shot_blocks.items():
+        diag = diagnosis_of(sblk)
+        mblk = motion_blocks.get(sid, "")
+        prompt_text = mblk
+
+        # 运镜（诊断层优先，落到提示词层核对）
+        d_moves = moves_in(diag)
+        p_moves = moves_in(prompt_text)
+        move_token = ""
+        for pref in ("PUSH", "PULL", "PAN", "TRUCK", "CRANE", "TRACK",
+                     "ZOOM", "HANDHELD", "STATIC"):
+            if pref in d_moves:
+                move_token = pref
+                break
+        if not move_token and p_moves:
+            move_token = sorted(p_moves)[0]
+        all_moves.append(move_token)
+
+        # 景别
+        size = size_in_diag(sblk) or size_in_prompt(prompt_text)
+        all_sizes.append(size)
+
+        # 焦点：诊断里写了没？提示词里落地没？
+        fm = FOCUS_LINE.search(diag)
+        has_focus_design = bool(fm and "→" in fm.group(1))
+        has_focus_prompt = bool(FOCUS_PROMPT.search(prompt_text))
+        focus_state = "—" if not has_focus_design else ("已落地" if has_focus_prompt else "未落地")
+
+        state = "OK"
+        if has_focus_design and not has_focus_prompt:
+            state = "焦点未落地"
+            warns.append(
+                f"{sid}: 分镜设计了焦点转移（{fm.group(1).strip()[:30]}）"
+                f"但提示词里没有 rack focus / focus shift —— "
+                f"导演设计白费，观众注意力不会被牵着走"
+            )
+        if d_moves and p_moves and d_moves != p_moves and "STATIC" not in d_moves:
+            # 诊断说要推，提示词没推 → 落地问题，交给 check_camera_landing
+            pass
+
+        print("%-14s %-10s %-10s %-8s %-10s %s" % (
+            sid, move_token or "-", size or "-",
+            "有" if has_focus_design else "-",
+            "有" if has_focus_prompt else "-",
+            state))
+
+    # ---------------------------------------------------------- 全片体检
+    print()
+    print("-" * 76)
+    print("【全片维度】")
+
+    # 1) 景别单调
+    size_seq = [s for s in all_sizes if s]
+    if size_seq:
+        runs = 1
+        max_run = 1
+        for a, b in zip(size_seq, size_seq[1:]):
+            runs = runs + 1 if a == b else 1
+            max_run = max(max_run, runs)
+        counts = Counter(size_seq)
+        print("  景别序列: %s" % " → ".join(size_seq))
+        if len(counts) == 1 and len(size_seq) >= 3:
+            msg = (
+                f"全片 {len(size_seq)} 镜全是同一景别（{list(counts)[0]}）——"
+                f"景别零变化 = 观众没有视觉落点；"
+                f"真实电影靠景别跳切制造节奏，至少要有 2–3 种景别交替"
+            )
+            (warns if args.allow_single_size else errors).append(msg)
+        elif max_run >= 3:
+            warns.append(
+                f"连续 {max_run} 镜同一景别（{size_seq}）——"
+                f"建议插入一镜不同景别做节奏断开"
+            )
+
+    # 2) 运镜种类
+    mv_counts = Counter([m for m in all_moves if m])
+    if mv_counts:
+        print("  运镜分布: %s" % dict(mv_counts))
+        if len(mv_counts) == 1 and len(all_moves) >= 3:
+            errors.append(
+                f"全片只用了 1 种运镜（{list(mv_counts)[0]}）——"
+                f"单一运镜看起来像视频广告；"
+                f"电影运镜词汇至少要有推/拉/摇/移/跟/固定中的 3 种"
+            )
+        elif len(mv_counts) == 2 and len(all_moves) >= 5:
+            warns.append(
+                f"全片只用了 2 种运镜（{list(mv_counts)}）——"
+                f"建议加入一次「摇」或「移」打破单调"
+            )
+
+    # 3) 焦点落地率
+    focus_total = 0
+    focus_ok = 0
+    for sid, sblk in shot_blocks.items():
+        diag = diagnosis_of(sblk)
+        fm = FOCUS_LINE.search(diag)
+        if fm and "→" in fm.group(1):
+            focus_total += 1
+            if FOCUS_PROMPT.search(motion_blocks.get(sid, "")):
+                focus_ok += 1
+    if focus_total:
+        rate = focus_ok / focus_total
+        print("  焦点转移: 设计 %d 镜，落地 %d 镜（%.0f%%）" % (focus_total, focus_ok, rate * 100))
+        if focus_ok < focus_total:
+            errors.append(
+                f"焦点转移落地率 {focus_ok}/{focus_total}——"
+                f"分镜设计的焦点必须在提示词里写明（rack focus / focus shifts from X to Y），"
+                f"否则镜头语言只剩机位运动，观众注意力无处安放"
+            )
+
+    # 4) 负面运镜：运动方向与内容相悖
+    for sid, sblk in shot_blocks.items():
+        blk = sblk
+        diag = diagnosis_of(blk)
+        mv = moves_in(diag)
+        if "PUSH" not in mv:
+            continue
+        # 内容在"离场/走远/没入" → 推与之相悖
+        if re.search(r"没入|走远|离场|远去|远山|背影.*走|走进", blk):
+            msg = (
+                f"{sid}: 内容是「离场/走远」却配了**缓推**——"
+                f"镜头往里推，人物在画面里变大，与「走远、变小、消失」相悖；"
+                f"离场镜宜用固定机位或缓拉（pull back），让负空间吞掉人物"
+            )
+            (warns if args.allow_negative_move else errors).append(msg)
+
+    # ---------------------------------------------------------- 汇总
+    print()
+    print("=" * 76)
+    if errors:
+        print("=== FAIL %d 项 ===" % len(errors))
+        for e in errors:
+            print("  - %s" % e)
+    else:
+        print("=== PASS：无电影语言层面的冲突 ===")
+    if warns:
+        print("  （提醒 %d 项）" % len(warns))
+        for w in warns:
+            print("  · %s" % w)
+    print("=" * 76)
+
+    return 1 if errors or (args.strict and warns) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

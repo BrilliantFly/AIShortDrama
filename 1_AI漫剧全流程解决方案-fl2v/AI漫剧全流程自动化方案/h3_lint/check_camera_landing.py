@@ -53,8 +53,25 @@ def blocks_from(text, head_re):
 
 
 def shot_key(shot_id):
-    """SHOT-EP001-001 -> EP001-001；用于和 MOTION 对齐。"""
-    return shot_id.split("SHOT-", 1)[-1].strip()
+    """把 SHOT-/MOTION- 头归一成可对齐的键。
+
+    v3 修正（2026-11-30）：原先只剥 "SHOT-" 前缀，得到 "S001"；
+    而提示词侧剥不动（"MOTION-DFBZJ-001" 原样保留），两边交集恒为空——
+    **本工具对编号体系不同的项目一直在空跑，一律报 OK**（实测东方不败
+    即如此：分镜 SHOT-S001 vs 提示词 MOTION-DFBZJ-001，5 镜全部配不上）。
+
+    改取**尾部数字**对齐：同一次生产里镜号尾数必然一致，
+    项目代号（EP001 / DFBZJ）可以任意。
+    """
+    s = (shot_id or "").strip()
+    for pre in ("SHOT-", "MOTION-"):
+        if s.startswith(pre):
+            s = s[len(pre):]
+            break
+    m = re.search(r"(\d+)\s*$", s)
+    if m:
+        return m.group(1).lstrip("0") or "0"
+    return s
 
 
 def diagnosis_of(shot_block):

@@ -65,6 +65,14 @@ GATES = [
          needed=["storyboard", "prompts"],
          build=lambda c: [sys.executable, str(HERE / "check_camera_landing.py"),
                           str(c["storyboard"]), str(c["prompts"])]),
+    dict(stage="n2", key="check_camera_craft", label="N2③a2 电影运镜合理性：景别/运镜种类/焦点落地/负面运镜",
+         needed=["storyboard", "prompts"],
+         # 创作决策类问题（景别是否要切、离场镜用推还是拉）默认只提醒不阻断，
+         # 须人工裁决；焦点落地率这类**可自动判定**的仍按 ERROR 阻断。
+         build=lambda c: [sys.executable, str(HERE / "check_camera_craft.py"),
+                          str(c["storyboard"]), str(c["prompts"])]
+                         + (["--allow-single-size", "--allow-negative-move"]
+                            if c.get("camera_craft_warn_only") else [])),
     dict(stage="n2", key="check_castset_slot", label="N2③b CAST+SET/四槽/镜型分流/镜号",
          needed=["prompts"],
          build=lambda c: [sys.executable, str(HERE / "check_castset_slot.py"), str(c["prompts"]),
@@ -173,6 +181,9 @@ def main() -> int:
     ap.add_argument("--review-dir", help="审片报告目录（如 生产线/out）；给了才跑审片痕迹门禁")
     ap.add_argument("--review-expect", default="preview,final", help="需要哪些审片报告档位，逗号分隔")
     ap.add_argument("--width", type=int); ap.add_argument("--height", type=int)
+    ap.add_argument("--camera-craft-warn-only", action="store_true",
+                    help="电影运镜体检里「景别单一 / 负面运镜」只提醒不阻断"
+                         "（创作决策项，人工裁决；焦点落地率等仍按 ERROR 阻断）")
     args = ap.parse_args()
 
     if args.list:
@@ -184,6 +195,9 @@ def main() -> int:
         return 0
 
     ctx = {k: v for k, v in vars(args).items() if v not in (None, "", [], 0)}
+    # store_true 的布尔开关会被上面的过滤误伤（False == 0），显式补回
+    if args.camera_craft_warn_only:
+        ctx["camera_craft_warn_only"] = True
     resolve_project(ctx)
     # 展开分段通配符
     if "seg" in ctx:
