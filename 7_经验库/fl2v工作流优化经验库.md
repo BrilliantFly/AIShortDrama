@@ -1933,3 +1933,91 @@ commonEnabled 场景锁）已改为 fl2v/r2v 分述口径；`--scene-bible` 在 
 到段 prompt 的源码依据也已写入。现役脚本已无残留硬编码盘符，历史迁移脚本与 `.bak`
 统一归档到各方案根的 `_历史备份/`。
 
+
+---
+
+## 14. 分镜站位错误的根因与站位契约落地（2026-11-30）
+
+### 14.1 结论先行
+
+**「分镜图片人物站位经常不对」不是模型随机出错，而是链路里根本没有"站位"这个数据层。**
+站位在分镜层生成了，但没有被任何脚本搬运到出图环节，也没有被任何门禁检查——
+所以每次都错，且每个项目都一样错（结构性复现，不是偶发）。
+
+主经验库 §3.9 早在 2026-11-22 就已确诊同一问题（「座位几何只写在分镜站位表里，
+未进每镜视频提示词与起始帧」），§19.2 补了「文字锚 ≠ 图像锚」，§20.1 补了
+「SCENE BIBLE 缺轴线条款 = 逐镜随机」——但门禁补了镜号、提示词内容、首帧锚，
+**唯独没补"位置"这一层**，故问题延续至今。
+
+### 14.2 四处断链（逐条实测证据）
+
+| # | 断链点 | 证据 |
+|---|---|---|
+| 1 | **CSV 19 字段契约无站位列** | 全仓库 `.py` 检索「对位」零命中；现役项目 CSV 左右词命中 0/7 行；`分镜.md` 的「对位：两人隔三步正面对峙」无处安放 |
+| 2 | **出图 prompt 无站位段** | 原 `DEFAULT_CONSTRAINTS` 只有全片通用句 `if two characters share the frame they face each other left and right, never side by side`——只约束**相对朝向**、不指定**谁左谁右**；`frozen_keyframe` 靠人工手填（源「### 冻结关键帧提示词」段在现役 `5_漫剧/` 分镜.md 中**根本不存在**） |
+| 3 | **本机出图是纯 T2I** | `n5_zimage_single.json` 的 `_single_stage=true`，stage0/pass1/pass2 三阶段 **LoadImage 计数均为 0**；`frames_from_shotlist_comfy.py:389-396` 单阶段只跑 stage0 |
+| 4 | **门禁零站位断言** | `h3_lint/` 19 个脚本查的全是存在性/结构；`check_prompt_content.py` 自陈「详尽站位/几何从未流入出片底座」；Skill 侧 `storyboard_lint.py:500-503` 只对打斗镜、只报 WARN、且检查对象是现役不存在的段落 |
+
+**下游为何救不回来**：fl2v 首帧像素锁会把出图阶段的站位错误**钉死并放大**
+（§28.12「语义与像素打架」、§28.15「人数/站位的唯一依据是真实首帧本身」）。
+首帧本身就是唯一标准答案，而首帧就是出图产物 → **无独立基准可查**。
+
+### 14.3 落地：站位契约（blocking 列）
+
+新增 CSV 可选列 `blocking`，格式：
+
+```
+blocking = "<角色名> frame LEFT foreground; <角色名> frame RIGHT midground"
+```
+
+**必须是绝对画面坐标（观众视角），不能是"甲在乙左边"** —— 相对关系在模型重绘时
+会被重新解算，绝对坐标才能与首帧像素同坐标系、逐镜核对。
+
+新增文件：
+
+| 文件 | 职责 |
+|---|---|
+| `blocking.py` | 站位契约解析 / 英文句生成 / 跨镜跳变 / 正文方位冲突 / 双人镜判定（零依赖，可被门禁单独调用） |
+| `blocking_from_storyboard.py` | 把分镜.md「对位」半自动翻译成画面坐标（**不做艺术判断**，左右为约定值并标 NEEDS_REVIEW） |
+| `blocking_baseplate.py` | 生成站位示意底图 PNG（纯标准库手写 PNG，无 Pillow 依赖） |
+| `h3_lint/check_blocking.py` | 站位门禁（格式/缺项/占用冲突/跨镜跳变/正文打架） |
+| `h3_lint/test_blocking_gates.py` | 回归测试 11 项 |
+
+改造文件：`frames_common.py`（四段→**五段**重组，新增 `[2 站位]`）、`csv_to_timeline.py`
+（`BLOCKING_COLUMN` 契约 + preflight 体检 + r2v 段 prompt 注入）、`frames_from_shotlist_comfy.py`
+（传 blocking + `--blocking-baseplate` 底图挂载）、`run_quality_chain.py`（新增 `csv`/`frames` 两道门禁）。
+
+### 14.4 fl2v 与 r2v 的关键差别（不可混用）
+
+- **出图端**是唯一能把站位钉成像素的环节 → 两条路线都在这里写死左右。
+- **r2v**：refs 带角色板/服装板，语义与像素双约束 → 段 prompt 注入 `blocking: <契约>`，让语义侧与像素侧**同源**。
+- **fl2v**：首帧是唯一像素锚 → 段 prompt **不复述**左右（写了就可能与首帧打架 = §28.12），
+  由出图阶段的像素说了算。
+
+> 这条分界是本次修复最关键的设计判断：**fl2v 的站位真源在出图端，不在 H3 端。**
+> 过去把方位写进 H3 prompt 而首帧像素相反，正是 §28.12 男主被重画成第二个苏晚的成因。
+
+### 14.5 本机现状与人工测试要点
+
+本机 `n5_zimage_single.json` 为纯 T2I 单阶段模板（LoadImage=0），**挂不上参考图**。
+因此底图当前只作**人工核对基准**（出图后与首帧并排看，一眼看出左右反没反）；
+底图自动挂载逻辑已实现（`pass2` 的 `image_3` 槽），等有 2511 编辑链的机器上自动生效。
+
+人工测试建议顺序：
+1. `python blocking_from_storyboard.py --storyboard 分镜/分镜.md --csv shotlist.csv` 干跑看建议
+2. 人工裁决轴线（`--override`），确认后 `--write`
+3. `python h3_lint/check_blocking.py shotlist.csv` → 必须 PASS
+4. `python blocking_baseplate.py --csv shotlist.csv --out-dir out/work` → 底图
+5. 出图后与首帧并排比对站位；跨镜确认左右不跳变
+
+### 14.6 顺带澄清：「服装站位板」是空壳
+
+契约名 `ref_costume_pair` 长期写作「服装／双人站位板」，但：
+- 真正产出它的工作流 `2_工作流/02-漫剧/01-分镜图片/05-道具板-1024x1024-ZImageTurbo.json`
+  的提示词画的是**一本旧书的道具特写**
+- 仓库内 `IMG-*-PAIR.png` 实体 **0 个**、`props/` 目录 **0 个**
+- fl2v 路线 refs 只留 index0 首帧，板根本不进 timeline
+
+→ 全仓库统一改称「**服装配对板**」，并明确标注**只锁服装、不含站位**；
+站位一律走 `blocking` 列。避免后续维护者误以为站位已被板覆盖。
+

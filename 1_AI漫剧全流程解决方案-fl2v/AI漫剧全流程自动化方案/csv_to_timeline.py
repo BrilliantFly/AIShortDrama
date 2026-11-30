@@ -20,7 +20,7 @@ csv_to_timeline.py
      1 = 每镜关键帧（vibe 漫画格，每镜换）
      2 = 角色定妆板（全片固定）
      3 = 场景板（同场景固定）
-     4 = 服装 / 双人站位板（全片固定）
+     4 = 服装配对板（全片固定；只锁服装细节，**不含站位**——站位见 blocking 列）
    Audio 1..3 = 角色参考音色（generate 双声线档可挂多条，见 ref_voice_2/3）。
 4. 同 continuity_group 一次提交：一个组生成一份工作流，
    否则 22 帧 latent 接力失效、场景乱跳。
@@ -88,6 +88,14 @@ import re
 import sys
 from pathlib import Path
 from paths import default_input_root  # 跨电脑可移植：env COMFYUI_ROOT > 探测 > 回退
+from blocking import (  # noqa: E402
+    blocking_phrase,
+    blocking_syntax_errors,
+    cross_shot_jumps,
+    needs_blocking,
+    parse_blocking,
+    sides_conflict,
+)
 
 # ---------------------------------------------------------------- 常量配置
 
@@ -146,11 +154,19 @@ REF_SLOTS = [
     (1, "frame_key",         "每镜关键帧 / vibe 漫画格"),
     (2, "ref_role_sheet",    "角色定妆板"),
     (3, "ref_scene_plate",   "场景板"),
-    (4, "ref_costume_pair",  "服装 / 双人站位板"),
+    (4, "ref_costume_pair",  "服装配对板（服装细节；不含站位）"),
 ]
 
 # 声线槽：按声明顺序进 refAudios，恒 0 基（与图片基数无关）。
 VOICE_COLUMNS = ("ref_voice", "ref_voice_2", "ref_voice_3")
+
+# 站位契约列（2026-11-30 新增，可选列）。
+# 格式：'<角色名> frame LEFT foreground; <角色名> frame RIGHT midground'
+# 语义是**绝对画面坐标**（观众视角），不是"甲在乙左边"这类相对关系——
+# 相对关系在模型重绘时会被重新解算，绝对坐标才能逐镜核对。
+# 为什么进 CSV：分镜.md 的「对位」是抽象的世界坐标描述，19 字段契约里原本
+# **没有任何列能承接它**，于是站位信息在进入出图前就整段丢失（"站位经常不对"的根因）。
+BLOCKING_COLUMN = "blocking"
 
 REQUIRED_COLUMNS = (
     ["shot_id", "continuity_group", "length_frames", "frame_key", "audio_tag"]
@@ -283,6 +299,9 @@ def load_rows(csv_path: Path) -> list[dict]:
     if optional_missing:
         out(f"[NOTE] 分镜表无可选列 {', '.join(optional_missing)}，按单声线处理"
             "（双声线档请加 ref_voice_2/ref_voice_3 列）")
+    if BLOCKING_COLUMN not in fieldnames:
+        out(f"[NOTE] 分镜表无 {BLOCKING_COLUMN} 列——双人镜将因缺站位契约被体检阻断"
+            "（站位是画面坐标，缺了模型会逐镜自由决定左右）")
     return [{k: (v or "").strip() for k, v in r.items()} for r in rows]
 
 
@@ -443,9 +462,20 @@ def build_prompt(row: dict, dialogue_pace: bool = True, fl2v: bool = False,
                 dlg_line = "On-screen dialogue:" + "".join(f"「{q}」" for q in quoted)
                 parts.append(dlg_line)
                 parts = [inject_dialogue_timing("\n".join(parts), has_voice=True)]
+        # 站位契约（2026-11-30 新增）：fl2v 下**不复述**具体左右。
+        # 原因：fl2v 首帧是唯一像素锚，段 prompt 里写死 "A stands LEFT" 一旦
+        # 与首帧实际像素不一致，就是经验库 §28.12 的「语义与像素打架」——
+        # 男主被重画成第二个人。正确做法是让出图阶段把站位钉进首帧像素，
+        # H3 段只声明「保持首帧站位、不得交换」，由像素说了算。
+        # 站位真正的落点在**出图**（frames_common.compose_prompt 注入 [2 站位]）。
         body = "\n\n".join(parts)
         return f"{body}\nAudio: {tag}" if body else f"Audio: {tag}"
     lines = [f"{k}: {row.get(k, '')}" for k in PROMPT_SECTIONS]
+    # r2v：refs 带角色板/服装板，语义与像素双约束。把 blocking 的画面坐标写进
+    # prompt，让语义侧与像素侧**同源**，避免"文字说左、画面在右"（§28.12 同类问题）。
+    b_items = parse_blocking(row.get(BLOCKING_COLUMN))
+    if b_items:
+        lines.append(f"blocking: {blocking_phrase(b_items)}")
     lines.append(f"Audio: {tag}")
     prompt = "\n".join(lines)
     voices = [v for c in VOICE_COLUMNS if (v := (row.get(c) or "").strip())]
@@ -658,6 +688,21 @@ def preflight(rows: list[dict], input_root: Path | None, fps: float,
         if any(k in p or k.lower() in p.lower() for k in LIVE_PROMPT_BAD):
             warns.append(f"{sid}: prompt 里仍有真人实拍类画风词，vibe 漫画格需同步改成漫画向")
 
+        # ---- 站位契约体检（2026-11-30 新增）----
+        # 双人镜必须有画面坐标站位，否则出图端无从写死谁左谁右
+        # → 模型每镜自由决定 → 跨镜左右跳变（"站位经常不对"的直接成因）。
+        b_raw = (r.get(BLOCKING_COLUMN) or "").strip()
+        if b_raw:
+            errors.extend(blocking_syntax_errors(b_raw, sid))
+            b_items = parse_blocking(b_raw)
+            errors.extend(sides_conflict(b_items, r.get("detailed_description")))
+        elif needs_blocking(r):
+            errors.append(
+                f"{sid}: 双人镜缺 {BLOCKING_COLUMN} 站位契约——"
+                "出图端无法写死谁在画面左/右，模型会逐镜自由决定，导致跨镜左右跳变"
+                f"（格式：'<角色名> frame LEFT foreground; <角色名> frame RIGHT midground'）"
+            )
+
         # 槽位固定性
         role_sheets.add(r["ref_role_sheet"])
         frame_keys.append(r["frame_key"])
@@ -666,6 +711,11 @@ def preflight(rows: list[dict], input_root: Path | None, fps: float,
                 assets.add(r[col])
         for v in voices:
             assets.add(v)
+
+    # 跨镜站位跳变（2026-11-30）：同组内同一角色的画面左右位置忽然互换，
+    # 是"站位经常不对"最常见的可见症状。有意越轴也走这条路径——换 LEFT/RIGHT 即可，
+    # 但会在体检里被点名，人工确认一次。
+    errors.extend(cross_shot_jumps(rows))
 
     # fl2v 契约硬校验：frame_key 就是首帧锚，缺了导演台直接报
     # 「Generation segment image could not be loaded」（load_reference_tensor 只认 imageFile）。

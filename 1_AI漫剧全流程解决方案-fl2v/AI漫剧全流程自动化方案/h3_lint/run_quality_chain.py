@@ -25,7 +25,8 @@
 
 阶段与节点对应：
   n2       -> N2  交 N3 前（文本层：分镜诊断 / 提示词 / H3 lint）
-  csv      -> N8  装配前（CSV 层：镜号 / 拆段 / 资产体检）
+  csv      -> N8  装配前（CSV 层：镜号 / 拆段 / 资产体检 / 站位契约）
+  frames   -> N5  出图后（出图层：站位段是否真的写进了 prompt）
   assemble -> N8  装配后（fl2v 导入契约：timeline / taskType / 首帧 / 帧网格 / 尺寸）
   delivery -> N17 交付前（媒体层：分辨率 / 段数 / 尾段误交）
   all      -> 依次跑全部（缺参数的门禁自动 SKIP 并说明，不算 FAIL）
@@ -88,6 +89,15 @@ GATES = [
          build=lambda c: [sys.executable, str(PLAN / "csv_to_timeline.py"), "--csv", str(c["csv"]),
                           "--check-only"] + (["--input-root", str(c["input_root"]), "--strict-assets"]
                                              if c.get("input_root") else [])),
+    dict(stage="csv", key="check_blocking", label="CSV④ 站位契约：格式/缺项/跨镜跳变/正文打架",
+         needed=["csv"],
+         build=lambda c: [sys.executable, str(HERE / "check_blocking.py"), str(c["csv"]),
+                          "--route", "fl2v"]),
+
+    dict(stage="frames", key="check_blocking_prompt", label="出图 站位段是否写进 prompt",
+         needed=["frames_prompt"],
+         build=lambda c: [sys.executable, str(HERE / "check_blocking.py"), str(c["frames_prompt"]),
+                          "--mode", "prompt"]),
 
     dict(stage="assemble", key="check_fl2v_timeline",
          label="装配① fl2v 导入契约(timeline/taskType/首帧/帧网格/尺寸)",
@@ -108,7 +118,7 @@ GATES = [
                           "--expect", c.get("review_expect", "preview,final")]),
 ]
 
-STAGES = ["n2", "csv", "assemble", "delivery"]
+STAGES = ["n2", "csv", "frames", "assemble", "delivery"]
 
 
 def resolve_project(ctx: dict) -> None:
@@ -156,6 +166,7 @@ def main() -> int:
     ap.add_argument("--drama-root", help="drama storyboard_lint.py 所在脚本目录")
     ap.add_argument("--input-root", help="ComfyUI input 根（csv --check-only / fl2v 首帧存在性用）")
     ap.add_argument("--workflow", help="装配后的工作流 JSON（assemble 阶段 fl2v 导入契约门禁用）")
+    ap.add_argument("--frames-prompt", help="出图 prompt 产物（frames 阶段站位段门禁用）")
     ap.add_argument("--out-dir", help="校验视图输出目录")
     ap.add_argument("--seg", action="append", default=[], help="分段 mp4，可重复或含通配符")
     ap.add_argument("--archive", help="归档整片 mp4（用于尾段误交检查）")

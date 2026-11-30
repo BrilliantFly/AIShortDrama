@@ -14,7 +14,7 @@
 >
 > 措辞校准：按 1.1 的**商用**分工，这并非「同一个 checkpoint」——基座／`Qwen-Image-2512` 负责 T2I 出底图与 N4 板，`Qwen-Image-Edit-2511` 负责带参考图编辑派生每镜，是**同一 Qwen-Image 家族内两个 checkpoint**（均 Apache 2.0、同一画风 LoRA）。只有非商用验证用 `Qwen-Image 2.1` 时才是单 checkpoint 生成＋编辑合一。此处「同源」指同一工作流／同一 LoRA／同一份板文件，不是单权重。
 
-**只定生产者，不换流程**：drama 五份 Markdown、四段重组 prompt、槽位固定化、三张板规格、`shotlist.csv` 19 字段、`csv_to_timeline.py`、N6 音色、01/02/03 出片节奏、起始构图审片清单**全部不变**。N7 之后零改动。
+**只定生产者，不换流程**：drama 五份 Markdown、五段重组 prompt（含站位）、槽位固定化、三张板规格、`shotlist.csv` 19 字段、`csv_to_timeline.py`、N6 音色、01/02/03 出片节奏、起始构图审片清单**全部不变**。N7 之后零改动。
 
 **但会新增两笔代价，选用前必须先认**：
 
@@ -82,7 +82,7 @@
 1. 它把「凭空出图」交给 **SDXL 底模**、「改图」交给 2511，是**两套模型**，违反方案 4.4.3 的板帧同源。要合规则需把 20B 文生图（基座／2512）纳入同一 Qwen 家族，或先跑 2~3 镜对齐 SDXL 与 2511 的画风差异。
 2. 它自己写明「**换姿势／换角度、需要严格构图控制时 2511 不擅长，那是 SDXL + ControlNet（OpenPose）的活**」——正面印证 2.3 的编辑模型语义坑：drama 逐镜景别机位不能只靠 2511。
 
-**用法建议**：把它当「省掉自己搭 Docker／下权重／调 12GB 低显存」的底座，模板与许可证清单直接复用；但 N4/N5 的模型分工按 1.1 重排，drama 冻结关键帧仍按操作卡四段重组灌入，别用它的自动分镜。
+**用法建议**：把它当「省掉自己搭 Docker／下权重／调 12GB 低显存」的底座，模板与许可证清单直接复用；但 N4/N5 的模型分工按 1.1 重排，drama 冻结关键帧仍按操作卡五段重组灌入，别用它的自动分镜。
 
 ---
 
@@ -93,7 +93,7 @@
 ### 2.1 节点清单（三阶段：T2I 出底图 → 2511 两 pass 编辑）
 
 **共享层（全片固定）**：`CLIPLoader`（`qwen_2.5_vl_7b_fp8_scaled`）、`VAELoader`（`qwen_image_vae`）、`LoraLoaderModelOnly`（漫画风 LoRA，同一强度）、Resolution Selector（16:9 ≥1344）、三张板的 `LoadImage` ×3。
-**每镜层**：只有四段重组 prompt、ControlNet 姿态图、seed 与 SaveImage 前缀变化。
+**每镜层**：只有五段重组 prompt（含站位）、ControlNet 姿态图、seed 与 SaveImage 前缀变化。
 
 | 阶段 | 节点 | 作用 | 生命周期 |
 |---|---|---|---|
@@ -143,7 +143,7 @@
 | **编辑模型 ≠ 文生图** | `Qwen-Image-Edit-2511` 里 `image_1` 是**被编辑的目标图**，输出会保留它的构图；把 SHEET 当 `image_1` 会得到「每镜都是定妆站姿」。且它是编辑模型，**每次请求必须至少有一张源图**（官方文档原话），出不了全新构图 | 按 1.1 分工 + **2.2 两 pass**：**基座／`Qwen-Image-2512` 的 Text-to-Image 模板**出全新构图（底图／N4 板）→ 2511 两次编辑派生每镜，`image_1` 依次是底图、Pass 1 输出。商用线上不要退回 `Qwen-Image 2.1`（Research License）；非商用验证才用 2.1 生成＋编辑合一 |
 | **尺寸偏移** | 编辑模型（`Qwen-Image 2.1` 编辑模式／2511）的 latent 尺寸跟随第一张图 | 底图由 Stage 0 用 `EmptySD3LatentImage` / Resolution Selector 明确设 16:9 ≥1344（如 1664×928）；Pass 1 的 `image_1` 是底图、Pass 2 的 `image_1` 是 Pass 1 输出，**尺寸逐级继承，不偏移**；编辑侧不要自建空 latent 去凑 16:9 |
 | **「换机位/换姿势」不是编辑强项** | 现成工程文档明写「换姿势／换角度、需要严格构图控制时 2511 不擅长，那是 SDXL + ControlNet（OpenPose）的活」 | drama 逐镜景别机位靠底图 + ControlNet 锁，不靠 2511 自己想象；2511 只负责「保住身份」的那部分改动 |
-| **跳过自动分镜节点** | 网上「Qwen3-VL 看图自动写分镜 → 逐镜出图」的工作流会自己重写分镜，覆盖 drama 已设计好的镜头 | 跳过 `Qwen3_VQA` 之类节点，把 drama 的冻结关键帧四段重组结果**直接灌进**文本编码节点／Batch Prompts（手册 5.1 已记） |
+| **跳过自动分镜节点** | 网上「Qwen3-VL 看图自动写分镜 → 逐镜出图」的工作流会自己重写分镜，覆盖 drama 已设计好的镜头 | 跳过 `Qwen3_VQA` 之类节点，把 drama 的冻结关键帧五段重组结果（含站位段）**直接灌进**文本编码节点／Batch Prompts（手册 5.1 已记） |
 
 另三条：
 
@@ -171,15 +171,15 @@
 | 方式② · 文本列表节点 | `Load Text File` 读 `script.txt`（一行一镜）→ 连到文本编码节点 → seed 递增 → `SaveImage` 用 `%counter%` 命名 | 零代码，先跑 2~3 镜验证最省事 | 适合阶段 1 小样 |
 | 方式③ · 故事板排队节点／GUI | `VRGDG_StoryBoardCreator`（`prompt_list` + `auto_queue` 自排队，支持 `redo_indexes` 单镜重跑）／`SceneQueue`（画廊式，标准节点，占位符含 subject/appearance/wardrobe/pose/scene/style，自带 manga_demo 8 帧漫画） | 单镜回退与可视化友好 | 可选，引入第三方插件依赖 |
 
-**默认方式①**，因为它把「一镜一行」的表驱动契约从后半段延伸到前半段：同一份 `shotlist.csv` 同时被出帧脚本与装配脚本消费，N4→N5→N9 才真正闭环。**脚本已落地**（2026-11-19，见第 9 章）：`frames_common.py`（共享四段重组／路径契约／`frame_key` 回填／归档）、`frames_from_shotlist_comfy.py`（默认本地 ComfyUI，实现两 pass）、`frames_from_shotlist.py`（备选在线 API）。命令示例：
+**默认方式①**，因为它把「一镜一行」的表驱动契约从后半段延伸到前半段：同一份 `shotlist.csv` 同时被出帧脚本与装配脚本消费，N4→N5→N9 才真正闭环。**脚本已落地**（2026-11-19，见第 9 章）：`frames_common.py`（共享五段重组含站位／路径契约／`frame_key` 回填／归档）、`frames_from_shotlist_comfy.py`（默认本地 ComfyUI，实现两 pass）、`frames_from_shotlist.py`（备选在线 API）。命令示例：
 
-> **材料边界**：drama 的「### 冻结关键帧提示词」、C 编号块、全片画风句**不在 `shotlist.csv` 里**（CSV 装的是 H3 六段式视频 prompt）。脚本绝不从 `detailed_description`（动作结果）臆造起始帧，必须由 `--inputs` 指向一份四段重组材料 JSON；先跑 `--emit-inputs-template` 生成待填模板。
+> **材料边界**：drama 的「### 冻结关键帧提示词」、C 编号块、全片画风句**不在 `shotlist.csv` 里**（CSV 装的是 H3 六段式视频 prompt）。脚本绝不从 `detailed_description`（动作结果）臆造起始帧，必须由 `--inputs` 指向一份五段重组材料 JSON；先跑 `--emit-inputs-template` 生成待填模板。
 
 ```bash
-# 第 0 步：生成并填好四段重组材料（identity_block / frozen_keyframe / style_sentence）
+# 第 0 步：生成并填好五段重组材料（identity_block / frozen_keyframe / style_sentence / blocking）
 python frames_from_shotlist_comfy.py --emit-inputs-template out/n5_inputs.json
 
-# 先验（不出图、不连 ComfyUI）：打印每镜四段 prompt 与两 pass 槽位
+# 先验（不出图、不连 ComfyUI）：打印每镜五段 prompt（含站位段）与两 pass 槽位
 python frames_from_shotlist_comfy.py --csv shotlist.csv --inputs out/n5_inputs.json --dry-run
 
 # 导出每镜三阶段驱动计划 JSON（prompt / 槽位 / seed / 输出名），供照着搭 ComfyUI 模板
@@ -200,7 +200,7 @@ python frames_from_shotlist_comfy.py --inputs out/n5_inputs.json --dry-run --onl
 
 ```
 读 shotlist.csv → 按 shot_id 循环:
-    prompt = 四段重组(identity_block, frozen_keyframe, style_sentence, constraints)
+    prompt = 五段重组(identity_block, blocking, frozen_keyframe, style_sentence, constraints)
     # Stage 0：T2I 出底图，不挂板
     wf0.set(文本编码.prompt, prompt) ; wf0.set(分辨率, 16:9 >= 1344)
     base  = POST /prompt → work/SHOT-..._base.png
@@ -214,7 +214,7 @@ python frames_from_shotlist_comfy.py --inputs out/n5_inputs.json --dry-run --onl
 回填 frame_key；归档「镜号 / prompt / 两 pass 槽位 / 3 个 seed / 三张输出 / 审片结论」
 ```
 
-> 与备选在线版的差别是**提交目标与阶段数**：`frames_from_shotlist.py` 一次把「四段 prompt + 三张板」交给火山方舟 `/images/generations` 出图，`frames_from_shotlist_comfy.py` 按 2.2 打本地 `/prompt` 三次。上游四段重组、路径契约、下游 `frame_key` 回填与归档由 `frames_common.py` 共用，不重复实现。
+> 与备选在线版的差别是**提交目标与阶段数**：`frames_from_shotlist.py` 一次把「五段 prompt（含站位）+ 三张板」交给火山方舟 `/images/generations` 出图，`frames_from_shotlist_comfy.py` 按 2.2 打本地 `/prompt` 三次。上游五段重组（含站位）、路径契约、下游 `frame_key` 回填与归档由 `frames_common.py` 共用，不重复实现。
 
 ---
 
@@ -238,7 +238,7 @@ python frames_from_shotlist_comfy.py --inputs out/n5_inputs.json --dry-run --onl
 | 不变（占绝大多数） | 变 |
 |---|---|
 | drama 五份 Markdown 与唯一真源地位 | N4/N5 的生产者 → 同一个 ComfyUI 工作流 |
-| 四段重组 prompt 模板与 S004 示例 | 出图成本 → 0 元/张（电费），不再有 API 账单 |
+| 五段重组 prompt 模板（含站位）与 S004 示例 | 出图成本 → 0 元/张（电费），不再有 API 账单 |
 | 槽位固定化表、`<Picture N>` 编号语义 | 逐镜驱动 → 脚本／文本列表／排队节点 |
 | 三张板规格（SHEET 三段式、不拆四张） | 画风 → 需自己加载 LoRA 或风格板 |
 | `shotlist.csv` 19 字段与 `frame_key` 回填规则 | 参考图上限 → 2511 **单次** 3 张；默认两 pass 串联容纳「底图 + 三板」共 4 输入（2.2） |

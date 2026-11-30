@@ -57,7 +57,11 @@ from frames_common import (  # noqa: E402
     append_manifest, board_paths, compose_prompt, die, edit_instructions,
     emit_inputs_template, fill_frame_key, frame_rel, load_n5_inputs,
     load_shotlist_rows, out, seeds, selected_rows, validate_rows, work_rel,
+    project_of,
 )
+from blocking import parse_blocking  # noqa: E402
+from blocking_baseplate import draw_baseplate, write_png  # noqa: E402
+from csv_to_timeline import safe_shot_key  # noqa: E402
 
 DEFAULT_INPUT_ROOT = default_input_root()
 STAGE_KEYS = ("stage0", "pass1", "pass2")
@@ -96,6 +100,9 @@ def parse_args():
     ap.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST,
                     help="归档 JSONL（每镜一行：prompt / 槽位 / 3 个 seed / 输出 / 审片结论）")
     ap.add_argument("--timeout", type=int, default=900, help="单次 /history 轮询超时（秒）")
+    ap.add_argument("--blocking-baseplate", type=Path, default=None,
+                    help="站位底图目录：生成/复用站位示意底图（图像级站位锚）。"
+                         "目录应位于 ComfyUI input 根下，才能被 pass2 的 LoadImage 读到")
     return ap.parse_args()
 
 
@@ -125,6 +132,55 @@ def validate_template(template: dict) -> list[str]:
     return errs
 
 
+def _load_template(path) -> dict:
+    """读三阶段模板 JSON；读不到返回空 dict（不抛，调用方自行判定）。"""
+    if not path:
+        return {}
+    try:
+        p = Path(path)
+        if not p.is_file():
+            return {}
+        return json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _template_supports_loadimage(template: dict) -> bool:
+    """模板任一段含 LoadImage 节点 → 支持挂参考图。"""
+    if not isinstance(template, dict):
+        return False
+    for key in STAGE_KEYS:
+        seg = template.get(key)
+        if not isinstance(seg, dict):
+            continue
+        for nid, node in seg.items():
+            if nid.startswith("_") or not isinstance(node, dict):
+                continue
+            if node.get("class_type") == "LoadImage":
+                return True
+    return False
+
+
+def _blocking_base_for(row: dict, args) -> str:
+    """算出这一镜的站位底图**相对 input 根**的路径（供 pass2 image_3 挂载）。
+
+    底图必须落在 ComfyUI input 根下才能被 LoadImage 读到；
+    不在 input 根内时返回空串——宁可不挂，也不要挂一个加载不到的路径。
+    """
+    if not args.blocking_baseplate:
+        return ""
+    items = parse_blocking(row.get("blocking") or "")
+    if not items:
+        return ""
+    png = Path(args.blocking_baseplate) / project_of(row) / \
+        f"BLOCK-{safe_shot_key(row['shot_id'])}.png"
+    try:
+        rel = png.resolve().relative_to(Path(args.input_root).resolve())
+    except (ValueError, OSError):
+        return ""
+    return rel.as_posix()
+
+
 def render_template(wf, mapping: dict):
     """递归把 {{KEY}} 占位符替换成实际值。"""
     if isinstance(wf, str):
@@ -139,9 +195,11 @@ def render_template(wf, mapping: dict):
 
 
 def build_plan(row: dict, inputs: dict | None, base_seed: int,
-               errors: list[str]) -> dict:
+               errors: list[str], blocking_base: str = "") -> dict:
     sid = row["shot_id"]
-    prompt = compose_prompt(inputs, sid, errors)
+    # 站位契约来自 CSV blocking 列（画面坐标：谁左谁右）。
+    # 出图是唯一能把站位钉成像素的环节，缺了这里 H3 侧也救不回来。
+    prompt = compose_prompt(inputs, sid, errors, row.get("blocking") or "")
     e1, e2 = edit_instructions(inputs)
     rel = frame_rel(row)
     base = work_rel(row, "base")
@@ -166,7 +224,10 @@ def build_plan(row: dict, inputs: dict | None, base_seed: int,
             "key": "pass2", "title": STAGE_TITLES["pass2"],
             "prompt": e2, "seed": s2,
             "filename_prefix": Path(rel).stem, "output_rel": rel,
-            "slots": {"image_1": p1, "image_2": pair, "image_3": ""},
+            # image_3 原本恒空（"留空不重排"，防挤占角色板槽）。
+            # 现在优先挂**站位底图**：它是站位的图像级锚，能让编辑链照着摆位重绘。
+            # 挂不上时（模板无 LoadImage / 底图未生成）保持留空，退回纯文字约束。
+            "slots": {"image_1": p1, "image_2": pair, "image_3": blocking_base},
         },
     ]
     return {
@@ -346,7 +407,39 @@ def main() -> None:
 
     inputs = load_n5_inputs(args.inputs)
     errors: list[str] = []
-    plans = [build_plan(r, inputs, args.seed, errors) for r in selected]
+
+    # ---- 站位底图（图像级站位锚）----
+    # 优先复用已生成的底图；没有就现场生成（纯标准库 PNG，无第三方依赖）。
+    # 模板若含 LoadImage 槽，pass2 的 image_3 会挂上底图 → 编辑链照着摆位重绘。
+    # 模板不含 LoadImage（本机纯 T2I 单阶段）时自动降级为纯文字约束，
+    # 底图仅作人工核对基准——这一点必须如实告知，不假装挂上了。
+    if args.blocking_baseplate:
+        supports_image = _template_supports_loadimage(_load_template(args.workflow_template))
+        created = 0
+        for r in selected:
+            items = parse_blocking(r.get("blocking") or "")
+            if not items:
+                continue
+            png = Path(args.blocking_baseplate) / project_of(r) / \
+                f"BLOCK-{safe_shot_key(r['shot_id'])}.png"
+            if not png.is_file():
+                write_png(png, draw_baseplate(items))
+                png.with_suffix(".json").write_text(json.dumps({
+                    "shot_id": r["shot_id"],
+                    "blocking": r.get("blocking") or "",
+                    "items": [{"name": b.name, "horiz": b.horiz, "depth": b.depth}
+                              for b in items],
+                }, ensure_ascii=False, indent=2), encoding="utf-8")
+                created += 1
+        out(f"站位底图：新建 {created} 张 -> {args.blocking_baseplate}")
+        if supports_image:
+            out("  模板含 LoadImage → pass2 image_3 挂站位底图（图像级站位锚生效）")
+        else:
+            out("  [NOTE] 模板无 LoadImage（本机纯 T2I 单阶段）→ 底图仅作人工核对基准，"
+                "站位靠 [2 站位] 文字约束落实")
+
+    plans = [build_plan(r, inputs, args.seed, errors,
+                        _blocking_base_for(r, args)) for r in selected]
 
     if errors:
         out("\n===== 四段重组材料校验 =====")

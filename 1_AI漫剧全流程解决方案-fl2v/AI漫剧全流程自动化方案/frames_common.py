@@ -37,6 +37,10 @@ from csv_to_timeline import (  # noqa: E402
     check_path_contract,
     load_rows as load_shotlist_rows,
 )
+from blocking import (  # noqa: E402
+    blocking_to_english,
+    parse_blocking,
+)
 
 BASE = Path(__file__).resolve().parent
 DEFAULT_CSV = BASE / "shotlist_vibe_template.csv"
@@ -44,19 +48,30 @@ DEFAULT_MANIFEST = BASE / "out" / "frames_manifest.jsonl"
 
 DEFAULT_CONSTRAINTS = (
     "16:9 landscape; no speech bubbles, no subtitles, no text, no logo, "
-    "no panel lines, no watermark; no extra persons; if two characters share "
-    "the frame they face each other left and right, never side by side"
+    "no panel lines, no watermark; no extra persons"
+)
+# 站位段（2026-11-30 新增）：出图 prompt 必须写死「谁在画面左、谁在画面右」。
+# 旧版把这条塞进全片通用约束（"if two characters share the frame they face
+# each other left and right, never side by side"），只约束**相对朝向**、不指定
+# **谁左谁右** → 模型每镜自由决定 → 跨镜左右跳变，正是"站位经常不对"的根因。
+# 现在改为：通用约束只管"别并排"，具体左右由 [2 站位] 段逐镜声明。
+BLOCKING_CONSTRAINTS = (
+    "The two characters must occupy exactly the screen sides stated in the "
+    "blocking line above; never swap left and right, never overlap, never "
+    "stand side by side"
 )
 DEFAULT_EDIT1 = (
     "Preserve exactly the opening composition, subject placement and light "
     "direction of image_1. Lock the character identity, face shape, hairstyle "
     "and costume from image_2 (character sheet). Lock the space, depth and "
-    "window order from image_3 (scene plate). Do not change camera angle or "
-    "pose; add no motion, no text."
+    "window order from image_3 (scene plate). Keep every character on the "
+    "same screen side as in image_1; never swap left and right. Do not change "
+    "camera angle or pose; add no motion, no text."
 )
 DEFAULT_EDIT2 = (
-    "Keep identity and composition from image_1. Match the outfit details and "
-    "the two-person standing positions from image_2 (costume/position pair). "
+    "Keep identity and composition from image_1, including the exact screen "
+    "side of each character. Match the outfit details and the two-person "
+    "standing positions from image_2 (costume pair board). "
     "No text, no speech bubbles, no extra persons."
 )
 
@@ -85,6 +100,9 @@ def default_inputs_template(rows: list[dict]) -> dict:
             "frozen_keyframe 取该镜 分镜.md 的 ### 冻结关键帧提示词（去掉 <Picture N>/REF-/顺序 等 "
             "H3 标签，只写这一瞬间看得见的）；style_sentence 全片同一句；constraints 全片同一份。"
             "不要把 视频提示词.md 的六段式或台词填进来。"
+            "blocking 留空即可——站位以 CSV 的 blocking 列为准（那是唯一真源）；"
+            "只有当 CSV 没这一列时才在这里补，格式："
+            "'<角色名> frame LEFT foreground; <角色名> frame RIGHT midground'。"
         ),
         "style_sentence": "<项目视觉方向 + comic-keyframe-lexicon 基底，全片同一句>",
         "constraints": DEFAULT_CONSTRAINTS,
@@ -94,6 +112,7 @@ def default_inputs_template(rows: list[dict]) -> dict:
             r["shot_id"]: {
                 "identity_block": "<C 编号块逐字复制：脸型／发型／服装／辨识物，全片不变>",
                 "frozen_keyframe": "<该镜冻结关键帧提示词，去掉 H3 标签，只写这一瞬间>",
+                "blocking": "<可选：画面坐标站位；优先用 CSV blocking 列>",
             }
             for r in rows
         },
@@ -122,8 +141,15 @@ def load_n5_inputs(path: Path | None) -> dict | None:
 
 
 def compose_prompt(inputs: dict | None, shot_id: str,
-                   errors: list[str]) -> str | None:
-    """四段重组。材料缺失时返回 None 并把原因写进 errors（由调用方决定阻断还是演示）。"""
+                   errors: list[str], blocking_text: str = "") -> str | None:
+    """五段重组（2026-11-30 起由四段扩为五段，新增 [2 站位]）。
+
+    材料缺失时返回 None 并把原因写进 errors（由调用方决定阻断还是演示）。
+
+    blocking_text：CSV `blocking` 列的站位契约（画面坐标）。
+    出图端是**唯一能把站位钉死成像素的环节**——H3 侧只能继承首帧，
+    因此站位必须在这里以绝对画面坐标写进 prompt。
+    """
     if inputs is None:
         errors.append(
             f"{shot_id}: 缺 --inputs 材料（drama 冻结关键帧 / C 编号块 / 画风句）；"
@@ -144,12 +170,29 @@ def compose_prompt(inputs: dict | None, shot_id: str,
                          ("style_sentence", style)):
         if not value or value.startswith("<"):
             errors.append(f"{shot_id}: {label} 未填写（仍是占位符）")
-    prompt = (
-        f"[1 身份锚]\n{identity}\n\n"
-        f"[2 本镜正文]\n{keyframe}\n\n"
-        f"[3 画风句]\n{style}\n\n"
-        f"[4 约束]\n{constraints}"
-    )
+
+    # ---- 站位段：画面坐标（谁左谁右）必须逐镜写死 ----
+    # 数据源优先级：CSV blocking 列 > --inputs 里该镜的 blocking 字段。
+    # CSV 是唯一真源（19 字段契约的同族），--inputs 只是兜底。
+    raw_blocking = (blocking_text or "").strip() or (m.get("blocking") or "").strip()
+    items = parse_blocking(raw_blocking)
+    if raw_blocking and not items:
+        errors.append(
+            f"{shot_id}: blocking 非空但格式无法解析：{raw_blocking!r}"
+            "（须为 '<角色名> frame LEFT foreground; <角色名> frame RIGHT midground'）"
+        )
+    blocking_line = blocking_to_english(items)
+    if blocking_line:
+        constraints = (constraints.rstrip(" .;") + ". " + BLOCKING_CONSTRAINTS).strip()
+
+    sections = [
+        f"[1 身份锚]\n{identity}",
+        f"[2 站位]\n{blocking_line}" if blocking_line else "",
+        f"[3 本镜正文]\n{keyframe}",
+        f"[4 画风句]\n{style}",
+        f"[5 约束]\n{constraints}",
+    ]
+    prompt = "\n\n".join(s for s in sections if s)
     bad = sorted(set(H3_LABELS.findall(prompt)))
     if bad:
         errors.append(f"{shot_id}: 重组后 prompt 仍含 H3/drama 标签 {bad}，出图工具不认")

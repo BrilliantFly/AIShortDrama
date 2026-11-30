@@ -196,7 +196,7 @@ r2v（full-reference 六段式）要求把每镜关键帧与角色板/场景板/
 ├─ 02-资产/
 │   ├─ chars/        角色定妆板 IMG-*-SHEET.png
 │   ├─ scenes/       场景板 IMG-*-PLATE.png
-│   ├─ props/        道具板、服装站位板 IMG-*-PAIR.png
+│   ├─ props/        道具板、服装配对板 IMG-*-PAIR.png
 │   ├─ frames/       vibe 每镜格 SHOT-*.png
 │   └─ voices/       音色 REF-*.wav
 ├─ 03-分镜表/        shotlist.csv
@@ -382,7 +382,7 @@ python <资料库根>/3_漫剧SKILLS/2_分镜/1_主SKILLS/drama-skills-main/dram
 |---|---|---|---|---|---|
 | 角色定妆板 | C 块 / `IMG-*-SHEET` 提示词 | 三段式：主视图特写 + 正/侧/背三视图 + 五格表情板；锚点逐字取自识别锚点与连续性锁 | `<Picture 2>` | **全片固定** | `IMG-<角色>-SHEET.png` |
 | 场景板 | S 块 / `IMG-*-PLATE` | 双联空镜地点板；地理锚点从地点条目取，只换光态与天气（`empty-shot-recipe.md:16-19`） | `<Picture 3>` | 同场景固定 | `IMG-<地点>-PLATE.png` |
-| 服装／双人站位板 | C 块 / `IMG-*-PAIR` | 两人**面对面、一左一右**，服装逐字锁定；供 DUO 镜 | `<Picture 4>` | **全片固定** | `IMG-<项目>-PAIR.png` |
+| 服装配对板 | C 块 / `IMG-*-PAIR` | 两人服装逐字锁定（**只锁服装，不锁站位**）；站位另见 CSV `blocking` 列 | `<Picture 4>` | **全片固定** | `IMG-<项目>-PAIR.png` |
 | 道具板（可选） | P 块 | 识别特征 + 状态序列 | 按需 | 按需 | `IMG-<道具>-PROPS.png` |
 
 **统一规格**：PNG，≥1344 宽，16:9（非 16:9 会被裁，`ref_max_size=1344` 不降采样）。**一个参考只给一个职责**——`12-H3提示词-官方指南/README.md:83` 提醒「每段只挂这一段需要的图（身份板 + 场景板），别把三视图四张全挂，参考图等权平均会串味」。
@@ -447,7 +447,7 @@ drama 文字设定 → N4 参考板（少量、全片固定、管身份与空间
 
 - 即梦官方明确把 “Storyboards and comic pages that keep one character across frames” 列为能力项，`/images/generations` 支持图片与文本混合输入，是备选里唯一同时满足「中文 + 多参考图 + 批量 + 国内合规 API + 低价」的。
 - **A3 槽位裁断**：2511 单次只有 3 图槽，而按默认分工需要「1 张该镜底图 + 3 张板」共 **4 张输入**。用户已定线**保留 4 张**，解法是**两级 2511 串联**：`image_1` 永远是被编辑的目标图（底图／Pass 1 输出），绝不是 SHEET；Pass 2 的 `image_3` 留空不重排。底图与中间帧只是 N5 内部产物，不进 `input/frames/`、不挂 H3。完整规则、代价与降级方案见 `N5-ComfyUI实现卡.md` 2.2 / 2.3。
-- 网上「Qwen3-VL 看图自动写分镜 → Qwen-Image-Edit 逐镜出图」的工作流会自己重写分镜，与 drama 已产出的分镜冲突——用本地 ComfyUI 时**必须跳过 `Qwen3_VQA` 节点**，把 drama 的冻结关键帧四段重组直接灌进文本编码节点。
+- 网上「Qwen3-VL 看图自动写分镜 → Qwen-Image-Edit 逐镜出图」的工作流会自己重写分镜，与 drama 已产出的分镜冲突——用本地 ComfyUI 时**必须跳过 `Qwen3_VQA` 节点**，把 drama 的冻结关键帧五段重组（含站位段）直接灌进文本编码节点。
 - 本机 ComfyUI 记录为 0.30.2，上 Qwen 系模型前先确认版本要求（09 NG 版需 ≥ 0.37）；这属实施阶段确认项。
 - **商用定线以 `N5-ComfyUI实现卡.md` 1.1–1.3 为准（2026-11-19 核准，覆盖本节以上表述）**：`Qwen-Image-Edit-2511` 本身就是 **20.4B**，与 20B 的 `Qwen-Image` 基座／`Qwen-Image-2512` 是**三个独立 checkpoint**，不是「小模型 + 基座」的加载关系；`Qwen-Image 2.1` 是 7B 且 Research License **仅非商用、商用排除**。正确分工是「基座／2512 文生图出底图与 N4 板 → 2511 带参考图编辑派生每镜」，单押 2511 出不了全新构图。**最关键**：全链路能否商用由 **MiniMax H3 Community License** 决定（排除美/欧/英/韩、年营收 >2000 万美元需书面授权、UI 强制署名 `MiniMax H3`、禁止用输出蒸馏其他模型、AUP 20 条），换成 Apache 2.0 出图引擎或即梦 API 都绕不开。另有现成工程 `comfy-h3-container`（Docker + H3 + 2511 修图 + SDXL 设定表，12GB 显存，自带许可证清单）可作底座，但 SDXL＋2511 双模型板帧不同源，需按 1.1 重排。
 - **本地 ComfyUI 落地（2026-11-19 补充，A3 已裁断）**：官方已有 `Qwen-Image-Edit-2511`（`TextEncodeQwenImageEditPlus` **单次最多 3 张图**）与 `Qwen-Image 2.1`（文生图＋指令编辑同一 checkpoint、最多 16 槽，但 **Qwen Research License 仅非商用**，只能做教学／验证）。**许可证是硬约束**：2511／Qwen-Image 基座／`Qwen-Image-2512` 均为 **Apache 2.0**，是默认产线；2.1 商用排除。3 图槽装不下「底图＋三板」4 张输入，按实现卡 2.2 用**两级 2511 串联**解决（见上文 A3），不是「三张板刚好占满」。逐镜驱动默认走 ComfyUI `/prompt` API 脚本（与 `csv_to_timeline.py` 同构，已落地为 `frames_from_shotlist_comfy.py`），另两种为文本列表节点、排队节点 GUI。必避语义坑：`image_1` 填 SHEET 会得到每镜定妆站姿、编辑模板自建空 latent 会尺寸偏移、`Qwen3_VQA` 自动分镜会覆盖 drama、两 pass 可能累积漂移。完整节点清单、两 pass 槽位表与降级方案见 `N5-ComfyUI实现卡.md`。
@@ -477,16 +477,76 @@ drama 文字设定 → N4 参考板（少量、全片固定、管身份与空间
 
 #### 5.3 drama 提示词的重组规范（不能原样粘贴）
 
-`### 冻结关键帧提示词` 是写给 H3 图生视频的，带 `<Picture N>` / `视觉依据` / `顺序` 等 H3 语义标签，Seedream 与 Qwen 都不认。每镜出图 prompt 按四段重组：
+`### 冻结关键帧提示词` 是写给 H3 图生视频的，带 `<Picture N>` / `视觉依据` / `顺序` 等 H3 语义标签，Seedream 与 Qwen 都不认。每镜出图 prompt 按**五段**重组（2026-11-30 起由四段扩为五段，新增站位段）：
 
 ```
 [1 身份锚]   C 编号块逐字复制（脸型／发型／服装／辨识物，全片不变）
-[2 本镜正文]   该镜「### 冻结关键帧提示词」全文（只写这一瞬间看得见的）
-[3 画风句]   项目视觉方向 + comic-keyframe-lexicon 基底，全片同一句
-[4 约束]   16:9 横画幅；无对白气泡、无字幕、无文字、无 logo
+[2 站位]   画面坐标站位：谁在画面左、谁在画面右（必填，见 5.3.1）
+[3 本镜正文]   该镜「### 冻结关键帧提示词」全文（只写这一瞬间看得见的）
+[4 画风句]   项目视觉方向 + comic-keyframe-lexicon 基底，全片同一句
+[5 约束]   16:9 横画幅；无对白气泡、无字幕、无文字、无 logo；站位不得左右互换
 ```
 
 `<Picture N>` 一律改成工具的引用写法（Seedream：`Image 1` / `Image 2`…；Qwen：参考图槽位），并**按 drama `- 输入参考图` 的 `顺序` 固定不重排**；某镜缺图留空槽，绝不前移补位（`12-H3提示词-官方指南/README.md:109`）。
+
+##### 5.3.1 站位契约 ★（2026-11-30 新增 · 「人物站位经常不对」的根治项）
+
+**为什么加这一段**：`分镜.md` 的「对位」写的是**世界坐标 + 抽象关系**（「两人隔三步正面对峙」），模型重绘时会**重新解算**相对关系 → 每镜可能翻转 → 跨镜左右跳变。原 19 字段契约里**没有任何列能承接站位**，于是站位信息在进入出图前就整段丢失。四段重组的通用约束里只有「面对面、不并肩」，**不指定谁左谁右** → 模型每镜自由决定。
+
+**契约格式**（CSV 新增可选列 `blocking`，位于 `detailed_description` 之后）：
+
+```
+blocking = "<角色名> frame LEFT foreground; <角色名> frame RIGHT midground"
+```
+
+| 字段 | 取值 | 含义 |
+|---|---|---|
+| 角色名 | 与出图材料 `identity_block` / 分镜出场设定一致 | 谁 |
+| `frame` | `LEFT` / `RIGHT` / `CENTER` | **绝对画面坐标**（观众视角），不是「甲在乙左边」 |
+| 景深 | `foreground` / `midground` / `background` | 前后关系 |
+
+> **为什么必须是绝对画面坐标**：相对关系（"甲在乙左边"）在重绘时被重新解算，绝对坐标（"甲在画面左侧"）与首帧像素同一坐标系，才能逐镜核对。这与 fl2v 首帧像素锁是同一个坐标系。
+
+**三个工具**：
+
+```bash
+# 1) 从分镜.md 半自动翻译（左右为约定值，须人工确认 180° 轴线）
+python blocking_from_storyboard.py --storyboard 分镜/分镜.md --csv shotlist.csv --write
+
+# 2) 人工裁决某一镜（工具不做的艺术判断，交人）
+python blocking_from_storyboard.py --storyboard 分镜/分镜.md --csv shotlist.csv \
+    --override 'S003:"LUCHEN frame RIGHT foreground; SUWAN frame LEFT midground"'
+
+# 3) 生成站位示意底图（人工核对基准；模板含 LoadImage 时可作图像级锚）
+python blocking_baseplate.py --csv shotlist.csv --out-dir out/work
+```
+
+**门禁**（`h3_lint/check_blocking.py`，已接入质量链 `csv` 与 `frames` 阶段）：
+
+| 检查 | 级别 | 说明 |
+|---|---|---|
+| blocking 列缺失 | FAIL | 双人镜缺站位契约 |
+| 格式无法解析 | FAIL | 写了自然语言而非契约格式 |
+| 同一画面位置被两人占用 | FAIL | 画面上会重叠 |
+| 跨镜左右跳变 | FAIL | 同组内同一角色忽然换边 |
+| 与正文方位词冲突 | FAIL | blocking 说左、正文只说右 |
+| 角色数判不出 | WARN | 不误伤 |
+
+**端到端数据流**：
+
+```
+分镜.md「对位」──(blocking_from_storyboard.py)──▶ CSV blocking 列
+                                                      │
+        ┌─────────────────────────────────────────────┼──────────────────┐
+        ▼                                             ▼                  ▼
+出图 prompt [2 站位] 段                      H3 段 prompt           门禁 check_blocking
+（首帧像素即带正确站位）              r2v：注入 blocking 画面坐标      （缺项/跳变/打架）
+                                          fl2v：**不复述**，由首帧说了算
+```
+
+> **fl2v 为何不复述左右**：fl2v 首帧是唯一像素锚，段 prompt 里写死 `A stands LEFT` 一旦与首帧实际像素不符，就是经验库 §28.12 的「语义与像素打架」→ 男主被重画成第二个人。正确分工是：**出图阶段把站位钉进首帧像素，H3 段只继承**。因此站位的唯一落点是出图端。
+
+**本机现状**：`n5_zimage_single.json` 是 `_single_stage=true` 的**纯 T2I** 模板（stage0/pass1/pass2 三个阶段 `LoadImage` 计数均为 0），挂不上参考图。因此当前本机运行时站位底图**仅作人工核对基准**；底图自动挂载逻辑已实现（`pass2` 的 `image_3`），等有 2511 编辑链的机器上自动生效。
 
 #### 5.4 输出与验收
 
@@ -500,7 +560,7 @@ drama 文字设定 → N4 参考板（少量、全片固定、管身份与空间
 2. **参考图分两类，别混淆**：N4 的板（SHEET/PLATE/PAIR，全片固定）是给 vibe 出图当身份锚的；vibe 出的每镜格是给 H3 `<Picture 1>` 的。整页 storyboard sheet 不进生产链（`storyboard-sheet-recipe.md:3-5`）。
 3. **画风必须同步**：出的是漫画格，N7/N9 的 negative 里要删掉「卡通／动画感」、改掉真人实拍类描述，否则参考图与提示词互相打架。
 
-> **脚本已落地（2026-11-19）**：先 `--emit-inputs-template out/n5_inputs.json` 生成并填好四段重组材料（drama 冻结关键帧／C 块／画风句不在 CSV 里，脚本不会从 `detailed_description` 臆造起始帧）→ 跑 `python frames_from_shotlist_comfy.py --csv shotlist.csv --inputs out/n5_inputs.json --dry-run` 验四段重组与两 pass 槽位 → 手工在 ComfyUI 跑 2~3 镜（1 对白 + 1 静默 + 1 双人）验证「三张板 + 冻结关键帧」与两 pass 不累积漂移 → 再切 `--server` 批量，产物直落 `input/<项目>/frames/` 并回填 `frame_key`。备选在线引擎用 `frames_from_shotlist.py`。这份 CSV 同时被出帧脚本与 `csv_to_timeline.py` 消费，N4→N5→N9 已闭环；共享逻辑在 `frames_common.py`。
+> **脚本已落地（2026-11-19）**：先 `--emit-inputs-template out/n5_inputs.json` 生成并填好五段重组材料（drama 冻结关键帧／C 块／画风句不在 CSV 里，脚本不会从 `detailed_description` 臆造起始帧）→ 跑 `python frames_from_shotlist_comfy.py --csv shotlist.csv --inputs out/n5_inputs.json --dry-run` 验五段重组与两 pass 槽位 → 手工在 ComfyUI 跑 2~3 镜（1 对白 + 1 静默 + 1 双人）验证「三张板 + 冻结关键帧」与两 pass 不累积漂移 → 再切 `--server` 批量，产物直落 `input/<项目>/frames/` 并回填 `frame_key`。备选在线引擎用 `frames_from_shotlist.py`。这份 CSV 同时被出帧脚本与 `csv_to_timeline.py` 消费，N4→N5→N9 已闭环；共享逻辑在 `frames_common.py`。
 
 #### 5.6 静帧阶段硬边界与五道门禁（实跑回灌 2026-11-22 · 经验库 19/20.6/24.5）
 
@@ -650,7 +710,7 @@ drama 文字设定 → N4 参考板（少量、全片固定、管身份与空间
 | `frame_key` | N5 的每镜格 | `refs[0]` / `<Picture 1>` |
 | `ref_role_sheet` | N4 角色板 | `refs[1]` / `<Picture 2>` |
 | `ref_scene_plate` | N4 场景板 | `refs[2]` / `<Picture 3>` |
-| `ref_costume_pair` | N4 服装站位板 | `refs[3]` / `<Picture 4>` |
+| `ref_costume_pair` | N4 服装配对板（不含站位） | `refs[3]` / `<Picture 4>` |
 | `ref_voice` | N6 | `refAudios[0]` / `<Audio 1>` |
 | 段描述（fl2v 用户描述式） | `视频提示词.md` 的动态描述段 | 拼成段 `prompt`（**不拼六段式**） |
 | `audio_tag` | 有对白 `reference` / 静默 `none` | 段尾 `Audio:` |
@@ -1173,9 +1233,9 @@ tudou 规则只管 H3 提示词合规，**不动**分镜边界与台词。两者
 ## 5. 端到端命令速查
 
 ```bash
-# N5 出帧（默认本地 ComfyUI）：先生成并填好四段重组材料（drama 冻结关键帧不在 CSV 里）
+# N5 出帧（默认本地 ComfyUI）：先生成并填好五段重组材料（drama 冻结关键帧不在 CSV 里）
 python frames_from_shotlist_comfy.py --emit-inputs-template out/n5_inputs.json
-# 先验四段 prompt 与两 pass 槽位，不连服务
+# 先验五段 prompt（含站位段）与两 pass 槽位，不连服务
 python frames_from_shotlist_comfy.py --csv shotlist.csv --inputs out/n5_inputs.json --dry-run
 # 实跑（组件可用时）：产物直落 input/<项目>/frames/ 并回填 frame_key
 python frames_from_shotlist_comfy.py --inputs out/n5_inputs.json --server 127.0.0.1:8188 \
@@ -1373,10 +1433,10 @@ ComfyUI 内：拖 fl2v 工作流副本 → 核对 `input/` 素材与 `segments[]
 |---|---|
 | `H3-vibe-生产线操作手册.md` | 本文档（主手册，N0–N13） |
 | `漫画前置-H3混合路线-实现方案.md` | 设计态方案：L1–L4 四层、L2 取法、L3 适配、阶段实施；**目录树与路径契约以此为准** |
-| `N5-逐镜漫画格操作卡.md` | N5 执行态清单：开工 6 项、逐镜 8 步、四段重组、挂图顺序、审片回退 |
+| `N5-逐镜漫画格操作卡.md` | N5 执行态清单：开工 6 项、逐镜 8 步、五段重组（含站位）、挂图顺序、审片回退 |
 | `N5-ComfyUI实现卡.md` | **默认出图引擎**的节点级实现：模型谱系／许可证、2.2 两 pass 槽位（A3 裁断）、语义坑、驱动方式 |
 | `全流程审核报告.md` | 全链路审核与四项决定落地记录 |
-| `frames_common.py` | 出帧共享层：CSV 读取、四段重组、路径契约、`frame_key` 回填、归档 manifest |
+| `frames_common.py` | 出帧共享层：CSV 读取、五段重组（含站位）、路径契约、`frame_key` 回填、归档 manifest |
 | `frames_from_shotlist_comfy.py` | **默认**出帧脚本：本地 ComfyUI `/prompt` 三阶段（T2I → 2511 Pass1 → Pass2），支持 `--dry-run` / `--emit-workflows` / `--only` |
 | `frames_from_shotlist.py` | 备选出帧脚本：火山方舟 Seedream API |
 | `csv_to_timeline.py` | CSV → `timeline_data` 装配器：`--check-only` 体检（含路径契约 ERROR 校验、duration/qc 门禁）、`--strict-assets`、`--dual` 双份装配、`--compare` 一致性校验；**路线自适应**（按底座 `global.taskType` 分流 fl2v / r2v 段契约与体检口径），fl2v 默认底座 = `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json` |
