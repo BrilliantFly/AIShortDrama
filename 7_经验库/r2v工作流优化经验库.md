@@ -22,6 +22,7 @@
 | 一 | 主库迁入章节（r2v 机制、实跑与身份漂移，原编号保持不变） | 公共库原 §2.3–§2.4、§第十五章、§第十六章、§第十八章、§27.6–§27.7、§28.1–§28.10、§34、§36 |
 | 二 | 独立文档整合（r2v 专属文档全文） | 3 份独立文档 |
 | 三 | r2v 专属速查铁律（本轮归纳） | 本库归纳 |
+| 四 | ComfyUI 第三方仓库本地补丁（`<d>` 方言承重依赖 + 升级禁忌） | 本库归纳 |
 
 ---
 
@@ -724,3 +725,57 @@ WUXIAFLOW S001 0s / S002 5.167s。
 
 > 公共条目（分镜/静帧/锁脸/TTS 引擎/剪辑/门禁链）不在此表，请查 **[公共经验库](工作流优化经验库.md)**。
 > **与 fl2v 库规则不互通**，冲突时以官方 `官方参考/ref-en.txt` 为准。
+
+---
+
+## 四、ComfyUI 第三方仓库本地补丁（2026-11-30 · `<d>` 方言的承重依赖）
+
+> 位置：`2_工作流/02-漫剧/02-H3漫剧流程/03-公共/ComfyUI补丁/`（只存 .patch，不存被改文件本体）
+
+### 4.1 为什么要在主库存补丁
+
+ComfyUI 是**第三方上游仓库**（`remote = github.com/Comfy-Org/ComfyUI`），
+按项目规则**不擅自改动第三方仓库、不向上游推送**。
+但整合包工作区里有 2 处本地改动，其中 1 处**承重**——重装整合包就丢。
+故把 diff 导出成 .patch 存主库留档，可随时 `git apply` 复现。
+
+### 4.2 `minimax.py` 补丁（★ 承重，勿删）
+
+给 MiniMax H3 的 Qwen3-VL tokenizer 补 7 个 special token：
+`<d>` `</d>` `<|cutoff|>` `<|lyrics_start|>` `<|lyrics_end|>` `<|caption_start|>` `<|caption_end|>`
+
+**实测验证（2026-11-30，`D:/ComfyUI-aki-v3.2/python/python.exe`）**：
+
+| 检查项 | 结果 |
+|---|---|
+| 补丁前 `<d>` | `None`（不在 vocab） |
+| 补丁后 `<d>` / `</d>` | **151669 / 151670**，与补丁硬编码 id **完全吻合** |
+| 分词 | `他说 <d>[Chinese] 让了。</d> 结束` → `<d>`/`</d>` 各自成**单个 token**，未被切碎 |
+| 边界安全 | tokenizer vocab 151669→151676；嵌入表 `model.embed_tokens.weight` = **[151936, 5120]** → 最大 id 151670 < 151936，**不越界** |
+
+**丢失后果**：`<d>` 被切成碎片 token → 对白边界丢失 → 表现是「画面对了、台词没了」。
+这与本库 §5.1「本机 ComfyUI 不认 API 方言 `<d>`」是**两件事**：
+那条讲的是**导演台主提示词由 Qwen3-VL 自由解析**（所以生产 prompt 走「台词逐字为」方言）；
+这条讲的是**tokenizer 层 `<d>` 是否被整体识别**（官方形态部署 / 直连 API 时才用得上）。
+两者不冲突，**不要混为一谈**。
+
+### 4.3 `memory_management.py` 补丁（非承重，可删）
+
+2026-11-28 排查 `aimdo VRAM Allocation failed` 时加的 `_lg.error` 调试日志（`[AIMDO-DBG]`）。
+排障已结束（结论：fl2v 8step turbo LoRA 配 ref2va 会触发 aimdo 分配失败，
+本机 fl2v 走「无 LoRA + 12 步」路线），日志无保留价值。
+补丁留档只为**复现排障现场**。
+
+### 4.4 ComfyUI 升级禁忌
+
+本机 `master` **落后上游 17 个提交**，上游后续有
+`Support int8_convrot VAE (#15334)`、`Fix MiniMax H3 latent noise mask sampling (#15322)` 等修复。
+**不要盲目 `git pull`** —— 会与整合包本地改动冲突。
+正确顺序：先 `git stash` 本地改动 → pull → 再 `git apply` 本目录补丁 → 验证 `<d>` token 仍为 151669。
+
+### 4.5 GUI 副本不入 ComfyUI 仓库
+
+`ComfyUI/user/` 被 ComfyUI 仓库 `.gitignore` 第 20 行 `/user/` 排除，
+所以 `user/default/workflows/` 下的 GUI 副本**不随 ComfyUI 提交**。
+权威库是 `2_工作流/`，GUI 副本靠「权威库 → 工作流底座 → GUI」三处同步维护。
+

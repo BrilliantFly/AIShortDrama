@@ -1,0 +1,55 @@
+diff --git a/comfy/memory_management.py b/comfy/memory_management.py
+index e032b7dc..d8ddd943 100644
+--- a/comfy/memory_management.py
++++ b/comfy/memory_management.py
+@@ -56,10 +56,18 @@ def read_tensor_file_slice_into(tensor, destination, stream=None, destination2=N
+ 
+     if destination is None:
+         stream_ptr = getattr(stream, "cuda_stream", 0) if stream is not None else 0
+-        comfy_aimdo.host_buffer.read_file_to_device(file_obj, info.offset, info.size,
+-                                                    stream_ptr, destination2.data_ptr(),
+-                                                    destination2.device.index,
+-                                                    mark_cold=False)
++        import logging as _lg2
++        _lg2.error("[AIMDO-DBG2] read_file_to_device: info.offset=%d info.size=%d stream=%s dev_ptr=%s dev=%s mark_cold=False",
++                   info.offset, info.size, stream_ptr, hex(destination2.data_ptr()), destination2.device.index)
++        try:
++            comfy_aimdo.host_buffer.read_file_to_device(file_obj, info.offset, info.size,
++                                                        stream_ptr, destination2.data_ptr(),
++                                                        destination2.device.index,
++                                                        mark_cold=False)
++        except RuntimeError:
++            _lg2.error("[AIMDO-DBG2] read_file_to_device FAILED with above params; file_obj type=%s repr=%s",
++                       type(file_obj).__name__, repr(file_obj)[:120])
++            raise
+         return True
+ 
+     hostbuf = getattr(destination.untyped_storage(), "_comfy_hostbuf", None)
+@@ -67,11 +75,22 @@ def read_tensor_file_slice_into(tensor, destination, stream=None, destination2=N
+         stream_ptr = getattr(stream, "cuda_stream", 0) if stream is not None else 0
+         device_ptr = destination2.data_ptr() if destination2 is not None else 0
+         with info.lock:
+-            hostbuf.read_file_slice(file_obj, info.offset, info.size,
+-                                    offset=destination.data_ptr() - hostbuf.get_raw_address(),
+-                                    stream=stream_ptr,
+-                                    device_ptr=device_ptr,
+-                                    device=None if destination2 is None else destination2.device.index)
++            try:
++                hostbuf.read_file_slice(file_obj, info.offset, info.size,
++                                        offset=destination.data_ptr() - hostbuf.get_raw_address(),
++                                        stream=stream_ptr,
++                                        device_ptr=device_ptr,
++                                        device=None if destination2 is None else destination2.device.index)
++            except RuntimeError:
++                _dbg_base = hostbuf.get_raw_address()
++                _dbg_off = destination.data_ptr() - _dbg_base
++                import logging as _lg
++                _lg.error("[AIMDO-DBG] read_file_slice FAILED: info.offset=%d info.size=%d hostbuf.size=%d base=%s dest_ptr=%s rel_offset=%s stream=%s device_ptr=%s device=%s storage_nbytes=%s",
++                          info.offset, info.size, hostbuf.size, hex(_dbg_base), hex(destination.data_ptr()), _dbg_off,
++                          stream_ptr, hex(device_ptr) if device_ptr else 0,
++                          None if destination2 is None else destination2.device.index,
++                          destination.untyped_storage().nbytes())
++                raise
+         return True
+ 
+     if not hasattr(file_obj, "seek") or not hasattr(file_obj, "readinto"):
