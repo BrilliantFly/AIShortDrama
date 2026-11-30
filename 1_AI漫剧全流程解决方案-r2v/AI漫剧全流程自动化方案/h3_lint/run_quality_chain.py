@@ -67,6 +67,12 @@ GATES = [
                          + (["--expect-shots", str(c["expect_shots"])] if c.get("expect_shots") else [])
                          + (["--storyboard", str(c["storyboard"])] if c.get("storyboard") else [])
                          + (["--solo-shots", c["solo_shots"]] if c.get("solo_shots") else [])),
+    dict(stage="n2", key="check_shot_size_ladder", label="N2③c 景别阶梯：全片景别有无层级（r2v 节奏靠景别不靠运镜）",
+         needed=["storyboard"],
+         build=lambda c: [sys.executable, str(HERE / "check_shot_size_ladder.py"),
+                          str(c["storyboard"])]
+                         + (["--expect-shots", str(c["expect_shots"])] if c.get("expect_shots") else [])
+                         + (["--allow-single-size"] if c.get("allow_single_size") else [])),
     dict(stage="n2", key="md_to_h3_lint", label="N2④ H3 提示词 lint（桥接校验视图）",
          needed=["prompts", "out_dir"],
          build=lambda c: ([sys.executable, str(HERE / "md_to_h3_lint.py"), str(c["prompts"]),
@@ -164,6 +170,8 @@ def main() -> int:
     ap.add_argument("--review-dir", help="审片报告目录（如 生产线/out）；给了才跑审片痕迹门禁")
     ap.add_argument("--review-expect", default="preview,final", help="需要哪些审片报告档位，逗号分隔")
     ap.add_argument("--width", type=int); ap.add_argument("--height", type=int)
+    ap.add_argument("--allow-single-size", action="store_true",
+                    help="景别单调只提醒不阻断（缺特写落点等硬项仍阻断）")
     args = ap.parse_args()
 
     if args.list:

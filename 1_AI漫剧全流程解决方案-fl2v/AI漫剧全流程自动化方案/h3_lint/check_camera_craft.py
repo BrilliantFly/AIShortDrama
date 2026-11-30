@@ -180,16 +180,65 @@ def diagnosis_of(shot_block: str) -> str:
     return rest[:m.start()] if m else rest
 
 
+#: 「推进/推近」等多义词——中文里可指镜头推进，也可指情节推进。
+#:
+#: 实测 r2v 的 EP001 S004 诊断原文：
+#:
+#:     固定：坏掉的灯母题镜（85mm 特写→近景），机位锁死，仅靠灯灭与按两次开关**推进**；
+#:
+#: 这里「推进」指情节推进（按开关推进），但被 PUSH 词表命中，
+#: 而 FIXED 词表同时命中「机位锁死」，旧实现先扫 PUSH → 固定机位镜误判成推镜。
+#:
+#: 处理办法：**这些多义词只在同段没有 FIXED 命中时才作为 PUSH 证据**。
+#: 「机位锁死 / 相机固定」是明确的机位声明，权威性高于多义动词；
+#: 但若诊断里同时有明确的推镜词（缓推 / slow push / 推轨…），
+#: 则以明确词为准——因为那可能是**在引用旧提示词的问题**
+#: （如 r2v S002：「原设计写固定但诊断判定应缓推…提示词此前 camera locked 属运镜未落地」），
+#: 此时 FIXED 命中的是被批评的旧文本，不是本镜意图。
+#:
+#: 歧义无法完全自动化消解，交 `check_camera_landing` 报「需人工消歧」。
+AMBIGUOUS_PUSH_WORDS = ("推进", "推近")
+
+#: 明确的推镜词（不含多义词）——命中即认为本镜要推
+EXPLICIT_PUSH_WORDS = tuple(
+    kw for kw, _ in CAMERA_MOVES
+    if kw not in AMBIGUOUS_PUSH_WORDS
+)
+
+
 def moves_in(text: str) -> set[str]:
-    """文本里出现的运镜类型集合（归一化）。"""
+    """文本里出现的运镜类型集合（归一化）。
+
+    **FIXED 与 PUSH 的优先级规则**（2026-11-30 修）：
+
+    1. 命中明确 FIXED 词（机位锁死/相机固定/locked/static shot…）
+       且**没有**明确 PUSH 词 → STATIC。
+       这修掉了 r2v EP001 S004 的误判：诊断写「机位锁死…按两次开关推进」，
+       「推进」是多义词（情节推进），旧实现先扫 PUSH 词表 → 把固定镜判成推镜。
+
+    2. 同时命中明确 FIXED 与明确 PUSH → 以明确 PUSH 为准。
+       因为 FIXED 命中可能是在**引用旧提示词的问题**
+       （r2v S002：「原设计写固定但诊断判定应缓推…提示词此前 camera locked 属运镜未落地」），
+       此时本镜意图是推。这种真歧义交 `check_camera_landing` 报「需人工消歧」。
+    """
     if not text:
         return set()
     low = text.lower()
+
+    has_fixed = any(w in low for w in FIXED_WORDS)
+    explicit_push = [kw for kw in EXPLICIT_PUSH_WORDS if kw.lower() in low]
+
+    if explicit_push:
+        return {"PUSH"}
+    if has_fixed:
+        return {"STATIC"}
+
+    # 只有多义词命中（PUSH 词表有命中但全是多义词）
     found = set()
     for kw, token in CAMERA_MOVES:
         if kw.lower() in low:
             found.add(token)
-    if not found and any(w in low for w in FIXED_WORDS):
+    if not found:
         found.add("STATIC")
     return found
 
