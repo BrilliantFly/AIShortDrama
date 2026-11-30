@@ -62,15 +62,22 @@ def shot_key(shot_id):
 
     改取**尾部数字**对齐：同一次生产里镜号尾数必然一致，
     项目代号（EP001 / DFBZJ）可以任意。
+
+    v4（2026-11-30）：支持**插入镜的字母后缀**（S003B / MOTION-DFBZJ-003B）。
+    取尾部「数字 + 可选字母」整体，两边才能配上：
+        S003 → 3     DFBZJ-003 → 3
+        S003B → 3B   DFBZJ-003B → 3B
+    字母后缀必须保留——它正是插入镜的标识。
     """
     s = (shot_id or "").strip()
     for pre in ("SHOT-", "MOTION-"):
         if s.startswith(pre):
             s = s[len(pre):]
             break
-    m = re.search(r"(\d+)\s*$", s)
+    m = re.search(r"(\d+)([A-Za-z]*)\s*$", s)
     if m:
-        return m.group(1).lstrip("0") or "0"
+        num = m.group(1).lstrip("0") or "0"
+        return num + m.group(2).upper()
     return s
 
 

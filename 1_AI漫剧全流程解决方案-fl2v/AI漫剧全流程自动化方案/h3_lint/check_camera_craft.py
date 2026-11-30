@@ -134,24 +134,50 @@ def shot_key(shot_id: str) -> str:
         提示词  MOTION-DFBZJ-001 → 尾号 001
     所以取**尾部数字**对齐，比取前缀可靠（项目代号可以任意，
     但同一次生产的镜号尾数一定一致）。
+
+    v2（2026-11-30）：支持**插入镜的字母后缀**（S003B / MOTION-DFBZJ-003B）。
+    原实现只取尾部数字 → S003B 匹配不到数字、DFBZJ-003B 匹配到 "003"，
+    两边键分别是 "S003B" 与 "3"，**配不上** → 插入镜被当成"没有提示词"，
+    焦点落地率被误判（实测 83%，实为 100%）。
+
+    规则：取尾部「数字 + 可选字母」整体。
+        S003    → 3      DFBZJ-003  → 3
+        S003B   → 3B     DFBZJ-003B → 3B
+    字母后缀保留，因为它正是"插入镜"的标识——必须与普通镜区分开。
     """
     s = shot_id.strip()
     for pre in ("SHOT-", "MOTION-"):
         if s.startswith(pre):
             s = s[len(pre):]
             break
-    m = re.search(r"(\d+)\s*$", s)
+    # 剥掉项目代号：DFBZJ-003B → 003B（取最后一个「数字+字母」段）
+    m = re.search(r"(\d+)([A-Za-z]*)\s*$", s)
     if m:
-        return m.group(1).lstrip("0") or "0"
+        num = m.group(1).lstrip("0") or "0"
+        return num + m.group(2).upper()
     return s
 
 
 def diagnosis_of(shot_block: str) -> str:
-    """取该镜的【导演运镜诊断】段全文。"""
+    """取该镜的【导演运镜诊断】段全文。
+
+    v2 修正（2026-11-30）：诊断段必须**在下一个二级标题处截断**。
+    原实现直接 `return shot_block[i:]` → **末镜**（S005）的诊断段会把
+    其后的「全场情绪曲线诊断」「审片清单」等整章吞进来。
+
+    后果实测：末镜即使把运镜意图从「缓推」改成「固定机位」，
+    后面章节里残留的一句「缓推极慢」仍会把这一镜判成 PUSH——
+    **改对了却仍报错**，门禁失去意义（与 §17.7 缺陷 37 同类：
+    工具因为文本边界取错而给出与事实相反的结论）。
+
+    与 check_camera_landing.py 的 diagnosis_of 保持同一套边界规则。
+    """
     i = shot_block.find(DIAG_START)
     if i < 0:
         return ""
-    return shot_block[i:]
+    rest = shot_block[i:]
+    m = re.search(r"^##\s+", rest, re.M)
+    return rest[:m.start()] if m else rest
 
 
 def moves_in(text: str) -> set[str]:
