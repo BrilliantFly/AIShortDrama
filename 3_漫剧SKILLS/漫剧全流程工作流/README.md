@@ -44,6 +44,10 @@
 │     ├─ director-camera/manifest.json
 │     ├─ drama-camera/manifest.json
 │     └─ universal-camera/manifest.json
+├─ SKILLS/                     ← 工作流自带门禁（3 主脚本 + 3 回归测试，2026-12-04 从 h3_lint 移入）
+│  ├─ check_action_budget.py / action_budget_tests.py
+│  ├─ check_sound_layers.py / sound_layers_tests.py
+│  └─ check_aesthetic.py / aesthetic_tests.py
 ├─ tools/orchestrator.py       ← 调度器
 └─ 参考SKILLS/                 ← 10 份参考 skill 原件（22M，不动）
 ```
@@ -95,8 +99,9 @@ python run_quality_chain.py --stage delivery --review-file <项目>/审片报告
 - N07 双门禁接 `check_camera_craft.py` + `check_camera_landing.py`
 - P0（运镜乱）✅ / P1（动作预警预算 `check_action_budget`、声音四层 `check_sound_layers`）✅ /
   P2（审美四问 `check_aesthetic`）✅ —— 三道新门禁均 opt-in，实测东方不败能报出"音乐意图全 N/A"缺口
-- 门禁脚本位于 `h3_lint/`：check_action_budget / check_sound_layers / check_aesthetic
-  （各配 `*_tests.py` 回归，共 31 项全绿）
+- 门禁脚本位于本工作流的 `SKILLS/`：check_action_budget / check_sound_layers / check_aesthetic
+  （各配 `*_tests.py` 回归，共 31 项全绿）；registry 用 `skill_root:` 前缀解析，
+  `run_quality_chain` 由仓库根动态定位，不在 h3_lint 留副本
 
 ## 产物位置
 

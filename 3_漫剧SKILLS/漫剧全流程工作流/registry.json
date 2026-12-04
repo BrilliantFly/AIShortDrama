@@ -12,6 +12,7 @@
     "rationale": "novelist 与 drama 等实现会产出同名文件（如 故事设定.md），混放会互相覆盖、无法比对与回滚；按实现隔离后可同屏对照、随时切回"
   },
   "gate_root": "1_AI漫剧全流程解决方案/1_FL2V-全流程解决方案/AI漫剧全流程自动化方案/h3_lint",
+  "skill_root": "3_漫剧SKILLS/漫剧全流程工作流/SKILLS",
   "drama_root": "3_漫剧SKILLS/漫剧全流程工作流/参考SKILLS/drama-skills-main/drama-skills-main/skills",
   "layers": [
     "叙事根基",
@@ -318,7 +319,7 @@
       ],
       "gates": [
         "gate_root:check_n2_film_fields.py",
-        "gate_root:check_action_budget.py"
+        "skill_root:check_action_budget.py"
       ],
       "cinema_elements": [
         "表演",
@@ -458,7 +459,7 @@
         "声音设计.md"
       ],
       "gates": [
-        "gate_root:check_sound_layers.py"
+        "skill_root:check_sound_layers.py"
       ],
       "cinema_elements": [
         "声音设计",
@@ -491,7 +492,7 @@
       ],
       "gates": [
         "gate_root:check_review_report.py",
-        "gate_root:check_aesthetic.py"
+        "skill_root:check_aesthetic.py"
       ],
       "cinema_elements": [
         "情绪传递",

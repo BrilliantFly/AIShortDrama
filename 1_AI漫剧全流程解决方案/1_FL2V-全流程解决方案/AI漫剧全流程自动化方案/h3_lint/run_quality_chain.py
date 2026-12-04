@@ -46,6 +46,18 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent          # .../h3_lint
 PLAN = HERE.parent                              # .../AI漫剧全流程自动化方案
 
+
+def _find_repo_root() -> Path:
+    """向上找 .git 定位仓库根；找不到则退到已知层级。跨机不硬编码盘符。"""
+    for p in HERE.parents:
+        if (p / ".git").exists():
+            return p
+    return HERE.parents[3]
+
+
+# 工作流自带门禁（2026-12-04 从 h3_lint 移入 3_漫剧SKILLS/漫剧全流程工作流/SKILLS）
+SKILLS = _find_repo_root() / "3_漫剧SKILLS" / "漫剧全流程工作流" / "SKILLS"
+
 # ---------------------------------------------------------------------------
 # 可扩展清单：加一道门禁，只需往这里加一条 dict。
 # stage: n2 / csv / assemble / delivery
@@ -95,12 +107,12 @@ GATES = [
     # 读同一份分镜 - 表演/- 声音 字段，查预警链与四层声音，补 --film-fields 的"只查存在"。
     dict(stage="n2", key="check_action_budget", label="N08 动作预警/动作预算（电影感质量）",
          needed=["storyboard", "film_quality"],
-         build=lambda c: [sys.executable, str(HERE / "check_action_budget.py"),
+         build=lambda c: [sys.executable, str(SKILLS / "check_action_budget.py"),
                           str(c["storyboard"])]
                          + (["--expect-shots", str(c["expect_shots"])] if c.get("expect_shots") else [])),
     dict(stage="n2", key="check_sound_layers", label="N12 声音四层+J/L-cut（电影感质量）",
          needed=["storyboard", "film_quality"],
-         build=lambda c: [sys.executable, str(HERE / "check_sound_layers.py"),
+         build=lambda c: [sys.executable, str(SKILLS / "check_sound_layers.py"),
                           str(c["storyboard"])]
                          + (["--expect-shots", str(c["expect_shots"])] if c.get("expect_shots") else [])),
 
@@ -148,7 +160,7 @@ GATES = [
     # 与 check_review_report（查"报告落盘没"）正交：那是痕迹，这是内容。
     dict(stage="delivery", key="check_aesthetic", label="交付 审美门禁：报告须显式回答情绪/电影感/对白/构图",
          needed=["review_file"],
-         build=lambda c: [sys.executable, str(HERE / "check_aesthetic.py"), str(c["review_file"])]),
+         build=lambda c: [sys.executable, str(SKILLS / "check_aesthetic.py"), str(c["review_file"])]),
 ]
 
 STAGES = ["n2", "csv", "frames", "assemble", "delivery"]

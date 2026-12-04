@@ -40,10 +40,15 @@ def repo_root(reg, override=None):
 
 
 def resolve_gate(gate, reg, root):
-    """解析 gate_root:xxx / drama_root:xxx 为绝对路径。"""
+    """解析 gate_root: / drama_root: / skill_root: 前缀为绝对路径。
+
+    skill_root 指向工作流自带的门禁目录（SKILLS/），gate_root 指向现役 H3 门禁，
+    drama_root 指向 drama skill 脚本。三者都相对仓库根解析。
+    """
     if ":" in gate:
         key, rel = gate.split(":", 1)
         base = {"gate_root": reg.get("gate_root"),
+                "skill_root": reg.get("skill_root"),
                 "drama_root": reg.get("drama_root")}.get(key)
         if not base:
             return None
