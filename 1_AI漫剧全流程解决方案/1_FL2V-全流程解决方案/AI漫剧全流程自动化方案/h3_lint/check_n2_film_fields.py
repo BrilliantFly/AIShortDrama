@@ -43,7 +43,9 @@ def main() -> int:
     text = p.read_text(encoding="utf-8")
 
     # 按 ## SHOT-xxx 切块
-    parts = list(re.finditer(r"^## (SHOT-\d+B?)[^\n]*\n(.*?)(?=\n## SHOT-|\Z)", text, re.M | re.S))
+    # 镜号前缀兼容：SHOT-001 / SHOT-S001 / SHOT-EP01 / SHOT-003B
+    # （仓库里三种编号格式都在用，见 §39；\d+ 会漏掉带字母前缀的）
+    parts = list(re.finditer(r"^## (SHOT-[A-Za-z]*\d+[A-Za-z]*)[^\n]*\n(.*?)(?=\n## SHOT-|\Z)", text, re.M | re.S))
     if not parts:
         print("ERROR: 未解析到任何 ## SHOT-xxx 镜头块")
         return 1
