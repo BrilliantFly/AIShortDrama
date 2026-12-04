@@ -125,3 +125,48 @@ ECU/CU/MCU/MS/MLS/LS/WS/EWS 完整表 + 各自"何时用"。避免全片同景�
 | universal | 8 级景别、机位角度词表 |
 | ai-drama-director | 台词逐字保真、人物位置图 |
 | drama storyboard（补遗） | DUO 拆镜与镜型判定、消费四列与 `分镜.csv`、H3 帧长公式、Seedance 2.0 参考上限 9 张、`视觉依据` 必写字段 |
+
+## references 细节资产
+
+源 skill：drama `short-drama-storyboard`（31 个 references）。已复制 9 / 指针 22。
+
+### 已复制（本地）
+
+| 文件 | 一句话说明 |
+|---|---|
+| `references/index.md` | 分镜→出片参考文档总目录，本源 skill 全部参考文档的唯一导航入口 |
+| `references/voicetrack-renderability.md` | 音轨可渲染性：镜型判定与 DUO 拆镜、消费四列、H3 帧长公式（正文 §5/§9–§11 的细则源） |
+| `references/storyboard-sheet-recipe.md` | 分镜格图配方，定位为创作者视觉预览辅助（正文 §8 九宫格裁决的依据） |
+| `references/shot-craft.md` | 镜头设计方法与规则分级，含 SHT-28 镜长推导与「视觉依据」必写（正文 §5/§13 细则源） |
+| `references/stage-contract.md` | 分镜阶段契约：SHOT 字段所有权、来源/时长/起止边界/视觉依据的机械门（正文 §6 依据） |
+| `references/blocking-playbooks.md` | 竖屏、单房、证据与群体轴线的分镜方法，含闭环锚登记（正文 §5 闭环锚细则源） |
+| `references/keyframe-craft.md` | 冻结关键帧手艺与「视觉依据」逐项机械核对格式（正文 §13 细则源） |
+| `references/shot-handoff.md` | 镜间交接帧规则：连续动作跨镜交接逐字复用同一项目相对路径（正文 §6 细则源） |
+| `references/scene-visual-plan.md` | 场次视觉戏剧计划：整场观众位置、空间压力、观看节奏的可选思考层 |
+
+### 未复制（见参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-storyboard/references/）
+
+| 文件 | 一句话说明 | 本流水线归属 |
+|---|---|---|
+| `action-choreography.md` | 打斗镜双主语对招写法，防对手消失 | 08-表演动作 |
+| `camera-move-rewrites.md` | 运镜替代写法库 L9（H3 实测边界） | 07-运镜设计 |
+| `comic-keyframe-lexicon.md` | 漫剧关键帧视觉词表 | 05-视觉资产 / 12-视频提示词 |
+| `coverage-audition.md` | 正式分镜前的多导演方案比选 | 16-对标拆解 |
+| `fight-craft.md` | 打戏分镜 SHT-31：招式拆合、机位角度与受击反馈 | 08-表演动作 |
+| `fight-shot-budget.md` | 武打镜容量与配额（防扎堆、防整招塞一镜） | 08-表演动作 |
+| `lighting-craft.md` | 光的设计与分工 | 09-光影构图 |
+| `long-shot-beats.md` | 长镜节拍分段（镜内时间轴） | 06 本层可回查 |
+| `manual-to-storyboard.md` | 拉片手册→分镜的编译规程 L8 | 16-对标拆解 |
+| `martial-action-library.md` | 武打身体依据库（兵器/拳掌/腾跃可拍签名） | 08-表演动作 |
+| `maxdirector-blocking-faq.md` | 无图层坐标时怎么定位的通用 02 问题点 | 12-视频提示词 |
+| `ng-storyboard-export.md` | 导出 NG 故事板 H3 导演台 06 模板 | 13-媒体生产 |
+| `ng-storyboard-runbook.md` | 从分镜到成片的 NG 导演台运行手册 | 13-媒体生产 |
+| `pending-ledger.md` | 未决事项单据（背景/验证/验收/成本） | 15-审片验收 |
+| `physical-interaction-craft.md` | 肢体互动手艺：人贴人接触与双人时序 | 08-表演动作 |
+| `production-shot-grammar.md` | 生产分镜工艺：把剧本事实编成可审查镜头 | 06 本层可回查 |
+| `review-and-fixtures.md` | 分镜完成前检查（结构事实核对+镜头内容审查） | 15-审片验收 |
+| `screenplay-to-keyframe-example.md` | 从剧本段到冻结关键帧的合成正例 | 12-视频提示词 |
+| `shot-revision-identity.md` | 镜头修订与稳定身份（SHOT ID 语义） | 06 本层可回查 |
+| `stage-gate-confirmation.md` | 分镜确认停点（转阶段闸口） | 15-审片验收 |
+| `transitions-craft.md` | 转场手艺：跨场衔接与时间省略 | 11-转场连续性 |
+| `voice-layer-craft.md` | 声音字段三层分流与五槽位（M1/M3） | 10-声音设计 |

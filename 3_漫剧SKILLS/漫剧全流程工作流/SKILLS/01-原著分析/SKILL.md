@@ -77,3 +77,22 @@ cinema_element: 剧本结构 / 主题立意 / 改编价值
 | drama novel-analyze（补遗） | novel_index.py 工具与四类 problems、`_work/` 发布生命周期与 `_progress.md` 断点、S1 停靠问创作者、并发子代理模式 |
 | professional-storyboard | beat 三句话、物件证明 |
 | film-storyboard-generator | 三类型路由预判 |
+
+## references 细节资产
+
+### 已复制（本地）
+
+| 文件 | 内容 |
+|---|---|
+| adaptation-triage.md | S1 停靠问创作者：triage.md 六件事、覆盖率与继续/停止判据 |
+| adaptation-value.md | S5 改编价值判定与分集候选 |
+| aggregation-and-entities.md | S3 剧情单元与节奏聚合、S4 人物与设定归并 |
+| chapter-extraction.md | S2 逐章功能提取 |
+| stage-contract.md | 原著分析阶段契约：所有权与产物边界 |
+| module-action.md | film-storyboard-generator 动作类型模块（类型路由预判：四段式节奏、蓄力预警） |
+| module-horror.md | film-storyboard-generator 恐怖类型模块（类型路由预判：3 秒钩子、15 秒恐怖节点） |
+
+### 未复制（见参考源）
+
+- 参考SKILLS/film-storyboard-generator/references/module-ai-director.md
+- 参考SKILLS/film-storyboard-generator/references/output-format.md

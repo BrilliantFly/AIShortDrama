@@ -81,3 +81,24 @@ cinema_element: 技术执行
 |---|---|
 | drama produce | 硬闸门、三道门、ComfyUI 直连、结果与复核、中断续跑 |
 | drama produce（补遗） | 中断续跑恢复序（audit→collect→重投）、五家 adapter 契约要点、H3 帧长机械门 |
+
+## references 细节资产
+
+> 源：`参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-produce`（refs 7 个）。
+> 原则：SKILL.md 只增不改；references 精选复制＋全量指针；agents/、scripts/ 不搬（`production_tool.py` 等工具脚本按 registry `drama_root:` 前缀回参考源调用）。
+
+### 已复制（本地）
+
+| 文件 | 内容 |
+|---|---|
+| references/adapter-contract.md | Adapter 契约：项目外 adapter config、role 绑定取值、base64 data URI 直送与续接视频选择器缺口（正文"adapter 边界/通用硬规则"直接依赖）。 |
+| references/builtin-providers.md | 内置生成接口说明：`provider_adapters.py` 仅标准库＋公开 HTTP、参考素材体积限制入口。 |
+| references/providers/seedance.md | Seedance adapter：模型/Endpoint 显式配置，图片、视频与音频参考 role，本地参考编码 data URI。 |
+| references/providers/gpt-image-2.md | GPT Image 2 adapter：无参考图走 generation、有参考图走 edit，高保真引用与尺寸/透明背景校验。 |
+| references/providers/minimax-music.md | MiniMax Music adapter：`music-3.0` 与 hex 结果，区分主题曲/纯配乐，不伪造时长请求字段。 |
+| references/providers/minimax-speech.md | MiniMax Speech adapter：`tts` 模态，模型与 `voice_id` 显式给出，只从预置音色合成、不做声音克隆。 |
+| references/providers/minimax-h3-video.md | MiniMax H3 视频 adapter：模型 ID/分辨率集合/时长区间显式配置，提示词进 `content` text 项，role 绑定 data URI。 |
+
+### 未复制（见参考源）
+
+（无——produce 全部 7 个 references 均已复制；`scripts/`（fixture_adapter.py、production_tool.py、provider_adapters.py、selftest.py）与 `agents/` 不复制，见参考源与 README"四、保留不动"。ComfyUI 踩坑六条已收录进本 SKILL 正文；H3 侧执行端细则另见 `../12-视频提示词/references/minimax-h3.md`。）

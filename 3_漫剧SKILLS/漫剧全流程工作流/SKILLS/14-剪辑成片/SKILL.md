@@ -70,3 +70,27 @@ cinema_element: 剪辑第二度创作 / 转场 / 节奏呼吸
 | director-storyboard | 7 种剪接动机 |
 | tudou | 落点切出、四边界、动作三段 |
 | 节点契约 | 节奏呼吸（来自 04/11 产物） |
+
+## references 细节资产
+
+> 源：`参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-edit`（refs 7 个）。
+> 原则：SKILL.md 只增不改；references 精选复制＋全量指针；agents/、scripts/ 不搬。
+
+### 已复制（本地）
+
+| 文件 | 内容 |
+|---|---|
+| references/stage-contract.md | 剪辑阶段契约：CUT-... 所有权、交付规格章节与规则分级（正文"CUT 字段族"机械门依赖）。 |
+| references/generated-footage.md | 生成素材的可用区间与接镜色彩一致性：先标可用带、区间外四种标注、按同场景同光态比可比区域（正文"可用带流程"直接依赖）。 |
+| references/still-cuts.md | 静帧段：运镜参数怎么动怎么接、配音跨切点（voice-across-cuts）、环境声循环与每一镜的下落（正文"三行声音语法/静帧段运镜参数"直接依赖）。 |
+| references/cut-craft.md | 入出点与镜序：cut 连续性判据、出点取"信息完成之后、缺陷开始之前"（正文"取舍"行依据）。 |
+| references/sound-and-subtitles.md | 声音接缝、字幕逐字取剧本原文与画面文字叠层（screen-text-overlay）、音乐落点与 Remotion 路线取舍（正文"字幕/画面文字"行依赖）。 |
+| references/delivery-verify.md | 交付与验收：实测/人工判断/未测项区分，响度与可测项核对（正文 `--gate delivery` 依赖）。 |
+
+### 未复制（见参考源）
+
+| 文件 | 内容 |
+|---|---|
+| references/editing-guide.md | 短剧剪辑实务指南：素材检视与入出点的一般实务（与 cut-craft 重叠，留指针）。 |
+
+补充指针：源 skill 的 `assets/剪辑单.md`（剪辑单成稿样例）与 `assets/remotion/`（Remotion 叠层工程，画面文字唯一路线）不复制，需要时见 `参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-edit/assets/`。

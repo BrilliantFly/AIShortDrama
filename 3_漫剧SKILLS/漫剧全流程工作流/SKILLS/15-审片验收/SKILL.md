@@ -106,3 +106,29 @@ Blocker（如 REV-001 画面文字未被镜头承载）必须修；投产前闸�
 | director-storyboard | 自我审计引用章节 |
 | film-storyboard-generator | 铁则 10 条、validate_storyboard.py |
 | check_aesthetic | 审美四问 |
+
+## references 细节资产
+
+> 源：`参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-review`（refs 11 个）。
+> 原则：SKILL.md 只增不改；references 精选复制＋全量指针；agents/、scripts/ 不搬。
+
+### 已复制（本地）
+
+| 文件 | 内容 |
+|---|---|
+| references/rubric-source-analysis.md | 原著分析审查表（10 类审查范围之 source_analysis）。 |
+| references/rubric-story-script.md | 故事剧本审查表：改编守住原著人物主线、已接受节奏档案核对、开场/结尾/中段局部检查。 |
+| references/rubric-assets-prompts.md | 资产提示词审查表：身份/变体/连续性/时代与图片提示词。 |
+| references/rubric-visual-motion.md | 视觉运动审查表：原文落实/镜头/关键帧/视频运动，含动作速度与同时性（正文"动作速度审查"直接依赖）。 |
+| references/rubric-fight-action.md | 武打动作审查表：交锋可读性与兵器连续性，B1–B6 blocker 判据与招式名可删测试（正文"武打 Blocker"直接依赖）。 |
+| references/review-method.md | Evidence-Based 审查方法：规则分级、finding 要件与结论口径（正文"Finding 六要素/四结论"直接依赖）。 |
+| references/production-quality-gates.md | 生产质量门：各环节怎么审、返工怎么防（正文"投产前闸门/严重程度与闸门"依赖）。 |
+| references/project-calibration.md | 项目级试跑与生产反馈校准：生产观察绑定准确版本、试跑选代表、诊断五步（正文"项目校准"节直接依赖）。 |
+| references/anti-template-repair.md | 去模板感：因果/策略/表达/镜头四层重复诊断与误报口径（正文"反模板修订"节直接依赖）。 |
+| references/stage-contract.md | 审查阶段契约：只拥有审查结论与修订要求、最小证据原则与规则分级（正文"10 类审查范围/审查文件证据"依赖）。 |
+
+### 未复制（见参考源）
+
+| 文件 | 内容 |
+|---|---|
+| references/generated-media.md | 成片看片与返工分流指南：EDT-01–23 切点接缝审查、REV-08/10/15 看片反馈归因与提示词调优。 |

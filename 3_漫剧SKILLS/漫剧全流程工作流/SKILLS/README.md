@@ -85,6 +85,7 @@ drama 原版把运镜/表演/声音/转场/连续性全塞在 `short-drama-story
 - `参考SKILLS/chinese-novelist-skill-master`：原件不动，作为 N02 开发的外部候选。
 - `参考SKILLS/`：所有原件保留，新 skill 是合并后的产物，不删原件。
 - 门禁脚本（check_*.py）：是本工作流组成部分，仍在 `SKILLS/` 根目录。
+- 各 skill 的 references/ 已按"精选复制＋全量指针"兼容到下游：细则文件复制进 `SKILLS/<目录>/references/`（带"复制自"来源头行），其余源 references 以指针保留在参考源——全量清单看各 SKILL.md 末尾"references 细节资产"节；源 skills 的 `agents/`（运行时子代理定义）不搬，本工作流编排由 tools/orchestrator.py 承担；源 skills 的 `scripts/`（工具脚本）不复制，保持参考源引用（registry `drama_root:` 前缀机制），避免共享依赖断链。
 
 ## 五、怎么用
 

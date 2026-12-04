@@ -54,3 +54,49 @@ cinema_element: 叙事节奏 / 情绪曲线 / 留白
 
 develop 管改编方案，本 skill 管"已写成剧本后的可执行检查"。两者时点、判据、门禁都不同——
 合并会让节奏问题继续推迟到成片暴露。
+
+## references 细节资产
+
+### 已复制（本地）
+
+| 文件 | 内容 |
+|---|---|
+| MICRO_BEATS.md | tudou 微节拍表（合并来源 MICRO_BEATS） |
+| MINIMAX_H3_CINEMATIC_RHYTHM.md | tudou H3 电影感节奏工程（合并来源 MINIMAX_H3_CINEMATIC_RHYTHM） |
+| 02-剧情功能与镜头方案.md | 导演运镜与机位构图：拆 beat 方法与八种 beat × 镜头配比 |
+
+### 未复制（见参考源）
+
+- 参考SKILLS/tudou-shotlist-builder/reference/CAMERA_EMOTION.md
+- 参考SKILLS/tudou-shotlist-builder/reference/HELL_GRIND_ADAPTATION.md
+- 参考SKILLS/tudou-shotlist-builder/reference/MINIMAX_H3_ACTOR_DIALOGUE_CRAFT.md
+- 参考SKILLS/tudou-shotlist-builder/reference/MINIMAX_H3_AUDIO_REFERENCE_BINDING.md
+- 参考SKILLS/tudou-shotlist-builder/reference/MINIMAX_H3_BASE_EN.md
+- 参考SKILLS/tudou-shotlist-builder/reference/MINIMAX_H3_CROSS_CLIP_EDIT_CONTINUITY.md
+- 参考SKILLS/tudou-shotlist-builder/reference/MINIMAX_H3_DIRECTORIAL_NATURAL_LANGUAGE.md
+- 参考SKILLS/tudou-shotlist-builder/reference/MINIMAX_H3_DUAL_PROMPT_CONTRACT.md
+- 参考SKILLS/tudou-shotlist-builder/reference/MINIMAX_H3_EMOTION_PERFORMANCE.md
+- 参考SKILLS/tudou-shotlist-builder/reference/MINIMAX_H3_FULL_REFERENCE_EN.md
+- 参考SKILLS/tudou-shotlist-builder/reference/MINIMAX_H3_LONG_SCRIPT_UNITS.md
+- 参考SKILLS/tudou-shotlist-builder/reference/MINIMAX_H3_MICRO_EXPRESSION.md
+- 参考SKILLS/tudou-shotlist-builder/reference/MINIMAX_H3_PLATFORM_LIMITS.md
+- 参考SKILLS/tudou-shotlist-builder/reference/MINIMAX_H3_ROUTING.md
+- 参考SKILLS/tudou-shotlist-builder/reference/MINIMAX_H3_SCENE_GROUNDING_AND_RUNTIME.md
+- 参考SKILLS/tudou-shotlist-builder/reference/MINIMAX_H3_SOURCE_COVERAGE.md
+- 参考SKILLS/tudou-shotlist-builder/reference/MINIMAX_H3_TIMING_ENGINEERING.md
+- 参考SKILLS/tudou-shotlist-builder/reference/PLAN_TYPES.md
+- 参考SKILLS/tudou-shotlist-builder/reference/PROMPT_DENSITY.md
+- 参考SKILLS/tudou-shotlist-builder/reference/PROMPT_PATTERNS.md
+- 参考SKILLS/tudou-shotlist-builder/reference/SPATIAL_BLOCKING.md
+- 参考SKILLS/tudou-shotlist-builder/reference/STORYBOARD_NINE_GRID.md
+- 参考SKILLS/tudou-shotlist-builder/reference/STYLE_BLOCK.md
+- 参考SKILLS/导演运镜与机位构图/references/01-情绪与镜头的对应.md
+- 参考SKILLS/导演运镜与机位构图/references/03-景别机位与朝向.md
+- 参考SKILLS/导演运镜与机位构图/references/04-运镜.md
+- 参考SKILLS/导演运镜与机位构图/references/05-构图与画幅.md
+- 参考SKILLS/导演运镜与机位构图/references/06-连续性与分镜.md
+- 参考SKILLS/导演运镜与机位构图/references/07-提示词写法.md
+- 参考SKILLS/导演运镜与机位构图/references/08-术语对照与索引.md
+- 参考SKILLS/导演运镜与机位构图/references/09-附录-从成片反推机位.md
+- 参考SKILLS/导演运镜与机位构图/references/10-一分钟机位口播模板.md
+- 参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-develop/references/episode-design.md（节奏契约字段出处，已复制到 `SKILLS/02-开发分集/references/`）

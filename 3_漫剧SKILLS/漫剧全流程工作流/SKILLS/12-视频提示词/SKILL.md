@@ -120,3 +120,41 @@ H3 / Seedance / Wan 三套方言，按 `00-项目路由` 的 `production_profile
 | ai-drama-director | 切段触发条件 |
 | film-storyboard-generator | 画幅适配原则（不硬编码参数串） |
 | drama video-prompts（references） | 平台审核规避词表、集间延长衔接、exact_readable 文字分层、VID-27 参考音频行、切段触发补全（ai-drama-director） |
+
+## references 细节资产
+
+> 源：`参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-video-prompts`（refs 17 个）＋ drama `short-drama` 编排侧与时长相关 refs。
+> 原则：SKILL.md 只增不改；references 精选复制＋全量指针；agents/、scripts/ 不搬。
+
+### 已复制（本地）
+
+| 文件 | 内容 |
+|---|---|
+| references/platform-safety-lexicon.md | 平台审核规避词表：高风险类别安全改写、通用红线与拒审后二分排查（正文"平台审核规避词表"节直接依赖）。 |
+| references/episode-extend-chaining.md | Seedance 类平台集间"延长"衔接语法：`@视频1` 动作连续参考、不取人物脸（正文"集间延长衔接"节直接依赖）。 |
+| references/stage-contract.md | 视频提示词阶段契约与 VID 全规则细则表：含 VID-27 参考音频行、VID-13/15 多镜分组、MOTION 字段契约与四路径判定。 |
+| references/minimax-h3.md | H3 方言细则：音轨硬约束十条（§9 对白必须 `source` 模式 `Audio: fully_copy`）、本机导演台续接、时长与对白容量、字数甜区。 |
+| references/performance-action-timing.md | 表演弧、动作预算与对白预算细则（VID-04/05 显式标时合计、可发声窗口、口型契约；正文"对白预算"节直接依赖）。 |
+| references/target-model-profile.md | 目标模型能力档案：九条能力轴、原生时长区间与 exact_readable 画内文字分层细则（时长相关＋文字分层直接依赖）。 |
+| references/model-and-delivery-profiles.md | 模型与交付配置指南：VID-10 generic 档、单拍/多镜合生/续接的交付组织、时长容量与音画同出分流（时长相关）。 |
+| references/camera-audio-continuity.md | 摄影机与环境声音连续性规则细则：VID-06/07 固定与移动过渡、声音同轨连续性（"一镜一个主导运动/负面运镜"的规则底座）。 |
+
+### 未复制（见参考源）
+
+| 文件 | 内容 |
+|---|---|
+| references/delivery-profile.md | 交付档案：容器算术与槽位语义、多镜容器与静态漫剧的交付路由。 |
+| references/generability.md | 动作可生成性判据：日常影像常见度、动作负载与形变生成风险。 |
+| references/motion-recipe.md | 起点—变化—终点：单镜运动正文的最小配方。 |
+| references/production-prompt-grammar.md | 生产视频提示词语法：边界、连续性与写法选择（外部执行端用）。 |
+| references/review-and-fixtures.md | 视频提示词审查量表与合成案例（完成前边界检查）。 |
+| references/seedance-2.0.md | Seedance 2.0 方言：中文分镜、素材与声音语法。 |
+| references/seedance-2.5.md | Seedance 2.5 方言：长叙事、时间戳与任务类型语法。 |
+| references/video-prompt-guide.md | 视频提示词写作指南：单镜结构、参考分工与构图防崩。 |
+| references/wan-3.0.md | Wan 3.0 方言：中文正文、素材编号与多镜时间段。 |
+
+### drama short-drama 编排侧指针（不复制，见参考源）
+
+- `参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama/references/creator-workflow.md` — 生产档案状态机：集数、单集目标时长、画幅与 production_profile 的 accepted/unset（正文"时长以项目声明为准"的声明处）。
+- `参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama/references/creator-documents.md` — 五份创作文档写法与分镜时长字段（4s/8s 档、多镜分组时长等于成员之和）。
+- `参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama/references/knowhow-index.md` — 规则与路由索引：表演动作与时长、目标执行端能力档案等主题的 owner 路由。

@@ -87,3 +87,48 @@ cinema_element: 美术服化道 / 身份资产 / 场景锚
 | film-storyboard-generator | 主体/光效/声效三类锚点表 |
 | tudou | 四视图角色页、VOICE_BIBLE、音色绑定八字段 |
 | universal | 风格后缀一致性 |
+
+## references 细节资产
+
+### 已复制（本地）
+
+| 文件 | 内容 |
+|---|---|
+| character-and-look.md | 人物/造型条目与画面代称契约（视觉设定侧） |
+| continuity-and-locks.md | 跨场连戏与连戏锁指南（CON-01/02/03/05） |
+| continuity-delta.md | 资产连续性与变化记录（跨集磨损/数量逐集记录） |
+| continuity-lock.md | 跨镜一致性锁 |
+| identity-vs-variant.md | 身份/变体/镜头瞬态/故事语义四分类边界 |
+| location-and-view.md | 地点与视图 |
+| occurrence-extraction.md | 从剧本拆出资产出现清单 |
+| prop-and-state.md | 道具与状态、母题物件识别特征登记 |
+| stage-contract.md | 视觉设定阶段契约：所有权与产物边界 |
+| voice-direction.md | 声音身份 voice_direction（跨集声音身份唯一权威） |
+| output-format.md | film-storyboard-generator 三类锚点表（主体/光效/声效） |
+| image-prompts/asset-export-blocks.md | IMG 导出块：收尾关键帧提示词落实为 IMG 状态图条目 |
+| image-prompts/character-and-look.md | 人物设定图与 Look Variant（IMG-03 身份测试） |
+| image-prompts/character-archetype-gallery.md | 人物形象原型库（五维标签选型） |
+| image-prompts/character-reference-board.md | 角色参考板：主视图特写+三视图+表情板 |
+| image-prompts/common-recipe.md | 六段通用配方（主体身份锚→当前变体→构图/视角→光色/材质→背景边界→禁止项） |
+| image-prompts/edit-and-revision.md | 定点修改 preserve set（改什么/保持什么） |
+| image-prompts/empty-shot-recipe.md | 空镜配方（建立镜/情绪垫镜/转场） |
+| image-prompts/location-plate.md | 地点板：地理、视角和光线 |
+| image-prompts/look-and-state-variant.md | 造型与状态变体分支配方 |
+| image-prompts/lookdev-frame.md | Lookdev 比较风格帧 |
+| image-prompts/production-sheet-recipes.md | Production Sheet 多对象组合板 |
+| image-prompts/prop-plate.md | 道具板：功能道具、尺度、材质与文字 |
+| image-prompts/stage-contract.md | 图片提示词阶段契约（IMG-... 项所有权） |
+
+### 未复制（见参考源）
+
+- 参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-assets/references/asset-design-guide.md
+- 参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-assets/references/asset-review-checklist.md
+- 参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-assets/references/era-anchors.md
+- 参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-assets/references/_备份/（备份目录，含 README.md 与文件备份）
+- 参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-image-prompts/references/review-and-fixtures.md
+- 参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-image-prompts/references/sheet-prompt-guide.md
+- 参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-image-prompts/references/variants-and-edits.md
+- 参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-image-prompts/references/_备份/（备份目录，含 README.md 与文件备份）
+- 参考SKILLS/film-storyboard-generator/references/module-action.md
+- 参考SKILLS/film-storyboard-generator/references/module-ai-director.md
+- 参考SKILLS/film-storyboard-generator/references/module-horror.md

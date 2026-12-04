@@ -70,3 +70,24 @@ cinema_element: 制作管理
 
 - 字段宪法：`SKILLS/字段契约.md`
 - 调度器：`tools/orchestrator.py --list / --plan / --use`
+
+## references 细节资产
+
+### 已复制（本地）
+
+| 文件 | 内容 |
+|---|---|
+| contract-and-ownership.md | 契约与所有权：工作流不是瀑布、跨文档交接与决策三步写入的依据 |
+| creator-documents.md | 五份创作文档（剧本/视觉设定/分镜/图片提示词/视频提示词）的字段与跨文档核对语法 |
+| creator-workflow.md | creator-first 工作流：唯一落盘、按需维护、不建并行结构化真相 |
+| knowhow-index.md | 规则与路由索引：决策路由到负责技能、规则分级与冲突优先级 |
+| look-development.md | Look Development：把视觉方向变成可比较代表帧的规格与提示词 |
+| production-form-profiles.md | 把视觉方向翻译成制作形态的提问维度与责任边界（逐形态细节见 form-cards/） |
+| runtime-preflight.md | 项目定位与安全写入、生产硬闸门的运行前检查 |
+| form-cards/（6 张卡） | 六种制作形态的执行细节：Q版表达、二维动态漫、国漫二次元、实拍、水墨笔触、风格化三维 |
+
+### 未复制（见参考源）
+
+- 参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama/references/audience-reveal.md
+- 参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama/references/pickup-and-alternate.md
+- 参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama/references/reference-roles.md

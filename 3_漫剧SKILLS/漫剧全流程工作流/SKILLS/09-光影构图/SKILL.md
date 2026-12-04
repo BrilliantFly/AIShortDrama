@@ -73,3 +73,38 @@ cinema_element: 光影 / 构图 / 色彩情绪 / 视觉基调
 | universal | 8 级景别、7 种机位角度（供本层与 L1 共用词表） |
 | ai-drama-director | 视觉基调参数化（不写死 Hex）、全景使用条件 |
 | film-storyboard-generator | 电影感 8 技巧、光效锚点 |
+
+## references 细节资产
+
+源 skill：`director-storyboard`（6 个 references）+ `导演运镜与机位构图`（10 个 references 中的构图相关 3 份）。已复制 7 / 指针 9。
+
+### 已复制（本地）
+
+| 文件 | 一句话说明 |
+|---|---|
+| `references/lighting.md` | 电影布光技法（Landau《电影布光》：三点布光、光比、光色） |
+| `references/composition.md` | 画面构图知识（五个C 构图章 + 开放/封闭式构图） |
+| `references/color_emotion.md` | 色彩心理学与电影调色（含 Teal & Orange） |
+| `references/emotion_shot_mapping.md` | 10 情绪×完整镜头方案速查表（正文"情绪→布光/构图映射"细则源） |
+| `references/02-剧情功能与镜头方案.md` | 剧本/剧情→镜头表的流程（供本层从叙事功能推构图） |
+| `references/03-景别机位与朝向.md` | 距离/高低/朝向/镜头四组词法与失效条件 |
+| `references/05-构图与画幅.md` | 构图与画幅：注意力落点先行的构图决策（正文"11 构图工具"细则源） |
+
+### 未复制（见参考SKILLS/director-storyboard/references/）
+
+| 文件 | 一句话说明 | 本流水线归属 |
+|---|---|---|
+| `ai_cinematography.md` | AI 模型镜头语言/运镜六轴/多镜头一致性 | 已复制到 `11-转场连续性/references/` |
+| `cinematography.md` | 摄影与镜头设计知识库（五个C/镜头设计/场面调度） | 09 本层可回查 |
+
+### 未复制（见参考SKILLS/导演运镜与机位构图/references/）
+
+| 文件 | 一句话说明 | 本流水线归属 |
+|---|---|---|
+| `01-情绪与镜头的对应.md` | 12 情绪×六维处方核心表 | 已复制到 `07-运镜设计/references/` |
+| `04-运镜.md` | 运镜三参数：种类/速度/终点 | 07-运镜设计 |
+| `06-连续性与分镜.md` | 镜与镜之间的连续性规则 | 11-转场连续性 |
+| `07-提示词写法.md` | 让构图判断落地的提示词写法 | 12-视频提示词 |
+| `08-术语对照与索引.md` | 中英术语对照与 GrokFilm 300 条索引映射 | 07-运镜设计 |
+| `09-附录-从成片反推机位.md` | 拉片反推机位（非主流程） | 已复制到 `16-对标拆解/references/` |
+| `10-一分钟机位口播模板.md` | 60–90 秒机位/构图技法口播模板 | 07-运镜设计 |

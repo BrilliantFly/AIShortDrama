@@ -96,3 +96,21 @@ cinema_element: 剧本结构 / 人物弧光 / 对白
 | professional-storyboard | 每场三句话、删镜测试、物件证明 |
 | film-storyboard-generator | 节奏铁则 |
 | ai-drama-director（补全） | The preceding plot 段首状态行 + Shot-N 段式（15 秒小段方言适用） |
+
+## references 细节资产
+
+### 已复制（本地）
+
+| 文件 | 内容 |
+|---|---|
+| dialogue-craft.md | 短剧对白方法：对白的工作定义与规则分级 |
+| production-format-dialect.md | 生产剧本格式与写作工艺（去模板感、对白信息量） |
+| scene-sound-dramaturgy.md | 场次级声音戏剧设计：声音分层清单的戏剧依据 |
+| screenplay-format.md | 中文短剧 Markdown 剧本格式（格式契约，机械门依赖） |
+| script-craft.md | 剧本方法：冲突场景的发动机四要素、开场接住进入状态、环境作为载体、艰难选择/证据/有限单位/精确死线专项机关 |
+| stage-contract.md | 剧本阶段契约：所有权与产物边界 |
+
+### 未复制（见参考源）
+
+- 参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-write/references/scene-handoff-capsule.md
+- 参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-write/references/substitutable-realization.md

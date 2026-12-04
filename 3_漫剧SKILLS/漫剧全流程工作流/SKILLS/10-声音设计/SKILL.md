@@ -76,3 +76,51 @@ universal 的 panel 标注格式（SFX / Music 分列）作为逐镜标注参考
 | tudou | VOICE_BIBLE 声线圣经、音色绑定八字段、声音节奏 pulse |
 | universal | panel SFX/Music 分列标注 |
 | drama voice-layer-craft | 配乐不进声音字段的边界（保留，见冲突裁决） |
+
+## references 细节资产
+
+源 skill：`tudou-shotlist-builder`（reference/ 下 25 个文件）+ `film-storyboard-generator`（4 个 references）。已复制 3 / 指针 26。
+
+### 已复制（本地）
+
+| 文件 | 一句话说明 |
+|---|---|
+| `references/MINIMAX_H3_LONG_SCRIPT_UNITS.md` | H3 长剧本单元：项目级 VOICE_BIBLE 声线圣经定义、逐单元锁定与基线字符串规则（正文"声线圣经"细则源） |
+| `references/MINIMAX_H3_AUDIO_REFERENCE_BINDING.md` | 音频参考绑定八字段一一锁定（audio_label/filename/target_character/vocal_role/audio_mode/retention_marker/copied_or_referenced_scope/excluded_content），文件名不进提示词正文 |
+| `references/module-horror.md` | 顶级恐怖短片导演思维模块：恐怖专项听觉五维细则源（低频压迫/贴耳人声/动静反差/阈下低频/拟音细节） |
+
+### 未复制（见参考SKILLS/tudou-shotlist-builder/reference/）
+
+| 文件 | 一句话说明 | 本流水线归属 |
+|---|---|---|
+| `CAMERA_EMOTION.md` | 镜头作为主角情绪替身的候选映射表 | 07-运镜设计 |
+| `HELL_GRIND_ADAPTATION.md` | 角色/资产建档与跨场景表演的生产适配 | 05-视觉资产 |
+| `MICRO_BEATS.md` | 微节拍表演目录：情绪分解为肌肉/呼吸/眼睛 | 已复制到 `08-表演动作/references/` |
+| `MINIMAX_H3_ACTOR_DIALOGUE_CRAFT.md` | H3 演员与对白指导：把台词分析转成可演指令 | 08-表演动作 / 12-视频提示词 |
+| `MINIMAX_H3_BASE_EN.md` | H3 英文提示词基线：时长/关键帧/镜头/对白/声音 | 12-视频提示词 |
+| `MINIMAX_H3_CINEMATIC_RHYTHM.md` | H3 电影感节奏、情绪与画面存在感 | 12-视频提示词 |
+| `MINIMAX_H3_CROSS_CLIP_EDIT_CONTINUITY.md` | 跨片段剪辑连续性（四边界策略等） | 已复制到 `11-转场连续性/references/` |
+| `MINIMAX_H3_DIRECTORIAL_NATURAL_LANGUAGE.md` | H3 导演化自然语言提示词质量规则 | 12-视频提示词 |
+| `MINIMAX_H3_DUAL_PROMPT_CONTRACT.md` | H3 中英双提示词契约 | 12-视频提示词 |
+| `MINIMAX_H3_EMOTION_PERFORMANCE.md` | 情绪与声音表演：五问、可演模式、Voice/Body/Forbid | 已复制到 `08-表演动作/references/` |
+| `MINIMAX_H3_FULL_REFERENCE_EN.md` | 全参考模式英文重写输出格式 | 12-视频提示词 |
+| `MINIMAX_H3_MICRO_EXPRESSION.md` | 微表情与克制表演评分卡 | 已复制到 `08-表演动作/references/` |
+| `MINIMAX_H3_PLATFORM_LIMITS.md` | H3 平台输入限制（实测核对） | 13-媒体生产 |
+| `MINIMAX_H3_ROUTING.md` | H3 路由与交付结构（平台门后启用） | 12-视频提示词 |
+| `MINIMAX_H3_SCENE_GROUNDING_AND_RUNTIME.md` | 场景真值、文档权威与运行时契约 | 12-视频提示词 |
+| `MINIMAX_H3_SOURCE_COVERAGE.md` | 源覆盖与有状态道具保真 | 06-分镜骨架 |
+| `MINIMAX_H3_TIMING_ENGINEERING.md` | H3 时序工程：拆分与时长预算校核 | 04-节奏审计 / 06-分镜骨架 |
+| `PLAN_TYPES.md` | 镜头表 Plan 列分类法 | 06-分镜骨架 |
+| `PROMPT_DENSITY.md` | 提示词密度：一套导演方案打包成平台切段 | 12-视频提示词 |
+| `PROMPT_PATTERNS.md` | 中文提示词固定结构顺序 | 12-视频提示词 |
+| `SPATIAL_BLOCKING.md` | 空间调度俯视图（2 人以上先出 SVG 获批） | 06-分镜骨架（正文已摘编） |
+| `STORYBOARD_NINE_GRID.md` | 九宫格可视化分镜：事件推进素描 | 06-分镜骨架（正文已摘编） |
+| `STYLE_BLOCK.md` | 默认风格段落（逐字追加到每条提示词） | 12-视频提示词 |
+
+### 未复制（见参考SKILLS/film-storyboard-generator/references/）
+
+| 文件 | 一句话说明 | 本流水线归属 |
+|---|---|---|
+| `module-action.md` | 殿堂级动作电影格斗分镜体系 | 08-表演动作 |
+| `module-ai-director.md` | AI 导演思维 8 大模块（逐镜参数与 AI 落地规范） | 12-视频提示词 |
+| `output-format.md` | 输出格式规范（全局锚点/节奏总览/分镜表） | 06-分镜骨架（节奏总览已摘编） |

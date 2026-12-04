@@ -114,3 +114,34 @@ drama 原版开发弱于长线伏笔。需要时切 `--use N02 chinese-novelist`
 | director-storyboard | 题材关键词库、参数化视觉基调 |
 | professional-storyboard | 大师模式署名、不得叠两种 |
 | chinese-novelist | 伏笔账本（外部候选，原件不动） |
+
+## references 细节资产
+
+### 已复制（本地）
+
+| 文件 | 内容 |
+|---|---|
+| adaptation-craft.md | 改编压缩、合并与信息视觉化；含 adaptation-map.jsonl 产物契约 |
+| director-brief-craft.md | 导演阐述工艺：拆分/分镜前的项目级指令写法 |
+| episode-design.md | 分集与单集设计、节奏契约默认字段（first_hook_seconds 等） |
+| film-style-visual-reference.md | 电影/导演视觉风格参考包 → 可执行的可见风格要素包 |
+| genre-cards.md | 题材卡索引与召回规则（一次只读一张） |
+| genre-cards/（15 张卡） | 复仇打脸、逆袭、系统流、重生穿越、古装权谋、悬疑规则、家庭关系、亲子隐秘、职场喜剧、身份错位、生活流、仙侠修真、豪门婚恋、破镜重圆、动作任务 |
+| mechanism-loop.md | 机制循环与耗尽：一次运行的完整因果 |
+| multi-episode-intake.md | 多集整稿接入与断点续跑 |
+| premise-devices.md | 前提装置：给外来优势立边界与代价 |
+| reveal-reversal-payoff.md | 揭示/反转/回报/钩子的条件方法 |
+| serial-character-and-memory.md | 连续剧人物、切入窗口与跨集记忆 |
+| stage-contract.md | 开发阶段契约：所有权与产物边界 |
+| story-craft.md | 短剧故事开发方法（故事引擎与系列运动） |
+| style-packs.md | 20 个视觉风格包库（五要素，锁入生产档案） |
+| module-ai-director.md | film-storyboard-generator AI 导演体系模块（剧情悬疑分支） |
+| module-action.md | film-storyboard-generator 动作类型模块（四段式节奏、蓄力预警） |
+| module-horror.md | film-storyboard-generator 恐怖类型模块（3 秒钩子、听觉恐怖五维） |
+
+### 未复制（见参考源）
+
+- 参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-develop/references/creative-reference-intake.md
+- 参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-develop/references/genre-and-hook-playbook.md
+- 参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-develop/references/music-style-packs.md
+- 参考SKILLS/film-storyboard-generator/references/output-format.md
