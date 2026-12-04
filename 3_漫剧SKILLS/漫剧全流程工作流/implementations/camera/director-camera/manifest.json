@@ -1,0 +1,16 @@
+{
+  "id": "director-camera",
+  "slot": "N07",
+  "name": "导演运镜与机位构图",
+  "source_skill": "参考SKILLS/导演运镜与机位构图",
+  "method": "SKILL.md",
+  "contract_version": "1.0",
+  "io": {
+    "reads": ["分镜.md", "节奏审计.md"],
+    "writes": ["运镜方案.md"]
+  },
+  "strengths": ["情绪→六维处方映射", "12种运镜定义清晰", "四查诊断改写提示词", "反推机位能力强"],
+  "weaknesses": ["需人工读方法文档", "无内置动作预警字段", "与 H3 字段契约需适配"],
+  "gate_profile": "camera_full",
+  "why_active": "运镜乱的根因是缺情绪依据与单一权威方案；此实现从情绪进门，与电影分析结论一致"
+}
