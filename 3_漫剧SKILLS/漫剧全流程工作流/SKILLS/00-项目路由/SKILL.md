@@ -50,11 +50,21 @@ cinema_element: 制作管理
 - 不自动开始用户没点名的审查、归档或生产。
 - 视频提示词遇到"输入参考图：无"，先路由分镜 owner 检查并刷新绑定，不把"没手工指定"当成默认文生视频。
 
+## 项目工具与交付机制（drama 原版补遗，来源 short-drama/SKILL.md；原则性描述，工具本体在参考源 `short-drama/scripts/`）
+
+- **project_tool.py 生命周期命令**（工具本体在参考源）：
+  - `init`：建项目骨架；已确认的语言/提示词语言/画幅/集数/单集目标时长在首次 init 就带上，未确认项才留 `null`；`unset` 只表示尚未决定，不另造中间状态。
+  - `publish`：按 `--owner` + `--artifact-id` 发布产物（一个路径只有一个 owner）；`accept`：创作者接受后改决策状态；`set-authority`：把已接受决策写入 `creator_authority` 等权威字段（对节奏档案校验字段、类型与范围，缺字段/越界/未知字段拒绝写入）；`status`：复核档案生效状态，`profile_notes` 列出各自有效、合在一起却做不到的设定；`export`：交付快照（见下）。
+  - **决策三步写入**：先在 `输入/profile.jsonl` 写一行决策记录（`accepted_value` 即要落进 `choices` 的对象本身），再 publish → accept → set-authority；档案只能从已发布、已接受的创作者决策写入。
+- **dashboard_server.py Dashboard**：`--detach` 独立运行，地址/端口/pid 记录在 `<workspace>/.short-drama/dashboard.json`（仅本人可读），`--status` 打印链接、`--stop` 停止；同 workspace 已有在跑实例时重复启动只打印同一链接。按阶段展示：全剧页给下一步与分集进度，每集分剧本/设定/分镜/提示词/成片/审查六视图，⌘K 搜索全剧；画面只认文档里的绑定（分镜 `用途：起始帧` 的 `REF-...`、剪辑单「来源」、成片输出），没有绑定显示空位，不按文件名配图；它不负责工作流编排或媒体生产。
+- **manifest + sha256 交付包校验**（原则性描述，工具本体在参考源）：`export` 把点名文档与制作成果复制到项目外 `--out`，附 `manifest.json` 与 `checksums.sha256` 供收件方校验完整性；排除 `输入/`、`交付/`、`.short-drama/`（私有输入、凭据、绝对路径不外带）。`export` 是当前状态快照，manifest 里 `asserts_approval` 恒为 `false`；需要带审批证据的正式交付走 `package`/`verify` 路径。
+
 ## 合并来源
 
 | 来源 | 合并内容 |
 |---|---|
 | drama `short-drama` | 五文档路由、Dashboard、创作者决策三步写入、生产硬闸门、跨文档检查（第 6/9/10 步） |
+| drama `short-drama`（补遗） | project_tool.py 生命周期命令（publish/accept/set-authority/status/export）、dashboard_server.py 运行方式、manifest+sha256 交付包校验（原则性描述，工具本体在参考源） |
 
 ## 关联
 

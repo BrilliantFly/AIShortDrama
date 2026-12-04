@@ -60,6 +60,20 @@ cinema_element: 美术服化道 / 身份资产 / 场景锚
 ### 风格后缀一致性（universal）
 所有资产图/风格帧用同一个风格后缀（lens、color grade、lighting），多出图再择优，保持画风一致。
 
+### 图片提示词分支配方库（drama image-prompts 补遗，来源 short-drama-image-prompts/SKILL.md 按需知识）
+
+按用途选分支，一次只读一份对应配方；先确认用途（身份板 / 造型与状态变体 / 地点板 / 道具板 / 组合 production sheet / 比较风格帧）再写：
+
+- **角色参考板**（character-reference-board）：人物主资产默认板式——主视图特写 + 三视图 + 表情板，影棚模特卡。
+- **人物形象原型库**（character-archetype-gallery）：人物原型按**五维标签**（年龄 / 职业阶层 / 性格 / 正反派阵营 / 性别）选型；正反派与年龄变体有专门改编规则。
+- **空镜配方**（empty-shot-recipe）：无说话人物的空镜 / 氛围过场镜——建立镜、情绪垫镜、转场。
+- **地点板**（location-plate）：地点的地理、视角和光线。
+- **道具板**（prop-plate）：功能道具、尺度、材质与文字。
+- **Lookdev 风格帧**（lookdev-frame）：比较视觉方向的代表帧，是生产观察里最优先的试跑对象。
+- **Production Sheet**（production-sheet-recipes）：多对象组合板。
+- **定点修改 preserve set**（edit-and-revision）：局部修改时明确"改什么 / 保持什么"的保持集，不重写整条提示词。
+- 分镜需要生产尾帧时，可把已接受的「收尾关键帧提示词」落实为独立 `IMG-...` 状态图条目：说明来源 SHOT 与终点，沿用视觉事实和参考范围，不重新设计动作。
+
 ## 边界
 
 不写图片提示词以外的媒体提示词，不生成图片。改写造型/道具状态后路由 `06-分镜骨架`、`10-声音设计` 核引用一致。
@@ -69,6 +83,7 @@ cinema_element: 美术服化道 / 身份资产 / 场景锚
 | 来源 | 并入内容 |
 |---|---|
 | drama assets + image-prompts | 人物/造型/地点/道具、母题物件、图片提示词、三视图 |
+| drama image-prompts（补遗） | 分支配方库：角色参考板、人物形象原型库（五维标签）、空镜配方、地点板、道具板、Lookdev 风格帧、Production Sheet、定点修改 preserve set |
 | film-storyboard-generator | 主体/光效/声效三类锚点表 |
 | tudou | 四视图角色页、VOICE_BIBLE、音色绑定八字段 |
 | universal | 风格后缀一致性 |

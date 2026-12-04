@@ -21,9 +21,14 @@
    │
    └─ 下游（消费补完的分镜）
        12 视频提示词 → 13 媒体生产 → 14 剪辑成片 → 15 审片验收
+
+   ＋ 16 对标拆解（旁支 · 随时可跑，不阻塞主干）
 ```
 
-## 二、16 个要素 skill 一览
+## 二、17 个 skill 一览
+
+> 16 是旁支节点（registry N17，phase=optional）：拆解对标成片或反推自家成片，
+> 产出实测数据与手法清单交 02/03/06 参考，不产出主干五文档。
 
 | 目录 | skill | 负责要素 | 写什么 | 门禁 |
 |---|---|---|---|---|
@@ -43,13 +48,15 @@
 | `13-媒体生产` | produce | 技术执行 | 媒体素材/ | --gate frames/assemble |
 | `14-剪辑成片` | edit | 剪辑二度创作/转场/节奏 | 剪辑单.md + 成片/ | check_delivery_media |
 | `15-审片验收` | review | 情绪传递/审美验收 | 审片报告.md | check_review_report + check_aesthetic |
+| `16-对标拆解` | benchmark-breakdown | 节奏实测/对标学习(旁支) | 对标拆解.md/差距表 | BRK-02 脱敏边界(硬边界) |
 
 ## 三、先拆后合做了什么
 
-### 拆（drama 12 skill → 16 要素 skill）
+### 拆（drama 12 skill → 17 要素 skill）
 drama 原版把运镜/表演/声音/转场/连续性全塞在 `short-drama-storyboard` 一个大 skill，
 又散落到 `video-prompts`/`edit` 重写一遍。本流水线把每个要素拆成独立 skill、独立字段、独立门禁，
 根治"同一镜头二三处真相、改这处忘那处"的返工根因。
+`short-drama-breakdown`（对标拆解）不属生产主干，单列为旁支 `16-对标拆解`（N17）。
 
 ### 合（其余 7 skill 的合理点并入）
 | 来源 skill | 主要并入 |

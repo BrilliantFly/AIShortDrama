@@ -46,6 +46,45 @@ cinema_element: 主题立意 / 叙事节奏 / 伏笔预警
 
 20 个预置包按五要素（色盘/光线/景别构图/质感/场景母题），翻译成可执行的可见风格要素包，供 `05-视觉资产` 与 `09-光影构图` 逐字引用。
 
+## 叙事武器库（drama 原版补遗，来源 short-drama-develop/SKILL.md 及 references/）
+
+### genre-cards 题材卡（drama references/genre-cards.md，按索引召回，一次只读一张）
+
+实际卡片 15 张（目录 genre-cards/ 下）：**复仇打脸、逆袭、系统流、重生穿越、古装权谋、悬疑规则、家庭关系、亲子隐秘、职场喜剧、身份错位、生活流、仙侠修真、豪门婚恋、破镜重圆、动作任务**。题材卡回答"这个题材更常用哪些压力、场面和情绪落点"，不回答"这一集应该怎么写"；它是 `craft_default`，创作者一句"这部不这么走"即可推翻，绝不出现在交付物里（不写卡名/题材标签/置信度）。跨题材时主题材读 1 张完整卡、辅题材只摘 1-2 条；表中没有的题材按压力来源、人物策略、观众回报、信息权限、可见证据、制作难点六轴线自建。
+
+### premise-devices 前提装置（drama references/premise-devices.md）
+
+主角带着一段已发生过的经历，或获得一套外部授权的能力（重来一世、先知、外部规则），那是叠加在题材之上的**前提装置**——装置取消阻力，必须先给它边界与代价。装置不是题材：它不替代题材卡，也不为它单独建题材；装置装在婚恋/宅斗/修真上时照常取主题材卡。创作者契约（装置给到哪一层）与剧中披露（观众何时知道边界）两层必须分开。
+
+### serial-character-and-memory 连续剧人物与跨集记忆（drama references/serial-character-and-memory.md）
+
+连续剧、长篇改编或人物纵向变化较重时读取：先建立**只供作者决策的前史储备**（不直接倒进首集对白），选择**旧策略开始付出代价的叙事切入窗口**，再记录人物被捍卫的信念、压力测试、**信息权限**和**跨集记忆**（谁在何时知道什么、谁记得什么）。
+
+### mechanism-loop 机制循环与耗尽（drama references/mechanism-loop.md）
+
+单元故事里同一套机制被反复运行、或中段开始重复越写越薄时读取。机制循环是引擎与分集之间的那一层：写清一次运行的完整因果（进入状态→运行→改变什么→出去状态），区分"一次运行"与"一次重复"——重复只换场面不换结果，循环每轮要真实改变状态。
+
+### reveal-reversal-payoff 揭示/反转/回报/钩子（drama references/reveal-reversal-payoff.md）
+
+需要区分四种动作的条件方法：从承诺选择压力来源；区分揭示、反转、回报与钩子；公平揭示（线索先给观众）；有因果的反转（不是对手自曝或巧合）；回报先于下一股压力（先兑现一部分当集承诺）。
+
+### adaptation-map.jsonl 产物契约（drama 原版产物与边界）
+
+长材料改编时本层拥有 `项目开发/adaptation-map.jsonl`：只保留输入 locator/span、去引用的功能摘要、候选去向与未决项，**不复制原文**。原著没有的新增内容登记为 `add` 并列在创作简报里；本层不写它——需要质量结论时交给独立 review（范围 `source_analysis`）。
+
+### 多集整稿断点接入（drama references/multi-episode-intake.md）
+
+已有多集完整剧本/散稿要生成或补分集地图时，保留原文件、只加载该 reference：Agent 按文件实际结构决定边界与本轮批次；工具只做精确索引、单集切片、校验和续跑，不代写创作判断。产物 `episode-intake-index.json` 是可重建的机械索引，不是创作事实。
+
+### 规则分级四层（drama 原版）
+
+- **`structural_invariant`**：本地可证明的引用、ID、显式状态矛盾；可由校验器阻断。
+- **`reviewed_invariant`**：升级是否真实、承诺是否兑现等语义义务；由 reviewer 引用证据判断。
+- **`craft_default`**：通常有帮助的做法；创作者说明理由后可覆盖（题材卡即属此层）。
+- **`taste_option`**：钩子、弧线、视角、结局气质等选择；不得单独阻断。
+
+不要用固定的情节点、转折时刻、篇幅比例或数量配方替代因果判断。
+
 ## 并入方法
 
 ### 题材分支配方（film-storyboard-generator 三类型路由）
@@ -70,6 +109,7 @@ drama 原版开发弱于长线伏笔。需要时切 `--use N02 chinese-novelist`
 | 来源 | 并入内容 |
 |---|---|
 | drama develop | 五步执行、故事引擎、分集地图、节奏契约 |
+| drama develop（补遗） | 叙事武器库：genre-cards 题材卡、premise-devices、serial-character-and-memory、mechanism-loop、reveal-reversal-payoff、adaptation-map 契约、多集整稿接入、规则分级四层 |
 | film-storyboard-generator | 三类型路由与题材分支配方 |
 | director-storyboard | 题材关键词库、参数化视觉基调 |
 | professional-storyboard | 大师模式署名、不得叠两种 |

@@ -1,7 +1,7 @@
 {
   "schema": "1.0",
   "name": "漫剧全流程工作流",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "updated": "2026-12-04",
   "principle": "槽位固定，实现可换；要素逐层补，换实现只改 active 一个字段，门禁自动验",
   "workspace": {
@@ -606,6 +606,38 @@
         "情绪能量"
       ],
       "desc": "补 L5 转场字段与全场情绪曲线诊断，逐层补最后一环"
+    },
+    {
+      "id": "N17",
+      "name": "对标拆解",
+      "layer": "元层",
+      "phase": "optional",
+      "origin": "drama",
+      "swap": false,
+      "active": "drama-breakdown",
+      "skill": "SKILLS/16-对标拆解/SKILL.md",
+      "candidates": {
+        "drama-breakdown": {
+          "name": "drama short-drama-breakdown",
+          "source": "SKILLS/16-对标拆解/SKILL.md",
+          "note": "对标成片测量/视频反推剧本/同尺差距对照;旁支不阻塞主干,原流水线唯一完全未吸收技能,本轮补建"
+        }
+      },
+      "inputs": [
+        "对标视频",
+        "字幕转写稿"
+      ],
+      "outputs": [
+        "对标拆解.md",
+        "可借鉴手法清单",
+        "同尺差距表"
+      ],
+      "gates": [],
+      "cinema_elements": [
+        "节奏实测",
+        "对标学习"
+      ],
+      "desc": "旁支节点:拆解对标成片或反推自家成片,实测数据交 N02 拟节奏方案,手法清单供各创作层参考"
     }
   ],
   "note": "SKILLS/ 下 16 个要素 skill：06 分镜骨架建主干，07/08/09/10/11 在同一份分镜.md 上逐层补字段（见 SKILLS/字段契约.md）"

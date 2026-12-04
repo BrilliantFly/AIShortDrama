@@ -31,9 +31,25 @@ cinema_element: 技术执行
 不负责创作提示词/镜头/台词/歌词/声音身份。
 **禁止擅改来源动作**：不得把"一拳砸在脸上血顺着下巴滴"擅自换成"一拳挥空对方侧身避开"——这已改变来源动作，漂移问题回报 owner 层。
 
+## 中断续跑恢复序（来源：drama short-drama-produce）
+
+异步视频任务提交后就可能产生费用；轮询和下载中断**不代表供应商没有执行**。中断后按以下顺序恢复：
+
+- **`audit`**：把带着任务 ID 的未完成尝试报成 **`orphaned_provider_job`**，`action` 是 **`collect_before_retry`**——看到它先 collect，不先重投。
+- **`collect`**：用那个任务 ID 取回结果并把这次尝试标成成功；只取回**已经提交过、已经计费**的那次任务，不重新提交、也不消费新的生产确认（它只轮询和下载既有任务）。
+- **重投**：只有确认原任务已终态失败、无需继续取回时，才重新预览和确认后重投；暂时无法轮询或下载仍应先排查取回路径。同一 job 存在未决 `running` attempt 时禁止重新 prepare、confirm 或 run，先等待完成或排查遗留 attempt。
+
 ## 本机 ComfyUI 导演台直连
 
 三道门，缺一不跑全量：素材门（图音资产板齐备，缺任一张不得用相近素材顶替）→ 单段门（先跑 1 段最复杂镜：单人台词+最长时长，做对白转写+画面抽帧）→ 全量门（每 12 段抽 1 段转写，不合格立即停）。
+
+## H3 帧长机械门（ComfyUI 生产侧落点，来源：drama short-drama-produce）
+
+17 倍帧长在生产侧的机械落点，提交前逐条核，任一条不过不提交：
+
+- **`Σ length == totalFrames`**，且每段 **`length ≡ (5−ctx) mod 17`**（默认 `ctx=22` 即取 17 的整数倍；否则每段多 12 帧）。
+- 一镜一条 `refAudios` 且无 `index`；`global_prompt` 为空；参考图与音频文件真实存在；参考音频采样率统一（源文件按原生采样率解码、不做响度归一，混采样率会让音色克隆频响基准漂移）。
+- **拼接后核帧数，不核容器时长**：`ffmpeg -f concat -c copy` 会累积每段 AAC 的编码延迟，容器 `Duration` 天然偏长；要逐段数视频帧求和，与 `Σ export_frames` 比对。逐段帧数还能直接反算帧长是否按 `17k` 取值——**每段多 12 帧就是取了 `17k+5`**。
 
 ## 结果与复核四问
 
@@ -44,6 +60,17 @@ cinema_element: 技术执行
 
 产物落 `_工作流产物/` 对应节点目录，不覆盖其他实现。另核：首帧参考图绑定正确、时长符合声明、无穿模/手指畸形。
 
+## 五家内置 adapter 契约要点（来源：drama short-drama-produce）
+
+五家 adapter 均通过项目外 adapter config 选择（argv 命令、超时、可选 `reference_roles`），凭据只从进程环境或系统凭据存储读取，项目 job/确认记录/运行记录不存密钥；**本地参考文件由内置 runtime 编码为 base64 data URI 直接送出**，不需要自建上传服务。
+
+- **Seedance**：模型/Endpoint ID 必须由账号显式配置；compiler 支持图片、视频和音频参考 role，本地参考文件编码为 data URI 发送。
+- **GPT Image 2**：无参考图走 generation，有参考图走 edit；固定高保真引用并校验尺寸、格式与透明背景限制。
+- **MiniMax Music**：使用 `music-3.0` 与 hex 结果，区分主题曲和纯配乐，不伪造时长请求字段（时长落点由剪辑层混音完成）。
+- **MiniMax Speech**：`tts` 模态；模型与 `voice_id` 都必须由账号与文档显式给出，不内置音色清单；只从预置音色合成、不做声音克隆，prompt 逐字作为台词。
+- **MiniMax H3 视频**：模型 ID、分辨率集合与时长区间必须由账号显式配置；提示词进 `content` 的 text 项，本地参考按显式 role 绑定并编码为 data URI；与画面同一次生成声音。
+- **通用硬规则**：带参考图但无 role 绑定的 job 直接失败，不猜测——内置视频 adapter 只接受已实现取值 `first_frame`/`last_frame`/`reference_image`/`reference_video`/`reference_audio`（profile 未声明 `reference_audio` 时 `run` 在提交前失败）。
+
 ## 边界
 
 生成失败或漂移时**不自行改提示词绕过**，回报给对应要素 skill owner（运镜漂移→`07`，表演漂移→`08`，一致性漂移→`05`）。
@@ -53,3 +80,4 @@ cinema_element: 技术执行
 | 来源 | 内容 |
 |---|---|
 | drama produce | 硬闸门、三道门、ComfyUI 直连、结果与复核、中断续跑 |
+| drama produce（补遗） | 中断续跑恢复序（audit→collect→重投）、五家 adapter 契约要点、H3 帧长机械门 |
