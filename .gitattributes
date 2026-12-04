@@ -1,3 +1,5 @@
 999_参考/T8-PenguinCanvas-Setup-*.exe filter=lfs diff=lfs merge=lfs -text
 999_参考/模型/*.safetensors filter=lfs diff=lfs merge=lfs -text
 6_剪辑/tools/ffmpeg/*.exe filter=lfs diff=lfs merge=lfs -text
+
+2_工作流/01-基础源/12-H3导演台-H3MD/_上游原始文件名/*.zip filter=lfs diff=lfs merge=lfs -text
