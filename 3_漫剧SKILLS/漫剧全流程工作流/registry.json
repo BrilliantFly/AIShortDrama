@@ -1,9 +1,9 @@
 {
   "schema": "1.0",
   "name": "漫剧全流程工作流",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "updated": "2026-12-04",
-  "principle": "槽位固定，实现可换；换实现只改 active 一个字段，门禁自动验",
+  "principle": "槽位固定，实现可换；要素逐层补，换实现只改 active 一个字段，门禁自动验",
   "workspace": {
     "root": "_工作流产物",
     "pattern": "<项目根>/_工作流产物/<节点ID>/<实现ID>/<产物文件>",
@@ -35,7 +35,7 @@
       "candidates": {
         "drama-router": {
           "name": "drama short-drama 主编排",
-          "source": "参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama/SKILL.md",
+          "source": "SKILLS/00-项目路由/SKILL.md",
           "note": "五文档路由 + Dashboard，全流程入口"
         }
       },
@@ -49,7 +49,8 @@
       "cinema_elements": [
         "制作管理"
       ],
-      "desc": "初始化项目、判定制作形态、路由到后续节点"
+      "desc": "初始化项目、判定制作形态、路由到后续节点",
+      "skill": "SKILLS/00-项目路由/SKILL.md"
     },
     {
       "id": "N01",
@@ -62,7 +63,7 @@
       "candidates": {
         "drama-novel-analyze": {
           "name": "drama novel-analyze",
-          "source": "参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-novel-analyze/SKILL.md",
+          "source": "SKILLS/01-原著分析/SKILL.md",
           "note": "章节索引、改编价值、剧情单元、分集候选"
         }
       },
@@ -77,7 +78,8 @@
         "剧本结构",
         "主题立意"
       ],
-      "desc": "长篇拆成可追溯分析，判改编价值"
+      "desc": "长篇拆成可追溯分析，判改编价值",
+      "skill": "SKILLS/01-原著分析/SKILL.md"
     },
     {
       "id": "N02",
@@ -90,7 +92,7 @@
       "candidates": {
         "drama-develop": {
           "name": "drama develop",
-          "source": "参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-develop/SKILL.md",
+          "source": "SKILLS/02-开发分集/SKILL.md",
           "note": "导演阐述、故事引擎、分集地图、节奏契约"
         },
         "chinese-novelist": {
@@ -112,7 +114,8 @@
         "叙事节奏",
         "伏笔预警"
       ],
-      "desc": "发展成可追溯改编方案与分集契约"
+      "desc": "发展成可追溯改编方案与分集契约",
+      "skill": "SKILLS/02-开发分集/SKILL.md"
     },
     {
       "id": "N03",
@@ -125,7 +128,7 @@
       "candidates": {
         "drama-write": {
           "name": "drama write",
-          "source": "参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-write/SKILL.md",
+          "source": "SKILLS/03-剧本创作/SKILL.md",
           "note": "可拍摄中文剧本、去模板感、对白信息量"
         }
       },
@@ -142,7 +145,8 @@
         "人物弧光",
         "对白"
       ],
-      "desc": "写单集剧本，结构成立、对白自然且有信息量"
+      "desc": "写单集剧本，结构成立、对白自然且有信息量",
+      "skill": "SKILLS/03-剧本创作/SKILL.md"
     },
     {
       "id": "N04",
@@ -155,7 +159,7 @@
       "candidates": {
         "rhythm-basic": {
           "name": "基础节奏审计（内置）",
-          "source": "节点契约/04-叙事节奏.md",
+          "source": "SKILLS/04-节奏审计/SKILL.md",
           "note": "beat 密度、信息/留白配比、情绪曲线；drama 原流程缺此独立节点"
         }
       },
@@ -173,7 +177,8 @@
         "情绪曲线",
         "留白"
       ],
-      "desc": "独立审计注意力管理：何时给信息、留白、反转（电影分析新增）"
+      "desc": "独立审计注意力管理：何时给信息、留白、反转（电影分析新增）",
+      "skill": "SKILLS/04-节奏审计/SKILL.md"
     },
     {
       "id": "N05",
@@ -186,7 +191,7 @@
       "candidates": {
         "drama-assets": {
           "name": "drama assets + image-prompts",
-          "source": "参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-assets/SKILL.md",
+          "source": "SKILLS/05-视觉资产/SKILL.md",
           "note": "人物/造型/地点/道具 + 图片提示词，含母题物件"
         }
       },
@@ -203,7 +208,8 @@
         "身份资产",
         "场景锚"
       ],
-      "desc": "建场景母版与身份锚，为一致性锁死打底"
+      "desc": "建场景母版与身份锚，为一致性锁死打底",
+      "skill": "SKILLS/05-视觉资产/SKILL.md"
     },
     {
       "id": "N06",
@@ -216,7 +222,7 @@
       "candidates": {
         "drama-storyboard": {
           "name": "drama storyboard",
-          "source": "参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-storyboard/SKILL.md",
+          "source": "SKILLS/06-分镜骨架/SKILL.md",
           "note": "戏剧职责、连续性边界、冻结关键帧"
         },
         "director-storyboard": {
@@ -246,7 +252,8 @@
         "剪辑连续性",
         "轴线"
       ],
-      "desc": "定镜头骨架与连续性边界，运镜细节交 N07"
+      "desc": "定镜头骨架与连续性边界，运镜细节交 N07",
+      "skill": "SKILLS/06-分镜骨架/SKILL.md"
     },
     {
       "id": "N07",
@@ -259,7 +266,7 @@
       "candidates": {
         "director-camera": {
           "name": "导演运镜与机位构图",
-          "source": "参考SKILLS/导演运镜与机位构图/SKILL.md",
+          "source": "SKILLS/07-运镜设计/SKILL.md",
           "note": "12 情绪×六维处方，反推机位强；当前启用",
           "impl": "implementations/camera/director-camera"
         },
@@ -293,7 +300,8 @@
         "动作预警",
         "机位六维"
       ],
-      "desc": "★返工根因槽位：单一权威运镜方案，可热切换实现"
+      "desc": "★返工根因槽位：单一权威运镜方案，可热切换实现",
+      "skill": "SKILLS/07-运镜设计/SKILL.md"
     },
     {
       "id": "N08",
@@ -306,7 +314,7 @@
       "candidates": {
         "performance-basic": {
           "name": "基础表演动作设计（内置）",
-          "source": "节点契约/05-表演动作.md",
+          "source": "SKILLS/08-表演动作/SKILL.md",
           "note": "动作预警 anticipation→动作→落点；动作预算；可见身体细节；drama 缺此独立节点"
         }
       },
@@ -327,7 +335,8 @@
         "动作预算",
         "镜像神经元触发"
       ],
-      "desc": "补电影分析发现的最大缺口：动作预警与动作预算（电影分析新增）"
+      "desc": "补电影分析发现的最大缺口：动作预警与动作预算（电影分析新增）",
+      "skill": "SKILLS/08-表演动作/SKILL.md"
     },
     {
       "id": "N09",
@@ -340,7 +349,7 @@
       "candidates": {
         "drama-video-prompts": {
           "name": "drama video-prompts",
-          "source": "参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-video-prompts/SKILL.md",
+          "source": "SKILLS/12-视频提示词/SKILL.md",
           "note": "H3/Seedance/Wan 方言，口型与时长"
         },
         "film-prompt-6layer": {
@@ -368,7 +377,8 @@
         "站位契约",
         "段长控制"
       ],
-      "desc": "把运镜+表演落成可生成提示词与装配表"
+      "desc": "把运镜+表演落成可生成提示词与装配表",
+      "skill": "SKILLS/12-视频提示词/SKILL.md"
     },
     {
       "id": "N10",
@@ -381,7 +391,7 @@
       "candidates": {
         "drama-produce": {
           "name": "drama produce",
-          "source": "参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-produce/SKILL.md",
+          "source": "SKILLS/13-媒体生产/SKILL.md",
           "note": "预览→显式确认→生产，验对白真生成"
         }
       },
@@ -396,7 +406,8 @@
       "cinema_elements": [
         "技术执行"
       ],
-      "desc": "按确认的提示词跑图/视频/配音"
+      "desc": "按确认的提示词跑图/视频/配音",
+      "skill": "SKILLS/13-媒体生产/SKILL.md"
     },
     {
       "id": "N11",
@@ -409,7 +420,7 @@
       "candidates": {
         "drama-edit": {
           "name": "drama edit",
-          "source": "参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-edit/SKILL.md",
+          "source": "SKILLS/14-剪辑成片/SKILL.md",
           "note": "入出点、镜序、字幕、响度、交付规格"
         },
         "director-edit": {
@@ -433,7 +444,8 @@
         "转场",
         "节奏呼吸"
       ],
-      "desc": "剪辑成片，转场与节奏在此兑现"
+      "desc": "剪辑成片，转场与节奏在此兑现",
+      "skill": "SKILLS/14-剪辑成片/SKILL.md"
     },
     {
       "id": "N12",
@@ -446,7 +458,7 @@
       "candidates": {
         "sound-basic": {
           "name": "基础声音设计（内置）",
-          "source": "节点契约/07-声音设计.md",
+          "source": "SKILLS/10-声音设计/SKILL.md",
           "note": "对白/环境/拟音/音乐四层 + J-cut/L-cut；卢卡斯'声音占一半体验'"
         }
       },
@@ -466,7 +478,8 @@
         "配乐",
         "J-cut/L-cut"
       ],
-      "desc": "补电影分析发现的高权重缺口：声音是被忽视的一半体验（电影分析新增）"
+      "desc": "补电影分析发现的高权重缺口：声音是被忽视的一半体验（电影分析新增）",
+      "skill": "SKILLS/10-声音设计/SKILL.md"
     },
     {
       "id": "N13",
@@ -479,7 +492,7 @@
       "candidates": {
         "drama-review": {
           "name": "drama review",
-          "source": "参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-review/SKILL.md",
+          "source": "SKILLS/15-审片验收/SKILL.md",
           "note": "审各阶段产物、模板感、生产观察校准"
         }
       },
@@ -498,7 +511,8 @@
         "情绪传递",
         "审美门禁"
       ],
-      "desc": "成片后按电影要素矩阵验收，防'全绿但像 PPT'"
+      "desc": "成片后按电影要素矩阵验收，防'全绿但像 PPT'",
+      "skill": "SKILLS/15-审片验收/SKILL.md"
     },
     {
       "id": "N14",
@@ -526,6 +540,73 @@
         "合规门禁"
       ],
       "desc": "横切节点：合规门禁 ≠ 审美门禁，两者都要跑"
+    },
+    {
+      "id": "N15",
+      "name": "光影与构图",
+      "layer": "镜头语言",
+      "phase": "create",
+      "origin": "new",
+      "swap": true,
+      "active": "lighting-composition",
+      "skill": "SKILLS/09-光影构图/SKILL.md",
+      "candidates": {
+        "lighting-composition": {
+          "name": "合并光影构图",
+          "source": "SKILLS/09-光影构图/SKILL.md",
+          "note": "并入 director-storyboard 色彩方案/情绪映射 + professional 透视 + 导演运镜 11 工具/竖屏"
+        }
+      },
+      "inputs": [
+        "分镜.md",
+        "视觉设定.md",
+        "节奏审计.md"
+      ],
+      "outputs": [
+        "分镜.md（L3 光线/构图/色彩情绪）"
+      ],
+      "gates": [],
+      "cinema_elements": [
+        "光影",
+        "构图",
+        "色彩情绪",
+        "视觉基调"
+      ],
+      "desc": "补 L3 三字段；无独立门禁，由 N13 审片层审美验收"
+    },
+    {
+      "id": "N16",
+      "name": "转场与连续性",
+      "layer": "视听剪辑",
+      "phase": "create",
+      "origin": "new",
+      "swap": true,
+      "active": "transition-continuity",
+      "skill": "SKILLS/11-转场连续性/SKILL.md",
+      "candidates": {
+        "transition-continuity": {
+          "name": "合并转场连续性",
+          "source": "SKILLS/11-转场连续性/SKILL.md",
+          "note": "并入 director-storyboard C-to-C/S-to-S + tudou 四边界 + 导演运镜朝向写法"
+        }
+      },
+      "inputs": [
+        "分镜.md"
+      ],
+      "outputs": [
+        "分镜.md（L5 转场 + 全场诊断）"
+      ],
+      "gates": [
+        "gate_root:check_n2_film_fields.py"
+      ],
+      "cinema_elements": [
+        "转场",
+        "剪辑连续性",
+        "轴线",
+        "情绪能量"
+      ],
+      "desc": "补 L5 转场字段与全场情绪曲线诊断，逐层补最后一环"
     }
-  ]
+  ],
+  "note": "SKILLS/ 下 16 个要素 skill：06 分镜骨架建主干，07/08/09/10/11 在同一份分镜.md 上逐层补字段（见 SKILLS/字段契约.md）"
 }

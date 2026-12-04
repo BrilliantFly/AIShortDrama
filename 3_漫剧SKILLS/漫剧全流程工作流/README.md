@@ -44,7 +44,9 @@
 │     ├─ director-camera/manifest.json
 │     ├─ drama-camera/manifest.json
 │     └─ universal-camera/manifest.json
-├─ SKILLS/                     ← 工作流自带门禁（3 主脚本 + 3 回归测试，2026-12-04 从 h3_lint 移入）
+├─ SKILLS/                     ← 16 个要素 skill（00 项目路由 → 15 审片验收）
+│                                 06 分镜骨架建主干，07–11 在同一份分镜.md 逐层补字段
+│                                 字段契约.md = 逐层补的宪法；check_*.py 门禁 + 回归测试
 │  ├─ check_action_budget.py / action_budget_tests.py
 │  ├─ check_sound_layers.py / sound_layers_tests.py
 │  └─ check_aesthetic.py / aesthetic_tests.py
@@ -99,6 +101,9 @@ python run_quality_chain.py --stage delivery --review-file <项目>/审片报告
 - N07 双门禁接 `check_camera_craft.py` + `check_camera_landing.py`
 - P0（运镜乱）✅ / P1（动作预警预算 `check_action_budget`、声音四层 `check_sound_layers`）✅ /
   P2（审美四问 `check_aesthetic`）✅ —— 三道新门禁均 opt-in，实测东方不败能报出"音乐意图全 N/A"缺口
+- 16 个要素 skill 全部落地（drama 12 skill 先拆后合 + 7 个参考 skill 彻底并入），
+  见 `SKILLS/README.md` 的全景表与冲突裁决清单
+- registry 17 节点（新增 N15 光影构图、N16 转场连续性），`--validate` 零错误零警告
 - 门禁脚本位于本工作流的 `SKILLS/`：check_action_budget / check_sound_layers / check_aesthetic
   （各配 `*_tests.py` 回归，共 31 项全绿）；registry 用 `skill_root:` 前缀解析，
   `run_quality_chain` 由仓库根动态定位，不在 h3_lint 留副本
