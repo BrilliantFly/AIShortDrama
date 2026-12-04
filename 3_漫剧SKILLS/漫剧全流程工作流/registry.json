@@ -317,7 +317,8 @@
         "表演动作.md"
       ],
       "gates": [
-        "gate_root:check_n2_film_fields.py"
+        "gate_root:check_n2_film_fields.py",
+        "gate_root:check_action_budget.py"
       ],
       "cinema_elements": [
         "表演",
@@ -456,7 +457,9 @@
       "outputs": [
         "声音设计.md"
       ],
-      "gates": [],
+      "gates": [
+        "gate_root:check_sound_layers.py"
+      ],
       "cinema_elements": [
         "声音设计",
         "配乐",
@@ -487,7 +490,8 @@
         "审片报告.md"
       ],
       "gates": [
-        "gate_root:check_review_report.py"
+        "gate_root:check_review_report.py",
+        "gate_root:check_aesthetic.py"
       ],
       "cinema_elements": [
         "情绪传递",

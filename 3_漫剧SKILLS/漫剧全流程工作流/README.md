@@ -62,6 +62,16 @@ python tools/orchestrator.py --resolve N07 --workspace "F:/AIShortDrama/5_漫剧
 python tools/orchestrator.py --gate n2
 ```
 
+质量链的电影感门禁（新项目 opt-in，老项目自动 SKIP）：
+
+```bash
+cd F:/AIShortDrama/1_AI漫剧全流程解决方案/1_FL2V-全流程解决方案/AI漫剧全流程自动化方案/h3_lint
+# N08 动作预警/预算 + N12 声音四层/J-L-cut（读分镜的 - 表演/- 声音 字段）
+python run_quality_chain.py --stage n2 --project-root <项目> --film-fields --film-quality --expect-shots N
+# N13 审美门禁（审片报告须显式回答审美四问）
+python run_quality_chain.py --stage delivery --review-file <项目>/审片报告_成片.md
+```
+
 ## 换实现的三种方式
 
 1. **命令行**（推荐）：`--use N07 <实现名>`
@@ -83,7 +93,10 @@ python tools/orchestrator.py --gate n2
 - 15 个节点全部装配完成，`--validate` 零错误零警告
 - 运镜三实现全部可用，切换/回切/产物隔离/非法拒绝均验证通过
 - N07 双门禁接 `check_camera_craft.py` + `check_camera_landing.py`
-- P0 缺口（运镜乱）已解；P1（动作预算/声音门禁）、P2（审美门禁）见覆盖矩阵
+- P0（运镜乱）✅ / P1（动作预警预算 `check_action_budget`、声音四层 `check_sound_layers`）✅ /
+  P2（审美四问 `check_aesthetic`）✅ —— 三道新门禁均 opt-in，实测东方不败能报出"音乐意图全 N/A"缺口
+- 门禁脚本位于 `h3_lint/`：check_action_budget / check_sound_layers / check_aesthetic
+  （各配 `*_tests.py` 回归，共 31 项全绿）
 
 ## 产物位置
 

@@ -91,6 +91,18 @@ GATES = [
          build=lambda c: [sys.executable, str(HERE / "check_n2_film_fields.py"),
                           str(c["storyboard"])]
                          + (["--expect-shots", str(c["expect_shots"])] if c.get("expect_shots") else [])),
+    # N08/N12 电影感质量门禁：默认 SKIP；--film-quality 开启（新项目）。
+    # 读同一份分镜 - 表演/- 声音 字段，查预警链与四层声音，补 --film-fields 的"只查存在"。
+    dict(stage="n2", key="check_action_budget", label="N08 动作预警/动作预算（电影感质量）",
+         needed=["storyboard", "film_quality"],
+         build=lambda c: [sys.executable, str(HERE / "check_action_budget.py"),
+                          str(c["storyboard"])]
+                         + (["--expect-shots", str(c["expect_shots"])] if c.get("expect_shots") else [])),
+    dict(stage="n2", key="check_sound_layers", label="N12 声音四层+J/L-cut（电影感质量）",
+         needed=["storyboard", "film_quality"],
+         build=lambda c: [sys.executable, str(HERE / "check_sound_layers.py"),
+                          str(c["storyboard"])]
+                         + (["--expect-shots", str(c["expect_shots"])] if c.get("expect_shots") else [])),
 
     dict(stage="csv", key="check_prompt_content", label="CSV① 镜号/首帧锚/台词/模板体检(fl2v)",
          needed=["csv"],
@@ -132,6 +144,11 @@ GATES = [
          needed=["review_dir"],
          build=lambda c: [sys.executable, str(HERE / "check_review_report.py"), str(c["review_dir"]),
                           "--expect", c.get("review_expect", "preview,final")]),
+    # N13 审美门禁：默认 SKIP；需 --review-file 指向一份含审美四问的审片报告。
+    # 与 check_review_report（查"报告落盘没"）正交：那是痕迹，这是内容。
+    dict(stage="delivery", key="check_aesthetic", label="交付 审美门禁：报告须显式回答情绪/电影感/对白/构图",
+         needed=["review_file"],
+         build=lambda c: [sys.executable, str(HERE / "check_aesthetic.py"), str(c["review_file"])]),
 ]
 
 STAGES = ["n2", "csv", "frames", "assemble", "delivery"]
@@ -195,6 +212,11 @@ def main() -> int:
     ap.add_argument("--film-fields", action="store_true",
                     help="启用 N2⑤ 电影感字段门禁（表演/转场/声音/镜头功能）。"
                          "不给则 SKIP——老项目自动豁免；新项目必须给。")
+    ap.add_argument("--film-quality", action="store_true",
+                    help="启用 N08 动作预警/预算 + N12 声音四层/J-L-cut 质量门禁（新项目）。"
+                         "不给则 SKIP——老项目豁免。新项目建议与 --film-fields 同给。")
+    ap.add_argument("--review-file", help="单份审片报告.md（含审美四问），用于 N13 审美门禁；"
+                         "不给则 check_aesthetic SKIP（与 --review-dir 的痕迹门禁正交）")
     args = ap.parse_args()
 
     if args.list:
@@ -211,6 +233,8 @@ def main() -> int:
         ctx["camera_craft_warn_only"] = True
     if args.film_fields:
         ctx["film_fields"] = True
+    if args.film_quality:
+        ctx["film_quality"] = True
     resolve_project(ctx)
     # 展开分段通配符
     if "seg" in ctx:
