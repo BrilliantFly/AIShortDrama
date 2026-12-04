@@ -57,7 +57,7 @@
 ## 快速开始
 
 ```bash
-cd F:/AIShortDrama/3_漫剧SKILLS/漫剧全流程工作流
+cd F:/AIShortDrama/探索/漫剧全流程工作流
 
 python tools/orchestrator.py --validate       # 校验装配
 python tools/orchestrator.py --list           # 看节点与实现

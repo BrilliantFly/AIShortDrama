@@ -55,8 +55,8 @@ def _find_repo_root() -> Path:
     return HERE.parents[3]
 
 
-# 工作流自带门禁（2026-12-04 从 h3_lint 移入 3_漫剧SKILLS/漫剧全流程工作流/SKILLS）
-SKILLS = _find_repo_root() / "3_漫剧SKILLS" / "漫剧全流程工作流" / "SKILLS"
+# 工作流自带门禁（2026-12-04 从 h3_lint 移入工作流 SKILLS/；同日目录迁至 探索/ 下）
+SKILLS = _find_repo_root() / "探索" / "漫剧全流程工作流" / "SKILLS"
 
 # ---------------------------------------------------------------------------
 # 可扩展清单：加一道门禁，只需往这里加一条 dict。
