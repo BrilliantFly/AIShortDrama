@@ -84,6 +84,13 @@ GATES = [
          needed=["prompts", "out_dir"],
          build=lambda c: ([sys.executable, str(HERE / "md_to_h3_lint.py"), str(c["prompts"]),
                            "-o", str(Path(c["out_dir"]) / "视频提示词_lint视图.html"), "--lint"])),
+    # N2⑤ 电影感字段门禁：默认 SKIP（老项目豁免）；仅 --film-fields 开启时执行。
+    # needed 里的 film_fields 由 --film-fields 开关注入 ctx，不给则缺参数 → SKIP。
+    dict(stage="n2", key="check_n2_film_fields", label="N2⑤ 电影感字段：表演/转场/声音/镜头功能（新项目）",
+         needed=["storyboard", "film_fields"],
+         build=lambda c: [sys.executable, str(HERE / "check_n2_film_fields.py"),
+                          str(c["storyboard"])]
+                         + (["--expect-shots", str(c["expect_shots"])] if c.get("expect_shots") else [])),
 
     dict(stage="csv", key="check_prompt_content", label="CSV① 镜号/首帧锚/台词/模板体检(fl2v)",
          needed=["csv"],
@@ -185,6 +192,9 @@ def main() -> int:
     ap.add_argument("--camera-craft-warn-only", action="store_true",
                     help="电影运镜体检里「景别单一 / 负面运镜」只提醒不阻断"
                          "（创作决策项，人工裁决；焦点落地率等仍按 ERROR 阻断）")
+    ap.add_argument("--film-fields", action="store_true",
+                    help="启用 N2⑤ 电影感字段门禁（表演/转场/声音/镜头功能）。"
+                         "不给则 SKIP——老项目自动豁免；新项目必须给。")
     args = ap.parse_args()
 
     if args.list:
@@ -199,6 +209,8 @@ def main() -> int:
     # store_true 的布尔开关会被上面的过滤误伤（False == 0），显式补回
     if args.camera_craft_warn_only:
         ctx["camera_craft_warn_only"] = True
+    if args.film_fields:
+        ctx["film_fields"] = True
     resolve_project(ctx)
     # 展开分段通配符
     if "seg" in ctx:

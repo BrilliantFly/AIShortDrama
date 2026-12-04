@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
-"""用「H3-通用00-快出预览-fl2v-12step-960x544」构造 EP001 预览 doc 并提交。
+"""用「H3-通用00-快出预览-fl2v-PikaTurbo-4step-960x544」构造 EP001 预览 doc 并提交。
+
+2026-12-03：预览档切到 PikaTurbo 4step（v39 全片实测通过）。12step 卡保留为正式出片档。
 
 用法:
   python fl2v预览出片-构造与提交.py 001          # 单镜测试
@@ -55,7 +57,7 @@ BASE = os.environ.get('H3_PROJECT_BASE') or os.getcwd()
 if not os.environ.get('H3_PROJECT_BASE'):
     print('[提示] 未设 H3_PROJECT_BASE，使用当前工作目录作为项目基目录：' + BASE)
 # 底座模板与本脚本同目录，用 __file__ 推导（权威库/底座副本各自读自己的同目录模板）
-TEMPLATE = str(Path(__file__).resolve().parent / 'H3-通用00-快出预览-fl2v-12step-960x544.json')
+TEMPLATE = str(Path(__file__).resolve().parent / 'H3-通用00-快出预览-fl2v-PikaTurbo-4step-960x544.json')
 OUT = os.path.join(BASE, 'out', 'fl2v_preview')
 os.makedirs(OUT, exist_ok=True)
 

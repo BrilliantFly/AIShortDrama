@@ -39,7 +39,8 @@
 > |---|---|
 > | 资料库根 | `<资料库根>` = 本仓库 clone 后的根目录（盘符因电脑而异；末尾含 U+200C） |
 > | 主干方案（本手册所在） | `<资料库根>/1_AI漫剧全流程解决方案/1_FL2V-全流程解决方案/AI漫剧全流程自动化方案/` |
-> | 出片底座（N9 默认 `--workflow`） | 上列主干方案下 `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`（**fl2v 唯一底座**） |
+> | 出片底座（N9 默认 `--workflow`） | 上列主干方案下 `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`（**fl2v 正式出片底座**，12step 全量去噪，不动） |
+> | 预览底座（N9 `--dual` 的 `--preview-workflow`；2026-12-03 新增） | 同目录 `H3-通用00-快出预览-fl2v-PikaTurbo-4step-960x544.json`（**4step LoRA**，v39 全片实测通过；权威卡在 `2_工作流/02-漫剧/02-H3漫剧流程/01-fl2v/`） |
 > | 对白 source 档（N14 配音流水线配套） | `2_工作流/02-漫剧/02-H3漫剧流程/02-r2v/H3-通用04-对白原声-source-25step-1344x768.json`（底座与 GUI 副本已同步） |
 > | 现役工作流库（权威） | `<资料库根>/2_工作流/02-漫剧/02-H3漫剧流程/`（**2026-11-30 按路线分区**：`01-fl2v/` `02-r2v/` `03-公共/`；出片脚本与规则回灌脚本已从原 `05-fl2v出片链/` 并入） |
 > | 后续出图（现役 7 个工作流） | `<资料库根>/2_工作流/02-漫剧/01-分镜图片/`（根下平铺、统一命名；原版卡在 `_备份/历史内容/_原版卡备份/`） |
@@ -204,8 +205,10 @@ r2v（full-reference 六段式）要求把每镜关键帧与角色板/场景板/
 └─ 05-成片/          mp4 + 归档清单
 ```
 
-2. 选底座工作流：`工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`（相对主干方案目录；绝对路径见「0. 当前实际路径总表」）（**fl2v 唯一底座／母版**）。
-   - **fl2v 只有一档底座**（12 step / 960×544），不存在「试错档 + 出片档」两档设计。装配一份即可，预览与出片是同一份文件的不同审阅视角；EP001 实跑即按此执行（逐段独立提交，便于单段返工）。
+2. 选底座工作流（**2026-12-03 起两档**；相对主干方案目录，绝对路径见「0. 当前实际路径总表」）：
+   - **预览档**（`--dual` 的 `--preview-workflow`，默认）：`工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-PikaTurbo-4step-960x544.json`（4step PikaTurbo LoRA / 960×544）。v39 全片 17 段实测 46 分钟、身份/构图/口型无漂移，预览默认走此档。
+   - **正式出片档**（`--workflow`，不动）：`工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`（12step 全量去噪 / 960×544）。
+   - 两档 timeline 语义一致（字段顺序相同，仅 steps 与 LoRA 节点不同）：`--dual` 装配后 `compare_timelines` 逐字段校验 segments 一致，`compare_topology` 的 LoRA 节点差异属渲染档预期（NOTE，不阻断）。
    - 6 个 `H3-EP001-出片-*` 工作流是已填好具体镜头内容的**出片实例**，不是模板，勿当底座复用（其便签写的「由 `H3-通用02-高清主线` 填充生成」是 **r2v 口径**的历史记录）。
    - `H3-EP001-出片-参考音色-S004-...` 是 **r2v 口径的历史范例**，只作对照参考，**不要拿它当底座改**。
    - **通用01／通用02／通用03 是 r2v 口径**（四槽 refs + 六段式 prompt），本路线**一律不作底座**。`H3-通用03-二采精修` 若要接进 fl2v，须先确认 `taskType` 与 `genImage` 首帧字段正确，否则会退回语义参考、丢失身份锁定。
@@ -274,16 +277,19 @@ drama 是 **11 个 skill 组成的套件 + creator-first 五份 Markdown**，不
 > 创作者只需一句「用 drama 拆 EP0xx 分镜」，Agent 按本表顺序走完，不需人逐节点点名。
 
 **关键定位约束（不要把所有 Skill 都堆到 N2）**：
-- `导演运镜与机位构图`、`H3跨层一致性锁` 是**文本层**，在 N2 内/后调用（此时无视频）。
+- `ai-drama-director`（分镜师）、`导演运镜与机位构图`、`H3跨层一致性锁` 是**文本层**，在 N2 内/后调用（此时无视频）。
 - `H3成片质量审片` 是**媒体层**，必须等有 mp4（N10 预览 / N12 出片 / 交付）才调用——放在 N2 会「无片可审」，其 SKILL.md 明确「没有媒体时不用」。
-- 三个 Skill 都是知识型（无 CLI），由 Agent 用 Skill 工具调用；**脚本门禁**由 `run_quality_chain.py` 一键串跑。两者正交，缺一不可。
+- 这些 Skill 都是知识型（无 CLI），由 Agent 用 Skill 工具调用；**脚本门禁**由 `run_quality_chain.py` 一键串跑。两者正交，缺一不可。
+- **分镜师是"草案层"不是"改写层"**：产物落在独立 `分镜师强化草案.md`，仅作步骤 2/3 的参考输入，绝不回写 `分镜.md` 正文——避免与 `## SHOT-` 格式、`check_n2_skills.py` 的逐镜诊断门禁、导演运镜"剔除诊断后逐字一致"防呆规则冲突。
 
 | 序 | 节点 | 调用对象 | 类型 | 输入 → 输出 | 何时触发 / 失败处理 |
 |---|---|---|---|---|---|
 | 1 | N2 内 | `short-drama-storyboard` | Skill | 剧本+视觉设定 → `分镜.md` | 拆镜第一步；出骨架后再做诊断 |
-| 2 | N2 内 | `导演运镜与机位构图` | Skill | 读 `分镜.md` → 回写【诊断段】+情绪曲线 | 步骤 1 落盘后、步骤 3 前；只改机位，不改职责/关键帧/时长 |
-| 3 | N2 内 | `short-drama-video-prompts` | Skill | `分镜.md` → `视频提示词.md` | 诊断回写完成后；fl2v H3 方言 |
-| 4 | N2 交闸 | `run_quality_chain.py --stage n2` | 脚本 | 上两步产物 → PASS/FAIL | 交 N3 前必跑；FAIL 逐条回写到提示词层 |
+| 1.5 | N2 内 | `ai-drama-director`（分镜师） | Skill | 剧本 + `分镜.md` → 独立 `分镜师强化草案.md`（不入 `分镜.md`） | 步骤 1 落盘后、步骤 2 前；产出港片动作节拍/好莱坞运镜词/台词保真/位置连续性/情绪表演细节，供步骤 1.6、2、3 参考。**不改 `分镜.md` 正文，不新增/删镜** |
+| 1.6 | N2 内 | 电影感字段补齐（公共经验库 §45） | 正文动作 | 草案表演细节 + 站位表 → `分镜.md` 正文新增 `- 表演：`／`- 转场：`／`- 声音：`／`- 镜头功能：` 四行 | 新项目默认做、老项目豁免；**只加正文行，不新增删镜、不改台词/职责/关键帧/时长**；运镜默认稳定档，电影感档需审片可控 |
+| 2 | N2 内 | `导演运镜与机位构图` | Skill | 读 `分镜.md` + 参考 `分镜师强化草案.md` → 回写【诊断段】+情绪曲线 | 步骤 1/1.5/1.6 落盘后、步骤 3 前；只改机位，不改职责/关键帧/时长 |
+| 3 | N2 内 | `short-drama-video-prompts` | Skill | `分镜.md` + 参考 `分镜师强化草案.md` → `视频提示词.md` | 诊断回写完成后；fl2v H3 方言 |
+| 4 | N2 交闸 | `run_quality_chain.py --stage n2 --expect-shots N`（**新项目加 `--film-fields`**） | 脚本 | 上两步产物 → PASS/FAIL | 交 N3 前必跑；FAIL 逐条回写到提示词层。加 `--film-fields` 才跑 N2⑤ 字段门禁；不给则 SKIP（老项目豁免） |
 | 5 | N7 前 | `H3跨层一致性锁` | Skill | 提示词+CSV → 五道锁判定 | 装配前查四层单一事实源；回写只改提示词字段 |
 | 6 | N8 前 | `run_quality_chain.py --stage csv` | 脚本 | `shotlist.csv` → PASS/FAIL | 装配体检；拦 `[Shot N]` 镜号错/模板/超长段 |
 | 7 | N10 预览 | `H3成片质量审片`（4step 档） | Skill | 预览 mp4 → 审片报告 | 快出预览后；只判构图/动作/画风，不判服装漂移 |
@@ -304,7 +310,7 @@ drama 是 **11 个 skill 组成的套件 + creator-first 五份 Markdown**，不
 
 **关键**：「加一步写在纸上」不等于不遗漏——Skill 无 CLI，"当时有没有真调"靠的是 `Skill(...)` 调用记录。门禁只查产物痕迹在不在，查不了是不是 Skill 写的；门禁全绿 ≠ Skill 链路跑过。
 
-**验收顺序**（先证据后门禁，见 `N2三Skill调用命令_20261125.md` 第 6 节）：会话 `Skill(...)` 调用记录（唯一硬证据）→ `run_quality_chain.py` 全 PASS → 剔除诊断段后正文逐字一致（防越权 diff）。
+**验收顺序**（先证据后门禁，现行调用命令见 `N2-分镜师强化草案调用命令.md`；三 Skill 历史版见经验库备份 `N2三Skill调用命令_20261125.md`）：会话 `Skill(...)` 调用记录（唯一硬证据，含步骤 1.5 分镜师）→ 步骤 1.6 三项字段落盘（新项目）→ `run_quality_chain.py --stage n2 --expect-shots N [--film-fields]` 全 PASS → 剔除诊断段后正文逐字一致（防越权 diff）。
 
 ---
 
@@ -973,9 +979,12 @@ python csv_to_timeline.py --csv shotlist.csv ^
   --scene-bible scene_bible.txt
 ```
 
-> **fl2v 专属（2026-11-29）**：fl2v 底座为 **`工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`**，是本路线**唯一**出片底座。
+> **fl2v 专属（2026-11-29；2026-12-03 补充预览档）**：fl2v 底座两档——
+> **正式出片 = `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`**（12step 全量去噪，不动）；
+> **预览 = 同目录 `H3-通用00-快出预览-fl2v-PikaTurbo-4step-960x544.json`**（4step LoRA，v39 全片实测通过，N9 `--dual` 默认）。
 > fl2v 无 `refs[0..3]` 四槽结构（身份由首帧像素继承），所以 CSV 里的 `ref_role_sheet` / `ref_scene_plate` / `ref_costume_pair` **不再写入 timeline**，只保留 `frame_key` → `genImage.imageFile`。
-> 规格锁定 **960×544 / 12 step**：EP001 实测 1344×768 与 25 step 均导致**首帧身份漂移**，且输出始终回落 960×544。**禁止改分辨率与步数。**
+> 规格锁定 **960×544**：EP001 实测 1344×768 与 25 step 均导致**首帧身份漂移**，且输出始终回落 960×544。**禁止改分辨率。**
+> 步数只按档位走：正式 12step / 预览 4step（LoRA 档），**不得混用**（12step 配 PikaTurbo LoRA 或 4step 不配 LoRA 均未验证）。
 > **场景圣经在 fl2v 下的真实生效机制（2026-11-30 源码订正）**：`--scene-bible` 写入 `global.prompt` + `commonEnabled=True`，
 > 但导演台 fl2v 路径**不做** `concat_common_segment_prompt` 合并，段有 prompt 时 `global.prompt` **不进模型**。
 > 装配器因此把「底座首帧像素锁引导句 + 场景圣经」**前置进每段 prompt**（`common_prefix`），`global.prompt` 与段前缀逐字一致——
@@ -1003,7 +1012,9 @@ python csv_to_timeline.py --csv shotlist.csv ^
 
 ### N10 · 试错预览（fl2v）
 
-**fl2v 专属操作**：把 N9 产出的 fl2v 工作流副本拖进 ComfyUI（底座 = `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`，12 step / 960×544）→ 确认 `input/` 素材路径对得上 → 时间线**整组一次提交**，跑构图、动作、运镜、画风。
+**fl2v 专属操作**：把 N9 产出的 fl2v 工作流副本拖进 ComfyUI（**预览** = `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-PikaTurbo-4step-960x544.json`，4step PikaTurbo LoRA / 960×544；**正式出片** = 同目录 12step 卡）→ 确认 `input/` 素材路径对得上 → 时间线**整组一次提交**，跑构图、动作、运镜、画风。
+
+> **⏱ 预览档耗时订正（v39 全片实测，2026-12-03）**：17 段全片 Pika 4step 实测 **46 分钟**（约 2.7min/段），较 12step 的 30min/16段 略慢但预览档身份/构图/口型零漂移。仍按整组一次提交，别按单段 2–4 min 设 timeout。
 
 > **⏱ 耗时订正（EP001 实测，2026-11-29）**：16 段全片重渲实测 **30min32s**（约 2min/段）。排队/超时上限按 **30 min** 给，别按 2–4 min 设 timeout 就中断。
 >
@@ -1040,9 +1051,10 @@ python csv_to_timeline.py --csv shotlist.csv ^
 
 | 项 | 定线值 | 依据 |
 |---|---|---|
-| 底座 | `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json` | fl2v 唯一底座 |
+| 底座（正式出片） | `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json` | 12step 全量去噪，不动 |
+| 底座（预览） | `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-PikaTurbo-4step-960x544.json` | 4step PikaTurbo LoRA，v39 全片实测通过（2026-12-03 新增） |
 | 分辨率 | **960×544**（`output.mode=fixed`） | 1344×768 实测首帧身份漂移，输出仍回落 960×544 |
-| 步数 | **12 step** | 8 step 已验证失败；25 step 无收益且漂移 |
+| 步数 | **正式 12 step / 预览 4 step（LoRA）** | 8 step 已验证失败；25 step 无收益且漂移；4step 仅在 PikaTurbo LoRA 档验证通过 |
 | 段长 | 单段 ≤144 帧；EP001 实用 51–119 帧 | ≥209 帧必漂 |
 | `output.audioMode` | **`generate`** | 让模型生成音轨与口型 |
 | `output.continuityEnabled` | `true`（重叠 9 帧） | 单段提交时实际 OFF（无 prev 段可接力），多段同 timeline 才生效 |
@@ -1371,26 +1383,40 @@ REF-*-PAIR（顺序：4；用途：造型状态）    -> <Picture 4>
 - drama 全盘**无 `vibe` 字样**，交接是以「漫剧形态 / 项目外生图工具 / `PLAN-` 槽位」表述的，不是绑定某个具体工具。
 
 
-### 3.6 三 Skill 分工与自动执行协议 ★
+### 3.6 四 Skill 分工与自动执行协议 ★（含分镜师草案层）
 
-到 N2 时三套 skill **按分工自动依次执行**，不是三选一、也不必创作者逐个点名（详见经验库第 29 章）：
+到 N2 时四套 skill **按分工自动依次执行**，不是四选一、也不必创作者逐个点名（详见经验库第 29 章）：
 
 | 顺序 | skill | 动作 | 读写面 | 自动? |
 |---|---|---|---|---|
 | 1 | `short-drama-storyboard`（drama 主干） | 出 `分镜.md` 骨架：镜头职责、连续性、冻结关键帧 | 写 `分镜.md` | 主干 |
-| 2 | `导演运镜与机位构图` | 对 `分镜.md` 逐镜跑四查诊断 + 情绪×六维处方，回写机位诊断段 | 读+写 `分镜.md` 的机位字段 | **自动** |
-| 3 | `short-drama-video-prompts` | 出 `视频提示词.md` | 写 `视频提示词.md` | 主干 |
+| 1.5 | `ai-drama-director`（分镜师 · 草案层） | 读剧本 + `分镜.md`，产 `分镜师强化草案.md`：港片动作节拍拆解、好莱坞运镜词、台词保真核对、人物位置连续性、情绪表演细节 | **只写独立草案文件，不碰 `分镜.md`** | **自动** |
+| 1.6 | 电影感字段补齐（正文动作 · 公共经验库 §45） | 把草案表演细节回写为 `- 表演：`，并补 `- 转场：`／`- 声音：`／`- 镜头功能：` 三行；默认稳定档，关键情绪点可选电影感档 | 写 `分镜.md` **正文新增行**；不动诊断段/职责/关键帧/台词 | **自动**（新项目） |
+| 2 | `导演运镜与机位构图` | 对 `分镜.md` 逐镜跑四查诊断 + 情绪×六维处方，回写机位诊断段；参考步骤 1.5 草案的运镜/表演建议 | 读+写 `分镜.md` 的机位字段；读草案 | **自动** |
+| 3 | `short-drama-video-prompts` | 出 `视频提示词.md`；可参考草案把动作节拍与运镜词落进提示词 | 写 `视频提示词.md`；读草案 | 主干 |
 | 4 | tudou H3 规则（仅规则+脚本，不装成 Skill） | unit 分段 10–15s、双提示词对位、audio 绑定、上传清单，跑 lint | 读 `视频提示词.md`，出校验报告 | **自动** |
 
-**字段边界（防止互相覆盖）**：导演运镜只改六维与情绪处方，**不动**镜头职责／连续性／冻结关键帧正文／时长；
-tudou 规则只管 H3 提示词合规，**不动**分镜边界与台词。两者都靠 `分镜.md` 与 `视频提示词.md` 交接，不改 drama 源码。
+**字段边界（防止互相覆盖）**：分镜师**只产独立草案、不回写 `分镜.md`**，因此不占任何分镜字段、不影响门禁；步骤 1.6 只往正文新增 `- 表演：`／`- 转场：`／`- 声音：`／`- 镜头功能：` 四行，**不动**诊断段／职责／连续性／冻结关键帧／台词／时长；导演运镜只改六维与情绪处方，**不动**镜头职责／连续性／冻结关键帧正文／时长；
+tudou 规则只管 H3 提示词合规，**不动**分镜边界与台词。四者都靠 `分镜.md` 与 `视频提示词.md` 交接，不改 drama 源码。
 
-**门禁（四重，全过才交 N3）**：步骤 2 后 `check_n2_skills.py` PASS（防忘：漏做导演运镜诊断会点名缺哪几镜并 RC=1）；步骤 1 后 drama `storyboard_lint.py` 0 ERROR；步骤 4 后 tudou lint 0 ERROR；**新增第 4 重 `check_camera_landing.py` + `check_castset_slot.py` PASS**。前三重查"做了没/合不合规"，第 4 重查"诊断有没有落进提示词、景别是否全身、CAST+SET 是否继承"（经验库 30.9 / 31.3 / 31.5）。
+**步骤 1.6 三项字段细则**（公共经验库 §45，跨路线通用）：
+- **① 表演**：`- 表演：<角色><可见细节> → <细节> → <情绪变化>；先压住→再泄露→再变化。` 逐字取自步骤 1.5 草案的情绪表演，文戏也可继承 LOCK-眼神／包带／咖啡杯／灯。
+- **② 转场/声音/镜头功能**：`- 转场：` 硬切/叠化/动作剪辑点/合法省略（与站位表 transition 对齐）；`- 声音：` 对白+环境+拟音+音乐意图（无音乐写「无」）；`- 镜头功能：` 建立/推进/反应/强调/过渡/收束。J-cut/L-cut 只写意图，是否执行由 N14 音轨精修定。
+- **③ 运镜档位**：稳定档＝全场固定+单点极缓推（有终点，默认）；电影感档＝SOLO 大特写/收尾空镜试点 1–2 处有终点的高级运镜，DUO 同框镜禁横移/跟拍/环绕/甩镜。试点后须 `check_scene_consistency.py`＋抽帧人脸比对＋成片审片三项全过才定型。
+
+**老项目豁免**：这四行都是正文新增，`check_n2_skills.py` 等门禁不查 → 零影响；`check_n2_film_fields.py` 由 `--film-fields` 显式开启，不给则 SKIP，余温等已出片项目不会被新门禁搞挂。
+
+**为什么分镜师放草案层而不是改写层**：分镜师原生输出是 `Shot-N：[景别]/[运镜]/[画面内容]`（21:9、不写焦段），与 fl2v 的 `## SHOT-` 结构、`check_n2_skills.py` 逐镜诊断门禁、导演运镜"剔除诊断后逐字一致"防呆规则直接冲突。若让它回写 `分镜.md`，门禁必挂。故设计为独立草案，仅作运镜/动作/表演的建议源，由导演运镜与视频提示词按需吸收。
+
+**门禁（五重，全过才交 N3）**：步骤 2 后 `check_n2_skills.py` PASS（防忘：漏做导演运镜诊断会点名缺哪几镜并 RC=1）；步骤 1 后 drama `storyboard_lint.py` 0 ERROR；步骤 4 后 tudou lint 0 ERROR；**新增第 4 重 `check_camera_landing.py` + `check_castset_slot.py` PASS**（查"诊断有没有落进提示词、景别是否全身、CAST+SET 是否继承"，经验库 30.9/31.3/31.5）；**第 5 重 `check_n2_film_fields.py`（N2⑤，仅 `--film-fields` 开启）**——查步骤 1.6 三项字段是否逐镜齐全，老项目不给开关则 SKIP 豁免。前三重查"做了没/合不合规"，第四重查"诊断落地"，第五重查"电影感字段"。
 
 > 必配 Skill：`H3跨层一致性锁`（N2 后 / N7 前，管四层事实源五道锁）、`H3成片质量审片`（N10/N12/交付，六维验片）。两者是知识型，由 Agent 主动调用，不改上游文件；方法见各自 SKILL.md 与经验库 31 章。
 
 **"自动执行"的实现机制（务必区分，否则协议落空）**：
-- 步骤 2 导演运镜是**知识型 Skill，无 CLI、不能被脚本调用**——由执行 N2 的 Agent 在步骤 1 落盘后、步骤 3 之前**主动用 Skill 工具调用**，创作者无需点名；产物是 `分镜.md` 内【导演运镜诊断】段。这是"语义自动"，不是脚本自动。
+- 步骤 1.5 分镜师是**知识型 Skill，无 CLI**——由执行 N2 的 Agent 在步骤 1 落盘后主动调用，创作者无需点名；产物是独立 `分镜师强化草案.md`（建议源，不入 `分镜.md`）。这是"语义自动"。
+- 步骤 1.6 电影感字段补齐是**正文动作**（非 Skill、无 CLI）——由执行 N2 的 Agent 在步骤 1.5 落盘后、步骤 2 之前主动写进 `分镜.md` 正文新增行。这也是"语义自动"。老项目无需补，新项目默认做。
+- 步骤 2 导演运镜是**知识型 Skill，无 CLI、不能被脚本调用**——由执行 N2 的 Agent 在步骤 1/1.5/1.6 落盘后、步骤 3 之前**主动用 Skill 工具调用**，创作者无需点名；产物是 `分镜.md` 内【导演运镜诊断】段。这是"语义自动"，不是脚本自动。
+- 步骤 4 的四重脚本门禁 + 第 5 重字段门禁（`--film-fields`）是**真自动**——`run_quality_chain.py` 按 GATES 清单逐条跑，脚本判定 PASS/FAIL；这是唯一不依赖 Agent 自觉的一层。
 - 步骤 4 tudou 是**脚本自动**：`python h3_lint/md_to_h3_lint.py 分镜/视频提示词.md -o out/视频提示词_lint视图.html --lint`，一步出校验视图并跑两个 lint。
 - 两者正交：导演运镜写 `分镜.md`（镜头设计层），tudou 读 `视频提示词.md`（H3 契约层），互不改对方字段——**lint 视图是否变化不能用来评判导演运镜是否有效**（T3 实测 A/B 两线 lint 视图字节一致，正确）。
 - 防呆：导演运镜只**新增**诊断段，禁止改写 drama 原文；验收=剔除诊断段后与回写前逐字一致（见经验库 30.7/30.8）。
@@ -1489,10 +1515,13 @@ python csv_to_timeline.py --group G02 --out out/H3-vibe-G02.json --save-prefix "
 python csv_to_timeline.py --group G01 --style live --out out/x.json
 ```
 
-> **fl2v 专属（2026-11-29）**：fl2v **没有"预览低步数 + 出片高步数"两档设计**，只有一档底座（12 step / 960×544）。因此 `--dual` 产出的两份副本**底座相同**，它的作用是「留一份审片快照 + 一份出片正式件」并顺带跑一次 `segments` 一致性自检，**不是**低清/高清两档分工。EP001 实跑即按此执行（逐段独立提交，便于单段返工）。
+> **fl2v 专属（2026-11-29；2026-12-03 订正）**：fl2v 原只有一档底座（12 step / 960×544），`--dual` 两份副本底座相同。
+> **现改为两档**：`DEFAULT_WORKFLOW`（正式）= 12step 全量去噪卡；`DEFAULT_PREVIEW_WORKFLOW`（预览）= PikaTurbo 4step LoRA 卡（v39 全片实测通过）。
+> `--dual` 产出的两份副本底座不同，`compare_timelines` 仍逐字段校验 segments 一致；`compare_topology` 的 LoRA/步数差异属渲染档预期（NOTE，不阻断）。
+> 两档**分辨率同为 960×544、taskType 同为 fl2v**，只是采样档不同，**不是**低清/高清两档分工。
 >
-> **fl2v 默认底座已切为通用00（2026-11-30）**：`csv_to_timeline.py` 的 `DEFAULT_WORKFLOW` / `DEFAULT_PREVIEW_WORKFLOW` 均指向 `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`，
-> 装配器按底座 `global.taskType` 自动分流 fl2v / r2v 段契约；**r2v 副本保持原样**（仍指向 `02-r2v/` 下的通用02），两版互不通用。
+> **fl2v 默认底座已切为通用00（2026-11-30）**：`csv_to_timeline.py` 的 `DEFAULT_WORKFLOW` 指向 `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`，
+> `DEFAULT_PREVIEW_WORKFLOW` 指向同目录 PikaTurbo 4step 卡（2026-12-03）。装配器按底座 `global.taskType` 自动分流 fl2v / r2v 段契约；**r2v 副本保持原样**（仍指向 `02-r2v/` 下的通用02），两版互不通用。
 
 ComfyUI 内：拖 fl2v 工作流副本 → 核对 `input/` 素材与 `segments[].genImage.imageFile` 首帧路径 → 整组一次提交 → 审片 → 出片。
 
@@ -1519,7 +1548,7 @@ ComfyUI 内：拖 fl2v 工作流副本 → 核对 `input/` 素材与 `segments[]
 1. **装配器实跑回灌** —— `csv_to_timeline.py` 已固化 0 基引用 + 路径拆分、`--scene-bible` 场景锁、`refAudioStamp` 破缓存、双声线 `ref_voice_2/3`、CSV seed 生效、对白节奏注入、`--dual` 时间线+拓扑校验（时间线不一致阻断；拓扑差异如 01 含 4step LoRA / 02 无 LoRA 属渲染档预期，仅提示不阻断）。换导演台用 `--ref-base 1`，先用 `probe_refs.py` 单镜实测。
    - **路线自适应（2026-11-30）**：按底座 `global.taskType` 判定 fl2v / r2v，自动切换段契约与体检口径——fl2v 走首帧像素锚（`refs` 单槽 index0 / `genImage.imageFile` 全路径 / `taskType=fl2v — …` / prompt 不拼六段式 / 体检跳过 `<Picture 2>` 唯一性、改查 `frame_key` 非空）；r2v 走四槽 refs + 六段式。**两版规则不互通，改 r2v 副本不动 fl2v。**
    - **fl2v 公共前缀前置（2026-11-30）**：因导演台 fl2v 路径不做 `concat_common_segment_prompt`，装配器把「底座首帧像素锁引导句 + 场景圣经」前置进**每段 prompt**（`common_prefix`），并保证 `global.prompt` 与段前缀逐字一致，避免 `--scene-bible` 静默失效。
-   - **默认底座已切换（2026-11-30）**：fl2v 副本的 `DEFAULT_WORKFLOW` / `DEFAULT_PREVIEW_WORKFLOW` → `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`；r2v 副本不动。
+   - **默认底座已切换（2026-11-30；2026-12-03 预览档再切）**：fl2v 副本的 `DEFAULT_WORKFLOW` → `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`（正式档不动）；`DEFAULT_PREVIEW_WORKFLOW` → 同目录 `H3-通用00-快出预览-fl2v-PikaTurbo-4step-960x544.json`（预览档）；r2v 副本不动。
 2. **出帧脚本健壮性** —— `frames_common.py` / 两个 `frames_from_shotlist*.py`：seed 由 shot_id 派生（`--only` 单镜重跑可复现）、最终帧原子写+BOM、manifest 去重、>200KB 断点续跑、`wait_output` 按输出节点、MIME 修正（webp）、HTTP 错误结构化。
 3. **N4/N5 出帧模板** —— `工作流底座/n5_zimage_single.json`（本机可跑的单阶段 Z-Image，实测结构）、`n5_three_stage_skeleton.json`（有 2511 的环境对照搭建）。本机无 2511，默认走单阶段。
 4. **渲染提交与续跑层** —— `render_submit.py`（新增）：消费 `--per-shot` 单镜 workflow、GUI→API 转换（H3Director 特判）、提交/轮询/断点续跑/失败隔离/产物成对识别/状态回写。
@@ -1625,7 +1654,7 @@ ComfyUI 内：拖 fl2v 工作流副本 → 核对 `input/` 素材与 `segments[]
 | `frames_common.py` | 出帧共享层：CSV 读取、五段重组（含站位）、路径契约、`frame_key` 回填、归档 manifest |
 | `frames_from_shotlist_comfy.py` | **默认**出帧脚本：本地 ComfyUI `/prompt` 三阶段（T2I → 2511 Pass1 → Pass2），支持 `--dry-run` / `--emit-workflows` / `--only` |
 | `frames_from_shotlist.py` | 备选出帧脚本：火山方舟 Seedream API |
-| `csv_to_timeline.py` | CSV → `timeline_data` 装配器：`--check-only` 体检（含路径契约 ERROR 校验、duration/qc 门禁）、`--strict-assets`、`--dual` 双份装配、`--compare` 一致性校验；**路线自适应**（按底座 `global.taskType` 分流 fl2v / r2v 段契约与体检口径），fl2v 默认底座 = `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json` |
+| `csv_to_timeline.py` | CSV → `timeline_data` 装配器：`--check-only` 体检（含路径契约 ERROR 校验、duration/qc 门禁）、`--strict-assets`、`--dual` 双份装配、`--compare` 一致性校验；**路线自适应**（按底座 `global.taskType` 分流 fl2v / r2v 段契约与体检口径），fl2v 正式底座 = `工作流底座/01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`；预览底座（`--dual` 默认）= 同目录 PikaTurbo 4step 卡 |
 | `shotlist_vibe_template.csv` | 19 字段分镜表模板（S004 对白镜 / S006 静默镜）；路径已统一为 `EP001/{frames,chars,scenes,props,voices}/`，负向示范改英文 |
 | `out/H3-vibe-EP001-G01.json` | **历史产物（r2v 口径，已被通用00 取代）**：当时底座通用02 / 1344×768，2 段 / 248 帧 / 10.333s，节点 13 连线 11。**当前 fl2v 默认底座已切通用00（960×544 / 12step），重跑会覆盖为新规格** |
 | `out/H3-vibe-EP001-G01-dual_{preview,final}.json` | **历史产物（r2v 口径）**：01 预览（通用01 / 960×544）+ 02 出片（通用02 / 1344×768），`--compare` 已验证 `segments` 完全一致。fl2v 下 `--dual` 两份**同底座通用00** |

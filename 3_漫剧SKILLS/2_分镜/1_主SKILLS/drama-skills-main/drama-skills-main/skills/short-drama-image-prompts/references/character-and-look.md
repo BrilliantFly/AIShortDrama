@@ -82,6 +82,12 @@ Variant prompt 不是完整身份重写。先复用 Character anchors，再突�
 
 若只是镜头内瞬时表情或姿势，通常由 storyboard/keyframe 拥有，不新建 Look。若 delta 要改变身份事实，先退回 assets，而不是用 edit prompt 越权。
 
+### 身份链的 denoise 上限（经验库 §42 / §49.8）
+
+**`reviewed_invariant`**：人物板只管**身份与造型**，不承担坐姿/站位基准。身份链上相邻两次重采样的 denoise 均须 ≤ 0.6；**禁止三级高 denoise 串联**（实测 `REF → 0.88 → 0.88 → 0.5` 三次重生成后已换人）。基准链固定为 `人物参考图(REF) → 场景母版 → 首帧`。
+
+**`reviewed_invariant` 坐姿基准登记**：坐姿/站位若以某镜为准（例如"女主坐姿以 S008 为准"），把它登记为 `pose_ref_shot`，与人物身份锚**解耦**记录——人物板不写死坐姿，场景板/分镜按 `dimension_anchors` 逐镜登记。这样换坐姿基准时不必重出人物身份资产，避免身份链被重复高 denoise 污染。
+
 ## 5. 输出与审查
 
 ### 失败征兆

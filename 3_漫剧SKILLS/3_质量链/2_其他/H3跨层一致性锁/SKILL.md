@@ -1,6 +1,6 @@
 ---
 name: H3跨层一致性锁
-description: 检查「分镜诊断 → 视频提示词 → CSV → 装配 JSON」四层是否单一事实源一致，锁住运镜意图落地、全身露脚景别、CAST+SET 继承、四槽顺序与 global/段级分工。用户说「跨层一致性」「提示词和分镜对不上」「装配丢细节」「全身露脚」「CAST+SET」「N2 到 N7 别漏东西」时用。只定位不一致并给回写要求，不改剧本与分镜职责。
+description: 检查「分镜诊断 → 视频提示词 → CSV → 装配 JSON」四层是否单一事实源一致，锁住运镜意图落地、全身露脚景别、CAST+SET 继承、四槽顺序、global/段级分工与图像锚落地。用户说「跨层一致性」「提示词和分镜对不上」「装配丢细节」「全身露脚」「CAST+SET」「场景漂移/桌向不一致」「N2 到 N7 别漏东西」时用。只定位不一致并给回写要求，不改剧本与分镜职责。
 agent_created: true
 ---
 
@@ -24,13 +24,23 @@ agent_created: true
 
 **铁律**：②是唯一事实源。③必须逐字来自②；④必须逐字来自③。禁止在③④里"顺手简化"或"通用模板化"。
 
-## 三、五道锁（逐条查）
+## 三、八道锁（逐条查）
 
 1. **运镜落地锁**：每镜诊断写「缓推/极缓推」的，提示词 `detailed_description` 必须有 `slow push / dolly in` 镜头句；诊断写「固定/彻底固定」的，提示词必须明写 `no push / camera locked`。二者矛盾即 FAIL。
 2. **景别锁**：全片统一 `full-body wide two-shot, head to shoes visible, terrazzo floor underfoot`，禁 `胸上 / 腰部以上 / chest-up / waist-up / upper body shot`。起始帧图已是全身，文字半身会直接把构图拉回半身。
 3. **CAST+SET 继承锁**：每张起始帧 prompt 与每段 `subject_definitions` 必须自带逐字复用的 CAST（性别/年龄/发型/服装）+ SET（场景板几何与光向），不能只写动作。四槽顺序固定：`<Picture 1>` 起始帧 / `2` 说话人板 / `3` 场景板 / `4` 双人身份站位板。
 4. **镜号与槽位锁**：`[Shot N]` 的 N 必须等于该段镜号；`refAudios` 恒 0 基；`Audio: reference / fully_copy / none` 三路路由与台词归属一致。
 5. **global/段级分工锁**：`global.prompt` 只写**场景几何**（同场景同一空间），不写机位与站位；站位/动作只写段级 `detailed_description`，避免全局锚压平镜间差异。
+6. **站位连续锁（2026-12-01 回灌，经验库 §42）**：分镜.md 必须有「站位连续表」（每镜：各人物 首/末 位置 + transition）；
+   相邻镜同一人物 末态≠首态 时，transition 必须 `镜内动作/过场镜/动作剪辑点/合法省略` 四选一成立，且位移确实写进了对应镜的提示词动作句。缺表、缺 transition、裸切不成立即 FAIL——这是「PPT 感瞬移」的根治点，文本层能拦就不留到成片返工。
+7. **身份链锁（2026-12-01 回灌）**：每个人物镜的首帧来源必须可追溯且链条安全——基准链为 `人物参考图(REF) → 场景母版 → 首帧`，且任一环 denoise ≤ 0.6；**禁止三级高 denoise 串联**（实测 REF→0.88→0.88→0.5 三次重生成后脸已换人）。人物镜缺身份来源记录、或链上出现两级 ≥0.85 的重采样即 FAIL；结尾关键镜优先从**同人物已锁帧低 denoise 派生**，不走多人母版再生链。
+8. **图像锚落地锁（2026-12-02 回灌，经验库 §50）**：前七道管"文本层写对"，这一道管"图像层用上"——文本写对但图像槽没挂，等于没锁。每张静帧出图配置必须能追溯四项：
+   - ① `plate_ref` 场景板 PNG **实际挂进图像槽**（Qwen-Edit `image_3` / img2img 底图）；若走降级纯 T2I，须有 `degraded_mode=true` 记录并按母版派生铁律执行，不得声称已锁场景；
+   - ② **家具四要素齐全**（位置 + 相对次序 + 长边朝向 + 款式/数量禁项），缺一即锚不全；
+   - ③ **逐镜机位词与桌向锚不冲突**（"侧面机位"在派生时会把横向桌沿重绘为斜向，须统一正面平视或显式锁定桌向）；
+   - ④ **多维度基准镜已分维度登记**（`dimension_anchors`：桌型/门窗/主光/坐姿各自基准镜 ID，禁止默认同一镜统管全部）；
+   - ⑤ **源头母版已过朝向验收**（W2，2026-12-02）：源头母版有验收标记（如 `MASTER-A.accepted.json`），下游母版派生记录含 `derivation: <已验收源头>`；无验收标记的派生、或从已锁静帧反向派生的源头，即 FAIL（§49.6 源头镜像整族继承）。
+   任一缺失即 FAIL。此项为出图层检查，需核对出图配置 JSON / 母版派生记录与场景板条目，不能只看提示词文本。
 
 ## 四、脚本门禁
 
@@ -42,7 +52,7 @@ python <drama>/storyboard_lint.py 分镜.md --csv 分镜.csv
 python h3_lint/md_to_h3_lint.py 分镜/视频提示词.md -o out/视频提示词_lint视图.html --lint
 ```
 
-`check_camera_landing.py` 抓 ①⑤ 冲突；`check_castset_slot.py` 抓 ②③④ 缺项；后三个是既有门禁。全部 PASS 才算 N2→N7 一致性闭环。
+`check_camera_landing.py` 抓 ①⑤ 冲突；`check_castset_slot.py` 抓 ②③④ 缺项；`check_blocking_continuity.py`（站位连续锁，项目内脚本）抓 ⑥；身份链 ⑦ 由出图记录人工核对（`--frame-source-map`）；图像锚落地锁 ⑧ 由场景板 `plate_ref`/`dimension_anchors` 字段 + 出图配置 JSON 挂槽记录 + 家具四要素清单人工核对（项目侧可加 `check_scene_consistency.py` 辅助，但桌向/布局须并排人工比对，像素指标测不了）。全部 PASS 才算 N2→N7 一致性闭环。
 
 ## 五、回写纪律（重要）
 

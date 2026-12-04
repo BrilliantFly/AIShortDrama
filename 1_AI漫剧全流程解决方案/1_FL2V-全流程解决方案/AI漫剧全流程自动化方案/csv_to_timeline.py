@@ -119,10 +119,14 @@ DEFAULT_CSV = BASE / "shotlist_vibe_template.csv"
 DEFAULT_WORKFLOW = BASE / "工作流底座" / "01-fl2v" / "H3-通用00-快出预览-fl2v-12step-960x544.json"
 DEFAULT_INPUT_ROOT = default_input_root()
 
-# --dual 的 01 预览底座。fl2v 只有一档底座（12step 即出片档，8step 已验证失败），
-# 没有「预览低步数 + 出片高步数」两档设计，故预览底座与出片底座同为通用00。
-# 双份装配仍可用：脚本逐字段校验两份 segments 一致，作为「同一份时间线的两份副本」自检。
-DEFAULT_PREVIEW_WORKFLOW = BASE / "工作流底座" / "01-fl2v" / "H3-通用00-快出预览-fl2v-12step-960x544.json"
+# --dual 的 01 预览底座（2026-12-03 切换）。
+# 预览档 = PikaTurbo 4step（LoRA pika_h3_flex_turbo_4step_ref2va_lite_r32），
+#   依据：v39 余温全片 17 段 4step 实测通过，身份/构图/口型无漂移，46 分钟出全片。
+# 出片档 = DEFAULT_WORKFLOW 的 12step 全量去噪，保持不动。
+# 两档 timeline 语义一致（字段顺序相同，仅 steps 与 LoRA 节点不同），
+#   --dual 的 compare_topology 差异属渲染档预期（脚本已按 NOTE 处理），
+#   compare_timelines 仍逐字段校验 segments 一致。
+DEFAULT_PREVIEW_WORKFLOW = BASE / "工作流底座" / "01-fl2v" / "H3-通用00-快出预览-fl2v-PikaTurbo-4step-960x544.json"
 
 # fl2v 段级 taskType。导演台 resolve_task_key() 以「 — 」前的词为准，
 # 取 'fl2v' 才会走 _fl2v_image_raw / build_fl2v_director_plan 的首尾帧取帧路径。
@@ -1155,7 +1159,7 @@ def main() -> None:
     ap.add_argument("--dual", action="store_true",
                     help="同一份 CSV 装配 01 预览 + 02 出片两份副本，并自动校验 segments+拓扑一致")
     ap.add_argument("--preview-workflow", type=Path, default=DEFAULT_PREVIEW_WORKFLOW,
-                    help="--dual 时的 01 快出预览底座（默认 H3-通用01）")
+                    help="--dual 时的 01 快出预览底座（默认 PikaTurbo 4step；12step 为正式出片档）")
     ap.add_argument("--compare", type=Path, nargs=2, metavar=("预览副本", "出片副本"),
                     help="不装配，只独立校验两份工作流副本的 segments+拓扑是否一致")
     ap.add_argument("--strict-assets", action="store_true",
