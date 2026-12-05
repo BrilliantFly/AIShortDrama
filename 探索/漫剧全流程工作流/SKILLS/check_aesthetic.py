@@ -25,9 +25,15 @@
 用法：
   python check_aesthetic.py 审片报告.md
   python check_aesthetic.py 审片报告.md --expect-shots 5
+  python check_aesthetic.py 审片报告.md --require-evidence  # 质量门禁：回答须含镜号+具体手法
   python check_aesthetic.py 审片报告.md --legacy-ok   # 老项目只报不 FAIL
 
 退出码：0 = PASS（四问都显式回答且非 N/A）；1 = FAIL。
+
+--require-evidence（2026-12-04 加，opt-in）：从"填了就算"升级为"有证据才算"——
+每题回答必须同时含至少一个镜号引用（S001/SC01/镜1 等）和一个具体手法词
+（推轨/正反打/特写落点/J-cut/预警/侧光/负空间…），杜绝"很好看有电影感"这类空答骗门禁。
+默认关闭以兼容老项目；新项目在 `--film-quality` 下开启。仍是合规检查，不判审美真假。
 """
 from __future__ import annotations
 
@@ -46,6 +52,15 @@ QUESTIONS: dict[str, tuple[str, ...]] = {
 
 # 视作"未回答"的占位值
 PLACEHOLDER = re.compile(r"^\s*(N/?A|无|略|未|待补|TODO|无意见|没问题|OK|ok|同上)\s*[。.！!？?]?\s*$", re.I)
+
+# --require-evidence：镜号引用 + 具体手法词（质量门禁的证据门槛，不判真假）
+SHOT_REF = re.compile(r"(?:S|SC|镜|SHOT-?)\s*0?\d{1,3}|\b\d{1,3}\s*号镜", re.I)
+CRAFT_TERMS = (
+    "推轨", "推镜", "拉镜", "横移", "跟拍", "环绕", "手持", "固定", "正反打", "特写", "落点",
+    "景别", "跳切", "J-cut", "L-cut", "剪切", "预警", "反应镜", "插入镜", "破水平", "轴线",
+    "侧光", "顶光", "底光", "轮廓光", "逆光", "负空间", "前景遮挡", "色板", "shift", "色温",
+    "拟音", "环境声", "留白", "呼吸", "慢半拍", "amping", "三分法", "浅景深", "长焦", "广角",
+)
 
 
 def find_block(text: str, keywords: tuple[str, ...]) -> str | None:
@@ -77,6 +92,8 @@ def main(argv=None) -> int:
     ap.add_argument("report", help="审片报告.md")
     ap.add_argument("--expect-shots", type=int, default=0, help="期望镜数（0=按实际）")
     ap.add_argument("--min-chars", type=int, default=8, help="每题回答最少实质字数（默认 8）")
+    ap.add_argument("--require-evidence", action="store_true",
+                    help="质量门禁：每题回答须含镜号引用 + 具体手法词（默认关闭，兼容老项目）")
     ap.add_argument("--legacy-ok", action="store_true", help="老项目只报 WARN 不 FAIL")
     args = ap.parse_args(argv)
 
@@ -111,6 +128,16 @@ def main(argv=None) -> int:
             errs.append(f"{q}：回答过短（{substantive} 字 < {args.min_chars}），未形成判断")
             print(f"  [过短] {q} -> {ans[:30]}")
             continue
+        if args.require_evidence:
+            ev_errs = []
+            if not SHOT_REF.search(ans):
+                ev_errs.append("缺镜号引用")
+            if not any(t in ans for t in CRAFT_TERMS):
+                ev_errs.append("缺具体手法词")
+            if ev_errs:
+                errs.append(f"{q}：证据不足（{'、'.join(ev_errs)}），空答不能过质量门禁")
+                print(f"  [无证据] {q} -> {ans[:60]}")
+                continue
         print(f"  [OK  ] {q} -> {ans[:60]}")
 
     print("=" * 60)

@@ -42,17 +42,17 @@
 ### 镜头本身
 
 - [镜头手艺](shot-craft.md)——镜头职责、切镜理由、镜长推导、对白覆盖
-- [声音层写法](voice-layer-craft.md)——「声音」字段三层分流与五槽位、拉片只有配乐的镜逐镜补写实表（lint 现在拦纯配乐与有台词零环境底）
+- [声音层写法](../../10-声音设计/references/voice-layer-craft.md)——「声音」字段三层分流与五槽位、拉片只有配乐的镜逐镜补写实表（lint 现在拦纯配乐与有台词零环境底）
 - [拉片编译规程](manual-to-storyboard.md)——把拉片手册/参考视频编成分镜的四步规程（时长换算→运镜替代→声音分流→字段归属）
-- [运镜替代写法库](camera-move-rewrites.md)——横移/跟拍/环绕/甩镜各 2 种可执行改写与代价
+- [运镜替代写法库](../../07-运镜设计/references/camera-move-rewrites.md)——横移/跟拍/环绕/甩镜各 2 种可执行改写与代价
 - [生产镜头语法](production-shot-grammar.md)——实际制作时的镜头写法
 - [关键帧手艺](keyframe-craft.md)、[漫画关键帧词表](comic-keyframe-lexicon.md)、[关键帧示例](screenplay-to-keyframe-example.md)
 
 ### 摆位与调度
 
 - [调度手册](blocking-playbooks.md)——站位先写锚点与关系、闯入与打断、围攻与轮次、多线战场、场级节奏
-- [打斗镜编排](action-choreography.md)——双主语对招、面对面站位、四种机位
-- [肢体接触](physical-interaction-craft.md)、[打斗镜预算](fight-shot-budget.md)、[长镜头节拍](long-shot-beats.md)、[武术动作库](martial-action-library.md)
+- [打斗镜编排](../../08-表演动作/references/action-choreography.md)——双主语对招、面对面站位、四种机位
+- [肢体接触](../../08-表演动作/references/physical-interaction-craft.md)、[打斗镜预算](../../08-表演动作/references/fight-shot-budget.md)、[长镜头节拍](long-shot-beats.md)、[武术动作库](../../08-表演动作/references/martial-action-library.md)
 
 ### 衔接与连续性
 
@@ -61,7 +61,7 @@
 
 ### 光与画面质感
 
-- [光的设计](lighting-craft.md)——谁被照亮、怎么写才执行得出
+- [光的设计](../../09-光影构图/references/lighting-craft.md)——谁被照亮、怎么写才执行得出
 - [分镜格图配方](storyboard-sheet-recipe.md)——视觉预览用的格图（预览辅助，不进生产链）
 
 ### 声音
@@ -71,7 +71,7 @@
 ### 计划与审查
 
 - [场次视觉计划](scene-visual-plan.md)、[Coverage Audition](coverage-audition.md)
-- [阶段契约](stage-contract.md)、[阶段门确认](stage-gate-confirmation.md)、[审查与样例](review-and-fixtures.md)
+- [阶段契约](stage-contract.md)、[阶段门确认](stage-gate-confirmation.md)、[审查与样例](../../15-审片验收/references/review-and-fixtures.md)
 
 ## 四、脚本
 
@@ -85,7 +85,7 @@
 
 ## 五、会话产物与验证稿
 
-不在 skill 内，放在工作目录 `F:/Workbuddy/2026-11-18-09-40-14/`，供回溯与复现。
+不在 skill 内，属历史会话产物（原工作目录未随仓库迁移），此处只保留清单供回溯与复现。
 
 | 路径 | 内容 |
 |---|---|

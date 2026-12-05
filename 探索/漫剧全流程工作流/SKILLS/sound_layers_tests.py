@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """N12 声音四层 + J/L-cut 门禁回归测试（check_sound_layers.py）。
 
-运行：python h3_lint/sound_layers_tests.py
+运行：python SKILLS/sound_layers_tests.py（在工作流根目录执行）
 覆盖：四层齐全、裸 N/A 检出、带理由 N/A 放行、J/L-cut 闭环双向检出、
       降级开关边界、解析失败不可豁免、strict 升级、真实东方不败判定。
 """
@@ -17,6 +17,7 @@ import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 TARGET = os.path.join(HERE, "check_sound_layers.py")
 
 _spec = importlib.util.spec_from_file_location("check_sound_layers", TARGET)
@@ -123,9 +124,9 @@ class SoundLayersTests(unittest.TestCase):
 
     def test_real_dongfangbubai_surfaces_na_gap(self):
         # 真实项目 5 镜音乐意图全裸 N/A —— 门禁必须把这个 P1 缺口报出来
-        path = "F:/AIShortDrama/5_漫剧/东方不败名场面-流程测试/分镜/分镜.md"
+        path = os.path.join(REPO_ROOT, "5_漫剧", "东方不败名场面-流程测试", "分镜", "分镜.md")
         if not os.path.isfile(path):
-            self.skipTest("真实项目不在本机")
+            self.skipTest("真实项目不在仓库内")
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
         rc, out = run_tool(text, "--expect-shots", "5")

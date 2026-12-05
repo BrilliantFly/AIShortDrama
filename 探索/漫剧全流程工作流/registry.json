@@ -285,10 +285,11 @@
       },
       "inputs": [
         "分镜.md",
-        "节奏审计.md"
+        "节奏审计.md",
+        "视觉设定.md"
       ],
       "outputs": [
-        "运镜方案.md"
+        "分镜.md（L1 四字段：焦点/运镜意图/落点/纪律）"
       ],
       "gates": [
         "gate_root:check_camera_craft.py",
@@ -323,7 +324,7 @@
         "分镜.md"
       ],
       "outputs": [
-        "表演动作.md"
+        "分镜.md（L2 表演字段）"
       ],
       "gates": [
         "gate_root:check_n2_film_fields.py",
@@ -359,8 +360,7 @@
         }
       },
       "inputs": [
-        "运镜方案.md",
-        "表演动作.md",
+        "分镜.md（L1 运镜 + L2 表演字段）",
         "视觉设定.md"
       ],
       "outputs": [
@@ -463,12 +463,14 @@
         }
       },
       "inputs": [
-        "剧本.md",
-        "分镜.md",
-        "剪辑单.md"
+        "剧本.md（声音分层清单，03 层产物）",
+        "分镜.md（L0–L3 已完成）"
+      ],
+      "optional_read": [
+        "剪辑单.md（仅当已存在；N12 在 N11 之前，非必读）"
       ],
       "outputs": [
-        "声音设计.md"
+        "分镜.md（L4 声音字段）"
       ],
       "gates": [
         "skill_root:check_sound_layers.py"
@@ -565,7 +567,9 @@
       "outputs": [
         "分镜.md（L3 光线/构图/色彩情绪）"
       ],
-      "gates": [],
+      "gates": [
+        "skill_root:check_lighting.py"
+      ],
       "cinema_elements": [
         "光影",
         "构图",

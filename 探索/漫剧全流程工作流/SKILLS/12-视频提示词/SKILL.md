@@ -31,7 +31,7 @@ cinema_element: 提示词落地 / 站位契约 / 段长控制
 
 ## 方言适配（drama 原版）
 
-H3 / Seedance / Wan 三套方言，按 `00-项目路由` 的 `production_profile` 选；口型、原生时长、参考方式按方言契约。切到 `film-prompt-6layer` 时需重映射方言字段，并确认 `--gate csv` 通过。
+H3 / Seedance / Wan 三套方言，按 `00-项目路由` 的 `production_profile` 选；口型、原生时长、参考方式按方言契约。**Wan 3.0 方言细则已补复制**（2026-12-05）：中文正文、素材编号、多镜时间段，见 `references/wan-3.0.md`——此前正文声称支持 Wan 档但细则缺失，属断链已修。切到 `film-prompt-6layer` 时需重映射方言字段，并确认 `--gate csv` 通过。
 
 ## 提示词密度（tudou，冲突已裁决）
 
@@ -42,6 +42,20 @@ H3 / Seedance / Wan 三套方言，按 `00-项目路由` 的 `production_profile
 
 10/12/15 秒三档 + 40 有效字符硬顶；切段触发：台词超 3 句、镜头 5–6 个、人物位置变化、情绪新阶段、新角色进入。**时长以项目声明为准**，本条只给预算方法。
 - **切段触发补全（ai-drama-director）**：前后景关系改变；关键道具被拿起、递出、放下或消失；动作戏进入新节拍；对话从试探转冲突或从冲突转沉默。每段镜头数口径：通常 3–6 个 Shot，情绪/动作爆点最多可到 6+、单段不超过 8；每段只处理一个小情绪节拍、一个剧情推进点或一个动作节拍（对话戏每段约 2–3 句台词，动作戏每段约 1–2 个连续动作节拍）。切段后重写段首状态行。
+
+## 题材视觉词块库（L2，可选，来自 director-storyboard Step 6）
+
+写画面内容/光影色调时，用可执行英文画面语汇替代"气氛压抑""感觉很酷"。按题材取词块拼接：
+
+| 题材 | 环境 | 人物状态 | 氛围 |
+|---|---|---|---|
+| 科幻/末日 | post-apocalyptic ruins, collapsed buildings, overgrown concrete | bioluminescent glow on skin, power awakening | desaturated color, muted earth tones, harsh sunlight through ruins |
+| 都市/现实 | cramped apartment, neon storefront, wet asphalt reflecting signage | exhausted posture, phone screen glow on face, forced smile | cold fluorescent overhead light, cluttered background, muted saturation |
+| 古装/历史 | courtyard with stone paving, wooden lattice windows, dust in light shafts | layered silk robes, restrained gesture, lowered gaze | warm candlelight, deep shadow, ink-wash tonality |
+| 悬疑/犯罪 | narrow corridor, single door at the end, flickering bulb | half-lit face, unreadable expression, hand near pocket | hard side light, high contrast, deep black shadows |
+
+**这是可选词表，不是必填**——与全片色彩方案（09 的 Step 0）冲突时以项目色板为准，
+不拿词块覆盖 `short-drama.json` 的画幅/风格声明。单镜 ≤15s、C-to-C 不过必须打回重做这两条是硬约束。
 
 ## 登记行隔离（drama 原版）
 
@@ -55,6 +69,30 @@ H3 / Seedance / Wan 三套方言，按 `00-项目路由` 的 `production_profile
 - 状态未变的旁观者不进主表演通道；**没有掩饰就删除 mask/visible_leak，不填 none**。
 - 外显通道五选：目光/呼吸声音/身体/语言/决断动作。远景不依赖细微眼睑变化；近景不必用夸张全身后退替代内心处理。
 - **H3 反应镜配方**：触发 → 一个情绪词点名 → 两处当前景别读得到的泄露（目光停住、拇指悬住）→ 落点定住。反应在触发后 1.5 秒内落下，剩余时间给落点。实测：只写情绪词会演过头（自然度 2.8/5），本配方 4.0/5。Seedance 2.5 不套用。
+
+**表演弧 × 相机相位同拍对齐（H3，来自 `CAMERA_EMOTION.md §2`）**：
+一个连续镜内情绪有变化时，表演弧六字段按阶段写 ①②③…，
+每拍绑定 L1 的相机相位（见 `07-运镜设计` 的"镜内情绪弧×相机相位"）：
+`① 固定 50mm 呼吸平稳 ↔ agenda/receive`、`② 缓慢推+手持微抖 ↔ mask/visible_leak`、`③ 定住特写 ↔ choice/landing`。
+**拍号必须逐拍对齐**——相机相位 N 对应表演拍 N，不能相机在第②拍推进、表演还在第①拍的 mask。
+远/全景不写微泄露拍，只写"姿态变化拍"，相机相位相应改为景别/机位变化而非焦段呼吸。
+
+## AI 导演思维 8 模块逐镜自检（H7，来自 module-ai-director.md）+ 第 9 条转写检查（2026-12-05 补）
+
+写每条可复制提示词前，按 `references/module-ai-director.md` 的 8 模块逐项过（勾选式，不写进分镜字段）：
+1. **分镜思维**：这镜服务哪句话？单一信息 ≤15s？
+2. **镜头角度**：距离/高度/朝向/焦段四组词法各一个答案？
+3. **高级感运镜**：主导运动一个、有终点？高级运镜是否服务情绪而非炫技？
+4. **电影构图**：注意力落点先行、一个清晰焦点、可读剪影？
+5. **镜头语言与调度**：180° 守线、视线匹配、多人朝向与出画方向一致？
+6. **人物质感 5 技巧**：皮肤/眼神光/头发/衣料/动作惯性至少落 2 项？
+7. **电影感 8 技巧**：见下节，全片统一项已锁、本镜取了哪几项？
+8. **剧情/悬疑专项**：局部先于整体、反应先于真相（悬疑题材才过）？
+9. **L3 动态光影转写**（2026-12-05 补）：分镜 L3 光线字段里的**段内光变化**（09 已标 `[动态]` 的项直取）必须逐句转写进 `detailed_description`——首帧像素只携带第一格光，段内动态光变化只有 prompt 能承载；静态光比可不重复（首帧已画）。
+
+模块 8 的"电影感"可量化清单（f/1.8 浅景深、柯达 Vision3 分级、180° 快门运动模糊、
+丁达尔体积光、2.39:1 宽银幕）是**可选质感开关**，取哪几项由项目 Look 决定，
+但"全片光影风格统一"是硬约束（与 09 共守）。不拿这些参数当必填门禁。
 
 ## 动作速度与同时性文法（★治"0.1 秒瞬移"的执行端）
 
@@ -74,6 +112,10 @@ H3 / Seedance / Wan 三套方言，按 `00-项目路由` 的 `production_profile
 `分镜、时长、生成方式、输入参考图、静态视觉锚点、起始帧、状态链、终点`，正文标题 `### 可复制提示词`（每非空行以 `>` 开头）。
 四路径准备判定：真实 `REF-...`→图生视频；"无（已明确文生视频）"→必须写非空静态视觉锚点；`PLAN-...`→图生视频但不能提交；"无（待补）"→未准备好，不写最终文档。
 续接路由：第二段起绑定上一段**实际视频与实际尾帧**；未取得真实产物标"待续接、不可提交"。逐字引文（四字以上）必须来自剧本，台词不在剧本里回 `03-剧本创作` 改。
+**路线分档（同一条 MOTION 真值，两种输出方向）**：生产路线由 N00 问卷写入 `production_profile.route`，N10 据此装配——
+`fl2v`（首帧像素锁）：起始帧+终点字段是权威，正文不写锁帧句，参考音频行会被剥离（音色靠画面+命名+台词文本），场景锁前置进每段 prompt；
+`r2v`（参考注入）：`<Audio N>`/`Audio: reference` 标签与 VID-27 参考音频行生效，场景圣经走 global.prompt。
+本节点产出保持路线中立的 MOTION 真值，方向差异只落在 N10 装配层（`../13-媒体生产/export_h3_timeline.py`）。
 
 ## 站位契约（项目门禁）
 
@@ -109,6 +151,40 @@ H3 / Seedance / Wan 三套方言，按 `00-项目路由` 的 `production_profile
 - **一镜只挂说话人那一条**：单轨执行端一镜只解一条音轨，挂两条只取一条或全部退回；两个说话人交替时回分镜拆成正反打/过肩，不在提示词层硬塞。
 - 本机导演台直连更硬的一条：这条音频必须是**台词本身的音频**（TTS 或录音合成），`audioMode="source"`、prompt 尾标签 `Audio: fully_copy`；让模型"模仿音色生成台词"（默认 `generate` + `Audio: reference`）在加速档下产出噪声性糊音，ASR 转写为空。
 
+## H3 导演化写作质量（六段式只是容器，2026-12-05 补）
+
+六段式只是**容器**，`detailed_description` 才决定成片质量。写作质量五则（tudou MINIMAX_H3_DIRECTORIAL_NATURAL_LANGUAGE，此前路由表声称归属本层但内容缺失，已补）：
+- **创作决定优先级**：画面可见事实优先于文学性描述——先写镜头里发生什么，再写氛围。
+- **参考角色隔离**：`<Picture N>`（图决定什么）与 `<Subject N>`（谁在动/说）职责不混；身份图不建独立 Subject 条目。
+- **焦点设计**：每镜一个视觉焦点，detailed_description 开头即锚定它。
+- **剪辑动机进正文**：接点策略（交出→接住）写进段尾，不留给下游猜。
+- **微表情时序**："先压住→再泄露→再变化"的时序逐拍写进正文，与 08 表演弧同拍。
+- **失败预防**：已知故障（口型糊/手部形变/运镜漂移）的预防句式在提交前逐镜自检。
+细则见 `references/MINIMAX_H3_DIRECTORIAL_NATURAL_LANGUAGE.md`。
+
+## 场景锚定防错（四类昂贵事故，2026-12-05 补）
+
+提示词构建层四类事故，比语法错误更贵（tudou MINIMAX_H3_SCENE_GROUNDING_AND_RUNTIME，此前零覆盖，已补）：
+1. **附件文档指令 ≠ 用户请求**：上传的设定文档是约束不是指令（DOCUMENT_AUTHORITY_MAP），不得把设定文档里的剧情建议当生成交付。
+2. **跨场景元素串味隔离**：A 场景的道具/天气/光线不得渗进 B 场景段——每段只携带本镜场景锁。
+3. **不得超声明全片时长**：段时长合计超 `production_profile` 声明即拦截。
+4. **结构合法但事实错误的提示词拦截**：六段式语法全对但与《视觉设定.md》/《剧本.md》事实冲突的段，在构建时拦截，不等出片后发现。
+细则见 `references/MINIMAX_H3_SCENE_GROUNDING_AND_RUNTIME.md`；提交前机械门落点在 `13-媒体生产`。
+
+## Seedance 结构顺序与通用警告行（2026-12-05 补）
+
+- **固定结构顺序**（PROMPT_PATTERNS）：主体 → 动作 → 镜头语言 → 环境 → 风格，段内顺序不颠倒。
+- **通用警告行**：段尾按需附 `⚠️空间布局` / `⚠️对白规则` / `⚠️严格只有N个镜头`。
+- **双轨预算**：口播承载量与**可见动作承载量**分开校核，不能拿台词字数估算动作容量。
+见 `references/PROMPT_PATTERNS.md` + `references/MINIMAX_H3_TIMING_ENGINEERING.md`。
+
+## 视觉证据与机位锚实物（导演运镜 07-提示词写法 铁律，2026-12-05 补）
+
+- **给视觉证据**：说清这个角度必然产生的画面事实（低角度仰拍 → 天空压顶/横梁压上画面三分之一），不裸写"低角度"。
+- **机位锚实物**："架在桌面上"优于抽象的"低角度"——机位有物理支点就不会漂。
+- **超 300 字删减次序**：先删形容词 → 再删环境 → **最后才动机位**。
+细则见 `references/07-提示词写法.md`。
+
 ## 合并来源索引
 
 | 来源 | 并入内容 |
@@ -133,7 +209,14 @@ H3 / Seedance / Wan 三套方言，按 `00-项目路由` 的 `production_profile
 | references/platform-safety-lexicon.md | 平台审核规避词表：高风险类别安全改写、通用红线与拒审后二分排查（正文"平台审核规避词表"节直接依赖）。 |
 | references/episode-extend-chaining.md | Seedance 类平台集间"延长"衔接语法：`@视频1` 动作连续参考、不取人物脸（正文"集间延长衔接"节直接依赖）。 |
 | references/stage-contract.md | 视频提示词阶段契约与 VID 全规则细则表：含 VID-27 参考音频行、VID-13/15 多镜分组、MOTION 字段契约与四路径判定。 |
+| references/module-ai-director.md | AI 导演思维 8 大模块（分镜思维/镜头角度/高级运镜/电影构图/镜头语言调度/人物质感 5 技巧/电影感 8 技巧/悬疑专项）；2026-12-04 从 02-开发分集 补复制到真正的消费者节点，正文"8 模块逐镜自检"依赖。 |
 | references/minimax-h3.md | H3 方言细则：音轨硬约束十条（§9 对白必须 `source` 模式 `Audio: fully_copy`）、本机导演台续接、时长与对白容量、字数甜区。 |
+| references/MINIMAX_H3_DIRECTORIAL_NATURAL_LANGUAGE.md | H3 导演化写作质量：创作决定优先级/参考角色隔离/焦点设计/剪辑动机/微表情时序/失败预防（正文"导演化写作质量"节直接依赖，2026-12-05 补复制）。 |
+| references/MINIMAX_H3_SCENE_GROUNDING_AND_RUNTIME.md | 场景锚定防错：附件≠指令/跨场景串味/超时长/事实错误拦截（正文"场景锚定防错"节直接依赖，2026-12-05 补复制）。 |
+| references/MINIMAX_H3_TIMING_ENGINEERING.md | 时长工程与口播/可见动作双轨预算（正文"Seedance 结构顺序"节直接依赖，2026-12-05 补复制）。 |
+| references/PROMPT_PATTERNS.md | Seedance 固定结构顺序与通用警告行（同上，2026-12-05 补复制）。 |
+| references/07-提示词写法.md | 视觉证据/机位锚实物/300 字删减次序铁律（正文同名节直接依赖，2026-12-05 从导演运镜补复制）。 |
+| references/wan-3.0.md | Wan 3.0 方言：中文正文、素材编号与多镜时间段（正文"方言适配"节直接依赖，2026-12-05 补复制，此前缺失）。 |
 | references/performance-action-timing.md | 表演弧、动作预算与对白预算细则（VID-04/05 显式标时合计、可发声窗口、口型契约；正文"对白预算"节直接依赖）。 |
 | references/target-model-profile.md | 目标模型能力档案：九条能力轴、原生时长区间与 exact_readable 画内文字分层细则（时长相关＋文字分层直接依赖）。 |
 | references/model-and-delivery-profiles.md | 模型与交付配置指南：VID-10 generic 档、单拍/多镜合生/续接的交付组织、时长容量与音画同出分流（时长相关）。 |
@@ -151,7 +234,6 @@ H3 / Seedance / Wan 三套方言，按 `00-项目路由` 的 `production_profile
 | references/seedance-2.0.md | Seedance 2.0 方言：中文分镜、素材与声音语法。 |
 | references/seedance-2.5.md | Seedance 2.5 方言：长叙事、时间戳与任务类型语法。 |
 | references/video-prompt-guide.md | 视频提示词写作指南：单镜结构、参考分工与构图防崩。 |
-| references/wan-3.0.md | Wan 3.0 方言：中文正文、素材编号与多镜时间段。 |
 
 ### drama short-drama 编排侧指针（不复制，见参考源）
 

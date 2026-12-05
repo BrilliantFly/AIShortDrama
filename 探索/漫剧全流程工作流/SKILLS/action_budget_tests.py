@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """N08 动作预警/动作预算门禁回归测试（check_action_budget.py）。
 
-运行：python h3_lint/action_budget_tests.py
+运行：python SKILLS/action_budget_tests.py（在工作流根目录执行）
 无第三方依赖（unittest 标准库），不连 ComfyUI、不写方案文件。
 
 覆盖点：

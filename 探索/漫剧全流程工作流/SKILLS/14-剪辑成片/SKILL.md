@@ -57,6 +57,10 @@ cinema_element: 剪辑第二度创作 / 转场 / 节奏呼吸
 - `--subtitles remotion` 换成排版可调的路线，代价是装一次 Node 依赖，且叠层要**逐帧过无头浏览器**渲整部成片——慢且吃内存，**并发默认压在 2**（`--remotion-concurrency` 可调，调高前先量本机）。
 - **画面文字只有 Remotion 一条路线**：剪辑单里有画面文字时，无论字幕走哪条路线 render 都需要它，没装就报错并给出安装命令；走 ffmpeg 的字幕压在画面文字之上。
 
+### 补拍/替代版管理（pickup-and-alternate，2026-12-05 补）
+
+母版 / 补拍（pickup）/ 替代版（alternate）三版本语义分清，**补拍必须逐项交代去向**：对应哪个母版、原文要求逐项由谁承担、起点与终点各保持什么、这一条是补充还是替代——不能靠改名让遗漏消失。拾取镜与替代版在剪辑单里与母版同号关联登记，删除或弃用留痕。细则见 `references/pickup-and-alternate.md`。
+
 ## 边界
 
 需要补素材转 `13-媒体生产`，需要改故事/镜头转上游 owner。不自行改分镜字段。
@@ -70,6 +74,7 @@ cinema_element: 剪辑第二度创作 / 转场 / 节奏呼吸
 | director-storyboard | 7 种剪接动机 |
 | tudou | 落点切出、四边界、动作三段 |
 | 节点契约 | 节奏呼吸（来自 04/11 产物） |
+| drama short-drama（2026-12-05 补） | 母版/补拍/替代版三版本语义与补拍去向逐项交代（pickup-and-alternate） |
 
 ## references 细节资产
 
@@ -86,6 +91,7 @@ cinema_element: 剪辑第二度创作 / 转场 / 节奏呼吸
 | references/cut-craft.md | 入出点与镜序：cut 连续性判据、出点取"信息完成之后、缺陷开始之前"（正文"取舍"行依据）。 |
 | references/sound-and-subtitles.md | 声音接缝、字幕逐字取剧本原文与画面文字叠层（screen-text-overlay）、音乐落点与 Remotion 路线取舍（正文"字幕/画面文字"行依赖）。 |
 | references/delivery-verify.md | 交付与验收：实测/人工判断/未测项区分，响度与可测项核对（正文 `--gate delivery` 依赖）。 |
+| references/pickup-and-alternate.md | 母版/补拍/替代版三版本语义与补拍去向逐项交代（正文"补拍/替代版管理"节直接依赖，2026-12-05 补复制）。 |
 
 ### 未复制（见参考源）
 

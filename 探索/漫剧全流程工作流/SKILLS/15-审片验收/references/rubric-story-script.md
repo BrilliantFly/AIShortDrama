@@ -310,6 +310,25 @@ When a depiction was weakened to avoid a risk nobody stated, cite the lost drama
 function and the absence of a creator requirement. A marked fallback preserves the
 current choice until a concrete need for replacement arises.
 
+## Direction archive (`REV-16`, from `SCR-23`)
+
+Active only when `故事设定.md` carries a 方向档案 block with `status: accepted`
+(written by the N02 方向确认问卷). A missing or proposed archive means nothing here
+is checked. The review compares the accepted direction against the current episode
+and cites evidence for each finding:
+
+| Field | What the reviewer measures |
+|---|---|
+| 故事核 | Whether the protagonist's goal and the core conflict in this episode still realize the one-line premise; drift (new protagonist motive, swapped antagonist force) is reported with the exact lines. |
+| 爽点偏好 | Whether the first hook's payoff type matches the accepted weighting (fast-payoff 打脸/逆袭 vs slow-burn 铺垫); a fast-payoff direction whose hook only builds pressure is a finding. |
+| 结局气质 | Whether the episode's ending quality matches the accepted 结局气质 (e.g. 爽收 / 余韵 / 钩子悬置); measured on the final beat, same standard as `end_on_peak` but about tone, not position. |
+| 主题材卡 | Whether genre pressure choices follow the accepted main-genre card; cross-genre borrowings beyond the declared 辅题材 share are reported. |
+
+Findings follow `SCR-23`: evidence + creator reason, or a direction-archive delta.
+Severity is never `blocker` unless the direction archive itself was silently
+rewritten instead of going through the decision three-step write. The review reads
+the archive and never sets it.
+
 ## Common findings
 
 - genre label substituted for a dramatic promise;

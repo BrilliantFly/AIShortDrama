@@ -147,7 +147,7 @@ When emotion changes inside one continuous take, write it as a numbered sequence
 
 Also state explicitly **what must remain visible on the face** through the arc (eyebrows, jaw, breath, eyes).
 
-Tie each numbered beat to a corresponding camera phase (see CAMERA_EMOTION.md §2).
+Tie each numbered beat to a corresponding camera phase (see 07-运镜设计/references/CAMERA_EMOTION.md §2).
 
 ## 4. Dialogue and timing
 

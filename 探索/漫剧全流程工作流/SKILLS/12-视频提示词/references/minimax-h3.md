@@ -535,7 +535,7 @@ EP001 实测：36 段**每段只挂了 1 张起始帧**，9 个槽位移空 8 �
 - 时间分配句改为摊满全镜：`the turn unfolds across the full duration; droplets and
   fabric float in suspended detail`
 - 帧长取长档；桥段中的升格每桥段一次（雨中告白④、追人⑤），不连续两镜升格，
-  接点见 [blocking-playbooks §2c](../../short-drama-storyboard/references/blocking-playbooks.md#2c-情绪高潮桥段雨中告白近身对峙追人)
+  接点见 [blocking-playbooks §2c](../../06-分镜骨架/references/blocking-playbooks.md#2c-情绪高潮桥段雨中告白近身对峙追人)
 
 **不可靠运镜词边界** `craft_default`：正文里可靠的运镜语言只有三样——静态机位描述
 （over-the-shoulder / low-angle / wide two-shot 这类"机位在哪"）、小幅推拉（`slow push in`

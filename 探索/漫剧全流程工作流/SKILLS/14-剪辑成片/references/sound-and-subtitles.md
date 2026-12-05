@@ -57,7 +57,7 @@ render 烧录时按 GY/T 288 与短剧惯例改写显示形式：去掉句末标
 | `ffmpeg`（默认） | 本机的思源黑体粗体，描边与颜色同上 | 需要带 libass 的 ffmpeg |
 | `remotion` | 思源黑体 Heavy（随叠层安装），描边压在字下、入场弹出、重点词 120 ms 放大 | Node 依赖，逐帧浏览器渲染；并发默认 2 |
 
-Remotion 安装与样式调整见 [Remotion 叠层](../assets/remotion/README.md)。
+Remotion 安装与样式调整见 [Remotion 叠层](../../README.md)。
 两条路线都要在实际成片上检查字幕。
 
 ## 响度与时间线音乐

@@ -79,3 +79,8 @@ cinema_element: 节奏实测 / 对标学习 / 差距分析
 ### 未复制（见参考源）
 
 源 skill `short-drama-breakdown/references/` 共 5 份，已全量复制，无未复制项。
+
+另有维护者侧 `参考SKILLS/drama-skills-main/drama-skills-main/maintainers/skills/short-drama-knowhow/references/`
+5 份（blind-forward-eval / cards-and-coverage / promotion-ledger / prompt-production-learning /
+synthesis-and-promotion）：属知识提炼与晋升流程，不属创作链，故不并入本 skill；
+需要维护规则生命周期时按原路径查阅。

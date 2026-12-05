@@ -13,7 +13,8 @@ cinema_element: 声音设计 / 配乐 / J-cut/L-cut
 
 ## 输入 / 输出
 
-- 读：`剧本.md`、`分镜.md`（L0–L3 已完成）、`剪辑单.md`
+- 读：`剧本.md`（声音分层清单由 `03-剧本创作` 产出）、`分镜.md`（L0–L3 已完成）
+- 可选回查：`剪辑单.md`（若已存在；N12 在 N11 剪辑之前执行，不能作为必读输入——旧版写"读剪辑单"是循环依赖，2026-12-04 修正）
 - 写：`分镜.md` 每镜的 `- 声音：` 行（四层 + 闭环）
 - 门禁：`check_sound_layers.py`（四层齐全 + 裸 N/A 报出 + J/L-cut 闭环，新项目 `--film-quality`）
 - 注意：`check_n2_film_fields` 只查"写了没"，本门禁查"写得好不好"——两层都要过
@@ -56,6 +57,15 @@ S001 琴音 J-cut 入 → S002 琴音 L-cut 入 S003 → S003 静默 L-cut 入 S
 ```
 universal 的 panel 标注格式（SFX / Music 分列）作为逐镜标注参考。
 
+## 剧本信号路由承接（00 路由表的下沉落地，2026-12-05 补）
+
+| 剧本信号（beat 清单） | 本层动作 |
+|---|---|
+| 动作型：静默 | 环境底噪层为**唯一可听层**：对白/音乐显式 N/A + 理由；与 `04` 留白判据同镜联动（留白点镜的 L4 必须是纯环境） |
+| beat 情绪词 | 声景情绪基调对齐 04 输出的同一个情绪词，不另起命名（与 09 布光同源） |
+| L2 动作触点 | 拟音层派生（层间契约，已有） |
+| 题材信号：恐怖/悬疑 | 听觉五维取 `references/module-horror.md`（已有副本） |
+
 ## 输出格式（写回分镜 L4 字段）
 
 ```markdown
@@ -75,11 +85,11 @@ universal 的 panel 标注格式（SFX / Music 分列）作为逐镜标注参考
 | film-storyboard-generator | 四层细化、恐怖听觉五维 |
 | tudou | VOICE_BIBLE 声线圣经、音色绑定八字段、声音节奏 pulse |
 | universal | panel SFX/Music 分列标注 |
-| drama voice-layer-craft | 配乐不进声音字段的边界（保留，见冲突裁决） |
+| drama voice-layer-craft | 配乐不进声音字段的边界（保留，见冲突裁决）；三层分流表、五槽位写法、有台词镜改写示例（本轮落成 `references/voice-layer-craft.md`） |
 
 ## references 细节资产
 
-源 skill：`tudou-shotlist-builder`（reference/ 下 25 个文件）+ `film-storyboard-generator`（4 个 references）。已复制 3 / 指针 26。
+源 skill：`tudou-shotlist-builder`（reference/ 下 25 个文件）+ `film-storyboard-generator`（4 个 references）+ `drama short-drama-storyboard`（voice-layer-craft，本轮补齐）。已复制 4 / 指针 27。
 
 ### 已复制（本地）
 
@@ -88,6 +98,7 @@ universal 的 panel 标注格式（SFX / Music 分列）作为逐镜标注参考
 | `references/MINIMAX_H3_LONG_SCRIPT_UNITS.md` | H3 长剧本单元：项目级 VOICE_BIBLE 声线圣经定义、逐单元锁定与基线字符串规则（正文"声线圣经"细则源） |
 | `references/MINIMAX_H3_AUDIO_REFERENCE_BINDING.md` | 音频参考绑定八字段一一锁定（audio_label/filename/target_character/vocal_role/audio_mode/retention_marker/copied_or_referenced_scope/excluded_content），文件名不进提示词正文 |
 | `references/module-horror.md` | 顶级恐怖短片导演思维模块：恐怖专项听觉五维细则源（低频压迫/贴耳人声/动静反差/阈下低频/拟音细节） |
+| `references/voice-layer-craft.md` | drama 三层分流表（画内声/环境底/配乐→后期）、`声音` 字段五槽位、有台词镜坏例改写、storyboard_lint 两条 WARN（本轮补齐） |
 
 ### 未复制（见参考SKILLS/tudou-shotlist-builder/reference/）
 
@@ -123,4 +134,5 @@ universal 的 panel 标注格式（SFX / Music 分列）作为逐镜标注参考
 |---|---|---|
 | `module-action.md` | 殿堂级动作电影格斗分镜体系 | 08-表演动作 |
 | `module-ai-director.md` | AI 导演思维 8 大模块（逐镜参数与 AI 落地规范） | 12-视频提示词 |
+| `output-format.md` | 输出格式模板（含声音字段落位） | 15-审片验收 |
 | `output-format.md` | 输出格式规范（全局锚点/节奏总览/分镜表） | 06-分镜骨架（节奏总览已摘编） |

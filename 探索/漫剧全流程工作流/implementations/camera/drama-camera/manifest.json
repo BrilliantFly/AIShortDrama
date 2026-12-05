@@ -6,8 +6,8 @@
   "method": "SKILL.md",
   "contract_version": "1.0",
   "io": {
-    "reads": ["分镜.md"],
-    "writes": ["运镜方案.md"]
+    "reads": ["分镜.md", "视觉设定.md"],
+    "writes": ["分镜.md（L1 四字段：焦点/运镜意图/落点/纪律）"]
   },
   "strengths": ["与 drama 分镜同源", "冻结关键帧衔接好", "有 storyboard_lint 门禁"],
   "weaknesses": ["运镜逻辑散在 storyboard 与 video-prompts 两处", "无独立运镜门禁", "情绪→机位映射弱，易导致运镜乱"],

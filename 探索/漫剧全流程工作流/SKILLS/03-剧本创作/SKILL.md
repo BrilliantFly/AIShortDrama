@@ -43,6 +43,7 @@ cinema_element: 剧本结构 / 人物弧光 / 对白
 
 `dialogue_characters`（含标点）用于 VO 占比；`voiced_characters`（去标点）换算秒数——**两个计数不混用**。
 `[画面文字]`/`[SFX]`/`[转场]` 占画面时间但不在秒数里。估算是参考不是门禁，但有目标时长时须通读判断能否容纳。
+**脚本本体已搬运（2026-12-05 补）**：`scripts/screenplay_index.py`（剧本→结构化索引，行/段分类的唯一口径）+ `scripts/duration_estimate.py`（读 `screenplay-index.jsonl` 估时长，只报数不判优劣，无声明语速时明说"秒数不可导出"）。`references/script-craft.md` L278/L502 两处引用的"时长估算脚本"即此二者，此前正文引用但脚本缺失。
 
 ## 并入方法
 
@@ -108,6 +109,7 @@ cinema_element: 剧本结构 / 人物弧光 / 对白
 | scene-sound-dramaturgy.md | 场次级声音戏剧设计：声音分层清单的戏剧依据 |
 | screenplay-format.md | 中文短剧 Markdown 剧本格式（格式契约，机械门依赖） |
 | script-craft.md | 剧本方法：冲突场景的发动机四要素、开场接住进入状态、环境作为载体、艰难选择/证据/有限单位/精确死线专项机关 |
+| density-scoring-sheet.md | 细节密度评分卡（24+24，6 项×0–4 分，合计≥28 且两项≥2）；**可选校准**，非硬门禁——drama 明确不把统一字数/比例设为质量门槛（2026-12-04 补齐） |
 | stage-contract.md | 剧本阶段契约：所有权与产物边界 |
 
 ### 未复制（见参考源）
