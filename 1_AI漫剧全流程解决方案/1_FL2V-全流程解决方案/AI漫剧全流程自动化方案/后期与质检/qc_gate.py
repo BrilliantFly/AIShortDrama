@@ -26,6 +26,7 @@ import argparse
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import wave
 from pathlib import Path
@@ -213,16 +214,33 @@ def main() -> None:
         entry["contact_sheet"] = {"status": "TODO", "action": "运行 contact_sheet.py 逐格看人数/座位/构图"}
         report["shots"][k] = entry
 
-    # 汇总：RMS/F0 WARN 与 TODO 不算失败；内容类由人工 ASR 判定
+    # 汇总：RMS/F0 一般 WARN 与 TODO 是软告警（人工门禁），不阻断；
+    # 但「明确缺成片」与「F0 性别漂移」属内容类硬失败，必须阻断交付（O-10）。
     statuses = [c.get("status") for s in report["shots"].values() for c in s.values() if isinstance(c, dict)]
+    hard_fails = []
+    for shot, entry in report["shots"].items():
+        rms = entry.get("RMS", {})
+        if rms.get("status") == "SKIP" and rms.get("reason") == "缺成片":
+            hard_fails.append(f"{shot} 缺成片")
+        f0 = entry.get("F0", {})
+        if f0.get("status") == "WARN" and ("偏离" in str(f0.get("note", ""))
+                                           or "漂移" in str(f0.get("reason", ""))):
+            hard_fails.append(f"{shot} F0 音色偏离期望（{f0.get('f0_hz')}Hz vs {f0.get('expect_hz')}Hz）")
     report["summary"] = {"pass": statuses.count("PASS"), "warn": statuses.count("WARN"),
                          "skip": statuses.count("SKIP"), "todo": statuses.count("TODO"),
-                         "note": "ASR/联系表为人工门禁，未填 TODO 不代表通过"}
+                         "fail": len(hard_fails), "hard_fails": hard_fails,
+                         "note": "ASR/联系表为人工门禁，未填 TODO 不代表通过；FAIL 阻断交付"}
     a.report.parent.mkdir(parents=True, exist_ok=True)
     a.report.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"QC 报告 -> {a.report}")
     print(f"  汇总：{report['summary']}")
+    if hard_fails:
+        print("=== FAIL：内容类硬失败，阻断交付 ===")
+        for f in hard_fails:
+            print("  -", f)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

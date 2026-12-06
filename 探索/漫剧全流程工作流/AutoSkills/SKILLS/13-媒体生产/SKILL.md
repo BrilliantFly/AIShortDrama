@@ -1,0 +1,216 @@
+---
+name: produce
+description: 在创作者明确确认后执行图片/视频/TTS/配乐生产任务，把结果与精简运行记录落回项目。用户提出"生成这张图/这段视频/这句配音/配乐/开始跑图跑视频"时使用；不创作提示词/镜头/台词，绝不把预览或既有接受状态当本次付费确认。
+source_skill: vendor/参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-produce
+merged_from: drama produce
+cinema_element: 技术执行
+---
+
+# S13 · 媒体生产
+
+> 从 drama `short-drama-produce` 原样拆出。这是**硬闸门 skill**，职责单一：按已确认提示词跑媒体。
+
+## 输入 / 输出
+
+- 读：`视频提示词.md`、`图片提示词.md`、`shotlist.csv`
+- 写：媒体素材/ + 精简运行记录
+- 门禁：`--gate frames` / `--gate assemble`
+
+## 硬闸门（不可绕过）
+
+四步，顺序不可合并（drama produce 原文）：
+1. 建立有边界 job；
+2. `prepare` 展示完整预览；
+3. 等创作者**看到这份预览之后**明确确认——"继续/都做完/预算没问题"、上游已接受、之前确认过另一版，**都不算本次生产确认**；
+4. `run`。成功或失败后再次执行都必须重新确认（防失败重试产生第二笔费用）。
+
+**逐镜帧类批量出图另受 C10-b 逐镜站位粗图门约束**（规则源：`05-视觉资产/SKILL.md`，2026-12-06 补）：锚定帧过审后先出站位粗图批 → 拼粗审总览（只审站位/景别/构图/结构元素）→ 人工通过后才转正进换脸/放大；turbo 快路线粗图=正式候选同批转正，不重跑两次。站位粗审未过，视频生产链不放批。
+
+来源选择器：job 的 `source` 必须指向拥有该提示词的当前 Markdown，`source_entry` 只认
+`IMG-*`（图片）/`MOTION-*`（视频）/`SHOT-*`（分镜首帧正文取 `### 冻结关键帧提示词`）。
+尾帧须先由图片提示词阶段建成独立 `IMG-*` 状态图条目。带参考图但无 role 绑定（first_frame/last_frame/reference_image/video/audio）的 job 直接失败，不猜测。
+
+不负责创作提示词/镜头/台词/歌词/声音身份。
+**禁止擅改来源动作**：不得把"一拳砸在脸上血顺着下巴滴"擅自换成"一拳挥空对方侧身避开"——这已改变来源动作，漂移问题回报 owner 层。
+
+## 中断续跑恢复序（来源：drama short-drama-produce）
+
+异步视频任务提交后就可能产生费用；轮询和下载中断**不代表供应商没有执行**。中断后按以下顺序恢复：
+
+- **`audit`**：把带着任务 ID 的未完成尝试报成 **`orphaned_provider_job`**，`action` 是 **`collect_before_retry`**——看到它先 collect，不先重投。
+- **`collect`**：用那个任务 ID 取回结果并把这次尝试标成成功；只取回**已经提交过、已经计费**的那次任务，不重新提交、也不消费新的生产确认（它只轮询和下载既有任务）。
+- **重投**：只有确认原任务已终态失败、无需继续取回时，才重新预览和确认后重投；暂时无法轮询或下载仍应先排查取回路径。同一 job 存在未决 `running` attempt 时禁止重新 prepare、confirm 或 run，先等待完成或排查遗留 attempt。
+
+## 本机 ComfyUI 导演台直连
+
+三道门，缺一不跑全量：素材门（图音资产板齐备，缺任一张不得用相近素材顶替）→ 单段门（先跑 1 段最复杂镜：单人台词+最长时长，做对白转写+画面抽帧）→ 全量门（每 12 段抽 1 段转写，不合格立即停）。
+
+### 六条踩坑（绕过 adapter 直连本机导演台时逐条执行，来源 drama produce）
+
+1. **分段导出，不要合并导出**：`timeline_data.output.exportMode` 写 `"segments"`。合并导出把所有段像素同时留在内存等拼接（960×544 float32 单帧约 6.3 MB，总时长超约 40 秒撞内存墙），崩溃点在 VideoVAE 解码，日志只有 `access violation`，极易误判成显存不足。分段导出每段解码后立即释放，内存恒定；代价是段间不复用采样缓存——「只重跑部分段」在合并导出下不省内存，未选中的段仍被读回填进成片。
+2. **启动参数固定**：`--disable-cuda-malloc --reserve-vram 2.0`；**不要用 `--highvram`**（走直连显存加载路径会直接失败）。
+3. **提交前跑机械门**：`Σ length == totalFrames`、每段 `length ≡ (5−ctx) mod 17`（默认 `ctx=22` 即取 17 倍数，否则每段多 12 帧）、一镜一条 `refAudios` 且无 `index`、`global_prompt` 为空、参考图与音频真实存在、参考音频采样率统一——任一条不过不提交。
+4. **参考音频先标准化再喂**：插件按源文件原生采样率解码、不做响度归一、不裁时长；同剧多条素材混着 24k/48k 或响度差 20 dB，音色克隆频响基准就漂，表现为「音色像但咬字发虚」。统一 **32 kHz / -18 LUFS / 峰值 ≤ -3 dBFS / 5–8 秒纯说话**。
+5. **守护进程要能判"卡死"**：清理段缓存时一次删 50 个文件撞批量删除确认阈值，后台进程无人应答就永久挂起——表现为 CPU 归零、日志无报错、队列一直 `running`。除"进度是否推进"外，另加 **`CPU 增量 = 0 且持续 > 3 分钟`** 判据；渲染前自行小批量（每次 ≤10 个文件）清空段缓存目录可避开阈值。
+6. **拼接后核帧数，不核容器时长**：`ffmpeg -f concat -c copy` 会累积每段 AAC 编码延迟，容器 `Duration` 偏长；要逐段数视频帧求和与 `Σ export_frames` 比对。逐段帧数还能反算帧长是否按 `17k` 取值——每段多 12 帧就是取了 `17k+5`。
+
+### 本机现成脚本（H3 导演台目录，按顺序用不跳步）
+
+`preflight_h3.py`（提交前查帧长网格/方言/`global_prompt`/`refAudios`/素材/采样率/磁盘）→ `normalize_ref_audio.py`（去静音、截 8 秒、-18 LUFS、-3 dBTP、32k mono 输出到 `normalized/`，不覆盖原件）→ `run_ep.py --gate N`（单段门）→ `run_ep.py`（全量，内置判卡死 `--stall-min 3` + 自动中断 + `--clear-cache` 每批 10 个文件清缓存）→ `verify_delivery.py --dir ... --workflow ...`（逐段数帧/查音轨/测响度对账）。
+验收口径：逐段帧数与预测差 **≤1 帧**算编码舍入，**≥2 帧**才算失败；任一声音平均响度低于 **-40 dB** 直接判该段无对白。
+
+### 对白转写不合格的分流（不进整段重跑队列）
+
+字符相似度 ≥0.5 可用、0.2–0.5 含糊、<0.2 或空判无语音。**含糊与无语音的段不进整段重跑队列**：
+先判是不是镜型问题（同框双人说话属结构性失败，重跑必然同样失败，回分镜拆镜），
+其余走 **TTS 补配收口**，音色复用《视觉设定.md》登记的声音参考。
+**同一镜连续两条不合格时停止重试**（不再盲目重投）。`audit` 的 `repeated_content` / `running_attempt` 语义：报出 `orphaned_provider_job` 时先 `collect`（只轮询下载、不提交新请求、不消费新确认）。
+
+> 脚本本体不复制（按 registry `drama_root:` 前缀回参考源调用），六条踩坑/脚本序列/分流规则为正文摘编。
+> 本地新增装配器：`export_h3_timeline.py`（双路线 timeline 导出，测试 `export_h3_timeline_tests.py`）。
+
+## 路线装配分档（fl2v / r2v timeline 导出，2026-12-05 补）
+
+`视频提示词.md` 是人读+门禁审的真值文档，**不能直接导入导演台**；导演台装载的是 timeline JSON，
+且 **fl2v 与 r2v 的装载格式和提示词方向都不同**。装配由本节点脚本完成：
+
+```bash
+python export_h3_timeline.py 视频提示词.md --route fl2v -o timeline.json \
+    --image-root EP001/frames [--scene-bible 场景圣经.txt] [--input-root $COMFYUI_INPUT] [--strict]
+python export_h3_timeline.py 视频提示词.md --route r2v -o timeline.json \
+    [--scene-bible 场景圣经.txt] [--input-root $COMFYUI_INPUT] [--strict]
+```
+
+| | fl2v 档（首帧像素锁） | r2v 档（参考注入） |
+|---|---|---|
+| schema | `shots[]`（startImage/durationSec/prompt） | `segments[]`（length/refs/refAudios） |
+| 音色 | **refAudios 全部剥离告警**（伪能力，A/B 实测挂不挂波形 md5 相同）；靠画面+命名+台词文本，逐字贴真声走 source 档 TTS+mux | refAudios 真注入；`refs[].index` 1-based、`refAudios` 不带 index 字段；一镜 ≤1 条 |
+| 场景锁 | **必须前置进每段 prompt**（--scene-bible；fl2v 下 global.prompt 不进模型） | `global.prompt`+`commonEnabled=true`（--scene-bible）；不传则留空（单段提交档），两档不可混用 |
+| startImage | 相对 input 根的全路径（--image-root 前缀），不认 subfolder；段 refs 被剥离重建为仅 index0 首帧，多余参考逐条告警 | refs 支持 subfolder；不存在文件报 gate |
+| 帧网格 | 时长不在 (17k+5)/24 网格逐镜告警（导演台会 snap，字幕轴须按 snap 后重算） | `length=round(时长*24)` 必须为 17 的倍数（ctx=22），否则报错并给最近合法值 |
+| 共用机械门 | 「」每段 ≤1 对；`<d>` 标签告警（Qwen3-VL 不认）；「待续接」镜报 gate 不可提交；`--strict` 时 gate 失败非零退出 | 同左，另加：无路径参考音频报 gate 需按 VID-27 行回填 |
+
+互斥红线（两条路线共同）：H3 首/尾帧模式与 full-reference 模式互斥——同一镜挂了起始帧就不能再挂角色板参考；
+fl2v 身份由首帧画面自带，身份不足应改走 r2v（详见 `../12-视频提示词/references/minimax-h3.md`）。
+
+### ComfyUI 视频工作流选择档位（2026-12-05 补）
+
+`timeline_*.json` 装配好后，实际出片用 `$WORKFLOW_CARDS/02-H3漫剧流程/` 的通用卡（相对路径以本文件为基准；路线与 00-项目路由 `production_profile.route` 一致）：
+
+| 阶段 | fl2v 档卡 | r2v 档卡 |
+|---|---|---|
+| 快出预览 | `01-fl2v/H3-通用00-快出预览-fl2v-12step-960x544.json`（12step；急试用同目录 PikaTurbo-4step） | `02-r2v/H3-通用01-快出预览-r2v-4step-960x544.json` |
+| 高清主线（**推荐**） | `01-fl2v/H3-通用01-高清主线-fl2v-25step-1344x768.json`（⚠️ 待实测非现役，见 01-fl2v/README §二） | `02-r2v/H3-通用02-高清主线-参考音色对白-r2v-25step-1344x768.json`（现役） |
+| 二采精修 | `01-fl2v/H3-通用02-二采精修-refine-fl2v-12step-960x544.json`（同分辨率二采不放大） | `02-r2v/H3-通用03-二采精修-refine-25step-1344x768.json` |
+| 逐字贴真声对白 | 走 N14 source 档 TTS+mux（fl2v 无真注入） | `02-r2v/H3-通用04-对白原声-source-25step-1344x768.json` |
+
+配套提交脚本在各自路线目录（`fl2v正式出片-构造与提交.py` 等）；项目专属出片工作流放 `$PROJECT_ROOT/工作流/`，不改 02-工作流 通用卡。两条路线的时间线构造差异与二采边界见 `$WORKFLOW_CARDS/02-H3漫剧流程/插入镜出片调整方案-fl2v与r2v对照.md`。
+
+## H3 帧长机械门（ComfyUI 生产侧落点，来源：drama short-drama-produce）
+
+17 倍帧长在生产侧的机械落点，提交前逐条核，任一条不过不提交：
+
+- **场景锚定四查**（2026-12-05 补，规则源在 `../12-视频提示词/references/MINIMAX_H3_SCENE_GROUNDING_AND_RUNTIME.md`）：附件文档指令≠用户请求、跨场景元素串味、段时长合计超声明、结构合法但与视觉设定/剧本事实冲突——任一命中不提交。
+
+- **`Σ length == totalFrames`**，且每段 **`length ≡ (5−ctx) mod 17`**（默认 `ctx=22` 即取 17 的整数倍；否则每段多 12 帧）。
+- 一镜一条 `refAudios` 且无 `index`；`global_prompt` 为空；参考图与音频文件真实存在；参考音频采样率统一（源文件按原生采样率解码、不做响度归一，混采样率会让音色克隆频响基准漂移）。
+- **拼接后核帧数，不核容器时长**：`ffmpeg -f concat -c copy` 会累积每段 AAC 的编码延迟，容器 `Duration` 天然偏长；要逐段数视频帧求和，与 `Σ export_frames` 比对。逐段帧数还能直接反算帧长是否按 `17k` 取值——**每段多 12 帧就是取了 `17k+5`**。
+
+## 结果与复核四问
+
+1. 画面真的发生声明的变化吗？
+2. 有没有越界（多人/错口型/冒字幕/漂移）？
+3. 动作速度与同时性达标吗？
+4. **对白真的念出来了吗**——有台词的镜单独抽音轨转写，与《剧本.md》逐字比对；比对前先拿真实人声参考音频做对照转写。判定：字符相似度 ≥0.5 可用，0.2–0.5 含糊，<0.2 或空判无语音。
+
+产物落 `_工作流产物/` 对应节点目录，不覆盖其他实现。另核：首帧参考图绑定正确、时长符合声明、无穿模/手指畸形。
+
+## 五家内置 adapter 契约要点（来源：drama short-drama-produce）
+
+五家 adapter 均通过项目外 adapter config 选择（argv 命令、超时、可选 `reference_roles`），凭据只从进程环境或系统凭据存储读取，项目 job/确认记录/运行记录不存密钥；**本地参考文件由内置 runtime 编码为 base64 data URI 直接送出**，不需要自建上传服务。
+
+- **Seedance**：模型/Endpoint ID 必须由账号显式配置；compiler 支持图片、视频和音频参考 role，本地参考文件编码为 data URI 发送。
+- **GPT Image 2**：无参考图走 generation，有参考图走 edit；固定高保真引用并校验尺寸、格式与透明背景限制。
+- **MiniMax Music**：使用 `music-3.0` 与 hex 结果，区分主题曲和纯配乐，不伪造时长请求字段（时长落点由剪辑层混音完成）。
+- **MiniMax Speech**：`tts` 模态；模型与 `voice_id` 都必须由账号与文档显式给出，不内置音色清单；只从预置音色合成、不做声音克隆，prompt 逐字作为台词。
+- **MiniMax H3 视频**：模型 ID、分辨率集合与时长区间必须由账号显式配置；提示词进 `content` 的 text 项，本地参考按显式 role 绑定并编码为 data URI；与画面同一次生成声音。
+- **通用硬规则**：带参考图但无 role 绑定的 job 直接失败，不猜测——内置视频 adapter 只接受已实现取值 `first_frame`/`last_frame`/`reference_image`/`reference_video`/`reference_audio`（profile 未声明 `reference_audio` 时 `run` 在提交前失败）。
+
+## 边界
+
+生成失败或漂移时**不自行改提示词绕过**，回报给对应要素 skill owner（运镜漂移→`07`，表演漂移→`08`，一致性漂移→`05`）。
+
+## 合并来源
+
+| 来源 | 内容 |
+|---|---|
+| drama produce | 硬闸门、三道门、ComfyUI 直连、结果与复核、中断续跑 |
+| drama produce（补遗） | 中断续跑恢复序（audit→collect→重投）、五家 adapter 契约要点、H3 帧长机械门 |
+| drama produce（ComfyUI 踩坑，本轮补齐） | 六条踩坑（分段导出/启动参数/机械门/参考音频标准化/卡死判据/核帧数）、本机脚本序列、对白转写不合格分流 |
+| H3 导演台实战库（2026-12-05 补） | 路线装配分档：fl2v shots[]/r2v segments[] 双路线导出器 `export_h3_timeline.py`（+tests），MOTION md → 导演台可装载 timeline JSON |
+
+## references 细节资产
+
+> 源：`vendor/参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-produce`（refs 7 个）。
+> 原则：SKILL.md 只增不改；references 精选复制＋全量指针；agents/、scripts/ 不搬（`production_tool.py` 等工具脚本按 registry `drama_root:` 前缀回参考源调用）。
+
+### 已复制（本地）
+
+| 文件 | 内容 |
+|---|---|
+| references/adapter-contract.md | Adapter 契约：项目外 adapter config、role 绑定取值、base64 data URI 直送与续接视频选择器缺口（正文"adapter 边界/通用硬规则"直接依赖）。 |
+| references/builtin-providers.md | 内置生成接口说明：`provider_adapters.py` 仅标准库＋公开 HTTP、参考素材体积限制入口。 |
+| references/providers/seedance.md | Seedance adapter：模型/Endpoint 显式配置，图片、视频与音频参考 role，本地参考编码 data URI。 |
+| references/providers/gpt-image-2.md | GPT Image 2 adapter：无参考图走 generation、有参考图走 edit，高保真引用与尺寸/透明背景校验。 |
+| references/providers/minimax-music.md | MiniMax Music adapter：`music-3.0` 与 hex 结果，区分主题曲/纯配乐，不伪造时长请求字段。 |
+| references/providers/minimax-speech.md | MiniMax Speech adapter：`tts` 模态，模型与 `voice_id` 显式给出，只从预置音色合成、不做声音克隆。 |
+| references/providers/minimax-h3-video.md | MiniMax H3 视频 adapter：模型 ID/分辨率集合/时长区间显式配置，提示词进 `content` text 项，role 绑定 data URI。 |
+
+### 未复制（见参考源）
+
+（无——produce 全部 7 个 references 均已复制；`scripts/`（fixture_adapter.py、production_tool.py、provider_adapters.py、selftest.py）与 `agents/` 不复制，见参考源与 README"四、保留不动"。ComfyUI 踩坑六条、脚本序列与对白转写分流**已逐条收录进本 SKILL 正文**（见"本机 ComfyUI 导演台直连"节，2026-12-04 补齐）；H3 侧执行端细则另见 `../12-视频提示词/references/minimax-h3.md`。）
+
+---
+
+## 装配/提交/跨机工具层与可复现基线（2026-12-05 自 fl2v/r2v 实跑态增补）
+
+### B8 出片参数可复现基线与耗时纪律（fl2v 路线）
+
+- 参数照抄即用：960×544 / 12 step / cfg 1.0 / res_multistep / simple / shift video 12.0 + audio 3.0 / seed 42 / 24fps。**唯一锁身份档位，升 1344 必漂**。
+- **8 step 已验证失败，禁止降步数**。
+- 耗时纪律：16 段全片实测 30min32s、预览档 17 段 46min——**排队/超时按 30min 给，别按 2–4min 设 timeout 就中断**。
+- SaveVideo 归档"整片"只落尾段，正片必须取分段文件。
+
+### D1 装配器深度能力（r2v csv_to_timeline.py 的实测回灌，AutoSkills export_h3_timeline.py 对照）
+
+r2v 成熟装配器（`vendor/引用/实跑脚本/r2v/csv_to_timeline.py`）多出的能力，迁移/重写装配器时逐项对照：
+- **路线自适应**：按底座 `global.taskType` 自动判 fl2v/r2v，两版规则不互通。
+- **`--dual` 双份装配 + `--compare` 逐字段一致性校验**（只放宽渲染档差异）。
+- **`--check-only` 体检**：路径契约三段式 ERROR、`qc_status` 非通过 WARN、段长 vs 台词朗读时长、prompt 完全一致缓存检测、角色板全片唯一、音频标签与音色配套、**input 根不存在时明确报"检查未执行"不静默跳过**。
+- **fl2v 场景锁前置 `common_prefix`**（源码订正）：导演台 fl2v 路径不做 `concat_common_segment_prompt`，段有 prompt 时 `global.prompt` 不进模型——装配器必须把引导句+场景圣经前置进每段，否则 `--scene-bible` **静默失效**。
+- **`refAudioStamp` 破缓存 + "零漂移 FAIL 是误报"判别法**：字段级 diff 应只有 stamp 差异——通用铁律：**任何一致性断言先列已知合法可变字段白名单**。
+- source 镜 length 按对白时间线反推再对齐网格。
+
+### D2 render_submit.py 提交与断点续跑层
+
+- 消费 `--per-shot` 单镜 workflow 逐镜提交轮询；`>200KB 判完成`断点续跑。
+- **产物成对识别**：SaveVideo 的 output/ 与导演台另写的 minimax_seg_export/ 都算新产物，命名 -1 分段版优先 / -2 归档版。
+- 单镜失败隔离不中断批量；CSV 状态回写；`--ref-base 1` 换导演台先 `probe_refs.py` 单镜实测。
+
+### D3 probe_refs.py 单镜口径探针
+
+对"refs 基数 0 基还是 1 基 / imageFile-subfolder 写法 / Audio 槽位"这类**文档与实跑打架**的分歧：生成两份探针 workflow（0/1 基各一份）人工跑片定口径——**不猜、实测定**。换导演台版本时的口径校准方法，可迁移。
+
+### D5 pipeline_common.py 公共常量模块（O-15 原则）
+
+"只收多脚本重复且口径必须一致的定义"：H3Director widgets_values 语义索引（W_TASK_TYPE=0…）、镜号解析、帧网格、路径拆分。底座 widget 顺序变更只改一处。写新脚本前先查此模块，防口径漂移。
+
+### D6 prepare_project.py 上游生成器（md→中游材料草稿）
+
+`视频提示词.md` → shotlist.csv / n5_inputs.json / scene_bible.txt **三件套草稿**：
+- 解析不到的字段留空并标注，**绝不从 detailed_description 反推起始帧**（经验库边界）。
+- scene_bible 是草稿，必须人工补"位置级道具锁定"再用于装配。
+
+### G4 渲染前环境体检
+
+渲染前跑：磁盘空间 + Windows commit + pagefile 配置前置体检（渲染 16 段约 30 分钟，中途崩一次排查成本远高于清理成本）；测试产物定期清理。

@@ -1,0 +1,16 @@
+{
+  "id": "drama-camera",
+  "slot": "N07",
+  "name": "drama 原版运镜",
+  "source_skill": "vendor/参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-storyboard",
+  "method": "SKILL.md",
+  "contract_version": "1.0",
+  "io": {
+    "reads": ["分镜.md", "视觉设定.md"],
+    "writes": ["分镜.md（L1 四字段：焦点/运镜意图/落点/纪律）"]
+  },
+  "strengths": ["与 drama 分镜同源", "冻结关键帧衔接好", "有 storyboard_lint 门禁"],
+  "weaknesses": ["运镜逻辑散在 storyboard 与 video-prompts 两处", "无独立运镜门禁", "情绪→机位映射弱，易导致运镜乱"],
+  "gate_profile": "camera_basic",
+  "why_candidate": "保留作对照基线：当前返工问题正是此实现的结构缺陷所致，切到 director-camera 做 A/B 验证"
+}

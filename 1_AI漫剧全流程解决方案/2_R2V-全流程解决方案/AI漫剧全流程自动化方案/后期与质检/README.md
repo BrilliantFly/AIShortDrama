@@ -39,9 +39,33 @@ $PY audio_tighten.py --videos "$V" --out "$OUT/精修" --all \
 $PY concat_xfade.py --videos "$V" --list "$L" --audio-fix --fixed-dir "$OUT/精修" \
     --transition 0.35 --out "$OUT/EP001-hd-全片-音轨精修.mp4"
 
-# 5) 可选：转场方案 A/B/J-cut 对比样片
+# 5) 【强制】统一字幕烧录（拼接后必做，2026-11-29 定线，自 fl2v 版合入）
+#    SRT 由台词清单+语音时间戳生成；位置/样式统一，不允许生成式烧字
+$PY burn_subtitles.py --video "$OUT/EP001-hd-全片-音轨精修.mp4" \
+    --srt "$OUT/台词字幕.srt" --out "$OUT/EP001-hd-全片-带字幕.mp4" \
+    --size 30 --margin 48 --stroke 3
+
+# 6) 可选：转场方案 A/B/J-cut 对比样片
 $PY transition_ab.py --fixed-dir "$OUT/精修" --a 007 --b 008 --out "$OUT/_转场对比.mp4"
 ```
+
+### 字幕规范（2026-11-29 定线，强制执行；2026-12-05 自 fl2v 版合入）
+
+**结论：字幕一律后期统一烧录，绝不让生成模型把台词画进画面。**
+
+- **为什么**：台词 prompt 若写 `On-screen dialogue`，模型会把 `On-screen` 字面理解成"显示到画面上"，
+  把台词文字画进画面（EP001 fl2v 实测 13 段中 2 段中招，且随机——有的段有有的没有，无法控制）。
+  `On-screen dialogue` = 画内对白（相对画外音）的本意被模型曲解，已弃用。
+- **正确做法**：
+  - 生成端台词句用 `Spoken dialogue, spoken verbatim in Mandarin Chinese by NAME: 「台词」 using voice reference <Audio N>.`
+    （`Spoken` 不含 `On-screen` 歧义；`in Mandarin Chinese` 锁语种防念成韩语；音色 `<Audio N>` 驱动口型）
+  - 后期端用 `burn_subtitles.py` 按 SRT 统一烧录：白字 + 黑描边（stroke 3）+ 底部居中（margin 48），
+    字号默认 30（适配 960×544；720p 可调大）。PIL 逐帧绘制 + av 复制原音轨（不重编码音频）。
+- **SRT 时间戳来源**：成片转录（AudioTranscribe）给出的语音起止时间；相邻台词合并的要按语义拆开，
+  每句一条，与语音对齐。台词文本用分镜原句（带中文标点）。
+- **禁用**：`audioMode=mute` 关语音（SaveVideo 报 `[Errno 12] Cannot allocate memory`，av 无音频流编码 bug）。
+  无台词段若冒韩语碎词，用 ffmpeg `anullsrc` 替换音轨为静音（见项目 `静音化处理.py`），保留原画面。
+- **依赖**：`burn_subtitles.py` 需 ComfyUI python 的 `av` + `Pillow`（README 依赖已含）。
 
 ## 工具分工（别用错）
 

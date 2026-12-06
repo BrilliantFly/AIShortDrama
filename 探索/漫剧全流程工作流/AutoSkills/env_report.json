@@ -1,0 +1,47 @@
+{
+  "tool": "check_env_paths",
+  "status": "WARN",
+  "rows": [
+    {
+      "env": "COMFYUI_ROOT",
+      "value": null,
+      "required": true,
+      "status": "WARN",
+      "reason": "未设置"
+    },
+    {
+      "env": "COMFYUI_INPUT",
+      "value": null,
+      "required": true,
+      "status": "WARN",
+      "reason": "未设置"
+    },
+    {
+      "env": "COMFYUI_OUTPUT",
+      "value": null,
+      "required": true,
+      "status": "WARN",
+      "reason": "未设置"
+    },
+    {
+      "env": "WORKFLOW_CARDS",
+      "value": null,
+      "required": false,
+      "status": "SKIP",
+      "reason": "未设置"
+    },
+    {
+      "env": "PROJECT_ROOT",
+      "value": null,
+      "required": false,
+      "status": "SKIP",
+      "reason": "未设置"
+    }
+  ],
+  "summary": {
+    "PASS": 0,
+    "WARN": 3,
+    "FAIL": 0,
+    "SKIP": 2
+  }
+}

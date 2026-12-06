@@ -1,0 +1,10 @@
+{
+  "tool": "check_dialogue_voice_plan",
+  "status": "SKIP",
+  "reason": "无 <d> 对白，声线计划门不适用",
+  "source": "D:/剧本及分镜/晚风经过跑道/小说/004-剧本.md",
+  "plan": null,
+  "dialogue_count": 0,
+  "speakers": [],
+  "missing": []
+}

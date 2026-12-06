@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""check_prompt_redline.py — 提示词红线门禁（工作台语言泄漏 / 特效光误读 / 自包含）。
+
+方法论来源：tudou-shotlist-builder《MINIMAX_H3_DIRECTORIAL_NATURAL_LANGUAGE》（工作台
+语言防线 + 特异性测试）与 seedance-2.5-scene-director《风格与画面的硬约束》（特效光
+误读防护）、super-director 铁律「人物不发光」。vendor/参考SKILLS 只作阅读参考，
+本脚本是自有独立实现，不 import 任何 vendor 参考件（2026-12-06 吸收）。
+
+检查三类（对分镜.md 的提示词字段行）：
+  E 类 ERROR（必须修，阻断）：
+    1. 工作台语言泄漏——选项列表/流程语言/承接式表述漏进成片提示词：
+       「A 或 B」式未做决定的镜头描述、承接上一段/保持同前/根据需要/延续前面/
+       比上一版/在刚才基础上/下一条信息/待定/TBD/可选方案 等。
+    2. 自包含破坏——显式依赖上下文的表述（模型逐镜独立生成，禁假设模型记得前文）。
+  W 类 WARN（提示修，不阻断）：
+    3. 特效光误读禁词——眼神光/红晕/气场/光晕 等不可见物理描述（改写为可见的
+       肌肉收缩、皮肤反光点变化、布料位移）；人物不发光。
+
+提示词字段识别：行首出现 提示词/视频提示词/prompt（--fields 自定义）即视为
+提示词行；--all 扫全部非空行。
+
+用法：
+  python SKILLS/check_prompt_redline.py --plan 分镜.md
+  python SKILLS/check_prompt_redline.py --plan 分镜.md --all
+  python SKILLS/check_prompt_redline.py --csv shotlist.csv
+
+退出码：0 = PASS（或仅 WARN）；1 = 有 ERROR。
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import re
+import sys
+from pathlib import Path
+
+# E1: 工作台语言 / 选项列表 / 未做决定
+WORKBENCH_PATTERNS = (
+    (re.compile(r"承接上一[段落]|延续上一[段落]?|延续前面|在刚才基础上|比上一[版段]"),
+     "承接式表述（依赖上下文，模型逐镜独立生成会跑偏）"),
+    (re.compile(r"保持同前|同前|同上|如前所述|参见上一镜"),
+     "指代式表述（自包含破坏）"),
+    (re.compile(r"根据需要|视情况|酌情|按需选择|任选|可选方案|二选一"),
+     "未做决定的工作台语言"),
+    (re.compile(r"下一条信息|下一个镜头切|在第一处关键动作上切"),
+     "剪辑指令泄漏（剪辑端的事，不是提示词的事）"),
+    (re.compile(r"待定|TBD|placeholder|占位"),
+     "占位符泄漏"),
+    # 「使用X或Y」式选项列表：抓「使用…或…（角度|景别|构图|画面|机位|视角）」
+    (re.compile(r"使用.{1,24}或.{1,24}(?:角度|景别|构图|画面|机位|视角|主导)"),
+     "选项列表（导演没做决定：或=两个答案都不是最终提示词）"),
+)
+
+# E2: 上下文依赖（英文工作台语常见残留）
+CONTEXT_DEP_RE = re.compile(
+    r"(?:same\s+as\s+(?:before|previous|above)|as\s+before|continues?\s+from|"
+    r"carry\s+over|previous\s+(?:shot|scene|prompt)|see\s+above|as\s+above)",
+    re.IGNORECASE)
+
+# W: 特效光误读禁词（不可见物理描述）
+GLOW_WORDS_RE = re.compile(r"眼神光|红晕|气场(?:全开)?|光晕|周身发光|发光的眼|能量光环")
+
+# W: 原始风险词（送审拒稿风险，提示转译；仅提示词行内检查）
+RISK_WORDS_RE = re.compile(r"流血|血迹斑斑|伤口|痛苦扭曲|惨死|断肢")
+
+FIELD_RE_DEFAULT = r"(?:[-*]\s*)?(?:视频)?提示词\s*[：:]|prompt\s*[：:]"
+
+
+def _iter_field_lines(lines: list[str], field_re: re.Pattern | None):
+    """yield (lineno, text)——field_re 为 None 时等于全部行（--all 模式）。"""
+    for i, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if field_re is None or field_re.search(stripped):
+            yield i, stripped
+
+
+def check_text(lines: list[str], field_re: re.Pattern | None) -> tuple[list, list]:
+    errors, warns = [], []
+    for lineno, text in _iter_field_lines(lines, field_re):
+        for pat, label in WORKBENCH_PATTERNS:
+            m = pat.search(text)
+            if m:
+                errors.append((lineno, f"E 工作台语言：{label}", m.group(0), text))
+        m = CONTEXT_DEP_RE.search(text)
+        if m:
+            errors.append((lineno, "E 自包含破坏：英文承接式表述", m.group(0), text))
+        m = GLOW_WORDS_RE.search(text)
+        if m:
+            warns.append((lineno, "W 特效光误读禁词（改写为可见物理描写）", m.group(0), text))
+        m = RISK_WORDS_RE.search(text)
+        if m:
+            warns.append((lineno, "W 风险词原始直写（按美学转译表降档）", m.group(0), text))
+    return errors, warns
+
+
+def load_md(path: Path) -> list[str]:
+    return path.read_text(encoding="utf-8").splitlines()
+
+
+def load_csv(path: Path, columns: list[str]) -> list[str]:
+    """把 csv 的指定列拼成伪行（lineno 用行号，便于定位）。"""
+    out = []
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        for i, row in enumerate(reader, 2):
+            for col in columns:
+                val = (row.get(col) or "").strip()
+                if val:
+                    out.append(f"{col}: {val}")
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="提示词红线门禁")
+    ap.add_argument("--plan", help="分镜.md 路径")
+    ap.add_argument("--csv", help="shotlist.csv 路径（配合 --columns）")
+    ap.add_argument("--columns", nargs="*", default=["video_prompt", "提示词"],
+                    help="csv 中要扫的列名")
+    ap.add_argument("--fields", default=FIELD_RE_DEFAULT,
+                    help="提示词字段行识别正则；--all 时忽略")
+    ap.add_argument("--all", action="store_true", help="扫描全部非空行（默认只扫提示词字段行）")
+    args = ap.parse_args(argv)
+
+    if not args.plan and not args.csv:
+        ap.error("需要 --plan 或 --csv 其一")
+    field_re = None if args.all else re.compile(args.fields, re.IGNORECASE)
+
+    if args.plan:
+        lines = load_md(Path(args.plan))
+    else:
+        lines = load_csv(Path(args.csv), args.columns)
+
+    errors, warns = check_text(lines, field_re)
+
+    print(f"== 提示词红线门禁 ==  扫描行数 {len(lines)}")
+    for lineno, label, hit, text in errors:
+        print(f"  [ERROR] 行{lineno} {label}：「{hit}」｜{text[:60]}")
+    for lineno, label, hit, text in warns:
+        print(f"  [WARN ] 行{lineno} {label}：「{hit}」｜{text[:60]}")
+    print(f"结果：ERROR {len(errors)} / WARN {len(warns)}")
+    if errors:
+        print("修复方向：把选项改成单一决定；删承接式表述改为自包含重述；"
+              "特效光禁词改写为可见物理描写（见 12-视频提示词 §提示词红线 lint）。")
+        return 1
+    print("PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

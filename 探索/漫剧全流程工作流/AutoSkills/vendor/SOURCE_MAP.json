@@ -1,0 +1,74 @@
+{
+  "schema": "1.0",
+  "generated": "2026-12-05",
+  "base_env": "AISD_ROOT",
+  "base_default": "../../..",
+  "base_hint": "源端仓库根（含 1_AI漫剧全流程解决方案/ 与 6_剪辑/）。默认取本包上三级；跨机可设 AISD_ROOT。",
+  "note": "source 与 overrides 的路径均相对源根，使用 POSIX 斜杠，不含盘符。--source-check 只比对指纹，不改任何文件。",
+  "roots": [
+    {
+      "vendor": "vendor/门禁/fl2v/",
+      "source": "1_AI漫剧全流程解决方案/1_FL2V-全流程解决方案/AI漫剧全流程自动化方案/h3_lint/"
+    },
+    {
+      "vendor": "vendor/门禁/r2v/",
+      "source": "1_AI漫剧全流程解决方案/2_R2V-全流程解决方案/AI漫剧全流程自动化方案/h3_lint/"
+    },
+    {
+      "vendor": "vendor/引用/实跑脚本/fl2v/",
+      "source": "1_AI漫剧全流程解决方案/1_FL2V-全流程解决方案/AI漫剧全流程自动化方案/"
+    },
+    {
+      "vendor": "vendor/引用/实跑脚本/r2v/",
+      "source": "1_AI漫剧全流程解决方案/2_R2V-全流程解决方案/AI漫剧全流程自动化方案/"
+    },
+    {
+      "vendor": "vendor/引用/方案文档/fl2v/",
+      "source": "1_AI漫剧全流程解决方案/1_FL2V-全流程解决方案/AI漫剧全流程自动化方案/"
+    },
+    {
+      "vendor": "vendor/引用/方案文档/r2v/",
+      "source": "1_AI漫剧全流程解决方案/2_R2V-全流程解决方案/AI漫剧全流程自动化方案/"
+    },
+    {
+      "vendor": "vendor/引用/交付工具/",
+      "source": "6_剪辑/tools/"
+    },
+    {
+      "vendor": "vendor/参考SKILLS/",
+      "source": "探索/漫剧全流程工作流/参考SKILLS/"
+    }
+  ],
+  "overrides": {
+    "vendor/门禁/fl2v/csv_to_timeline.py": "1_AI漫剧全流程解决方案/1_FL2V-全流程解决方案/AI漫剧全流程自动化方案/csv_to_timeline.py",
+    "vendor/门禁/r2v/csv_to_timeline.py": "1_AI漫剧全流程解决方案/2_R2V-全流程解决方案/AI漫剧全流程自动化方案/csv_to_timeline.py",
+    "vendor/引用/方案文档/fl2v/README.md": "1_AI漫剧全流程解决方案/1_FL2V-全流程解决方案/README.md",
+    "vendor/引用/方案文档/fl2v/AI漫剧全流程分析过程复盘与后续参考.md": "1_AI漫剧全流程解决方案/1_FL2V-全流程解决方案/AI漫剧全流程分析过程复盘与后续参考.md",
+    "vendor/引用/方案文档/fl2v/未说出口EP001_制作全档案与踩坑经验手册.md": "1_AI漫剧全流程解决方案/1_FL2V-全流程解决方案/未说出口EP001_制作全档案与踩坑经验手册.md",
+    "vendor/引用/方案文档/r2v/README.md": "1_AI漫剧全流程解决方案/2_R2V-全流程解决方案/README.md",
+    "vendor/引用/方案文档/r2v/AI漫剧全流程分析过程复盘与后续参考.md": "1_AI漫剧全流程解决方案/2_R2V-全流程解决方案/AI漫剧全流程分析过程复盘与后续参考.md"
+  },
+  "expected_diff": [
+    "vendor/门禁/fl2v/run_quality_chain.py",
+    "vendor/门禁/r2v/run_quality_chain.py"
+  ],
+  "expected_diff_note": "两版质量链副本内部已把 PLAN/SKILLS 改为包内相对基准，属有意改造；源端漂移时按「已知变换」单列，不计入异常。",
+  "no_source": [
+    "vendor/SOURCE_MAP.json",
+    "vendor/引用/README.md",
+    "vendor/门禁/README.md",
+    "vendor/引用/实跑脚本/fl2v/check_storyboard_frames.py",
+    "vendor/门禁/r2v/check_camera_craft.py",
+    "vendor/门禁/r2v/check_n2_film_fields.py",
+    "vendor/门禁/r2v/test_blocking_gates.py",
+    "vendor/引用/实跑脚本/r2v/blocking_baseplate.py",
+    "vendor/引用/实跑脚本/r2v/blocking_from_storyboard.py",
+    "vendor/参考SKILLS/网络下载来源说明.md",
+    "vendor/参考SKILLS/director-staging/",
+    "vendor/参考SKILLS/drama-director-staging/",
+    "vendor/参考SKILLS/super-director/",
+    "vendor/参考SKILLS/seedance-2.5-scene-director/",
+    "vendor/参考SKILLS/seedance-director/"
+  ],
+  "no_source_note": "前 3 份为本包自有的索引/说明文件；第 4 份为本包参数化自研脚本的留档副本；第 5-9 份为 r2v 侧合法跨路线复制（fl2v 源端同源），源端无逐字节对应；末 6 项为 2026-12-05 从 GitHub 下载的网络参考 SKILL（来源见 vendor/参考SKILLS/网络下载来源说明.md），无本地源端，不报漂移。"
+}

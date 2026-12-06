@@ -13,12 +13,21 @@
 SRT 格式（标准）：序号 / 00:00:05,150 --> 00:00:07,900 / 台词 / 空行。
 """
 from __future__ import annotations
-import argparse, re
+import argparse, re, sys
 from fractions import Fraction
 from pathlib import Path
 
-import av
-from PIL import Image, ImageDraw, ImageFont
+try:
+    import av
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError as e:
+    # 用 ComfyUI 的 python 跑（需 av + Pillow）；--help 在无依赖环境仍可用
+    if '--help' not in sys.argv and '-h' not in sys.argv:
+        raise SystemExit(
+            f"[缺失依赖] {e}。请用 ComfyUI 的 python 运行，或 pip install av Pillow 后重试。"
+        )
+    av = None
+    Image = ImageDraw = ImageFont = None
 
 
 def parse_srt(path: Path):

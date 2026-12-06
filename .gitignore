@@ -19,3 +19,6 @@ __pycache__/
 # 系统杂项
 Thumbs.db
 desktop.ini
+
+# 本地手工备份压缩包（目录本体已入库，rar 不重复跟踪）
+*.rar
