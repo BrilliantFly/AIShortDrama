@@ -20,3 +20,6 @@ __pycache__/
 Thumbs.db
 desktop.ini
 
+
+# 配音流水线 EP01 专用运行产物（逐句 wav/音轨，可重跑生成，与 _run/ 同口径）
+2_工作流/02-漫剧/03-配音流水线/_run_ep01/

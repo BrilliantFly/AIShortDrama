@@ -1635,6 +1635,16 @@ user_prompt = (shot.get("prompt") or "").strip() or fallback_prompt
 对照 r2v 路径：`gen_timeline.py` 有 `concat_common_segment_prompt(global, seg)`
 （`commonEnabled=True` 时生效），把 global 场景圣经拼进每段——**fl2v 路径没有这个合并动作**。
 
+> **⚠️ 2026-12-07 23:17 跨路线差异补充（来吧奶爸 EP01 实证，见公共库 §68 / r2v 库 §5.20）**：
+> 上面「fl2v 下 global.prompt 是 fallback、段有 prompt 时不进模型」的结论**在 fl2v 路径成立，但绝不能套用到 r2v**。
+> **r2v 路径下 `global.prompt`（配 `commonEnabled=True`）会被 `concat_common_segment_prompt` 拼进每一段、实打实进模型**。
+> 本项目事故：装配层把整份 `006-视觉设定.md`（3371 字，含「四集封面文案」表的四集台词）塞进 r2v 的 global.prompt，
+> H3 把它当全局台词库+画面指令 → 串出台词（「新旧奶粉各冲几勺」）、自烧字幕、人物复制。
+> 单变量对照（同 seed、仅清 global.prompt 3371→147 字风格锚点）后三类问题**全部消失**。
+> **两条路线对 global.prompt 的处理完全不同**：fl2v=段有 prompt 则不进模型（写进去也无害但不生效）；
+> r2v=必进模型（写错就污染全局，必须只放风格锚点、禁台词/问句/设计文档全文）。
+> 这解释了为何 fl2v 从未出现这类串台事故而 r2v 出现——不是模型差异，是 global.prompt 进不进模型的机制差异。
+
 **副作用**：fl2v 下 `apply_scene_lock()` 写的场景圣经**不生效**；
 底座通用00 自带的**首帧像素锁引导句**
 （`The provided first frame is the exact pixel starting point — preserve every face, hairstyle, costume, position and camera framing from it; …`）
