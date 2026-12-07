@@ -50,9 +50,10 @@
   },
   "expected_diff": [
     "vendor/门禁/fl2v/run_quality_chain.py",
-    "vendor/门禁/r2v/run_quality_chain.py"
+    "vendor/门禁/r2v/run_quality_chain.py",
+    "vendor/门禁/fl2v/md_to_h3_lint.py"
   ],
-  "expected_diff_note": "两版质量链副本内部已把 PLAN/SKILLS 改为包内相对基准，属有意改造；源端漂移时按「已知变换」单列，不计入异常。",
+  "expected_diff_note": "两版质量链副本（run_quality_chain×2）内部已把 PLAN/SKILLS 改为包内相对基准，属有意改造；fl2v/md_to_h3_lint.py 副本把 packed runtime 时长字段 int→float/%g（支持 (17k+5)/24 帧网格小数秒，如 5.875s，《身后撑伞》EP001 落地改造，2026-12-07 补登记），属有意改造。以上均按「已知变换」单列不计入异常；源端漂移时对照本注记核查。",
   "no_source": [
     "vendor/SOURCE_MAP.json",
     "vendor/引用/README.md",

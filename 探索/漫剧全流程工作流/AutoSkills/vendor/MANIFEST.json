@@ -1,6 +1,6 @@
 {
   "schema": "1.0",
-  "generated": "2026-12-06",
+  "generated": "2026-12-07",
   "note": "vendor 为原版快照；清单只记指纹，不改副本。副本合法更新后须重跑 --refresh。",
   "category_roots": {
     "门禁": "两路线 h3_lint 与质量链原件副本",
@@ -9,8 +9,8 @@
   },
   "files": {
     "vendor/SOURCE_MAP.json": {
-      "sha256": "f95ffcd7a495d287e8434e6fa237ff84fb6f59cfef6645fd881f4f2aa661bb26",
-      "bytes": 4416,
+      "sha256": "5ae7faaff9df3bc08d40d5671856697fcf92e417190f3d25af58dc4342359ddc",
+      "bytes": 4726,
       "category": "SOURCE_MAP.json",
       "route": null
     },
@@ -6489,8 +6489,8 @@
       "route": "fl2v"
     },
     "vendor/门禁/fl2v/md_to_h3_lint.py": {
-      "sha256": "d33f2291747c45a5cc6dd949bd3b1f0bd287778e171ddf24eeb68f2f6c0fea1d",
-      "bytes": 14752,
+      "sha256": "5fa9b63963abeaa5deb764b10c6f5bb7259ac47d502f4cf180f4697ffccfa93c",
+      "bytes": 14453,
       "category": "门禁",
       "route": "fl2v"
     },
