@@ -69,7 +69,8 @@
     "vendor/参考SKILLS/drama-director-staging/",
     "vendor/参考SKILLS/super-director/",
     "vendor/参考SKILLS/seedance-2.5-scene-director/",
-    "vendor/参考SKILLS/seedance-director/"
+    "vendor/参考SKILLS/seedance-director/",
+    "vendor/参考SKILLS/seedance-vfx/"
   ],
-  "no_source_note": "前 3 份为本包自有的索引/说明文件；第 4 份为本包参数化自研脚本的留档副本；第 5-9 份为 r2v 侧合法跨路线复制（fl2v 源端同源），源端无逐字节对应；末 6 项为 2026-12-05 从 GitHub 下载的网络参考 SKILL（来源见 vendor/参考SKILLS/网络下载来源说明.md），无本地源端，不报漂移。"
+  "no_source_note": "前 3 份为本包自有的索引/说明文件；第 4 份为本包参数化自研脚本的留档副本；第 5-9 份为 r2v 侧合法跨路线复制（fl2v 源端同源），源端无逐字节对应；末 6 项为 2026-12-05 从 GitHub 下载的网络参考 SKILL（来源见 vendor/参考SKILLS/网络下载来源说明.md），无本地源端，不报漂移。 2026-12-07 新增 seedance-vfx/（seedance-2.0 参考件，canonical 4668457e + 镜像历史版 v3.7，只借鉴不运行，MIT；目录整体豁免）。"
 }

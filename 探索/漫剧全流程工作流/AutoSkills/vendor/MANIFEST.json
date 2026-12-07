@@ -9,8 +9,8 @@
   },
   "files": {
     "vendor/SOURCE_MAP.json": {
-      "sha256": "5ae7faaff9df3bc08d40d5671856697fcf92e417190f3d25af58dc4342359ddc",
-      "bytes": 4726,
+      "sha256": "181106f1d5f9316c343c7b5de34217e66dc3944b2573368df692af2d3ff38a59",
+      "bytes": 4923,
       "category": "SOURCE_MAP.json",
       "route": null
     },
@@ -4760,6 +4760,24 @@
       "category": "参考SKILLS",
       "route": null
     },
+    "vendor/参考SKILLS/seedance-vfx/directors-read.md": {
+      "sha256": "f7021ac0e01d5c570fa262f9c3970272377eb775dc7c0616e6e8b6af2859071d",
+      "bytes": 12070,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/seedance-vfx/SKILL.md": {
+      "sha256": "dc4d91d1acd543a4f33ea2b938a0fd11db7be8950c8e9e7287667f09b4506979",
+      "bytes": 3248,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/seedance-vfx/历史版_v3.7_SKILL.md": {
+      "sha256": "9333430ad0ebec8c55f8fadb84b01e831d0fda2a802dfe4664faae4270bf5edc",
+      "bytes": 5287,
+      "category": "参考SKILLS",
+      "route": null
+    },
     "vendor/参考SKILLS/super-director/.claude-plugin/plugin.json": {
       "sha256": "5566abbeb13beef1a5e08a41d7692ac62a22df2ad8cb583cd1953be0148e60d3",
       "bytes": 729,
@@ -5901,8 +5919,8 @@
       "route": null
     },
     "vendor/参考SKILLS/网络下载来源说明.md": {
-      "sha256": "bf2ca9ce0a46e3f2d485d87c40f2fd285f9ecf02551ca39c19a4ff40194add5b",
-      "bytes": 2538,
+      "sha256": "9f6bcc57003eb6d7be4360398e662fffd90962e518847076b44add00f373abe8",
+      "bytes": 3330,
       "category": "参考SKILLS",
       "route": null
     },

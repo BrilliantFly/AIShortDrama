@@ -261,14 +261,15 @@
         "drama_root:short-drama-storyboard/scripts/storyboard_lint.py",
         "skill_root:check_storyboard_frames.py",
         "skill_root:check_blocking_plan.py",
-        "skill_root:check_timing_budget.py"
+        "skill_root:check_timing_budget.py",
+        "skill_root:check_vfx_plan.py"
       ],
       "gates_by_route": {
         "r2v": [
           "r2v_gate_root:check_shot_size_ladder.py"
         ]
       },
-      "notes": "景别阶梯机械门为 r2v 路线专属（r2v 节奏靠景别阶梯做、不靠运镜做）；fl2v 路线等价门禁是 N07 的 check_camera_craft，勿跨路线套用；check_blocking_plan=调度图硬门禁（先画图后拆镜：区块存在/站位机位灯位行/动机源括号/机位镜号引用/简版越权，2026-12-06 吸收自网络参考后自有实现）；check_timing_budget=台词估时/字数预算门禁（语速公式+三档字数+40硬顶，2026-12-06 吸收自网络参考后自有实现）",
+      "notes": "景别阶梯机械门为 r2v 路线专属（r2v 节奏靠景别阶梯做、不靠运镜做）；fl2v 路线等价门禁是 N07 的 check_camera_craft，勿跨路线套用；check_blocking_plan=调度图硬门禁（先画图后拆镜：区块存在/站位机位灯位行/动机源括号/机位镜号引用/简版越权，2026-12-06 吸收自网络参考后自有实现）；check_timing_budget=台词估时/字数预算门禁（语速公式+三档字数+40硬顶，2026-12-06 吸收自网络参考后自有实现）；2026-12-07 补特效归属门：check_vfx_plan=画面级动态效果镜必建特效归属表（生成内/后期/不做三选一、七字段、一镜一主特效、四级层级、终点收束），吸收自 seedance-vfx 后自有实现",
       "cinema_elements": [
         "景别阶梯",
         "剪辑连续性",

@@ -4,10 +4,10 @@
 
 | 一级目录 | 文件 | 子目录 | 职责 |
 |---|---:|---:|---|
-| `SKILLS/` | 251 | 39 | 实现层：17 节点 SKILL + references + 门禁脚本（含 ASR/字幕门、真实转写回放、静帧硬门、H7/H8 防线、调度图门、轴线连续性门、台词估时门、提示词红线门、首尾帧边界门） |
+| `SKILLS/` | 253 | 39 | 实现层：17 节点 SKILL + references + 门禁脚本（含 ASR/字幕门、真实转写回放、静帧硬门、H7/H8 防线、调度图门、轴线连续性门、台词估时门、提示词红线门、首尾帧边界门、特效归属门） |
 | `implementations/` | 3 | 4 | 扩展层：可热切换运镜实现三套 |
 | `tools/` | 2 | 0 | 调度层：orchestrator.py + vendor_manifest.py（副本指纹） |
-| `vendor/` | 1128 | 240 | 外部副本收纳层：门禁/引用/参考SKILLS 三类原件副本 + MANIFEST.json + SOURCE_MAP.json + 网络下载参考 SKILL 5 项 |
+| `vendor/` | 1131 | 240 | 外部副本收纳层：门禁/引用/参考SKILLS 三类原件副本 + MANIFEST.json + SOURCE_MAP.json + 网络下载参考 SKILL 6 项 |
 | `节点契约/` | 6 | 0 | 规范层：契约、派生源与首帧内容审查清单 |
 | （根目录文件） | 4 | — | SKILL.md / registry.json / 工作流总手册.md / AutoSkills完整目录.md |
 
@@ -15,7 +15,7 @@
 
 | 子目录 | 文件 | 内容 |
 |---|---:|---|
-| `vendor/参考SKILLS/` | 982 | 见该目录 README 或上级说明 |
+| `vendor/参考SKILLS/` | 985 | 见该目录 README 或上级说明 |
 | `vendor/引用/` | 72 | 见该目录 README 或上级说明 |
 | `vendor/门禁/` | 69 | 见该目录 README 或上级说明 |
 
@@ -310,9 +310,11 @@ AutoSkills/
 │   ├─ check_storyboard_frames.py
 │   ├─ check_staging_coarse.py
 │   ├─ check_timing_budget.py
+│   ├─ check_vfx_plan.py
 │   ├─ craft_gates_tests.py
 │   ├─ h78_defense_tests.py
 │   ├─ staging_prompt_gates_tests.py
+│   ├─ vfx_gate_tests.py
 │   ├─ lighting_tests.py
 │   ├─ sound_layers_tests.py
 │   ├─ staging_gates_tests.py
@@ -1410,6 +1412,10 @@ AutoSkills/
 │   │   ├─ seedance-director/（网络下载，分镜提示词 + 180 度轴线守恒）
 │   │   │   ├─ SKILL.md
 │   │   │   └─ references/
+│   │   ├─ seedance-vfx/（网络下载，2026-12-07 补：AI 视频特效七字段契约/一镜一主特效/四级层级）
+│   │   │   ├─ SKILL.md（v6.7 canonical 4668457e）
+│   │   │   ├─ 历史版_v3.7_SKILL.md（镜像 lailoo 仓库）
+│   │   │   └─ directors-read.md（上游引用依赖）
 │   │   └─ 网络下载来源说明.md
 │   ├─ 引用/
 │   │   ├─ 交付工具/
