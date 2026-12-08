@@ -1,6 +1,6 @@
 {
   "schema": "1.0",
-  "generated": "2026-12-07",
+  "generated": "2026-12-08",
   "note": "vendor 为原版快照；清单只记指纹，不改副本。副本合法更新后须重跑 --refresh。",
   "category_roots": {
     "门禁": "两路线 h3_lint 与质量链原件副本",
@@ -9,8 +9,8 @@
   },
   "files": {
     "vendor/SOURCE_MAP.json": {
-      "sha256": "181106f1d5f9316c343c7b5de34217e66dc3944b2573368df692af2d3ff38a59",
-      "bytes": 4923,
+      "sha256": "d24e37f3eb1f1a00af25dd565ec07419b581eea97b97911d1a4d13825adcaa30",
+      "bytes": 5275,
       "category": "SOURCE_MAP.json",
       "route": null
     },
@@ -4580,6 +4580,90 @@
       "category": "参考SKILLS",
       "route": null
     },
+    "vendor/参考SKILLS/fanqie-short-story/assets/examples/successful-structure.md": {
+      "sha256": "aa970a6b1d6a30b48063fc996ee2a3c530aa0526a1460a1acfa1cca8d13e7667",
+      "bytes": 4044,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/fanqie-short-story/assets/templates/character-profile.md": {
+      "sha256": "b55d00d93739f762f2db92dddfcd2f035c12b447aefbad632e155f298d0b4317",
+      "bytes": 2378,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/fanqie-short-story/assets/templates/deconstruction-template.md": {
+      "sha256": "ef1f5a0662e15dc0f43310ae02f622238a4f8f9e7062644c6fb119c603e5123f",
+      "bytes": 7457,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/fanqie-short-story/assets/templates/opening-template.md": {
+      "sha256": "0e07f6753ba26174ba17e4ecf0a9ad3df2fd974498b232d59c3bf2095a8bd259",
+      "bytes": 7453,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/fanqie-short-story/assets/templates/story-outline.md": {
+      "sha256": "536637198d632def23076c46cccc875552fad7660bd5a50b9a84ac9357fa77ea",
+      "bytes": 4143,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/fanqie-short-story/LICENSE": {
+      "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809",
+      "bytes": 35823,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/fanqie-short-story/references/hot-genres.md": {
+      "sha256": "e07bd4f1e5cd8fdff84f11326e0c53ceb0de63780d6be605d0cb74b9be4e6e69",
+      "bytes": 8987,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/fanqie-short-story/references/platform-requirements.md": {
+      "sha256": "e53dd504db68bd2fee340b5421fa9ad87414db6b0fd095e4ca84bc90937c7840",
+      "bytes": 4034,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/fanqie-short-story/references/plot-structures.md": {
+      "sha256": "952d6537a30e17c0a284c3c5c45f0ee62826fc1e421de91a215074b5ca10c5b9",
+      "bytes": 9968,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/fanqie-short-story/references/story-deconstruction.md": {
+      "sha256": "46b8546a3f8867cca5eae56b16de9c938817f08dfa6ee7a6d47375301d94fb83",
+      "bytes": 9113,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/fanqie-short-story/references/title-examples.md": {
+      "sha256": "035035c36688f1ea272fe649c6f89b1c378a71761d0028e3c6b3ae2aaaa43e3b",
+      "bytes": 7184,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/fanqie-short-story/scripts/title-generator.py": {
+      "sha256": "e9f6e4d7f8ede144aaf803fa24358fac6c0b1a1a2697ed8c206ee56af2dd7348",
+      "bytes": 10066,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/fanqie-short-story/scripts/word-count.py": {
+      "sha256": "0643145de4518ab295f5d13bba53ccdc2a5edff2eba7e987569ebee5c7f3d05a",
+      "bytes": 8113,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/fanqie-short-story/SKILL.md": {
+      "sha256": "c93d7a059e5772f6bfb2f4af4e3ba4cac68976fddf1a68ae8d00e93b2aa941ae",
+      "bytes": 52996,
+      "category": "参考SKILLS",
+      "route": null
+    },
     "vendor/参考SKILLS/film-storyboard-generator/_skillhub_meta.json": {
       "sha256": "772501b4740ca1af9e0b5afc1bfcd52aeb984408f6518f76c34f6a7333aca08d",
       "bytes": 172,
@@ -4619,6 +4703,1812 @@
     "vendor/参考SKILLS/film-storyboard-generator/SKILL.md": {
       "sha256": "358ee712d56c0ec6215939feaa3ce6599890f9d5786177890eea86a3c7f2b7a3",
       "bytes": 6889,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/browser-cdp/scripts/setup-cdp-chrome.js": {
+      "sha256": "d63b7f3e4a5516ddea530dd747fb2e8d72a460d54c8ec7982db5d5fe23621849",
+      "bytes": 44057,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/browser-cdp/SKILL.md": {
+      "sha256": "b5a0afc77c8644488ba9751f479fd500c098d34e4bc2f08c7c4c07da2dd25026",
+      "bytes": 6370,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/LICENSE": {
+      "sha256": "3187dacbfb7588fbe5812a17d1c10a7b744e9e781bcbe11dbd214126c280e7cf",
+      "bytes": 1102,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story/assets/app.js": {
+      "sha256": "86220c2b1bd4453101fa5111d84d99784949b71e8580b19437408b8374afbadf",
+      "bytes": 53004,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story/assets/index.html": {
+      "sha256": "4b53431e34a466a6629cf00944e583bf51490463321ba890458057e33cb1cfc4",
+      "bytes": 10921,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story/assets/styles.css": {
+      "sha256": "aa592227ece4c88d945dc100ebab93e1e726108554ce87a7117d6bacc528b109",
+      "bytes": 30293,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story/assets/tokens.css": {
+      "sha256": "4d0e35122ec70f1c20d786bd70e4d3d72bcad7e9a86fe14d03276abd258f5a0d",
+      "bytes": 9372,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story/references/dashboard-and-update.md": {
+      "sha256": "c5fc8853bf694cf467f43bbb88e46ad41a374e9eab64f628bcc0436f3dd5d554",
+      "bytes": 4147,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story/scripts/dashboard-server.mjs": {
+      "sha256": "272c33118ac20ae2014e8a8f3d97f8b8acaeb61eb55299130b166f0404305faa",
+      "bytes": 35648,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story/SKILL.md": {
+      "sha256": "13b009c353d9c14cee6928e22bdfd5c8cbeb948b87a051b2dff3fa8b1164f197",
+      "bytes": 9816,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story/VERSION": {
+      "sha256": "3a1351236bab1075dd5cd74929f0dee65ca85bfda1e609f6d5ac46fbf23f3506",
+      "bytes": 8,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-cover/references/api-fallback.md": {
+      "sha256": "676205cc6c1913b0b5798e410033e78bd642aad401a19874e2ba41ec231540f0",
+      "bytes": 4386,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-cover/references/cover-styles.md": {
+      "sha256": "367764d4ae7b56b57ce28431002e7ade57ee7e2fd308d22ac150f9f7014864d8",
+      "bytes": 12115,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-cover/SKILL.md": {
+      "sha256": "9c47467c992bd15fdfc34c4e067ab673c3cf30015eaa1bb29268374a521345d3",
+      "bytes": 10606,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-deslop/references/banned-words.md": {
+      "sha256": "b0d0761d04fe659d8c69ad48e8d20967b3a4a64a5fb4fd94d1350e5bf38143e0",
+      "bytes": 4036,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-deslop/references/deslop-guide.md": {
+      "sha256": "3c6f85b88e7a27d9d431c39c7fd48084c333aa823eb987f543f839ac3fa5ac24",
+      "bytes": 7703,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-deslop/references/short-deslop.md": {
+      "sha256": "da59c4706dae13b309c4cb014eb55a107647facc4ba85ee8a9f39252d450eb75",
+      "bytes": 2162,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-deslop/references/style-resolution.md": {
+      "sha256": "c237d3f689ef4ea726bfa235d5dbb82364d383e41419a7bbcda941a304cde4cf",
+      "bytes": 1533,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-deslop/scripts/check-ai-patterns.js": {
+      "sha256": "a55798854824ef1e8b49f8313cd6ad53418b6115813ae1d83b76fd9a38f97c3a",
+      "bytes": 127997,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-deslop/scripts/check-degeneration.js": {
+      "sha256": "5b2d812809036180c2871ea23835b19594f7c0aa3f77e369ed6c84621418a173",
+      "bytes": 27738,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-deslop/scripts/normalize-punctuation.js": {
+      "sha256": "44f279824b96bb922999316abcb5304e88bf3c44269b5bb308a10843adc9ad48",
+      "bytes": 20009,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-deslop/scripts/style-whitelist.js": {
+      "sha256": "2294bc52d3e6e25287dd7e5e6eeab1d02a075edfc24414fd3749acc16f464ef6",
+      "bytes": 1838,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-deslop/SKILL.md": {
+      "sha256": "e883422a0444119a8cf01aa77f9b4cf48e9f10613614c1899683f4bd538ac89c",
+      "bytes": 9380,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-import/references/deep-analysis.md": {
+      "sha256": "aabf5b0878fe657efe50fbf089b173285be7273f0eb6fba43ce6d365e3e7fe89",
+      "bytes": 4430,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-import/references/import-report.md": {
+      "sha256": "d933f56903020bc1bebb42176a69b8647b18a6aa79526a742620116fa76f52f8",
+      "bytes": 3447,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-import/references/import-tracking.md": {
+      "sha256": "f87e9825be84fd539417380871e71a7de4b0b6d807a3108bd24879e69a63853f",
+      "bytes": 4682,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-import/references/outline-reverse-rules.md": {
+      "sha256": "cf64231102de148387f8ca811662a7a46d7eb70e314bf02942ed1e6fe2e5da10",
+      "bytes": 5880,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-import/references/outline-reverse.md": {
+      "sha256": "5c30b91266e54c1ae7271fa00f334e38bb9cb6856586f923328175e398c5a9a9",
+      "bytes": 3334,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-import/references/structure-mapping-long.md": {
+      "sha256": "6b899c5cccd3977e560bb5580b2ea145a3c3c5c8b178ed3348d3f11425973be6",
+      "bytes": 11502,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-import/references/structure-mapping-short.md": {
+      "sha256": "34f0aedcfa7c5a0c63a7a7acb0835106e85af219d1c6c73fe763677d447b75d8",
+      "bytes": 6485,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-import/scripts/build_outline_brief.js": {
+      "sha256": "65b00b033afe0902d8652031e582c0094a76e53a3f13c8f7b4f341abc0017e54",
+      "bytes": 17199,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-import/scripts/check-outline-contract.js": {
+      "sha256": "825a06dc67c353131e2dc2db3ceb007aa4a4af733d9f9b00c2a4d95521761148",
+      "bytes": 16996,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-import/scripts/outline_view.js": {
+      "sha256": "d071b275a11b01a1c375ebc4da4ad612f049e163c0cf49bfdb89caf5557a6a53",
+      "bytes": 16822,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-import/scripts/tracking_commit.js": {
+      "sha256": "c07037b83d562bf5b89b9a2b079967bcee3bf9a66d88dff6b04915660ec81dff",
+      "bytes": 111485,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-import/scripts/wordcount_core.js": {
+      "sha256": "dc9d8a6a5310e8c80638eb441335c919a295025eb73537f0e87422ee11024ba8",
+      "bytes": 24488,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-import/SKILL.md": {
+      "sha256": "5bc1d932f5f994e16b5e0d71efc46cc2469684dcdf8011e79cb0de13264299d3",
+      "bytes": 9083,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-analyze/references/author-facing.md": {
+      "sha256": "46203952eb01b07a5e5774f0aed42e1ee1a76176ddda00a8cee4d26ecfd702ef",
+      "bytes": 9168,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-analyze/references/pipeline-ops.md": {
+      "sha256": "2be78cd5ee76252a616c7fcfcef716c1e6ebd82cb62b8a8d46a65d2163670fd4",
+      "bytes": 5949,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-analyze/references/stage1-golden-chapters.md": {
+      "sha256": "3a9d8ac1f6cdaf54ff1b61650bbf0d6e5a1691397d89651ae05cc5933fb0345e",
+      "bytes": 6745,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-analyze/references/stage2-extraction.md": {
+      "sha256": "582788e4f93366d5914c49b659ae0f5e6e1c6727ed5ffa1cdeedd67e7b39539f",
+      "bytes": 6570,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-analyze/references/stage3-plot-rhythm.md": {
+      "sha256": "0a9ec9e26c15f46843f93102216cad3982d542a129de65aaa836aa7e43b8fc7f",
+      "bytes": 12132,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-analyze/references/stage4-characters-settings.md": {
+      "sha256": "b9dd905cc95621414eb8f6baaad12cbfba523e88a1ebb9832347d5587f689256",
+      "bytes": 4198,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-analyze/references/stage5-report.md": {
+      "sha256": "030be06bb5a0b32c15dade11e199812aa8e76668a51b5aa5b4c13675665d679b",
+      "bytes": 2603,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-analyze/references/style-profile-generator.md": {
+      "sha256": "299a44a2f68fd06b6ca38f9ca3604bc32b5d0e7cf36e24d9b0bc9b6bab38d150",
+      "bytes": 7467,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-analyze/references/synthesis-inputs.md": {
+      "sha256": "0b89390d2f92db4178b215126021c233921bee36e5343380d08e2861478c4690",
+      "bytes": 2252,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-analyze/scripts/build_chapter_index.js": {
+      "sha256": "b520c86baa503596775686f8730bc4adb9dc2ea4b3c9c86c0572af6249d3ad5c",
+      "bytes": 36558,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-analyze/scripts/inspect_existing_assets.js": {
+      "sha256": "01dca949f6a357a9ab32fe470b86859e7d78a047557cf1d9af3800e1c841ee07",
+      "bytes": 35433,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-analyze/scripts/manage_analysis_run.js": {
+      "sha256": "3bd34ddc423d0a4ae434fa9e5e43b143ffd14b4d456a13bb6137247c1062bb88",
+      "bytes": 85509,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-analyze/scripts/render_relation_chart.py": {
+      "sha256": "0cc84a0d4ff3c51e77b6f6c016b3e703a0c1502ba4331bce41b4487b3bdcf756",
+      "bytes": 23705,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-analyze/scripts/validate_long_output.js": {
+      "sha256": "0df2340b61421f3625d518c3d1820a0b6ead61aecc19b908b8749575a62e02a2",
+      "bytes": 28591,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-analyze/SKILL.md": {
+      "sha256": "6c0c9ec8c9609167afcf2dba833262959b537546a0eed74faa36f1279a72a927",
+      "bytes": 7791,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-scan/references/genre-trends.md": {
+      "sha256": "defbc62a88b04110d30e9eb8cfd556fb49a3c2e2501ed46360f044573684d9aa",
+      "bytes": 4128,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-scan/references/platform-ciweimao.md": {
+      "sha256": "def7b11e47c3db73e0f1a979d502134838b78c681288211d08bf230c530c3973",
+      "bytes": 1874,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-scan/references/platform-fanqie.md": {
+      "sha256": "4f181b3871f1062801759931821de71ad8c5d3de9ae3296c063644c3b41a92af",
+      "bytes": 2978,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-scan/references/platform-jjwxc.md": {
+      "sha256": "9340d2035023830c57029fff62333dfd4b2b164bb3d90dab03c90430cfcba3b1",
+      "bytes": 2571,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-scan/references/platform-qidian.md": {
+      "sha256": "56366767c0036f27c6b338a04903aaacffdd0dfb18b3ba5c33b3485f0542758a",
+      "bytes": 3494,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-scan/references/platform-qimao.md": {
+      "sha256": "cdd577599261a8c522ed43ce9a686e6a28f00b3feaaeeb88e6d1ddd3c4879831",
+      "bytes": 2739,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-scan/references/topic-decision.md": {
+      "sha256": "c3cb2467b858fb4c61a484d3001439c4d42658d2db53bcdfd08145e612f9810b",
+      "bytes": 4975,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-scan/scripts/aggregate-rank.js": {
+      "sha256": "b4255e2d2aa8c0926e2ea0f30accd4802c12df091eadf5f59472619f63fda687",
+      "bytes": 34115,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-scan/scripts/cdp-utils.js": {
+      "sha256": "682234c93bb8abdd5d784fe829aa14351bc200ba24d7c0416cb03d03679e13aa",
+      "bytes": 8806,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-scan/scripts/ciweimao-rank-scraper.js": {
+      "sha256": "17cd769a87281052103ee673eeaf4aafeeb00509e0f36718c1a922f52b061e3b",
+      "bytes": 9607,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-scan/scripts/fanqie-rank-scraper.js": {
+      "sha256": "0a77664c0067e6a56cb6e362c6e779b9ac2f8ca40bde7e767ea040cb78c21950",
+      "bytes": 25051,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-scan/scripts/jjwxc-rank-scraper.js": {
+      "sha256": "7d1851af6bdb0d9f9563ddd39bb1e1784dd12c46101f1522e6d352d2e3098a3b",
+      "bytes": 16569,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-scan/scripts/long_scan_utils.js": {
+      "sha256": "af1ee5fcd0dea5f99bfbaedc8051f879413b68e96cde02f091616a10f52f75f8",
+      "bytes": 5881,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-scan/scripts/qidian-rank-scraper.js": {
+      "sha256": "47b5c3b4b41c135be0aad6c89834d57806832043a39d809f64782c187a5ff559",
+      "bytes": 49377,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-scan/scripts/qimao-rank-scraper.js": {
+      "sha256": "2b84ede7245f5fab27bc348767d1ba1c1bbecfd98a94091574af9edab5d47e19",
+      "bytes": 36189,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-scan/SKILL.md": {
+      "sha256": "eb5b82836ab7975c61bb11955d3d9bb509eaf1f9a5d6d4b8db9c2aecc26f834e",
+      "bytes": 7977,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/agent-calls.md": {
+      "sha256": "99b604e68bb975662bf9fcbe351f348561f3c41dc025fd0e2dae15c1466eac76",
+      "bytes": 4568,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/author-memory.md": {
+      "sha256": "c625e030a7a3230ba36cae53ebfec1e7f99ff2cb09aff8d3809f9aca0be5e6d9",
+      "bytes": 6390,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/benchmark-recall.md": {
+      "sha256": "c6338c8381b1a30452fb447acb851171e006a2bdbe457160c59849e17a842e49",
+      "bytes": 4113,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/flow-drafting.md": {
+      "sha256": "5011e1e26a970adc604a0ed05d45d3cc72b733c50acd6c88eb3414e6bd8c8614",
+      "bytes": 10884,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/flow-opening-plan.md": {
+      "sha256": "d5556937a36afe9198e631e994516f4095713d3ed948506de6ae492e76d224d2",
+      "bytes": 12082,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/flow-outline.md": {
+      "sha256": "22cf1b7bc0be2df9e1e3d55c07d8ab2dfbba8ef9983d81eff22885d640dfdb40",
+      "bytes": 11322,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/flow-revision.md": {
+      "sha256": "8a8a131833f112a13bda32ddf69160f1006e5677a1da1335b922b983eedf0400",
+      "bytes": 6984,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/传统玄幻仙侠.md": {
+      "sha256": "4ffa6f0d7b8641b86f7dacfe79ca8e84e7a92657e3974a893e76e1a3405c8d57",
+      "bytes": 15415,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/动漫男频衍生.md": {
+      "sha256": "84826123db7e26ceea99e873a7091931f954ea3e140a7a0569ff35d0fa352124",
+      "bytes": 15648,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/历史架空权谋.md": {
+      "sha256": "18ed05457380ddc03172eae12e3fb7e82d258aac28ce2236a8b88e402189f687",
+      "bytes": 15068,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/双男主.md": {
+      "sha256": "0fc1bf2773f28057d7f172f02cbf8e595a0160d017d4c86c690010070216f2fa",
+      "bytes": 14071,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/古言宅斗重生.md": {
+      "sha256": "c93ad94ed65dae1a29e11ced250fd6d3e23207de583000ab608314c9af32865b",
+      "bytes": 16119,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/女频年代军婚.md": {
+      "sha256": "405a132199e48051750084614425b61465629834a6d8e3aab26e076ba2874a4e",
+      "bytes": 15875,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/女频末世天灾囤货.md": {
+      "sha256": "80b7f8aabb806e53e41463076a3a3f07b9f2ba8a9f1941bc6e22f17b97d9b989",
+      "bytes": 15253,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/官场商战职场.md": {
+      "sha256": "1d29bb203a9e072649b513c7f5a87dd07797e24a654bb364357209c3e1c32af6",
+      "bytes": 15331,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/年代种田经商.md": {
+      "sha256": "44e0962a65cb9437eeedac98b8f328df7640eb00625fb701c63ffcd40caf657e",
+      "bytes": 15578,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/幻想言情仙侠.md": {
+      "sha256": "5b109629cbeab27c6555d9872506a7aefcfef5d8124e1a4d3094e437f7c91ad7",
+      "bytes": 15139,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/悬疑灵异.md": {
+      "sha256": "13a60816912a679e47f45d64394c7f789e6501421870026a1009f74d0bed0832",
+      "bytes": 16875,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/末世规则科幻.md": {
+      "sha256": "cb5c9bbe0ab34cd89e8f87290e45492831e83f4760328c752cb430914ab248df",
+      "bytes": 15931,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/玄幻脑洞反套路.md": {
+      "sha256": "2c48a7529387d29009b269cad27ecaf211e06bcece4714726cbf558501bd525e",
+      "bytes": 15586,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/现言脑洞快穿.md": {
+      "sha256": "f4a25ec3d917e76e633b2f734c82bfafac969f04f14d79373d76b00ec45975b0",
+      "bytes": 15464,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/男频年代乡村.md": {
+      "sha256": "f988ad0d1b092f72d7198e9b184b3bf1231366623052c64a105281de20879eef",
+      "bytes": 15290,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/西幻游戏同人.md": {
+      "sha256": "b9800a79752f9c3c983c5378eb7a4fd3c2111646bb377cde0a7ebb83fb1d25f0",
+      "bytes": 16026,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/豪门虐恋追妻.md": {
+      "sha256": "4302a3151350de26b21166641456b69d453b9e11b6e43f142a9eed99e1f83f5d",
+      "bytes": 15771,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/通用长篇.md": {
+      "sha256": "2564466cd418657439eddcb7f09ee006f3c8e8901211d8973194f02cfcd5faf7",
+      "bytes": 10954,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/都市日常神豪.md": {
+      "sha256": "417f2c5c70379413fa3ce21426f0cdfb9126e4f991f1dc29d1af1e39f598c7df",
+      "bytes": 14876,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/都市脑洞系统.md": {
+      "sha256": "ac683f9afa31c03eb79e80a9812af6ddc504b5cbeb8e6954c2160c38f6844a53",
+      "bytes": 15491,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/都市高武异能.md": {
+      "sha256": "51064c92605c8d9b93185c36f57f913f07322ee8df5a58587a1f52cd764b6138",
+      "bytes": 14904,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/genre-styles/青春甜宠文娱.md": {
+      "sha256": "f6811b64363af2ece86c88c05faa3131d0aae620abed483f99facc57d43a6225",
+      "bytes": 15887,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/references/tracking-protocol.md": {
+      "sha256": "c49dd036a0501d2b00d71e153398f7604f42b5feacf7fa39850c464fbac8d939",
+      "bytes": 6486,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/scripts/author_memory_commit.js": {
+      "sha256": "e816d4ecdc49be91c16e05785190c58c3b55abca11ed7e57fd5881ef08062c9f",
+      "bytes": 73591,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/scripts/build_architect_brief.js": {
+      "sha256": "a4e5b77bb0251df2cf5a74b0e6c2d6ebd1b12a53bac4b9ee3aadd7ddaeda8809",
+      "bytes": 43919,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/scripts/build_writer_prompt.js": {
+      "sha256": "cbe4cdf6d4de7fb49ff9f7c0c7a28b38703cfd463d21d57457a5ed2c6d09952b",
+      "bytes": 120053,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/scripts/check-ai-patterns.js": {
+      "sha256": "a55798854824ef1e8b49f8313cd6ad53418b6115813ae1d83b76fd9a38f97c3a",
+      "bytes": 127997,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/scripts/check-degeneration.js": {
+      "sha256": "5b2d812809036180c2871ea23835b19594f7c0aa3f77e369ed6c84621418a173",
+      "bytes": 27738,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/scripts/check-outline-contract.js": {
+      "sha256": "825a06dc67c353131e2dc2db3ceb007aa4a4af733d9f9b00c2a4d95521761148",
+      "bytes": 16996,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/scripts/check-outline-copy.js": {
+      "sha256": "fa416ceb69874d1a621a20c6f3c35dd0854d6e73cd2c49ecb580914453703be7",
+      "bytes": 19951,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/scripts/long_write_utils.js": {
+      "sha256": "920605123540d0ad5d9d27a5b428d3db06e1ebcdf01b0c53939f5c92ea2bfb96",
+      "bytes": 8074,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/scripts/normalize-punctuation.js": {
+      "sha256": "44f279824b96bb922999316abcb5304e88bf3c44269b5bb308a10843adc9ad48",
+      "bytes": 20009,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/scripts/outline_view.js": {
+      "sha256": "d071b275a11b01a1c375ebc4da4ad612f049e163c0cf49bfdb89caf5557a6a53",
+      "bytes": 16822,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/scripts/recall_long_benchmark.js": {
+      "sha256": "562de0b374285012fd0275a4179d14586ee719e23c568b56ce74ebe5232c3108",
+      "bytes": 59066,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/scripts/storyctl.js": {
+      "sha256": "67874d9b5a1e7ccb7a5fc61612ea453ed86439d12f1ee93ab62f03dca323b592",
+      "bytes": 53232,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/scripts/style-whitelist.js": {
+      "sha256": "2294bc52d3e6e25287dd7e5e6eeab1d02a075edfc24414fd3749acc16f464ef6",
+      "bytes": 1838,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/scripts/tracking_commit.js": {
+      "sha256": "c07037b83d562bf5b89b9a2b079967bcee3bf9a66d88dff6b04915660ec81dff",
+      "bytes": 111485,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/scripts/wordcount_core.js": {
+      "sha256": "dc9d8a6a5310e8c80638eb441335c919a295025eb73537f0e87422ee11024ba8",
+      "bytes": 24488,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-long-write/SKILL.md": {
+      "sha256": "8d1e0a5ece0318a3030a05c257b8a855e849a08a8102da3d28b6438501b5efdd",
+      "bytes": 9810,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-publish/references/fanqie-content-tags.md": {
+      "sha256": "651d620e4fcf3a490edeb8bfaaf39cea04d41ba3a4d107b0b570ada64d2a2d96",
+      "bytes": 4597,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-publish/references/fanqie-reading-female.md": {
+      "sha256": "6f01d48acc6b10df02080b91874c69b8537ebd52add2f90c655fbe961cfa84e5",
+      "bytes": 2865,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-publish/references/fanqie-reading-male.md": {
+      "sha256": "7c89c01dd85de54514749faa834aab01d51b1d732334bfee98905910ff4dfa78",
+      "bytes": 2329,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-publish/references/fanqie-short.md": {
+      "sha256": "01f02146c339a405d1cda312bd4a378b4097536c80ee5291d2e4d31949167373",
+      "bytes": 3576,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-publish/references/fanqie.md": {
+      "sha256": "47554fe4ac379bf48704a116d64ec6143256a16255f1745a79ea736ac231345a",
+      "bytes": 3586,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-publish/scripts/check-publish-format.js": {
+      "sha256": "9aa944126bd7e8808fc91fb010e912cbea160f5daa1f280d2c602fed84f731bb",
+      "bytes": 15178,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-publish/SKILL.md": {
+      "sha256": "08d3c3e2f4d9de23da9ada396ae9dfe2a504b11d7f58a55c67d89010ffe1fad5",
+      "bytes": 8750,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/references/agent-prompts.md": {
+      "sha256": "8d2be396c495292e10b8f0634aa93b903f4f7e0f1d295a534a0ca45c88aa251e",
+      "bytes": 10160,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/references/banned-words.md": {
+      "sha256": "b0d0761d04fe659d8c69ad48e8d20967b3a4a64a5fb4fd94d1350e5bf38143e0",
+      "bytes": 4036,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/references/batch-review.md": {
+      "sha256": "2e48268b6f10371c02763ff83a6e1eb532bf640e19ecc60825e868822a3555fa",
+      "bytes": 2133,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/references/deslop-guide.md": {
+      "sha256": "3c6f85b88e7a27d9d431c39c7fd48084c333aa823eb987f543f839ac3fa5ac24",
+      "bytes": 7703,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/references/quality-rubric.md": {
+      "sha256": "c54aaffbca76252a6070b6c08614af2aaf9503f33729e84a565a4dd7f50d4220",
+      "bytes": 5631,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/references/review-tracking.md": {
+      "sha256": "f3c99ff70b1b46a9be115facb3679b2213a6213c26aaec300a065a3f8e562d18",
+      "bytes": 3811,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/references/rubrics/fanqie.md": {
+      "sha256": "03d248fe95b7597a636c55bb6afa9960ab3c4ab9aea693aa45be403a74558ce9",
+      "bytes": 1478,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/references/rubrics/female.md": {
+      "sha256": "01f1e74f85862a81197ec4d780acb5eea4c3397e6af8603a72cd88ec652d2940",
+      "bytes": 2838,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/references/rubrics/qidian.md": {
+      "sha256": "7d02e96e595353e6facc7ee3237e084e95111595871888192c24a395bf5d4e26",
+      "bytes": 1279,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/references/rubrics/short-shuang.md": {
+      "sha256": "69539f8a6291757616c572e68410322a9b9e95140dabc67a3fc7ccf16f6e628b",
+      "bytes": 2190,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/references/rubrics/zhihu.md": {
+      "sha256": "478de792c91900b00fc938545183b9bb7ac9901c419f3f96e700b093c9acb5e0",
+      "bytes": 1980,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/references/short-deslop.md": {
+      "sha256": "da59c4706dae13b309c4cb014eb55a107647facc4ba85ee8a9f39252d450eb75",
+      "bytes": 2162,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/references/solo.md": {
+      "sha256": "725f6ca309d571fb2b492d067abe87e384bc2c09b997d1b6cfee77ff006e922d",
+      "bytes": 2612,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/references/style-resolution.md": {
+      "sha256": "c237d3f689ef4ea726bfa235d5dbb82364d383e41419a7bbcda941a304cde4cf",
+      "bytes": 1533,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/scripts/check-ai-patterns.js": {
+      "sha256": "a55798854824ef1e8b49f8313cd6ad53418b6115813ae1d83b76fd9a38f97c3a",
+      "bytes": 127997,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/scripts/check-degeneration.js": {
+      "sha256": "5b2d812809036180c2871ea23835b19594f7c0aa3f77e369ed6c84621418a173",
+      "bytes": 27738,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/scripts/normalize-punctuation.js": {
+      "sha256": "44f279824b96bb922999316abcb5304e88bf3c44269b5bb308a10843adc9ad48",
+      "bytes": 20009,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/scripts/style-whitelist.js": {
+      "sha256": "2294bc52d3e6e25287dd7e5e6eeab1d02a075edfc24414fd3749acc16f464ef6",
+      "bytes": 1838,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/scripts/tracking_commit.js": {
+      "sha256": "c07037b83d562bf5b89b9a2b079967bcee3bf9a66d88dff6b04915660ec81dff",
+      "bytes": 111485,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/scripts/wordcount_core.js": {
+      "sha256": "dc9d8a6a5310e8c80638eb441335c919a295025eb73537f0e87422ee11024ba8",
+      "bytes": 24488,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-review/SKILL.md": {
+      "sha256": "3f549c8fd2937b7606cc2f2c10aa04b1bcf984084e088ed5d2cf79338cdfe505",
+      "bytes": 12961,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/agent-quality.md": {
+      "sha256": "868d18b03135455db52e4a82ba9c970f72780f2ead9ba496dc2095415c195d08",
+      "bytes": 3786,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/agent-reference-profiles.md": {
+      "sha256": "637d5a6d9830ad17b4c4fe0a7326f51924083ab6c73846b8024d3cf539377f08",
+      "bytes": 4141,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/banned-words.md": {
+      "sha256": "b0d0761d04fe659d8c69ad48e8d20967b3a4a64a5fb4fd94d1350e5bf38143e0",
+      "bytes": 4036,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/benchmark-recall.md": {
+      "sha256": "c6338c8381b1a30452fb447acb851171e006a2bdbe457160c59849e17a842e49",
+      "bytes": 4113,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/benchmark-style-load.md": {
+      "sha256": "acce8166db699b5deee898e0e49c7279cad7cc0e379ba93f1974fae1e5f9ee7f",
+      "bytes": 10349,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/deslop-guide.md": {
+      "sha256": "3c6f85b88e7a27d9d431c39c7fd48084c333aa823eb987f543f839ac3fa5ac24",
+      "bytes": 7703,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/flow-drafting.md": {
+      "sha256": "5011e1e26a970adc604a0ed05d45d3cc72b733c50acd6c88eb3414e6bd8c8614",
+      "bytes": 10884,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/flow-opening-plan.md": {
+      "sha256": "d5556937a36afe9198e631e994516f4095713d3ed948506de6ae492e76d224d2",
+      "bytes": 12082,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/flow-outline.md": {
+      "sha256": "22cf1b7bc0be2df9e1e3d55c07d8ab2dfbba8ef9983d81eff22885d640dfdb40",
+      "bytes": 11322,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/format-and-structure.md": {
+      "sha256": "ea6a3229821caea0d6937e435b81504e2892a590f2687eb828bd70858d876515",
+      "bytes": 7174,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-readers.md": {
+      "sha256": "db882244a4893565525ba3bcc06db37007a258d9d00556a51d7c91884ff7cdeb",
+      "bytes": 6493,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/传统玄幻仙侠.md": {
+      "sha256": "4ffa6f0d7b8641b86f7dacfe79ca8e84e7a92657e3974a893e76e1a3405c8d57",
+      "bytes": 15415,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/动漫男频衍生.md": {
+      "sha256": "84826123db7e26ceea99e873a7091931f954ea3e140a7a0569ff35d0fa352124",
+      "bytes": 15648,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/历史架空权谋.md": {
+      "sha256": "18ed05457380ddc03172eae12e3fb7e82d258aac28ce2236a8b88e402189f687",
+      "bytes": 15068,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/双男主.md": {
+      "sha256": "0fc1bf2773f28057d7f172f02cbf8e595a0160d017d4c86c690010070216f2fa",
+      "bytes": 14071,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/古言宅斗重生.md": {
+      "sha256": "c93ad94ed65dae1a29e11ced250fd6d3e23207de583000ab608314c9af32865b",
+      "bytes": 16119,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/女频年代军婚.md": {
+      "sha256": "405a132199e48051750084614425b61465629834a6d8e3aab26e076ba2874a4e",
+      "bytes": 15875,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/女频末世天灾囤货.md": {
+      "sha256": "80b7f8aabb806e53e41463076a3a3f07b9f2ba8a9f1941bc6e22f17b97d9b989",
+      "bytes": 15253,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/官场商战职场.md": {
+      "sha256": "1d29bb203a9e072649b513c7f5a87dd07797e24a654bb364357209c3e1c32af6",
+      "bytes": 15331,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/年代种田经商.md": {
+      "sha256": "44e0962a65cb9437eeedac98b8f328df7640eb00625fb701c63ffcd40caf657e",
+      "bytes": 15578,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/幻想言情仙侠.md": {
+      "sha256": "5b109629cbeab27c6555d9872506a7aefcfef5d8124e1a4d3094e437f7c91ad7",
+      "bytes": 15139,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/悬疑灵异.md": {
+      "sha256": "13a60816912a679e47f45d64394c7f789e6501421870026a1009f74d0bed0832",
+      "bytes": 16875,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/末世规则科幻.md": {
+      "sha256": "cb5c9bbe0ab34cd89e8f87290e45492831e83f4760328c752cb430914ab248df",
+      "bytes": 15931,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/玄幻脑洞反套路.md": {
+      "sha256": "2c48a7529387d29009b269cad27ecaf211e06bcece4714726cbf558501bd525e",
+      "bytes": 15586,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/现言脑洞快穿.md": {
+      "sha256": "f4a25ec3d917e76e633b2f734c82bfafac969f04f14d79373d76b00ec45975b0",
+      "bytes": 15464,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/男频年代乡村.md": {
+      "sha256": "f988ad0d1b092f72d7198e9b184b3bf1231366623052c64a105281de20879eef",
+      "bytes": 15290,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/西幻游戏同人.md": {
+      "sha256": "b9800a79752f9c3c983c5378eb7a4fd3c2111646bb377cde0a7ebb83fb1d25f0",
+      "bytes": 16026,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/豪门虐恋追妻.md": {
+      "sha256": "4302a3151350de26b21166641456b69d453b9e11b6e43f142a9eed99e1f83f5d",
+      "bytes": 15771,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/通用长篇.md": {
+      "sha256": "2564466cd418657439eddcb7f09ee006f3c8e8901211d8973194f02cfcd5faf7",
+      "bytes": 10954,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/都市日常神豪.md": {
+      "sha256": "417f2c5c70379413fa3ce21426f0cdfb9126e4f991f1dc29d1af1e39f598c7df",
+      "bytes": 14876,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/都市脑洞系统.md": {
+      "sha256": "ac683f9afa31c03eb79e80a9812af6ddc504b5cbeb8e6954c2160c38f6844a53",
+      "bytes": 15491,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/都市高武异能.md": {
+      "sha256": "51064c92605c8d9b93185c36f57f913f07322ee8df5a58587a1f52cd764b6138",
+      "bytes": 14904,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/genre-styles/青春甜宠文娱.md": {
+      "sha256": "f6811b64363af2ece86c88c05faa3131d0aae620abed483f99facc57d43a6225",
+      "bytes": 15887,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/long-quality.md": {
+      "sha256": "1f27282034fd9ac71ff8c3f4d31431ebd04f7c2018670d8098ca43dbfa020e23",
+      "bytes": 3578,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/short-deslop.md": {
+      "sha256": "da59c4706dae13b309c4cb014eb55a107647facc4ba85ee8a9f39252d450eb75",
+      "bytes": 2162,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/short-quality.md": {
+      "sha256": "e6cf756616a91907ea591153ac25fc4b354d084cbfd32f915254d6297be3b661",
+      "bytes": 2917,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/agent-references/style-resolution.md": {
+      "sha256": "c237d3f689ef4ea726bfa235d5dbb82364d383e41419a7bbcda941a304cde4cf",
+      "bytes": 1533,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/antigravity/hooks/hooks.json": {
+      "sha256": "cf5f27d01bf99eb1873230018f1279caefb30215096e6ebf8a699243326b42f2",
+      "bytes": 1078,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/antigravity/hooks/story_antigravity_hook.js": {
+      "sha256": "cddd8c817100861737843451438adee17d8abcfcaa28cedecbb58d865b95e8ea",
+      "bytes": 9576,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/antigravity/rules/oh-story.md": {
+      "sha256": "4a7e33e1670e8f5fd13f5642a92338f95ea59e60cb3ee0badf9781c16916519c",
+      "bytes": 4724,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/codex/AGENTS.md.tmpl": {
+      "sha256": "ca3f2af0d10a3571cdda1224bacf868c5e024db9d5b41fd63ca6577fe7faa46a",
+      "bytes": 3977,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/codex/hooks/hooks.json": {
+      "sha256": "4fa83b8c375b244abba1a45229bdc5867cab05669584ffe4a8656add509678e6",
+      "bytes": 7065,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/codex/hooks/run-story-hook.cmd": {
+      "sha256": "45fed784a68a3ffa94087ea00fcd0f9376bf774878297f1d9e15889da16ee093",
+      "bytes": 745,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/codex/hooks/run-story-hook.sh": {
+      "sha256": "53440bb38539ed958eb9b6a74606f38732a3ec0217fff9eaed4d991932e2adaa",
+      "bytes": 832,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/codex/hooks/story_codex_hook.js": {
+      "sha256": "8e07ed4f378543a4b9ada41d48c57e09f8013a13949f0c5d9fc1454f03d6d6b1",
+      "bytes": 9473,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/deploy-antigravity.md": {
+      "sha256": "ccb92ab2bf7e59c8de295c5b22185ba0fb6304844d7de377d69afe224ce6d426",
+      "bytes": 9424,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/deploy-claude-code.md": {
+      "sha256": "a8d6352201745ec045de7d47eb456fef6ad623606feb8d9fc6e3e28c030cea52",
+      "bytes": 7682,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/deploy-codex.md": {
+      "sha256": "b1070fafdfbc488efcaf2b62dba91f98f970c762ab7be2abefac3a72818ab1c5",
+      "bytes": 6676,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/deploy-generic.md": {
+      "sha256": "e03c55373df9f68768ed25739fbf3f1c2c34c8b275ab638b3bad658eca2e9cdc",
+      "bytes": 2623,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/deploy-openclaw.md": {
+      "sha256": "3843b6ae6828238e4ad2efa604fa9ff8cb9a4a351b24b433227f13221ba24ea7",
+      "bytes": 3084,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/deploy-opencode.md": {
+      "sha256": "c12eb0b0aaac7df343ce6433fa8ef7a56802d429f6186b429c232bbaea29c48b",
+      "bytes": 10881,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/deploy-reasonix.md": {
+      "sha256": "4c981bf07c659d861c72772f139cc8a36e094d81f02449ca937e848dd9a839c9",
+      "bytes": 3793,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/deploy-zcode.md": {
+      "sha256": "0c5b5e78fcc74fb040a773395c652cd258a40c7b9333267c7dc01a24a1d68977",
+      "bytes": 7719,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/diagnostics.md": {
+      "sha256": "fc943ca77ffb7ecf93657dfa7411789276011614271d8c5f8f121849b38a6497",
+      "bytes": 4401,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/generic/AGENTS.md.tmpl": {
+      "sha256": "420c29184ab2942994771c128e2fb2456b9ab5047ce356a90cfc2d77da060efe",
+      "bytes": 4759,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/openclaw/AGENTS.md.tmpl": {
+      "sha256": "8d02bca94b4082a4f74192d1b40315c216d2d656f525ea7fdc2108af761d484d",
+      "bytes": 5405,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/opencode/AGENTS.md.tmpl": {
+      "sha256": "9b0b8846a67416f3ec42de630addfbee9e115bcb161f7c4df846c01d6c3fe7f5",
+      "bytes": 3400,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/opencode/plugin.ts": {
+      "sha256": "15db581f14a202070463675ccddf8b3741dff186018a1f0126b3ebad31d87ff0",
+      "bytes": 13238,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/opencode/pre-commit.sh": {
+      "sha256": "1cfa5ba18a802648ff6f98a162ba540b79e22bc412351f6756d5865d512c24d5",
+      "bytes": 538,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/reasonix/AGENTS.md.tmpl": {
+      "sha256": "9327da811166ecd7e8ed79262339e051a1fd8406632e80b756b68d9f361a7345",
+      "bytes": 5973,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/templates/agents/chapter-extractor.md": {
+      "sha256": "054a1c1531ca05b116d1e8305a8bf393d7ee270bc39cb0c4102a8fd6fd6c67c0",
+      "bytes": 14647,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/templates/agents/character-designer.md": {
+      "sha256": "56619d945f598d4aa8717fa7fee427756f574341ace74113e1ca41f0d8123e10",
+      "bytes": 6382,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/templates/agents/consistency-checker.md": {
+      "sha256": "9886d29dfae1fe0abbe601a29240c419743b28b57b1892e949eac31719bafd37",
+      "bytes": 12281,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/templates/agents/narrative-writer.md": {
+      "sha256": "7784658197be1c41d7f7772c5173cc9e38bd2553a349aa0bb05cda331067d96a",
+      "bytes": 14021,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/templates/agents/story-architect.md": {
+      "sha256": "5cd335a12fb1b070ea5c2b658bf056404694dd21076ee5e80f48451fca3b96aa",
+      "bytes": 8719,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/templates/agents/story-explorer.md": {
+      "sha256": "25c69dae41f7956277ee40a363a3e149bc422674926d5dd3e9e1aeed81f2007d",
+      "bytes": 11574,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/templates/agents/story-researcher.md": {
+      "sha256": "3a022f916268ace2ef670b1407ea3ab49f2f7bd95d4fe425d8529217b98b85b9",
+      "bytes": 10598,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/templates/CLAUDE.md.tmpl": {
+      "sha256": "3432e5033daa58cce407529175432de7f5456723d4297c378f6f8290bfd7664e",
+      "bytes": 3416,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/templates/hooks/run-story-hook.sh": {
+      "sha256": "654f79491e8845a967fc8626422372d8810e3b38603150241884c24871a7e66b",
+      "bytes": 1261,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/templates/hooks/story_hook_cli.js": {
+      "sha256": "d4f1ef3ad264a0ded1a73b56b89bcb3fd77a062898b4afb1f6ca6e9d6fdd446e",
+      "bytes": 20975,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/templates/hooks/story_hook_core.js": {
+      "sha256": "9db0c26ab7265e277708ba001e10e0ffb5b54e83948f373acaf524531aa08279",
+      "bytes": 87283,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/templates/rules/story-consistency.md": {
+      "sha256": "6d9fad18b902ba1f9799c94dfb0bdf4074b0ffb7f6702c892d74d9c4413462c6",
+      "bytes": 2654,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/templates/rules/story-format.md": {
+      "sha256": "54b39c7651fed24ab6cde44e06313675891f02ae5291b28ed4903c1a193be90a",
+      "bytes": 3831,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/templates/rules/story-narrative.md": {
+      "sha256": "73c3f4e72b6e5bff1fee98f09abfb413569ce265586706077ccaeb874927fb33",
+      "bytes": 1661,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/templates/rules/story-outline.md": {
+      "sha256": "7852b0004dba1e794f3ee75fdfbf456f950bffe8c09fdc9e975daaeb42c9a1ec",
+      "bytes": 3727,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/templates/settings-hooks.json": {
+      "sha256": "0f78c05ab1018a316d80626d34eb16342dcdd855d6d7a2d1ec0777b88c9e51af",
+      "bytes": 2228,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/agents/chapter-extractor.md": {
+      "sha256": "a3dec64141d4c00e3d5d6cc14e51d8372dc3f8d67b03f2304499c350338180e0",
+      "bytes": 14268,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/agents/character-designer.md": {
+      "sha256": "9b91763c461cf92e841a700f4500e0f2be1363dc04c34108e66bac4b0406267b",
+      "bytes": 6396,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/agents/consistency-checker.md": {
+      "sha256": "fd3f46242e536e1ff68399a9696fc091619be0b7f5c50d21118860d619a5b822",
+      "bytes": 12296,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/agents/narrative-writer.md": {
+      "sha256": "9e52d9f90a5aee5812f79d33a83f04bc4c98300a62b4202f1feb105cc4f1a957",
+      "bytes": 13824,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/agents/story-architect.md": {
+      "sha256": "6c77cd8301e9783fe9a1ed3de8633192fe77b7faec4818661eebed8b53209e12",
+      "bytes": 8735,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/agents/story-explorer.md": {
+      "sha256": "3bbed1307dafb5b51a03e729b03e7d1bc087e3b3d9aab4a79213c6f8a948196c",
+      "bytes": 11589,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/agents/story-researcher.md": {
+      "sha256": "b1895a15a7a87bb8e84bd7550c40e87a5c3d9d90175ead87459565c94d086169",
+      "bytes": 10546,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/AGENTS.md.tmpl": {
+      "sha256": "69f7efb0d9f9fb56f78a8faf7a5d18ad7ddddda31ba6ec55125f09df0b0b6ebb",
+      "bytes": 4547,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/commands/browser-cdp.md": {
+      "sha256": "76861dca6c3eb40c3a820c90235d16831e7137b991efd2ebe1dce40a1e0b6037",
+      "bytes": 229,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/commands/story-cover.md": {
+      "sha256": "71170d5c135a971da640ffc9cfead5b508baeb11be82ff5afd7f8b676f4ebc9a",
+      "bytes": 212,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/commands/story-deslop.md": {
+      "sha256": "cf8365785bdda24bf0c076b0af2d539d07a454d126fc0f8c92a76fb8deb90144",
+      "bytes": 242,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/commands/story-import.md": {
+      "sha256": "ac84a50bac40b41dfb91dface7ade9e5344eff2befec64904d19f22c0002668c",
+      "bytes": 208,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/commands/story-long-analyze.md": {
+      "sha256": "ed0d0b9fdac58a80653a206657d922b3e54833c8e1fa1bf1ca9b0fbfe18f0f88",
+      "bytes": 226,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/commands/story-long-scan.md": {
+      "sha256": "f19d4de3fa415e4ed6a8069f7d2efebdf1a2838c683d49f343c8e386cebf8fa8",
+      "bytes": 223,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/commands/story-long-write.md": {
+      "sha256": "588b43e437459f38fe3aaa2cfe2a76e1d4efa41cbe62a75251d2d2e60769c10e",
+      "bytes": 210,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/commands/story-publish.md": {
+      "sha256": "bb8560ec17a0f4ca132b42248ef790158dcc353ef19fd8a454ca8081e04c4532",
+      "bytes": 255,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/commands/story-review.md": {
+      "sha256": "9d61778b4b3b8a599b7707788ddf7298f5d5c52525cb938cc2d54b803491b40d",
+      "bytes": 225,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/commands/story-setup.md": {
+      "sha256": "38fb24b00cb5abb59803041dd473067e423f562a15e9ad2f76e9f4028c79809f",
+      "bytes": 371,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/commands/story-short-analyze.md": {
+      "sha256": "088fcb5a531e659e6f6c8d784bdbb8c888d94b8a26379dc6332dcf56cd00f2c5",
+      "bytes": 222,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/commands/story-short-scan.md": {
+      "sha256": "f6d19701477e4627f9449ec7c766ba789f1e300ab395f6d0f20760820be55415",
+      "bytes": 249,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/commands/story-short-write.md": {
+      "sha256": "0e9fe3a9a09311c1fd10b041e5e10c233acafb4cef4271f1cc5723df0dc28a48",
+      "bytes": 212,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/commands/story.md": {
+      "sha256": "0f09d13266377bcac1886b1fcc0069562b3fcbe4f49c4805ba9cb1f679178417",
+      "bytes": 229,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/config.json.patch": {
+      "sha256": "82759103c5776b2bf8e9e334162e34da1961c183f93ebd953fa81630daa72ff6",
+      "bytes": 1768,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/hooks/hooks.json": {
+      "sha256": "721f3b45ca0d6b463f0fb2568e1be83231a6e94719b3037bb6d783864b37c24b",
+      "bytes": 1689,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/references/zcode/hooks/story_zcode_hook.js": {
+      "sha256": "945300152c53a13eb40f82e607aaf7041b0eca59817280d3e0b2d424ce67a102",
+      "bytes": 5396,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/scripts/agent-gen-utils.mjs": {
+      "sha256": "ceb82ef9fb5790690205eb93e33d900ba9b1e98c7b2f1e4347ba3fcd89cc020b",
+      "bytes": 5514,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/scripts/copy-path-safety.js": {
+      "sha256": "ebce0f43d9645c54fc110c7806be20325d58d4df2d12b57c65ed288f812c0068",
+      "bytes": 9248,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/scripts/deploy-antigravity-skills.js": {
+      "sha256": "5296031cf8ee519b24fbf9c11acd23a8f0eb45c2972198d6483241b4496c9ce9",
+      "bytes": 9824,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/scripts/generate-antigravity-agents.mjs": {
+      "sha256": "3505de112e7c5b244026f16ec1e42a6d1a7be4d2310061a551015c74883863f5",
+      "bytes": 13204,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/scripts/generate-codex-agents.mjs": {
+      "sha256": "dbb770d3d6e98ce2cb9439f06bb59011e431302d4db958983f99698f25b393da",
+      "bytes": 7969,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/scripts/generate-opencode-assets.mjs": {
+      "sha256": "044c4aea3a02a88701c64a216959f9d8d4e2181e19591f583621cd622eaef770",
+      "bytes": 19248,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/scripts/merge-hooks.js": {
+      "sha256": "0651c9e8a47cd0af8365bdcfd60cbe122eaa8c8d55bdf1fdc901e4be051f18f6",
+      "bytes": 10049,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/scripts/merge-project-instructions.js": {
+      "sha256": "ab9de9279b4498fbbb59d8f1354509874de2789dc12056c2208d9cf56da6e665",
+      "bytes": 13570,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/SKILL.md": {
+      "sha256": "3642aec98cdd1faa1907e94babcb70743eab96074abcb0393ff6caddc60dbd8e",
+      "bytes": 17491,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-setup/UPGRADING.md": {
+      "sha256": "f31d21a2bc6feebbbd13bd41ae978dc61cb3cc964bd9426d0b7ebed7e5b5b1f1",
+      "bytes": 21664,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-analyze/references/analysis-characters.md": {
+      "sha256": "31af7fd59fe459f21102a93703fed52d284faffb90e18739f7357a1fce6ea103",
+      "bytes": 3524,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-analyze/references/analysis-short-genres.md": {
+      "sha256": "95445d8725e9803875ccc2f9df078e410a356e8d6ac684013f6491db26cf034a",
+      "bytes": 7096,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-analyze/references/analysis-short-mechanics.md": {
+      "sha256": "e0df16837171b7f57b1adf065160b53ba4fdc6e086abeb217ce4b60bec274c41",
+      "bytes": 3255,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-analyze/references/analysis-short-suspense.md": {
+      "sha256": "7b07c33985a43558feeb373e7c1bf786018f3950222bc376bc023f0d55dd77f5",
+      "bytes": 4023,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-analyze/references/optional-modules.md": {
+      "sha256": "e3689439c726561a2ed6b283b78445c92c2deeb3951dade18fa6fba57a3094e7",
+      "bytes": 1516,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-analyze/references/output-contract.md": {
+      "sha256": "1c392027479c7feb120f30c993f4f505e133a021dd752adaf6a62d25b00b9a5a",
+      "bytes": 7764,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-analyze/references/stage2-3-structure-emotion.md": {
+      "sha256": "1fb068d5eae0a70bd48ccf979fb62a733d1b77ee1317f786d9c8498a9029da13",
+      "bytes": 10609,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-analyze/references/stage4-6-reversal-summary.md": {
+      "sha256": "1389500f24dae23738f3e0fcc50bfef15d2de98ddd7e4a9529eb56b00359c38d",
+      "bytes": 17414,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-analyze/scripts/measure-short-metrics.js": {
+      "sha256": "376738f719c4d494737898d353e0a5f01c8450cf714d26de58a69e0ea2551915",
+      "bytes": 37412,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-analyze/scripts/validate-short-output.js": {
+      "sha256": "315586b54d07847cf143268f452c5552e54c282867e9ab457f510d4afef2c05f",
+      "bytes": 20438,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-analyze/SKILL.md": {
+      "sha256": "5cda896c97254bf17d8183aa9ffcb320bc7e7ece42eb1178678701e68020a5e3",
+      "bytes": 7104,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-scan/references/manual-rank-input.md": {
+      "sha256": "0aa6dfd2cda17b924ab1ae7b3f9c225cb9f33c538a93d51daa2575eaa920f16b",
+      "bytes": 1600,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-scan/references/platform-dianzhong.md": {
+      "sha256": "44f0871bbac59f54b1aa57d45c8d694432b24ea7a73b4886fb188536a2219ce4",
+      "bytes": 1387,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-scan/references/platform-heiyan.md": {
+      "sha256": "7167435745e8cd9c8614e7a553abc0bb675ddca714ed4a21f1233a8c310ef9d2",
+      "bytes": 1720,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-scan/references/real-market-data.md": {
+      "sha256": "3cdab7c5e70eac6ba1d84f248154c00b148e551b86b8b15cc5ec4f5194d4bd94",
+      "bytes": 4203,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-scan/references/topic-match.md": {
+      "sha256": "b3860f14197eb096b6fabee3a32562c7b54cfb5a66b4e5509d8a40b4254e8fac",
+      "bytes": 3223,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-scan/scripts/aggregate-rank.js": {
+      "sha256": "b4255e2d2aa8c0926e2ea0f30accd4802c12df091eadf5f59472619f63fda687",
+      "bytes": 34115,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-scan/scripts/cdp-utils.js": {
+      "sha256": "682234c93bb8abdd5d784fe829aa14351bc200ba24d7c0416cb03d03679e13aa",
+      "bytes": 8806,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-scan/scripts/dz-browse-scraper.js": {
+      "sha256": "276695b0f6b9661ad2e6888d3d8fb9d4cc214bc46b869b1d320716ed0e08e744",
+      "bytes": 11116,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-scan/scripts/heiyan-booklist-scraper.js": {
+      "sha256": "44fdf5c6683a0d438a69e26eedd4345a0d32eb54c6e02889dd53e28a2ebabaee",
+      "bytes": 14797,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-scan/SKILL.md": {
+      "sha256": "8eb159096a87963b702098d5cfa4e81d893e2dd9c9335583ded4bf45295b8a0f",
+      "bytes": 8601,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/references/agent-calls.md": {
+      "sha256": "4f74b3f074bc1f61263dabe8c001b859080fbf05414a29c3d6363bbd64c903eb",
+      "bytes": 2346,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/references/author-memory.md": {
+      "sha256": "c625e030a7a3230ba36cae53ebfec1e7f99ff2cb09aff8d3809f9aca0be5e6d9",
+      "bytes": 6390,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/references/benchmark-recall.md": {
+      "sha256": "057e8a41e55517ca0d516480a221695edb72509f6857d1e238c77f922ba71a2f",
+      "bytes": 3647,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/references/genre-styles/世情打脸.md": {
+      "sha256": "04157c453cc04b3e9fb482057b42c4f006b5a29552d90ef4f4a6b730ce7c13ad",
+      "bytes": 14385,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/references/genre-styles/仙侠奇幻末世.md": {
+      "sha256": "cd500db52718bc05f6b6e686be679c66db926a57f62e7ee93d6776d77a070520",
+      "bytes": 15121,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/references/genre-styles/双男主.md": {
+      "sha256": "89c72f0bdba8c84bb945d895075b7837bef6328f4c8fca9847a2058561a6d44c",
+      "bytes": 14456,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/references/genre-styles/复仇打脸.md": {
+      "sha256": "921301464de126d24cb8220de529c4b334c75be13dd4df1db45e2076e33af210",
+      "bytes": 14524,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/references/genre-styles/宅斗宫斗.md": {
+      "sha256": "0b83524d77d740a621297604f4bf6f6d10e71a420d2e2f8e7817615c5cebff1f",
+      "bytes": 14467,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/references/genre-styles/年代重生打脸.md": {
+      "sha256": "791d90f8286b4244dd80299614b19b7e243799b18ac861f7ed7602498c09ce65",
+      "bytes": 14239,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/references/genre-styles/总裁豪门.md": {
+      "sha256": "731a41933eda5af4fb7357547ff45faf94bfaa5e8be078f41c0d7154a4b92a8d",
+      "bytes": 14248,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/references/genre-styles/悬疑.md": {
+      "sha256": "34dce4681f10ef45f62981f972907e54560a3438042541644164d589b7d14465",
+      "bytes": 15628,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/references/genre-styles/校园青春暗恋.md": {
+      "sha256": "cdab233c71e0206ea0a91ba4ccf7a464191b98b190dca63a3fda3b8f9dca1a1f",
+      "bytes": 15254,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/references/genre-styles/甜宠.md": {
+      "sha256": "f4c6398dd251123cf2c7c510116cf4ff52b3f4875aa91b3a962f8f27a9d23761",
+      "bytes": 14348,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/references/genre-styles/男频都市反杀.md": {
+      "sha256": "9a1eddb4df80008efc9142a347e220f26cc1365780dc40a6b496bc37109129c4",
+      "bytes": 14278,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/references/genre-styles/脑洞设定流.md": {
+      "sha256": "b4293bd87b291b49be829ceb8eb507c1935ab75852e072fb7e3dcf2aa9b299e5",
+      "bytes": 14815,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/references/genre-styles/追妻火葬场.md": {
+      "sha256": "f33c883e3d3660b8f891616139cd240c1e105d3d734071f82d17da5b9ae29d21",
+      "bytes": 14560,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/references/genre-styles/通用短篇.md": {
+      "sha256": "8bfb4840f66f3713dad552d930c9eaae370608e48c11657f7a4fad4043ed2ec7",
+      "bytes": 11230,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/scripts/author_memory_commit.js": {
+      "sha256": "e816d4ecdc49be91c16e05785190c58c3b55abca11ed7e57fd5881ef08062c9f",
+      "bytes": 73591,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/scripts/check-ai-patterns.js": {
+      "sha256": "a55798854824ef1e8b49f8313cd6ad53418b6115813ae1d83b76fd9a38f97c3a",
+      "bytes": 127997,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/scripts/check-degeneration.js": {
+      "sha256": "5b2d812809036180c2871ea23835b19594f7c0aa3f77e369ed6c84621418a173",
+      "bytes": 27738,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/scripts/check-delivery-contract.js": {
+      "sha256": "98e1de1020259e8f7f13a2f14cb9482f66f27e75e9f8cebca8f5fe2e68fd3cee",
+      "bytes": 39716,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/scripts/check-outline-copy.js": {
+      "sha256": "fa416ceb69874d1a621a20c6f3c35dd0854d6e73cd2c49ecb580914453703be7",
+      "bytes": 19951,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/scripts/check-phase2-contract.js": {
+      "sha256": "d40d6fd0dafd43731db7cd1fc1e6373cec3873fea3ebc5435c8be5f3e6984705",
+      "bytes": 31987,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/scripts/normalize-punctuation.js": {
+      "sha256": "44f279824b96bb922999316abcb5304e88bf3c44269b5bb308a10843adc9ad48",
+      "bytes": 20009,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/scripts/recall_short_benchmark.js": {
+      "sha256": "944b7b3445cb905f3dcf8ee1c5a895f38a6795341f64d97e4a9e45f32c84614b",
+      "bytes": 72247,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/scripts/slice-genre-pack.js": {
+      "sha256": "7072fa95b566581712edb6dd53be61297abbe3f1d66ef71f3a71f3c0d886b328",
+      "bytes": 11152,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/scripts/style-whitelist.js": {
+      "sha256": "2294bc52d3e6e25287dd7e5e6eeab1d02a075edfc24414fd3749acc16f464ef6",
+      "bytes": 1838,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/oh-story-claudecode/story-short-write/SKILL.md": {
+      "sha256": "d7c5a362bdca5a5776c6b5ad10e7465f9c2259e62307d9aeee0ce70b915b59a7",
+      "bytes": 15850,
       "category": "参考SKILLS",
       "route": null
     },
@@ -5636,6 +7526,18 @@
       "category": "参考SKILLS",
       "route": null
     },
+    "vendor/参考SKILLS/wangwenwrite-skill/LICENSE": {
+      "sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6",
+      "bytes": 11558,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/wangwenwrite-skill/SKILL.md": {
+      "sha256": "8dddc8c2849d00672b14bd7a665ce7865e8e606700bab813cfb27f73b4d23f45",
+      "bytes": 13580,
+      "category": "参考SKILLS",
+      "route": null
+    },
     "vendor/参考SKILLS/导演运镜 · 机位 · 构图SKILL 系.pdf": {
       "sha256": "b33ad6e06db391762b21f9edee99eb52d42b41e9b1cd5fb8fc2a3e04de9da2bd",
       "bytes": 9873425,
@@ -5919,8 +7821,8 @@
       "route": null
     },
     "vendor/参考SKILLS/网络下载来源说明.md": {
-      "sha256": "9f6bcc57003eb6d7be4360398e662fffd90962e518847076b44add00f373abe8",
-      "bytes": 3330,
+      "sha256": "2cff962ed737745d6dde12c6af1af895d524ff34341e1b5cad554cab3ea9f3ae",
+      "bytes": 4874,
       "category": "参考SKILLS",
       "route": null
     },

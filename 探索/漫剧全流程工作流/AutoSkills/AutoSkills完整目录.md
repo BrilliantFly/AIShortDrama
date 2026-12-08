@@ -1416,6 +1416,12 @@ AutoSkills/
 │   │   │   ├─ SKILL.md（v6.7 canonical 4668457e）
 │   │   │   ├─ 历史版_v3.7_SKILL.md（镜像 lailoo 仓库）
 │   │   │   └─ directors-read.md（上游引用依赖）
+│   │   ├─ oh-story-claudecode/（网络下载，2026-12-08 补：网文流派路由/平台节奏/新增物三级/三层去 AI 味，MIT）
+│   │   │   └─ 14 个 skill + LICENSE（301 文件，只读参考，不安装）
+│   │   ├─ wangwenwrite-skill/（网络下载，2026-12-08 补：黄金三章改编判据/反 AI 三问，Apache-2.0）
+│   │   │   └─ SKILL.md + LICENSE
+│   │   ├─ fanqie-short-story/（网络下载，2026-12-08 补：短篇标题评分/字数口径/8 赛道，GPL-3.0）
+│   │   │   └─ SKILL.md + references/ + assets/ + scripts/ + LICENSE
 │   │   └─ 网络下载来源说明.md
 │   ├─ 引用/
 │   │   ├─ 交付工具/
