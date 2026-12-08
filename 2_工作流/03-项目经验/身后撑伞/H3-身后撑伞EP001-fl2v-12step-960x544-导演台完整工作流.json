@@ -1,0 +1,874 @@
+{
+ "id": "shenhou-cong-san-ep001-fl2v-director-full",
+ "revision": 0,
+ "last_node_id": 11,
+ "last_link_id": 11,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "UNETLoader",
+   "pos": [
+    -720,
+    80
+   ],
+   "size": [
+    360,
+    82
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "unet_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "unet_name"
+     },
+     "link": null
+    },
+    {
+     "name": "weight_dtype",
+     "type": "COMBO",
+     "widget": {
+      "name": "weight_dtype"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      1
+     ]
+    }
+   ],
+   "title": "MiniMax H3 UNET",
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "models": [
+     {
+      "name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+    "default"
+   ]
+  },
+  {
+   "id": 2,
+   "type": "CLIPLoader",
+   "pos": [
+    -720,
+    220
+   ],
+   "size": [
+    360,
+    106
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "clip_name"
+     },
+     "link": null
+    },
+    {
+     "name": "type",
+     "type": "COMBO",
+     "widget": {
+      "name": "type"
+     },
+     "link": null
+    },
+    {
+     "name": "device",
+     "type": "COMBO",
+     "widget": {
+      "name": "device"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "title": "CLIP (minimax / Qwen3-VL)",
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "models": [
+     {
+      "name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+    "minimax",
+    "default"
+   ]
+  },
+  {
+   "id": 3,
+   "type": "VAELoader",
+   "pos": [
+    -720,
+    380
+   ],
+   "size": [
+    360,
+    58
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "vae_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "vae_name"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      3
+     ]
+    }
+   ],
+   "title": "Video VAE",
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "models": [
+     {
+      "name": "minimax_h3_video_vae_fp16.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "minimax_h3_video_vae_fp16.safetensors"
+   ]
+  },
+  {
+   "id": 4,
+   "type": "VAELoader",
+   "pos": [
+    -720,
+    500
+   ],
+   "size": [
+    360,
+    58
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "vae_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "vae_name"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "title": "Audio VAE",
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "models": [
+     {
+      "name": "minimax_h3_audio_vae_fp32.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "minimax_h3_audio_vae_fp32.safetensors"
+   ]
+  },
+  {
+   "id": 5,
+   "type": "MiniMaxH3Director",
+   "pos": [
+    -280,
+    80
+   ],
+   "size": [
+    1050,
+    900
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 1
+    },
+    {
+     "name": "video_vae",
+     "type": "VAE",
+     "link": 3
+    },
+    {
+     "name": "audio_vae",
+     "type": "VAE",
+     "link": 4
+    },
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 2
+    },
+    {
+     "name": "task_type",
+     "type": "COMBO",
+     "widget": {
+      "name": "task_type"
+     },
+     "link": null
+    },
+    {
+     "name": "global_prompt",
+     "type": "STRING",
+     "widget": {
+      "name": "global_prompt"
+     },
+     "link": null
+    },
+    {
+     "name": "bd_grp_sample",
+     "type": "BDGROUP",
+     "widget": {
+      "name": "bd_grp_sample"
+     },
+     "link": null
+    },
+    {
+     "name": "cfg",
+     "type": "FLOAT",
+     "widget": {
+      "name": "cfg"
+     },
+     "link": null
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": null
+    },
+    {
+     "name": "frame_rate",
+     "type": "FLOAT",
+     "widget": {
+      "name": "frame_rate"
+     },
+     "link": null
+    },
+    {
+     "name": "width",
+     "type": "INT",
+     "widget": {
+      "name": "width"
+     },
+     "link": null
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "widget": {
+      "name": "height"
+     },
+     "link": null
+    },
+    {
+     "name": "ref_max_size",
+     "type": "INT",
+     "widget": {
+      "name": "ref_max_size"
+     },
+     "link": null
+    },
+    {
+     "name": "total_frames",
+     "type": "INT",
+     "widget": {
+      "name": "total_frames"
+     },
+     "link": null
+    },
+    {
+     "name": "timeline_data",
+     "type": "STRING",
+     "widget": {
+      "name": "timeline_data"
+     },
+     "link": null
+    },
+    {
+     "name": "bd_grp_advanced",
+     "type": "BDGROUP",
+     "widget": {
+      "name": "bd_grp_advanced"
+     },
+     "link": null
+    },
+    {
+     "name": "steps",
+     "type": "INT",
+     "widget": {
+      "name": "steps"
+     },
+     "link": null
+    },
+    {
+     "name": "sampler",
+     "type": "COMBO",
+     "widget": {
+      "name": "sampler"
+     },
+     "link": null
+    },
+    {
+     "name": "scheduler",
+     "type": "COMBO",
+     "widget": {
+      "name": "scheduler"
+     },
+     "link": null
+    },
+    {
+     "name": "shift_video",
+     "type": "FLOAT",
+     "widget": {
+      "name": "shift_video"
+     },
+     "link": null
+    },
+    {
+     "name": "shift_audio",
+     "type": "FLOAT",
+     "widget": {
+      "name": "shift_audio"
+     },
+     "link": null
+    },
+    {
+     "name": "bd_grp_perf",
+     "type": "BDGROUP",
+     "widget": {
+      "name": "bd_grp_perf"
+     },
+     "link": null
+    },
+    {
+     "name": "clear_vram_between_segments",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "clear_vram_between_segments"
+     },
+     "link": null
+    },
+    {
+     "name": "export_source_images",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "export_source_images"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      5
+     ],
+     "shape": 6
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "links": [
+      6
+     ],
+     "shape": 6
+    },
+    {
+     "name": "fps",
+     "type": "FLOAT",
+     "links": [
+      7,
+      10
+     ]
+    },
+    {
+     "name": "frame_count",
+     "type": "INT",
+     "links": [
+      11
+     ]
+    },
+    {
+     "name": "source_images",
+     "type": "IMAGE",
+     "links": null,
+     "shape": 6
+    },
+    {
+     "name": "report",
+     "type": "STRING",
+     "links": [
+      8
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MiniMaxH3Director"
+   },
+   "widgets_values": [
+    "fl2v — 首尾帧生视频(First-Last Frame)",
+    "subject_definitions: <Picture 1> aligns with the 0.00-second mark: LINWAN stands in right-side profile under the building eave at the lower-right of frame, gazing out at the rain, hands folded on her tote, no umbrella - this exact framing and her exact position never change. Dense white rain streaks fall across the entire scene, clearly visible against the grey sky, the dark trees and the wet street; a small blurred crowd with umbrellas walks far away on the left. Cinematic live-action, 35mm, vertical 9:16, muted cool grey-blue palette.\nsummary: LINWAN stays planted under the eave in the same spot, same size, same pose for the whole shot; the only motion is the dense falling rain, its shimmer on the wet ground, and the tiny far crowd drifting behind her.\nretention_analysis: <Picture 1>: fully_preserved - composition, eave geometry, LINWAN's position, scale and profile are locked for the full duration.\ndetailed_description: [Shot 1] LINWAN does not change position, size or pose: she stands in right-side profile under the eave from first frame to last frame, never walking, never turning toward camera. The only motion: thick white rain streaks keep sweeping down through the whole frame, clearly visible over the trees and sky, raindrops dimpling puddles on the reflective ground; the tiny far-away crowd with umbrellas wanders slowly. Camera locked on tripod, no push, no zoom, no drift. End on the same locked framing with rain still falling.\noverall_soundscape: Heavy rain white noise drumming on umbrellas and wet ground, distant chatter; no speech.\nnon_diegetic_music: N/A",
+    "采样设置",
+    1.0,
+    42,
+    "fixed",
+    24.0,
+    960,
+    544,
+    960,
+    1148,
+    "{\"version\": 4, \"editMode\": \"global\", \"timelineMode\": \"fl2v\", \"totalFrames\": 1148, \"frameRate\": 24.0, \"width\": 960, \"height\": 544, \"refMaxSize\": 960, \"output\": {\"mode\": \"fixed\", \"longEdge\": 960, \"width\": 960, \"height\": 544, \"maxExportFrames\": 0, \"exportMode\": \"all\", \"continuityEnabled\": true, \"continuityOverlapFrames\": 9, \"audioMode\": \"generate\"}, \"videoClips\": [], \"video\": {\"fileName\": \"\", \"videoFile\": \"\", \"subfolder\": \"\", \"type\": \"input\", \"frames\": [], \"frameMap\": []}, \"global\": {\"taskType\": \"fl2v — 首尾帧生视频(First-Last Frame)\", \"prompt\": \"subject_definitions: <Picture 1> aligns with the 0.00-second mark: LINWAN stands in right-side profile under the building eave at the lower-right of frame, gazing out at the rain, hands folded on her tote, no umbrella - this exact framing and her exact position never change. Dense white rain streaks fall across the entire scene, clearly visible against the grey sky, the dark trees and the wet street; a small blurred crowd with umbrellas walks far away on the left. Cinematic live-action, 35mm, vertical 9:16, muted cool grey-blue palette.\\nsummary: LINWAN stays planted under the eave in the same spot, same size, same pose for the whole shot; the only motion is the dense falling rain, its shimmer on the wet ground, and the tiny far crowd drifting behind her.\\nretention_analysis: <Picture 1>: fully_preserved - composition, eave geometry, LINWAN's position, scale and profile are locked for the full duration.\\ndetailed_description: [Shot 1] LINWAN does not change position, size or pose: she stands in right-side profile under the eave from first frame to last frame, never walking, never turning toward camera. The only motion: thick white rain streaks keep sweeping down through the whole frame, clearly visible over the trees and sky, raindrops dimpling puddles on the reflective ground; the tiny far-away crowd with umbrellas wanders slowly. Camera locked on tripod, no push, no zoom, no drift. End on the same locked framing with rain still falling.\\noverall_soundscape: Heavy rain white noise drumming on umbrellas and wet ground, distant chatter; no speech.\\nnon_diegetic_music: N/A\", \"refs\": [{\"index\": 0, \"imageFile\": \"身后撑伞/frames/SHOT-S001.png\", \"fileName\": \"SHOT-S001.png\", \"type\": \"input\", \"subfolder\": \"身后撑伞/frames\"}], \"referenceVideo\": {}, \"continuousReference\": false, \"genImage\": {\"index\": 0, \"imageFile\": \"身后撑伞/frames/SHOT-S001.png\", \"fileName\": \"SHOT-S001.png\", \"type\": \"input\", \"subfolder\": \"身后撑伞/frames\"}, \"refAudios\": [], \"sourceWidth\": 960, \"sourceHeight\": 544}, \"segments\": [{\"id\": \"MOTION-SS001-001\", \"start\": 0, \"length\": 141, \"frameCount\": 141, \"durationSec\": 5.875, \"prompt\": \"subject_definitions: <Picture 1> aligns with the 0.00-second mark: LINWAN stands in right-side profile under the building eave at the lower-right of frame, gazing out at the rain, hands folded on her tote, no umbrella - this exact framing and her exact position never change. Dense white rain streaks fall across the entire scene, clearly visible against the grey sky, the dark trees and the wet street; a small blurred crowd with umbrellas walks far away on the left. Cinematic live-action, 35mm, vertical 9:16, muted cool grey-blue palette.\\nsummary: LINWAN stays planted under the eave in the same spot, same size, same pose for the whole shot; the only motion is the dense falling rain, its shimmer on the wet ground, and the tiny far crowd drifting behind her.\\nretention_analysis: <Picture 1>: fully_preserved - composition, eave geometry, LINWAN's position, scale and profile are locked for the full duration.\\ndetailed_description: [Shot 1] LINWAN does not change position, size or pose: she stands in right-side profile under the eave from first frame to last frame, never walking, never turning toward camera. The only motion: thick white rain streaks keep sweeping down through the whole frame, clearly visible over the trees and sky, raindrops dimpling puddles on the reflective ground; the tiny far-away crowd with umbrellas wanders slowly. Camera locked on tripod, no push, no zoom, no drift. End on the same locked framing with rain still falling.\\noverall_soundscape: Heavy rain white noise drumming on umbrellas and wet ground, distant chatter; no speech.\\nnon_diegetic_music: N/A\", \"taskType\": \"fl2v — 首尾帧生视频(First-Last Frame)\", \"refs\": [{\"type\": \"image\", \"path\": \"身后撑伞/frames/SHOT-S001.png\"}], \"referenceVideo\": {}, \"genImage\": {\"index\": 0, \"imageFile\": \"身后撑伞/frames/SHOT-S001.png\", \"fileName\": \"SHOT-S001.png\", \"type\": \"input\", \"subfolder\": \"身后撑伞/frames\"}, \"negativePrompt\": \"文字, 字幕, 水印, 拼图, 分屏, 多宫格, 海报排版, 多余人物, duplicate person, cloned person, third person, extra hands, 变形手指, 换脸, 换性别, 镜头切换\", \"refAudios\": [], \"refVideos\": []}, {\"id\": \"MOTION-SS001-002\", \"start\": 141, \"length\": 56, \"frameCount\": 56, \"durationSec\": 2.333, \"prompt\": \"subject_definitions: <Picture 1> aligns with the 0.00-second mark: a 30-degree high-angle close-up of LINWAN's hand reaching into her canvas tote under the eave, blurred dense rain streaks falling in the soft-focus background beyond the eave. Cinematic live-action, 35mm, vertical 9:16.\\nsummary: She rummages twice inside the tote and her fingertips stop dead at the bottom, knuckles tightening - no umbrella - while blurred rain falls steadily in the background.\\nretention_analysis: <Picture 1>: fully_preserved - hand position, tote and framing guide the shot.\\ndetailed_description: [Shot 1] Fixed camera, no push. In the blurred background beyond the eave, rain streaks keep falling continuously through the whole shot. Her hand rummages twice inside the tote, fabric shifting; then the fingertips stop at the bottom of the bag and the knuckles tighten, a held stillness. The umbrella never appears. End on the frozen fingertips, blurred rain still falling behind.\\noverall_soundscape: Two zipper pulls, fabric rustle, rain drumming softly beyond the eave; no speech.\\nnon_diegetic_music: N/A\", \"taskType\": \"fl2v — 首尾帧生视频(First-Last Frame)\", \"refs\": [{\"type\": \"image\", \"path\": \"身后撑伞/frames/SHOT-S002.png\"}], \"referenceVideo\": {}, \"genImage\": {\"index\": 0, \"imageFile\": \"身后撑伞/frames/SHOT-S001.png\", \"fileName\": \"SHOT-S001.png\", \"type\": \"input\", \"subfolder\": \"身后撑伞/frames\"}, \"negativePrompt\": \"文字, 字幕, 水印, 拼图, 分屏, 多宫格, 海报排版, 多余人物, duplicate person, cloned person, third person, extra hands, 变形手指, 换脸, 换性别, 镜头切换\", \"refAudios\": [], \"refVideos\": []}, {\"id\": \"MOTION-SS001-003\", \"start\": 197, \"length\": 73, \"frameCount\": 73, \"durationSec\": 3.042, \"prompt\": \"subject_definitions: <Picture 1> aligns with the 0.00-second mark: medium close-up of LINWAN beginning to lift her head, two-thirds of the frame given to rain. Cinematic live-action, vertical 9:16.\\nsummary: She lifts her head, swallows once, and lets her gaze settle on the rain curtain.\\nretention_analysis: <Picture 1>: fully_preserved - head position and negative space guide the shot.\\ndetailed_description: [Shot 1] Camera locked. She raises her head, a small swallow moves her throat, and her gaze drifts to the rain sheets beyond the eave. Two-thirds of the frame stays empty rain, painting the loneliness. End with her eyes resting on the rain, no further motion.\\noverall_soundscape: Rain noise one notch lower as the crowd fades; no speech.\\nnon_diegetic_music: N/A\", \"taskType\": \"fl2v — 首尾帧生视频(First-Last Frame)\", \"refs\": [{\"type\": \"image\", \"path\": \"身后撑伞/frames/SHOT-S003.png\"}], \"referenceVideo\": {}, \"genImage\": {\"index\": 0, \"imageFile\": \"身后撑伞/frames/SHOT-S001.png\", \"fileName\": \"SHOT-S001.png\", \"type\": \"input\", \"subfolder\": \"身后撑伞/frames\"}, \"negativePrompt\": \"文字, 字幕, 水印, 拼图, 分屏, 多宫格, 海报排版, 多余人物, duplicate person, cloned person, third person, extra hands, 变形手指, 换脸, 换性别, 镜头切换\", \"refAudios\": [], \"refVideos\": []}, {\"id\": \"MOTION-SS001-004\", \"start\": 270, \"length\": 158, \"frameCount\": 158, \"durationSec\": 6.583, \"prompt\": \"subject_definitions: <Picture 1> aligns with the 0.00-second mark: wide vertical frame, the crowd dissolving into rain, LINWAN alone under the eave in the lower sixth of the frame. Cinematic live-action, deep focus, vertical 9:16.\\nsummary: Over 6.5 seconds the last stragglers vanish into the rain; she never moves, only her shoulders sink half an inch, leaving her the single living point in the frame.\\nretention_analysis: <Picture 1>: fully_preserved - composition, scale of figure against rain, and eave line guide the shot.\\ndetailed_description: [Shot 1] The camera creeps forward almost imperceptibly, no more than five percent across the whole shot. The remaining figures walk off frame into the rain one by one; she stays exactly where she is. Only a tiny collapse of her shoulders, hair tips collecting wet light. Across the shot the overcast light sinks another half notch, dimming steadily into the inner-loneliness register. She becomes the only sharp living point against the blurred rain. End holding that emptiness.\\noverall_soundscape: Rain noise dominant, two eave drips, the last footsteps fading; no speech, no music.\\nnon_diegetic_music: N/A\", \"taskType\": \"fl2v — 首尾帧生视频(First-Last Frame)\", \"refs\": [{\"type\": \"image\", \"path\": \"身后撑伞/frames/SHOT-S004.png\"}], \"referenceVideo\": {}, \"genImage\": {\"index\": 0, \"imageFile\": \"身后撑伞/frames/SHOT-S001.png\", \"fileName\": \"SHOT-S001.png\", \"type\": \"input\", \"subfolder\": \"身后撑伞/frames\"}, \"negativePrompt\": \"文字, 字幕, 水印, 拼图, 分屏, 多宫格, 海报排版, 多余人物, duplicate person, cloned person, third person, extra hands, 变形手指, 换脸, 换性别, 镜头切换\", \"refAudios\": [], \"refVideos\": []}, {\"id\": \"MOTION-SS001-005\", \"start\": 428, \"length\": 90, \"frameCount\": 90, \"durationSec\": 3.75, \"prompt\": \"subject_definitions: <Picture 1> aligns with the 0.00-second mark: close-up from behind-left of LINWAN's profile, the right side of the frame kept empty for the unseen presence. Cinematic live-action, vertical 9:16.\\nsummary: Footsteps stop half a pace behind her; her lashes tremble and her breath catches, but she does not turn.\\nretention_analysis: <Picture 1>: fully_preserved - profile, negative space on the right, and light guide the shot.\\ndetailed_description: [Shot 1] Locked camera with a barely perceptible three-percent push. Off-screen footsteps stop just behind her. Her lashes tremble once, her breath visibly halts, the rim of her ear tightens — and she still does not turn. The empty right side of the frame carries the tension. End on the frozen lashes.\\noverall_soundscape: Two footsteps stopping on wet stone, rain noise pressed low; no speech.\\nnon_diegetic_music: N/A\", \"taskType\": \"fl2v — 首尾帧生视频(First-Last Frame)\", \"refs\": [{\"type\": \"image\", \"path\": \"身后撑伞/frames/SHOT-S005.png\"}], \"referenceVideo\": {}, \"genImage\": {\"index\": 0, \"imageFile\": \"身后撑伞/frames/SHOT-S001.png\", \"fileName\": \"SHOT-S001.png\", \"type\": \"input\", \"subfolder\": \"身后撑伞/frames\"}, \"negativePrompt\": \"文字, 字幕, 水印, 拼图, 分屏, 多宫格, 海报排版, 多余人物, duplicate person, cloned person, third person, extra hands, 变形手指, 换脸, 换性别, 镜头切换\", \"refAudios\": [], \"refVideos\": []}, {\"id\": \"MOTION-SS001-006\", \"start\": 518, \"length\": 56, \"frameCount\": 56, \"durationSec\": 2.333, \"prompt\": \"subject_definitions: <Picture 1> aligns with the 0.00-second mark: extreme close-up looking up into dense rain threads, the top third of frame still open sky-rain. The black umbrella belongs to JIANGYU, who stays off-screen. Cinematic live-action, vertical 9:16.\\nsummary: A black umbrella edge enters the top of frame and cuts off the rain; beads shake loose from the ribs and one drop slides off.\\nretention_analysis: <Picture 1>: fully_preserved - rain texture and empty top third guide the entrance of the umbrella.\\ndetailed_description: [Shot 1] Camera locked — the disappearance of the rain sound is the real camera move. The black umbrella edge slides into the top of frame, framing it, instantly sheltering the lens space. A string of beads shakes loose from the umbrella ribs; a single drop slides along a rib and hangs. Light darkens one notch into sheltered scatter. End with the hanging drop releasing.\\noverall_soundscape: One muffled umbrella-rib snap, then rain sound vanishing to sheltered silence; no speech.\\nnon_diegetic_music: N/A\", \"taskType\": \"fl2v — 首尾帧生视频(First-Last Frame)\", \"refs\": [{\"type\": \"image\", \"path\": \"身后撑伞/frames/SHOT-S006.png\"}], \"referenceVideo\": {}, \"genImage\": {\"index\": 0, \"imageFile\": \"身后撑伞/frames/SHOT-S001.png\", \"fileName\": \"SHOT-S001.png\", \"type\": \"input\", \"subfolder\": \"身后撑伞/frames\"}, \"negativePrompt\": \"文字, 字幕, 水印, 拼图, 分屏, 多宫格, 海报排版, 多余人物, duplicate person, cloned person, third person, extra hands, 变形手指, 换脸, 换性别, 镜头切换\", \"refAudios\": [], \"refVideos\": []}, {\"id\": \"MOTION-SS001-007\", \"start\": 574, \"length\": 141, \"frameCount\": 141, \"durationSec\": 5.875, \"prompt\": \"subject_definitions: <Picture 1> aligns with the 0.00-second mark: medium close-up of LINWAN beginning to turn her head, the black umbrella edge along the top of frame. JIANGYU is the tall young man in a navy school blazer over a white shirt with a brown tie, holding the umbrella. Cinematic live-action, vertical 9:16.\\nsummary: She turns and her eyes climb to his face; they freeze on each other as the camera pulls back slowly to hand both of them to the audience.\\nretention_analysis: <Picture 1>: fully_preserved - her profile, umbrella line and light guide the shot; positions follow this shot.\\ndetailed_description: [Shot 1] The camera pulls back slowly and evenly for 5.8 seconds, medium close-up widening to a two-shot: LINWAN on frame left, JIANGYU frame right under the umbrella, never side by side. She turns; her gaze climbs to his face; his umbrella hand tightens. Both freeze mid-breath, eyes locked, neither speaking, the silence held for a full two seconds. End locked on their held gaze.\\noverall_soundscape: New umbrella-cloth rain patter close overhead, fabric shift, held quiet; no speech.\\nnon_diegetic_music: N/A\", \"taskType\": \"fl2v — 首尾帧生视频(First-Last Frame)\", \"refs\": [{\"type\": \"image\", \"path\": \"身后撑伞/frames/SHOT-S007.png\"}], \"referenceVideo\": {}, \"genImage\": {\"index\": 0, \"imageFile\": \"身后撑伞/frames/SHOT-S001.png\", \"fileName\": \"SHOT-S001.png\", \"type\": \"input\", \"subfolder\": \"身后撑伞/frames\"}, \"negativePrompt\": \"文字, 字幕, 水印, 拼图, 分屏, 多宫格, 海报排版, 多余人物, duplicate person, cloned person, third person, extra hands, 变形手指, 换脸, 换性别, 镜头切换\", \"refAudios\": [], \"refVideos\": []}, {\"id\": \"MOTION-SS001-008\", \"start\": 715, \"length\": 73, \"frameCount\": 73, \"durationSec\": 3.042, \"prompt\": \"subject_definitions: <Picture 1> aligns with the 0.00-second mark: over-the-shoulder near shot from LINWAN's side, JIANGYU's shoulder in soft foreground. Positions continue from the previous shot, umbrella held. Cinematic live-action, vertical 9:16.\\nsummary: JIANGYU tilts the umbrella fifteen degrees outward, baring his own left shoulder to the rain while his knuckles whiten on the handle.\\nretention_analysis: <Picture 1>: fully_preserved - over-shoulder framing and stance guide the shot.\\ndetailed_description: [Shot 1] Camera locked. His wrist tilts the umbrella outward fifteen degrees; rain instantly finds his left shoulder, darkening the fabric in a spreading patch. His knuckles go white on the handle — he holds the tilt steady, not a flicker of take-back. End with the rain clearly landing on his shoulder.\\noverall_soundscape: Fine dense rain pattering onto jacket cloth, umbrella rain continuing; no speech.\\nnon_diegetic_music: N/A\", \"taskType\": \"fl2v — 首尾帧生视频(First-Last Frame)\", \"refs\": [{\"type\": \"image\", \"path\": \"身后撑伞/frames/SHOT-S008.png\"}], \"referenceVideo\": {}, \"genImage\": {\"index\": 0, \"imageFile\": \"身后撑伞/frames/SHOT-S001.png\", \"fileName\": \"SHOT-S001.png\", \"type\": \"input\", \"subfolder\": \"身后撑伞/frames\"}, \"negativePrompt\": \"文字, 字幕, 水印, 拼图, 分屏, 多宫格, 海报排版, 多余人物, duplicate person, cloned person, third person, extra hands, 变形手指, 换脸, 换性别, 镜头切换\", \"refAudios\": [], \"refVideos\": []}, {\"id\": \"MOTION-SS001-009\", \"start\": 788, \"length\": 73, \"frameCount\": 73, \"durationSec\": 3.042, \"prompt\": \"subject_definitions: <Picture 1> aligns with the 0.00-second mark: near shot of LINWAN facing camera-left, umbrella edge framing the top. Cinematic live-action, vertical 9:16.\\nsummary: She drops her gaze for half a second, then says her line quietly and lets her eyes fall again.\\nretention_analysis: <Picture 1>: fully_preserved - framing and umbrella line guide the shot.\\ndetailed_description: [Shot 1] Camera locked, no camera move on dialogue. She lowers her gaze half a second, then says, quiet and almost swallowed, 台词逐字为：「……你不顺路。」口型与台词逐字精准对齐，吐字清晰、对白突出。 Her lips close; her eyes fall downward. End on the falling gaze.\\noverall_soundscape: Her voice small and dry under umbrella rain, tail of the line fading; no other speech.\\nnon_diegetic_music: N/A\", \"taskType\": \"fl2v — 首尾帧生视频(First-Last Frame)\", \"refs\": [{\"type\": \"image\", \"path\": \"身后撑伞/frames/SHOT-S009.png\"}], \"referenceVideo\": {}, \"genImage\": {\"index\": 0, \"imageFile\": \"身后撑伞/frames/SHOT-S001.png\", \"fileName\": \"SHOT-S001.png\", \"type\": \"input\", \"subfolder\": \"身后撑伞/frames\"}, \"negativePrompt\": \"文字, 字幕, 水印, 拼图, 分屏, 多宫格, 海报排版, 多余人物, duplicate person, cloned person, third person, extra hands, 变形手指, 换脸, 换性别, 镜头切换\", \"refAudios\": [], \"refVideos\": []}, {\"id\": \"MOTION-SS001-010\", \"start\": 861, \"length\": 73, \"frameCount\": 73, \"durationSec\": 3.042, \"prompt\": \"subject_definitions: <Picture 1> aligns with the 0.00-second mark: near shot of JIANGYU facing camera-right, mirrored to her line shot on the same 180-degree side, his rain-caught left shoulder in cool light at frame edge. Cinematic live-action, vertical 9:16.\\nsummary: His ears flush; he answers with two words, his gaze darting away for half a second before dropping back to her.\\nretention_analysis: <Picture 1>: fully_preserved - mirrored framing, umbrella and shoulder light guide the shot.\\ndetailed_description: [Shot 1] Camera locked. His ears redden first; he says, low and clean, 台词逐字为：「顺路。」口型与台词逐字精准对齐，吐字清晰、对白突出。 His gaze darts off frame-left for half a second — a small lie — then lands back on her face and stays. End on the returned gaze.\\noverall_soundscape: His voice low and clean under umbrella rain, a beat of held quiet after; no other speech.\\nnon_diegetic_music: N/A\", \"taskType\": \"fl2v — 首尾帧生视频(First-Last Frame)\", \"refs\": [{\"type\": \"image\", \"path\": \"身后撑伞/frames/SHOT-S010.png\"}], \"referenceVideo\": {}, \"genImage\": {\"index\": 0, \"imageFile\": \"身后撑伞/frames/SHOT-S001.png\", \"fileName\": \"SHOT-S001.png\", \"type\": \"input\", \"subfolder\": \"身后撑伞/frames\"}, \"negativePrompt\": \"文字, 字幕, 水印, 拼图, 分屏, 多宫格, 海报排版, 多余人物, duplicate person, cloned person, third person, extra hands, 变形手指, 换脸, 换性别, 镜头切换\", \"refAudios\": [], \"refVideos\": []}, {\"id\": \"MOTION-SS001-011\", \"start\": 934, \"length\": 56, \"frameCount\": 56, \"durationSec\": 2.333, \"prompt\": \"subject_definitions: <Picture 1> aligns with the 0.00-second mark: extreme close-up of LINWAN's face under the umbrella edge. Cinematic live-action, vertical 9:16.\\nsummary: Her mouth corner moves first, then she dips her head into a small smile, ears flushed.\\nretention_analysis: <Picture 1>: fully_preserved - face scale and umbrella frame guide the shot.\\ndetailed_description: [Shot 1] Camera locked. The corner of her mouth lifts first; she dips her head, a small contained smile, her ear tips flushed red. No wider, no laugh — held shy. End frozen on the small smile.\\noverall_soundscape: Umbrella rain only, very close; no speech.\\nnon_diegetic_music: N/A\", \"taskType\": \"fl2v — 首尾帧生视频(First-Last Frame)\", \"refs\": [{\"type\": \"image\", \"path\": \"身后撑伞/frames/SHOT-S011.png\"}], \"referenceVideo\": {}, \"genImage\": {\"index\": 0, \"imageFile\": \"身后撑伞/frames/SHOT-S001.png\", \"fileName\": \"SHOT-S001.png\", \"type\": \"input\", \"subfolder\": \"身后撑伞/frames\"}, \"negativePrompt\": \"文字, 字幕, 水印, 拼图, 分屏, 多宫格, 海报排版, 多余人物, duplicate person, cloned person, third person, extra hands, 变形手指, 换脸, 换性别, 镜头切换\", \"refAudios\": [], \"refVideos\": []}, {\"id\": \"MOTION-SS001-012\", \"start\": 990, \"length\": 158, \"frameCount\": 158, \"durationSec\": 6.583, \"prompt\": \"subject_definitions: <Picture 1> aligns with the 0.00-second mark: wide vertical frame on the rain-soaked campus path, LINWAN and JIANGYU just stepping down together, umbrella tilted toward her. Cinematic live-action, deep focus, vertical 9:16.\\nsummary: Locked camera watches them walk away into the rain, umbrella leaning toward her the whole way, until they shrink to two small dots.\\nretention_analysis: <Picture 1>: fully_preserved - wide composition, rain density and path guide the shot.\\ndetailed_description: [Shot 1] The camera never moves, never follows — a bystander's view from under the eave. They walk side by side into the rain sheets, the umbrella tilt toward her held without break; as they leave the umbrella's shelter the warm half-notch tint fades off their figures, the palette easing back to the grey-blue baseline of the opening. Their figures shrink step by step into the grey rain until they are two small dots in the lower frame. Rain noise returns to the level of the opening shot. End holding the empty rain.\\noverall_soundscape: Rain noise back to full open-air level, two sets of shoes in shallow water, fading; no speech, no music.\\nnon_diegetic_music: N/A\", \"taskType\": \"fl2v — 首尾帧生视频(First-Last Frame)\", \"refs\": [{\"type\": \"image\", \"path\": \"身后撑伞/frames/SHOT-S012.png\"}], \"referenceVideo\": {}, \"genImage\": {\"index\": 0, \"imageFile\": \"身后撑伞/frames/SHOT-S001.png\", \"fileName\": \"SHOT-S001.png\", \"type\": \"input\", \"subfolder\": \"身后撑伞/frames\"}, \"negativePrompt\": \"文字, 字幕, 水印, 拼图, 分屏, 多宫格, 海报排版, 多余人物, duplicate person, cloned person, third person, extra hands, 变形手指, 换脸, 换性别, 镜头切换\", \"refAudios\": [], \"refVideos\": []}], \"gen\": {\"defaultFrameCount\": 124}, \"runSelectEnabled\": false, \"runSelection\": [], \"durationSec\": 47.833}",
+    "高级采样 Advanced",
+    12,
+    "res_multistep",
+    "simple",
+    12.0,
+    3.0,
+    "性能 Performance",
+    true,
+    false
+   ],
+   "title": "MiniMax H3 Director · fl2v 快出预览（12step/960x544/无LoRA）"
+  },
+  {
+   "id": 6,
+   "type": "CreateVideo",
+   "pos": [
+    900,
+    200
+   ],
+   "size": [
+    280,
+    120
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 5
+    },
+    {
+     "name": "fps",
+     "type": "FLOAT",
+     "widget": {
+      "name": "fps"
+     },
+     "link": 7
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": 6
+    },
+    {
+     "name": "bit_depth",
+     "type": "INT",
+     "widget": {
+      "name": "bit_depth"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      9
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CreateVideo"
+   },
+   "widgets_values": [
+    24.0,
+    8
+   ]
+  },
+  {
+   "id": 7,
+   "type": "SaveVideo",
+   "pos": [
+    1240,
+    200
+   ],
+   "size": [
+    320,
+    120
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 9
+    },
+    {
+     "name": "filename_prefix",
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": null
+    },
+    {
+     "name": "format",
+     "type": "COMBO",
+     "widget": {
+      "name": "format"
+     },
+     "link": null
+    },
+    {
+     "name": "codec",
+     "type": "COMBO",
+     "widget": {
+      "name": "codec"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "SaveVideo"
+   },
+   "widgets_values": [
+    "video/通用_快出_fl2v",
+    "auto",
+    "auto"
+   ]
+  },
+  {
+   "id": 8,
+   "type": "PreviewAny",
+   "pos": [
+    900,
+    400
+   ],
+   "size": [
+    640,
+    200
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "source",
+     "type": "*",
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "title": "Director 运行报告",
+   "properties": {
+    "Node name for S&R": "PreviewAny"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 9,
+   "type": "PreviewAny",
+   "pos": [
+    900,
+    640
+   ],
+   "size": [
+    210,
+    100
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "source",
+     "type": "*",
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "title": "fps",
+   "properties": {
+    "Node name for S&R": "PreviewAny"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 10,
+   "type": "PreviewAny",
+   "pos": [
+    1140,
+    640
+   ],
+   "size": [
+    210,
+    100
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "source",
+     "type": "*",
+     "link": 11
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "title": "frame_count",
+   "properties": {
+    "Node name for S&R": "PreviewAny"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 11,
+   "type": "MarkdownNote",
+   "pos": [
+    -720,
+    620
+   ],
+   "size": [
+    360,
+    320
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "title": "MiniMax H3 Director · fl2v",
+   "properties": {},
+   "widgets_values": [
+    "# 通用-00 快出预览（fl2v / 12 步 / 首帧锁身份）\n\n**定位**：用分镜静帧作首帧，像素级锁住人物身份/服装/站位，试动作与运镜。\n\n## 参数\n12 步 / cfg 1.0 / res_multistep+simple / 960×544 / ref2va UNET / **无 LoRA**\n\n## 为什么无 LoRA\n本机 fl2v 8step turbo LoRA 配 ref2va 会触发 aimdo VRAM Allocation failed。办公室项目实测 fl2v 无 LoRA + SageAttention 稳定，故预览版继承该配置，仅降步数/分辨率。\n\n## 首帧写法（关键）\n- 首帧 = `segments[i].refs[0]`（源码实测），`genImage.imageFile` 只是加载载体\n- `imageFile` 必须写相对 input 的全路径，如 `未说出口/frames/SHOT-EP001-001.png`\n- refs 只放首帧一张；**不要带身份板/场景板**（复制人诱因）\n- `EXACTLY-N` 按首帧真实人数逐镜写，不能全片套一个模板\n\n## 边界\nfl2v 不注入参考音轨，口型由模型自生成音轨驱动；对白正式出片走 r2v 通用-02。\n\n\n## 对白/口型支持（2026-11-29 补）\n- 本模板 segment/global 已含 `refAudios` 槽位，output `audioMode:generate`。\n- 有台词的镜：在 prompt 写 `台词逐字为：「…」 using voice reference <Audio N>`，并在该段 `refAudios` 挂对应音色样本（REF-VOICE-SHENYU.wav / REF-VOICE-LINWAN.wav）。\n- 无台词镜：`refAudios` 留空、prompt 不写台词。\n- **口型一致三件套**：模板 refAudios 槽 + audioMode:generate + prompt 台词逐字；缺一不可。"
+   ],
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   1,
+   0,
+   5,
+   0,
+   "MODEL"
+  ],
+  [
+   2,
+   2,
+   0,
+   5,
+   3,
+   "CLIP"
+  ],
+  [
+   3,
+   3,
+   0,
+   5,
+   1,
+   "VAE"
+  ],
+  [
+   4,
+   4,
+   0,
+   5,
+   2,
+   "VAE"
+  ],
+  [
+   5,
+   5,
+   0,
+   6,
+   0,
+   "IMAGE"
+  ],
+  [
+   6,
+   5,
+   1,
+   6,
+   2,
+   "AUDIO"
+  ],
+  [
+   7,
+   5,
+   2,
+   6,
+   1,
+   "FLOAT"
+  ],
+  [
+   8,
+   5,
+   5,
+   8,
+   0,
+   "*"
+  ],
+  [
+   9,
+   6,
+   0,
+   7,
+   0,
+   "VIDEO"
+  ],
+  [
+   10,
+   5,
+   2,
+   9,
+   0,
+   "*"
+  ],
+  [
+   11,
+   5,
+   3,
+   10,
+   0,
+   "*"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "模型加载 (MiniMax H3)",
+   "bounding": [
+    -760,
+    40,
+    440,
+    560
+   ],
+   "color": "#3f789e",
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "MiniMax H3 Director",
+   "bounding": [
+    -320,
+    40,
+    1120,
+    960
+   ],
+   "color": "#8A8",
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "输出",
+   "bounding": [
+    860,
+    40,
+    760,
+    760
+   ],
+   "color": "#b58",
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "frontendVersion": "1.23.0",
+  "note": "fl2v 快出预览: 12step / 960x544 / ref2va / 无LoRA / 首帧锁身份",
+  "ds": {
+   "scale": 0.85,
+   "offset": [
+    780,
+    40
+   ]
+  }
+ },
+ "version": 0.4
+}

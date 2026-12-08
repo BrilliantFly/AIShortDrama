@@ -1,0 +1,95 @@
+{
+  "route": "fl2v",
+  "note": "fl2v 首帧像素锁：refAudios 已剥离（伪能力）；场景锁已前置进每段 prompt；startImage 为相对 input 根的全路径。",
+  "timeline_data": {
+    "shots": [
+      {
+        "id": "MOTION-SS001-001",
+        "shot": "SHOT-S001",
+        "durationSec": 5.875,
+        "startImage": "身后撑伞/frames/SHOT-S001.png",
+        "prompt": "subject_definitions: <Picture 1> aligns with the 0.00-second mark: LINWAN stands in right-side profile under the building eave at the lower-right of frame, gazing out at the rain, hands folded on her tote, no umbrella - this exact framing and her exact position never change. Dense white rain streaks fall across the entire scene, clearly visible against the grey sky, the dark trees and the wet street; a small blurred crowd with umbrellas walks far away on the left. Cinematic live-action, 35mm, vertical 9:16, muted cool grey-blue palette.\nsummary: LINWAN stays planted under the eave in the same spot, same size, same pose for the whole shot; the only motion is the dense falling rain, its shimmer on the wet ground, and the tiny far crowd drifting behind her.\nretention_analysis: <Picture 1>: fully_preserved - composition, eave geometry, LINWAN's position, scale and profile are locked for the full duration.\ndetailed_description: [Shot 1] LINWAN does not change position, size or pose: she stands in right-side profile under the eave from first frame to last frame, never walking, never turning toward camera. The only motion: thick white rain streaks keep sweeping down through the whole frame, clearly visible over the trees and sky, raindrops dimpling puddles on the reflective ground; the tiny far-away crowd with umbrellas wanders slowly. Camera locked on tripod, no push, no zoom, no drift. End on the same locked framing with rain still falling.\noverall_soundscape: Heavy rain white noise drumming on umbrellas and wet ground, distant chatter; no speech.\nnon_diegetic_music: N/A"
+      },
+      {
+        "id": "MOTION-SS001-002",
+        "shot": "SHOT-S002",
+        "durationSec": 2.333,
+        "startImage": "身后撑伞/frames/SHOT-S002.png",
+        "prompt": "subject_definitions: <Picture 1> aligns with the 0.00-second mark: a 30-degree high-angle close-up of LINWAN's hand reaching into her canvas tote under the eave, blurred dense rain streaks falling in the soft-focus background beyond the eave. Cinematic live-action, 35mm, vertical 9:16.\nsummary: She rummages twice inside the tote and her fingertips stop dead at the bottom, knuckles tightening - no umbrella - while blurred rain falls steadily in the background.\nretention_analysis: <Picture 1>: fully_preserved - hand position, tote and framing guide the shot.\ndetailed_description: [Shot 1] Fixed camera, no push. In the blurred background beyond the eave, rain streaks keep falling continuously through the whole shot. Her hand rummages twice inside the tote, fabric shifting; then the fingertips stop at the bottom of the bag and the knuckles tighten, a held stillness. The umbrella never appears. End on the frozen fingertips, blurred rain still falling behind.\noverall_soundscape: Two zipper pulls, fabric rustle, rain drumming softly beyond the eave; no speech.\nnon_diegetic_music: N/A"
+      },
+      {
+        "id": "MOTION-SS001-003",
+        "shot": "SHOT-S003",
+        "durationSec": 3.042,
+        "startImage": "身后撑伞/frames/SHOT-S003.png",
+        "prompt": "subject_definitions: <Picture 1> aligns with the 0.00-second mark: medium close-up of LINWAN beginning to lift her head, two-thirds of the frame given to rain. Cinematic live-action, vertical 9:16.\nsummary: She lifts her head, swallows once, and lets her gaze settle on the rain curtain.\nretention_analysis: <Picture 1>: fully_preserved - head position and negative space guide the shot.\ndetailed_description: [Shot 1] Camera locked. She raises her head, a small swallow moves her throat, and her gaze drifts to the rain sheets beyond the eave. Two-thirds of the frame stays empty rain, painting the loneliness. End with her eyes resting on the rain, no further motion.\noverall_soundscape: Rain noise one notch lower as the crowd fades; no speech.\nnon_diegetic_music: N/A"
+      },
+      {
+        "id": "MOTION-SS001-004",
+        "shot": "SHOT-S004",
+        "durationSec": 6.583,
+        "startImage": "身后撑伞/frames/SHOT-S004.png",
+        "prompt": "subject_definitions: <Picture 1> aligns with the 0.00-second mark: wide vertical frame, the crowd dissolving into rain, LINWAN alone under the eave in the lower sixth of the frame. Cinematic live-action, deep focus, vertical 9:16.\nsummary: Over 6.5 seconds the last stragglers vanish into the rain; she never moves, only her shoulders sink half an inch, leaving her the single living point in the frame.\nretention_analysis: <Picture 1>: fully_preserved - composition, scale of figure against rain, and eave line guide the shot.\ndetailed_description: [Shot 1] The camera creeps forward almost imperceptibly, no more than five percent across the whole shot. The remaining figures walk off frame into the rain one by one; she stays exactly where she is. Only a tiny collapse of her shoulders, hair tips collecting wet light. Across the shot the overcast light sinks another half notch, dimming steadily into the inner-loneliness register. She becomes the only sharp living point against the blurred rain. End holding that emptiness.\noverall_soundscape: Rain noise dominant, two eave drips, the last footsteps fading; no speech, no music.\nnon_diegetic_music: N/A"
+      },
+      {
+        "id": "MOTION-SS001-005",
+        "shot": "SHOT-S005",
+        "durationSec": 3.75,
+        "startImage": "身后撑伞/frames/SHOT-S005.png",
+        "prompt": "subject_definitions: <Picture 1> aligns with the 0.00-second mark: close-up from behind-left of LINWAN's profile, the right side of the frame kept empty for the unseen presence. Cinematic live-action, vertical 9:16.\nsummary: Footsteps stop half a pace behind her; her lashes tremble and her breath catches, but she does not turn.\nretention_analysis: <Picture 1>: fully_preserved - profile, negative space on the right, and light guide the shot.\ndetailed_description: [Shot 1] Locked camera with a barely perceptible three-percent push. Off-screen footsteps stop just behind her. Her lashes tremble once, her breath visibly halts, the rim of her ear tightens — and she still does not turn. The empty right side of the frame carries the tension. End on the frozen lashes.\noverall_soundscape: Two footsteps stopping on wet stone, rain noise pressed low; no speech.\nnon_diegetic_music: N/A"
+      },
+      {
+        "id": "MOTION-SS001-006",
+        "shot": "SHOT-S006",
+        "durationSec": 2.333,
+        "startImage": "身后撑伞/frames/SHOT-S006.png",
+        "prompt": "subject_definitions: <Picture 1> aligns with the 0.00-second mark: extreme close-up looking up into dense rain threads, the top third of frame still open sky-rain. The black umbrella belongs to JIANGYU, who stays off-screen. Cinematic live-action, vertical 9:16.\nsummary: A black umbrella edge enters the top of frame and cuts off the rain; beads shake loose from the ribs and one drop slides off.\nretention_analysis: <Picture 1>: fully_preserved - rain texture and empty top third guide the entrance of the umbrella.\ndetailed_description: [Shot 1] Camera locked — the disappearance of the rain sound is the real camera move. The black umbrella edge slides into the top of frame, framing it, instantly sheltering the lens space. A string of beads shakes loose from the umbrella ribs; a single drop slides along a rib and hangs. Light darkens one notch into sheltered scatter. End with the hanging drop releasing.\noverall_soundscape: One muffled umbrella-rib snap, then rain sound vanishing to sheltered silence; no speech.\nnon_diegetic_music: N/A"
+      },
+      {
+        "id": "MOTION-SS001-007",
+        "shot": "SHOT-S007",
+        "durationSec": 5.875,
+        "startImage": "身后撑伞/frames/SHOT-S007.png",
+        "prompt": "subject_definitions: <Picture 1> aligns with the 0.00-second mark: medium close-up of LINWAN beginning to turn her head, the black umbrella edge along the top of frame. JIANGYU is the tall young man in a navy school blazer over a white shirt with a brown tie, holding the umbrella. Cinematic live-action, vertical 9:16.\nsummary: She turns and her eyes climb to his face; they freeze on each other as the camera pulls back slowly to hand both of them to the audience.\nretention_analysis: <Picture 1>: fully_preserved - her profile, umbrella line and light guide the shot; positions follow this shot.\ndetailed_description: [Shot 1] The camera pulls back slowly and evenly for 5.8 seconds, medium close-up widening to a two-shot: LINWAN on frame left, JIANGYU frame right under the umbrella, never side by side. She turns; her gaze climbs to his face; his umbrella hand tightens. Both freeze mid-breath, eyes locked, neither speaking, the silence held for a full two seconds. End locked on their held gaze.\noverall_soundscape: New umbrella-cloth rain patter close overhead, fabric shift, held quiet; no speech.\nnon_diegetic_music: N/A"
+      },
+      {
+        "id": "MOTION-SS001-008",
+        "shot": "SHOT-S008",
+        "durationSec": 3.042,
+        "startImage": "身后撑伞/frames/SHOT-S008.png",
+        "prompt": "subject_definitions: <Picture 1> aligns with the 0.00-second mark: over-the-shoulder near shot from LINWAN's side, JIANGYU's shoulder in soft foreground. Positions continue from the previous shot, umbrella held. Cinematic live-action, vertical 9:16.\nsummary: JIANGYU tilts the umbrella fifteen degrees outward, baring his own left shoulder to the rain while his knuckles whiten on the handle.\nretention_analysis: <Picture 1>: fully_preserved - over-shoulder framing and stance guide the shot.\ndetailed_description: [Shot 1] Camera locked. His wrist tilts the umbrella outward fifteen degrees; rain instantly finds his left shoulder, darkening the fabric in a spreading patch. His knuckles go white on the handle — he holds the tilt steady, not a flicker of take-back. End with the rain clearly landing on his shoulder.\noverall_soundscape: Fine dense rain pattering onto jacket cloth, umbrella rain continuing; no speech.\nnon_diegetic_music: N/A"
+      },
+      {
+        "id": "MOTION-SS001-009",
+        "shot": "SHOT-S009",
+        "durationSec": 3.042,
+        "startImage": "身后撑伞/frames/SHOT-S009.png",
+        "prompt": "subject_definitions: <Picture 1> aligns with the 0.00-second mark: near shot of LINWAN facing camera-left, umbrella edge framing the top. Cinematic live-action, vertical 9:16.\nsummary: She drops her gaze for half a second, then says her line quietly and lets her eyes fall again.\nretention_analysis: <Picture 1>: fully_preserved - framing and umbrella line guide the shot.\ndetailed_description: [Shot 1] Camera locked, no camera move on dialogue. She lowers her gaze half a second, then says, quiet and almost swallowed, 台词逐字为：「……你不顺路。」口型与台词逐字精准对齐，吐字清晰、对白突出。 Her lips close; her eyes fall downward. End on the falling gaze.\noverall_soundscape: Her voice small and dry under umbrella rain, tail of the line fading; no other speech.\nnon_diegetic_music: N/A"
+      },
+      {
+        "id": "MOTION-SS001-010",
+        "shot": "SHOT-S010",
+        "durationSec": 3.042,
+        "startImage": "身后撑伞/frames/SHOT-S010.png",
+        "prompt": "subject_definitions: <Picture 1> aligns with the 0.00-second mark: near shot of JIANGYU facing camera-right, mirrored to her line shot on the same 180-degree side, his rain-caught left shoulder in cool light at frame edge. Cinematic live-action, vertical 9:16.\nsummary: His ears flush; he answers with two words, his gaze darting away for half a second before dropping back to her.\nretention_analysis: <Picture 1>: fully_preserved - mirrored framing, umbrella and shoulder light guide the shot.\ndetailed_description: [Shot 1] Camera locked. His ears redden first; he says, low and clean, 台词逐字为：「顺路。」口型与台词逐字精准对齐，吐字清晰、对白突出。 His gaze darts off frame-left for half a second — a small lie — then lands back on her face and stays. End on the returned gaze.\noverall_soundscape: His voice low and clean under umbrella rain, a beat of held quiet after; no other speech.\nnon_diegetic_music: N/A"
+      },
+      {
+        "id": "MOTION-SS001-011",
+        "shot": "SHOT-S011",
+        "durationSec": 2.333,
+        "startImage": "身后撑伞/frames/SHOT-S011.png",
+        "prompt": "subject_definitions: <Picture 1> aligns with the 0.00-second mark: extreme close-up of LINWAN's face under the umbrella edge. Cinematic live-action, vertical 9:16.\nsummary: Her mouth corner moves first, then she dips her head into a small smile, ears flushed.\nretention_analysis: <Picture 1>: fully_preserved - face scale and umbrella frame guide the shot.\ndetailed_description: [Shot 1] Camera locked. The corner of her mouth lifts first; she dips her head, a small contained smile, her ear tips flushed red. No wider, no laugh — held shy. End frozen on the small smile.\noverall_soundscape: Umbrella rain only, very close; no speech.\nnon_diegetic_music: N/A"
+      },
+      {
+        "id": "MOTION-SS001-012",
+        "shot": "SHOT-S012",
+        "durationSec": 6.583,
+        "startImage": "身后撑伞/frames/SHOT-S012.png",
+        "prompt": "subject_definitions: <Picture 1> aligns with the 0.00-second mark: wide vertical frame on the rain-soaked campus path, LINWAN and JIANGYU just stepping down together, umbrella tilted toward her. Cinematic live-action, deep focus, vertical 9:16.\nsummary: Locked camera watches them walk away into the rain, umbrella leaning toward her the whole way, until they shrink to two small dots.\nretention_analysis: <Picture 1>: fully_preserved - wide composition, rain density and path guide the shot.\ndetailed_description: [Shot 1] The camera never moves, never follows — a bystander's view from under the eave. They walk side by side into the rain sheets, the umbrella tilt toward her held without break; as they leave the umbrella's shelter the warm half-notch tint fades off their figures, the palette easing back to the grey-blue baseline of the opening. Their figures shrink step by step into the grey rain until they are two small dots in the lower frame. Rain noise returns to the level of the opening shot. End holding the empty rain.\noverall_soundscape: Rain noise back to full open-air level, two sets of shoes in shallow water, fading; no speech, no music.\nnon_diegetic_music: N/A"
+      }
+    ],
+    "output": {
+      "exportMode": "segments"
+    }
+  }
+}

@@ -1,0 +1,783 @@
+{
+ "route": "r2v",
+ "note": "最终定稿：generate档+四层对白写法+S05加时长；一采576x1024，Refine二采lanczos megapixels=1.4→896x1600。",
+ "timeline_data": {
+  "version": 5,
+  "editMode": "segment",
+  "totalFrames": 1615,
+  "frameRate": 24.0,
+  "video": {
+   "fileName": "",
+   "videoFile": "",
+   "subfolder": "",
+   "type": "input",
+   "frames": [],
+   "frameMap": [],
+   "deletedSourceRanges": [],
+   "sourceFrameCount": 0,
+   "width": 576,
+   "height": 1024,
+   "duration": 0,
+   "nativeFps": 24,
+   "nativeFrameCount": 0,
+   "storageWidth": 576,
+   "storageHeight": 1024,
+   "id": ""
+  },
+  "videoClips": [],
+  "global": {
+   "taskType": "r2v — 参考主体生视频(Reference to Video)",
+   "prompt": "scene_bible (fixed location, all shots — spatial anchors only, never dialogue or on-screen text):\nOne warm living room, identical geometry every shot: pale linen sofa frame RIGHT, beige rug, yellow heart cushion and pale wood coffee table near RIGHT, kitchen doorway RIGHT. Soft daylight from frame LEFT. Warm off-white and pale-blue palette, shallow depth of field, 9:16 vertical framing.\nExactly one father and one mother per shot; no duplicated people or parallel copies.\nNo on-screen text, subtitles, title cards, captions or watermark.",
+   "refs": [],
+   "referenceVideo": {
+    "videoFile": "",
+    "fileName": "",
+    "type": "input",
+    "subfolder": ""
+   },
+   "continuousReference": false,
+   "genImage": {
+    "imageFile": ""
+   },
+   "sourceWidth": 576,
+   "sourceHeight": 1024,
+   "refAudios": [],
+   "commonEnabled": true
+  },
+  "output": {
+   "mode": "fixed",
+   "aspectRatio": "9:16 (竖屏)",
+   "megapixels": 0,
+   "multiple": 32,
+   "longEdge": 1024,
+   "width": 576,
+   "height": 1024,
+   "maxExportFrames": 0,
+   "exportMode": "segments",
+   "audioMode": "generate",
+   "continuityEnabled": true,
+   "continuityOverlapFrames": 22
+  },
+  "runSelectEnabled": false,
+  "runSelection": [],
+  "segments": [
+   {
+    "id": "seg_001",
+    "start": 0,
+    "length": 119,
+    "frameCount": 119,
+    "durationSec": 4.958,
+    "prompt": "subject_definitions:\n<Subject 1> is a 32-year-old East Asian man with wavy dark-blue dyed hair, wearing a navy-and-white checkered wool sweater over a plain white crew-neck tee, holding a newborn wrapped in an orange swaddle, matching the role-sheet reference image\r\n<Subject 2> is a 29-year-old East Asian woman with long black hair tied low, wearing a cream knit top and light beige lounge trousers, standing with arms folded, matching the role-sheet reference image\r\n<Subject 3> is a warm living room with a pale linen sofa, a beige rug, a yellow heart-shaped cushion, a pale wood coffee table and a kitchen doorway on frame right, lit by soft daylight entering from frame left, matching the scene-plate reference image\r\n<Audio 1> is the voice-timbre and speaking-delivery reference for <Subject 2> (S2).\nsummary:\n[reference generation + audio reference] A locked medium shot holds on a father freezing mid-answer while the mother questions him from the kitchen doorway of a warm family living room.\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the identity, the navy-and-white checkered sweater and the screen position are retained.\r\n<Subject 2> (appears in [Shot 1]): fully_preserved - the identity, the cream knit top and the screen position are retained.\r\n<Subject 3> (appears in [Shot 1]): fully_preserved - the room layout, the kitchen doorway on frame right and the daylight direction are retained.\r\n<Audio 1>: reference - the MOTHER reference voice follows its timbre and measured delivery without copying the original signal.\ndetailed_description:\n[Shot 1] Warm-toned domestic realism, soft daylight, shallow depth of field, 9:16 vertical framing, no on-screen text. A locked 50 mm eye-level medium shot at frame right holds the sofa without panning or zooming, so every change inside the frame carries the tension. <Subject 1> (S1) sits on the pale linen sofa holding a newborn wrapped in an orange swaddle. He keeps his shoulders level until <Subject 2> (S2) leans out of the kitchen doorway at frame left, which pulls his gaze up and to his right. His eyes slide away, his mouth tightens once, and a thin sheen of sweat reaches his temple. <Subject 2> (S2), the mother with a clear mid-range female voice, level steady delivery and clear standard Mandarin, using the voice-timbre reference from <Audio 1> (starts about one second into the shot, a level, mildly probing question with an even unhurried rhythm, mid-range female voice) says: <d>[Chinese] 宝宝上次几点吃的？</d> in a clear mid-range female voice from off frame, while the man answers with nothing but a held breath. Soft daylight from frame left models the man's face, and the doorway behind him adds a thin cool rim on his shoulder; the sofa arm stays blurred in the foreground. He then holds the frozen pose, gaze still drifting to the upper right, until the end of the clip. The camera stays locked on its mark for the whole take, with no push and no pan.\noverall_soundscape:\nQuiet domestic room tone with distant dishes and a faint clock tick, layered with the soft rustle of the orange swaddle and one audible swallow.\nnon_diegetic_music:\nN/A\nblocking: Dad RIGHT midground facing LEFT anchor SOFA; Mom LEFT midground facing RIGHT anchor DOORWAY\nAudio: reference\ndialogue_direction: Natural connected conversational speech, smooth and low; words flow continuously within each line with only brief pauses between phrases; Do not rush, do not clip the words. Exactly as the voice stops, the speaker closes the lips and the jaw ceases speaking motion; during any silent stretch the mouth stays closed with no dialogue, no narration, and no lip movement. No dialogue, narration, voiceover, or singing beyond the exact words enclosed in <d> tags. Any interval with no written line contains no speech at all.",
+    "negativePrompt": "字幕文字，水印，二维码，多余手指，面部畸变，肢体错位，五官变形，画面模糊，闪烁，低清晰度，噪点",
+    "taskType": "",
+    "refs": [
+     {
+      "index": 0,
+      "imageFile": "S001_起始帧.png",
+      "fileName": "S001_起始帧.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/frames"
+     },
+     {
+      "index": 1,
+      "imageFile": "爸爸_定妆板.png",
+      "fileName": "爸爸_定妆板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/chars"
+     },
+     {
+      "index": 2,
+      "imageFile": "客厅沙发_场景板.png",
+      "fileName": "客厅沙发_场景板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/scenes"
+     },
+     {
+      "index": 3,
+      "imageFile": "一家三口_服装站位板.png",
+      "fileName": "一家三口_服装站位板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/props"
+     }
+    ],
+    "refAudios": [
+     {
+      "index": 0,
+      "audioFile": "妈妈_参考音色.wav",
+      "fileName": "妈妈_参考音色.wav",
+      "type": "input",
+      "subfolder": "来吧奶爸/voices"
+     }
+    ],
+    "refVideos": [],
+    "genImage": {
+     "imageFile": "",
+     "fileName": ""
+    }
+   },
+   {
+    "id": "seg_002",
+    "start": 119,
+    "length": 119,
+    "frameCount": 119,
+    "durationSec": 4.958,
+    "prompt": "subject_definitions:\n<Subject 1> is a 32-year-old East Asian man with wavy dark-blue dyed hair, wearing a navy-and-white checkered wool sweater over a plain white crew-neck tee, holding a newborn wrapped in an orange swaddle, matching the role-sheet reference image\r\n<Subject 2> is a 29-year-old East Asian woman with long black hair tied low, wearing a cream knit top and light beige lounge trousers, standing with arms folded, matching the role-sheet reference image\r\n<Subject 3> is a warm living room with a pale linen sofa, a beige rug, a yellow heart-shaped cushion, a pale wood coffee table and a kitchen doorway on frame right, lit by soft daylight entering from frame left, matching the scene-plate reference image\r\n<Audio 1> is the voice-timbre and speaking-delivery reference for <Subject 1> (S1).\nsummary:\n[reference generation + audio reference] A tight close-up captures a father still cradling his swaddled baby while he fails to answer, his eyes refusing to meet the lens in a dimmer, cooler version of the same living room.\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the identity, the navy-and-white checkered sweater and the screen position are retained.\r\n<Subject 2> (appears in [Shot 1]): fully_preserved - the identity, the cream knit top and the screen position are retained.\r\n<Subject 3> (appears in [Shot 1]): fully_preserved - the room layout, the kitchen doorway on frame right and the daylight direction are retained.\r\n<Audio 1>: reference - the FATHER reference voice follows its timbre and measured delivery without copying the original signal.\ndetailed_description:\n[Shot 1] Warm-toned domestic realism, soft daylight, shallow depth of field, 9:16 vertical framing, no on-screen text. A very slow push in with small amplitude tightens from a medium close framing to a close-up, keeping the lens on the eyes the whole time. <Subject 1> (S1) stops breathing for half a beat, holds his chin down, and lets the corner of his mouth twitch once. His eyes stay fixed on a point above and to the right of the lens, so the frame never meets his gaze, while his other forearm stays wrapped around the newborn in a bright orange swaddle, a sliver of the orange fabric and one tiny hand visible at the lower edge of the frame. <Subject 1> (S1), the father with a warm low male voice, measured unhurried delivery and clear standard Mandarin, using the voice-timbre reference from <Audio 1> (starts about one second into the shot, a tight evasive hesitation that dies in the throat, breathy and low, trailing off with no confident finish) says: <d>[Chinese] 呃……</d> in a low male register with a clipped hesitation, his lips matching the syllable exactly. A cooler side-back light draws a hard highlight along his cheekbone and drops the background two stops into warm blur; the lower third keeps his supporting forearm and a corner of the orange swaddle in frame instead of cropping at the jaw line. He then holds the unfinished answer, gaze still adrift, until the end of the clip.\noverall_soundscape:\nThe room tone drops to a low bed, one audible swallow at the throat, and the piano motive thins to a single note.\nnon_diegetic_music:\nN/A\nblocking: Dad CENTER foreground facing LEFT anchor SOFA\nAudio: reference\ndialogue_direction: Natural connected conversational speech, smooth and low; words flow continuously within each line with only brief pauses between phrases; Do not rush, do not clip the words. Exactly as the voice stops, the speaker closes the lips and the jaw ceases speaking motion; during any silent stretch the mouth stays closed with no dialogue, no narration, and no lip movement. No dialogue, narration, voiceover, or singing beyond the exact words enclosed in <d> tags. Any interval with no written line contains no speech at all.",
+    "negativePrompt": "字幕文字，水印，二维码，多余手指，面部畸变，肢体错位，五官变形，画面模糊，闪烁，低清晰度，噪点",
+    "taskType": "",
+    "refs": [
+     {
+      "index": 0,
+      "imageFile": "S002_起始帧.png",
+      "fileName": "S002_起始帧.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/frames"
+     },
+     {
+      "index": 1,
+      "imageFile": "爸爸_定妆板.png",
+      "fileName": "爸爸_定妆板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/chars"
+     },
+     {
+      "index": 2,
+      "imageFile": "客厅沙发_场景板.png",
+      "fileName": "客厅沙发_场景板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/scenes"
+     },
+     {
+      "index": 3,
+      "imageFile": "一家三口_服装站位板.png",
+      "fileName": "一家三口_服装站位板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/props"
+     }
+    ],
+    "refAudios": [
+     {
+      "index": 0,
+      "audioFile": "爸爸_参考音色.wav",
+      "fileName": "爸爸_参考音色.wav",
+      "type": "input",
+      "subfolder": "来吧奶爸/voices"
+     }
+    ],
+    "refVideos": [],
+    "genImage": {
+     "imageFile": "",
+     "fileName": ""
+    }
+   },
+   {
+    "id": "seg_003",
+    "start": 238,
+    "length": 119,
+    "frameCount": 119,
+    "durationSec": 4.958,
+    "prompt": "subject_definitions:\n<Subject 1> is a 32-year-old East Asian man with wavy dark-blue dyed hair, wearing a navy-and-white checkered wool sweater over a plain white crew-neck tee, holding a newborn wrapped in an orange swaddle, matching the role-sheet reference image\r\n<Subject 2> is a 29-year-old East Asian woman with long black hair tied low, wearing a cream knit top and light beige lounge trousers, standing with arms folded, matching the role-sheet reference image\r\n<Subject 3> is a warm living room with a pale linen sofa, a beige rug, a yellow heart-shaped cushion, a pale wood coffee table and a kitchen doorway on frame right, lit by soft daylight entering from frame left, matching the scene-plate reference image\r\n<Audio 1> is the voice-timbre and speaking-delivery reference for <Subject 2> (S2).\r\n<Audio 2> is the voice-timbre and speaking-delivery reference for <Subject 1> (S1).\nsummary:\n[reference generation + audio reference] A locked two-shot in a warm living room shows the mother pressing her husband for an answer he cannot give.\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the identity, the navy-and-white checkered sweater and the screen position are retained.\r\n<Subject 2> (appears in [Shot 1]): fully_preserved - the identity, the cream knit top and the screen position are retained.\r\n<Subject 3> (appears in [Shot 1]): fully_preserved - the room layout, the kitchen doorway on frame right and the daylight direction are retained.\r\n<Audio 1>: reference - the MOTHER reference voice follows its timbre and measured delivery without copying the original signal.\r\n<Audio 2>: reference - the FATHER reference voice follows its timbre and measured delivery without copying the original signal.\ndetailed_description:\n[Shot 1] Warm-toned domestic realism, soft daylight, shallow depth of field, 9:16 vertical framing, no on-screen text. A locked 35 mm eye-level two-shot keeps the man at frame right and the woman at frame left, with no push and no pan so the widening gap does the storytelling. <Subject 1> (S1) leans back half a step while the orange swaddle wobbles against his chest, his mouth stalling on a half answer. <Subject 2> (S2) stands with arms folded at frame left, weight shifting forward, and keeps her eyes on him. <Subject 2> (S2), the mother with a clear mid-range female voice, level steady delivery and clear standard Mandarin, using the voice-timbre reference from <Audio 1> (starts about one second into the shot, a slightly sharper follow-up question, mild impatience, level and pressing) says: <d>[Chinese] 今天拉了几次？</d> in a level mid-range female voice with exact lip sync, and <Subject 1> (S1), the father with a warm low male voice, measured unhurried delivery and clear standard Mandarin, using the voice-timbre reference from <Audio 2> (after a brief beat of 0.3 to 0.5 seconds, an uncertain upward-inflected guess that trails off, hesitant and evasive) answers: <d>[Chinese] 好像……两次？</d> in a hesitant male register. Daylight from frame left separates the pair, the woman lit and the man half in shadow; the sofa arm and the coffee table form a low foreground layer. Both then hold their standoff, the man half a step back and the woman motionless, until the end of the clip.\noverall_soundscape:\nDomestic room tone with a faint chair cushion rub and the swaddle fabric trembling against the man's chest.\nnon_diegetic_music:\nN/A\nblocking: Dad RIGHT midground facing LEFT anchor SOFA; Mom LEFT midground facing RIGHT anchor DOORWAY\nAudio: reference\ndialogue_direction: Natural connected conversational speech, smooth and low; words flow continuously within each line with only brief pauses between phrases; Do not rush, do not clip the words. Exactly as the voice stops, the speaker closes the lips and the jaw ceases speaking motion; during any silent stretch the mouth stays closed with no dialogue, no narration, and no lip movement. No dialogue, narration, voiceover, or singing beyond the exact words enclosed in <d> tags. Any interval with no written line contains no speech at all.",
+    "negativePrompt": "字幕文字，水印，二维码，多余手指，面部畸变，肢体错位，五官变形，画面模糊，闪烁，低清晰度，噪点",
+    "taskType": "",
+    "refs": [
+     {
+      "index": 0,
+      "imageFile": "S003_起始帧.png",
+      "fileName": "S003_起始帧.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/frames"
+     },
+     {
+      "index": 1,
+      "imageFile": "爸妈_双人定妆板.png",
+      "fileName": "爸妈_双人定妆板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/chars"
+     },
+     {
+      "index": 2,
+      "imageFile": "客厅沙发_场景板.png",
+      "fileName": "客厅沙发_场景板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/scenes"
+     },
+     {
+      "index": 3,
+      "imageFile": "一家三口_服装站位板.png",
+      "fileName": "一家三口_服装站位板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/props"
+     }
+    ],
+    "refAudios": [
+     {
+      "index": 0,
+      "audioFile": "妈妈_参考音色.wav",
+      "fileName": "妈妈_参考音色.wav",
+      "type": "input",
+      "subfolder": "来吧奶爸/voices"
+     },
+     {
+      "index": 1,
+      "audioFile": "爸爸_参考音色.wav",
+      "fileName": "爸爸_参考音色.wav",
+      "type": "input",
+      "subfolder": "来吧奶爸/voices"
+     }
+    ],
+    "refVideos": [],
+    "genImage": {
+     "imageFile": "",
+     "fileName": ""
+    }
+   },
+   {
+    "id": "seg_004",
+    "start": 357,
+    "length": 119,
+    "frameCount": 119,
+    "durationSec": 4.958,
+    "prompt": "subject_definitions:\n<Subject 1> is a 32-year-old East Asian man with wavy dark-blue dyed hair, wearing a navy-and-white checkered wool sweater over a plain white crew-neck tee, holding a newborn wrapped in an orange swaddle, matching the role-sheet reference image\r\n<Subject 2> is a 29-year-old East Asian woman with long black hair tied low, wearing a cream knit top and light beige lounge trousers, standing with arms folded, matching the role-sheet reference image\r\n<Subject 3> is a warm living room with a pale linen sofa, a beige rug, a yellow heart-shaped cushion, a pale wood coffee table and a kitchen doorway on frame right, lit by soft daylight entering from frame left, matching the scene-plate reference image\r\n<Audio 1> is the voice-timbre and speaking-delivery reference for <Subject 2> (S2).\nsummary:\n[reference generation + audio reference] A static over-the-shoulder shot lets a mother ask the final question and lets her husband answer with nothing but silence.\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the identity, the navy-and-white checkered sweater and the screen position are retained.\r\n<Subject 2> (appears in [Shot 1]): fully_preserved - the identity, the cream knit top and the screen position are retained.\r\n<Subject 3> (appears in [Shot 1]): fully_preserved - the room layout, the kitchen doorway on frame right and the daylight direction are retained.\r\n<Audio 1>: reference - the MOTHER reference voice follows its timbre and measured delivery without copying the original signal.\ndetailed_description:\n[Shot 1] Warm-toned domestic realism, soft daylight, shallow depth of field, 9:16 vertical framing, no on-screen text. A locked 50 mm over-the-shoulder framing holds the woman at frame left and the bowed man at frame right, with no camera move at all while the silence grows. <Subject 1> (S1) lowers his chin and lets his shoulders drop while the orange swaddle goes still in his arms. <Subject 2> (S2) tightens her folded arms and raises her chin, holding her ground at frame left. <Subject 2> (S2), the mother with a clear mid-range female voice, level steady delivery and clear standard Mandarin, using the voice-timbre reference from <Audio 1> (starts about one second into the shot, a firm challenging question with the chin lifted, insistent with a slight edge) asks: <d>[Chinese] 这个月长了几两？</d> in a firm mid-range female voice with exact lip sync, and <Subject 1> (S1) answers with silence only his throat moving once. Daylight still enters from frame left, leaving the man's eye sockets in shadow and the woman's cheek bright; the empty space between them widens. Both then hold the pause, his eyes on the swaddle and her arms folded, until the end of the clip. The camera stays locked on its mark for the whole take, with no push and no pan.\noverall_soundscape:\nThe room tone is pushed to its lowest bed with no foley layer at all, so the silence itself becomes the sound.\nnon_diegetic_music:\nN/A\nblocking: Dad RIGHT midground facing LEFT anchor SOFA; Mom LEFT midground facing RIGHT anchor DOORWAY\nAudio: reference\ndialogue_direction: Natural connected conversational speech, smooth and low; words flow continuously within each line with only brief pauses between phrases; Do not rush, do not clip the words. Exactly as the voice stops, the speaker closes the lips and the jaw ceases speaking motion; during any silent stretch the mouth stays closed with no dialogue, no narration, and no lip movement. No dialogue, narration, voiceover, or singing beyond the exact words enclosed in <d> tags. Any interval with no written line contains no speech at all.",
+    "negativePrompt": "字幕文字，水印，二维码，多余手指，面部畸变，肢体错位，五官变形，画面模糊，闪烁，低清晰度，噪点",
+    "taskType": "",
+    "refs": [
+     {
+      "index": 0,
+      "imageFile": "S004_起始帧.png",
+      "fileName": "S004_起始帧.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/frames"
+     },
+     {
+      "index": 1,
+      "imageFile": "爸妈_双人定妆板.png",
+      "fileName": "爸妈_双人定妆板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/chars"
+     },
+     {
+      "index": 2,
+      "imageFile": "客厅沙发_场景板.png",
+      "fileName": "客厅沙发_场景板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/scenes"
+     },
+     {
+      "index": 3,
+      "imageFile": "一家三口_服装站位板.png",
+      "fileName": "一家三口_服装站位板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/props"
+     }
+    ],
+    "refAudios": [
+     {
+      "index": 0,
+      "audioFile": "妈妈_参考音色.wav",
+      "fileName": "妈妈_参考音色.wav",
+      "type": "input",
+      "subfolder": "来吧奶爸/voices"
+     }
+    ],
+    "refVideos": [],
+    "genImage": {
+     "imageFile": "",
+     "fileName": ""
+    }
+   },
+   {
+    "id": "seg_005",
+    "start": 476,
+    "length": 119,
+    "frameCount": 119,
+    "durationSec": 4.958,
+    "prompt": "subject_definitions:\n<Subject 1> is a 32-year-old East Asian man with wavy dark-blue dyed hair, wearing a navy-and-white checkered wool sweater over a plain white crew-neck tee, holding a newborn wrapped in an orange swaddle, matching the role-sheet reference image\r\n<Subject 2> is a 29-year-old East Asian woman with long black hair tied low, wearing a cream knit top and light beige lounge trousers, standing with arms folded, matching the role-sheet reference image\r\n<Subject 3> is a warm living room with a pale linen sofa, a beige rug, a yellow heart-shaped cushion, a pale wood coffee table and a kitchen doorway on frame right, lit by soft daylight entering from frame left, matching the scene-plate reference image\r\n<Audio 1> is the voice-timbre and speaking-delivery reference for <Subject 1> (S1).\nsummary:\n[reference generation + audio reference] A static medium shot catches the father passing the baby aside, picking up his phone and regaining confidence.\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the identity, the navy-and-white checkered sweater and the screen position are retained.\r\n<Subject 2> (appears in [Shot 1]): fully_preserved - the identity, the cream knit top and the screen position are retained.\r\n<Subject 3> (appears in [Shot 1]): fully_preserved - the room layout, the kitchen doorway on frame right and the daylight direction are retained.\r\n<Audio 1>: reference - the FATHER reference voice follows its timbre and measured delivery without copying the original signal.\ndetailed_description:\n[Shot 1] Warm-toned domestic realism, soft daylight, shallow depth of field, 9:16 vertical framing, no on-screen text. A locked 35 mm eye-level medium shot holds the man at frame center as he turns, with no push so the body movement alone carries the turn. <Subject 1> (S1) leans forward to pass the swaddled newborn out of frame, straightens, and reaches down with his right hand to lift a blue phone from the coffee table. His shoulders open and his jaw sets as he looks at the screen. <Subject 1> (S1), the father with a warm low male voice, measured unhurried delivery and clear standard Mandarin, using the voice-timbre reference from <Audio 1> (starts about one second into the shot, a calm reassuring answer with newly steadied confidence, low and even) says: <d>[Chinese] 别急，我查一下。</d> in a low male register that has steadied, his lips matching the line exactly. Daylight from frame left catches his profile once he turns, laying a warm edge along his hair, while the coffee table anchors the lower right corner. A deep blue smartphone with a matte navy back, rounded corners and a thin bezel is held in the father's hand in portrait orientation; its body colour and silhouette stay consistent with the reference board. He then holds the phone upright and keeps his eyes on it until the end of the clip.\noverall_soundscape:\nDomestic room tone returns, layered with fabric rustle and a single phone unlock chime.\nnon_diegetic_music:\nN/A\nblocking: Dad CENTER midground facing CAMERA anchor SOFA\nAudio: reference\ndialogue_direction: Natural connected conversational speech, smooth and low; words flow continuously within each line with only brief pauses between phrases; Do not rush, do not clip the words. Exactly as the voice stops, the speaker closes the lips and the jaw ceases speaking motion; during any silent stretch the mouth stays closed with no dialogue, no narration, and no lip movement. No dialogue, narration, voiceover, or singing beyond the exact words enclosed in <d> tags. Any interval with no written line contains no speech at all.",
+    "negativePrompt": "字幕文字，水印，二维码，多余手指，面部畸变，肢体错位，五官变形，画面模糊，闪烁，低清晰度，噪点",
+    "taskType": "",
+    "refs": [
+     {
+      "index": 0,
+      "imageFile": "S005_起始帧.png",
+      "fileName": "S005_起始帧.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/frames"
+     },
+     {
+      "index": 1,
+      "imageFile": "爸爸_定妆板.png",
+      "fileName": "爸爸_定妆板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/chars"
+     },
+     {
+      "index": 2,
+      "imageFile": "客厅沙发_场景板.png",
+      "fileName": "客厅沙发_场景板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/scenes"
+     },
+     {
+      "index": 3,
+      "imageFile": "蓝色手机_道具板.png",
+      "fileName": "蓝色手机_道具板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/props"
+     }
+    ],
+    "refAudios": [
+     {
+      "index": 0,
+      "audioFile": "爸爸_参考音色.wav",
+      "fileName": "爸爸_参考音色.wav",
+      "type": "input",
+      "subfolder": "来吧奶爸/voices"
+     }
+    ],
+    "refVideos": [],
+    "genImage": {
+     "imageFile": "",
+     "fileName": ""
+    }
+   },
+   {
+    "id": "seg_006",
+    "start": 595,
+    "length": 136,
+    "frameCount": 136,
+    "durationSec": 5.667,
+    "prompt": "subject_definitions:\n<Subject 1> is a 32-year-old East Asian man with wavy dark-blue dyed hair, wearing a navy-and-white checkered wool sweater over a plain white crew-neck tee, holding a newborn wrapped in an orange swaddle, matching the role-sheet reference image\r\n<Subject 2> is a vertical smartphone screen showing the app interface with a warm beige and pale blue theme, matching the scene-plate reference image\r\n<Subject 3> is a warm living room with a pale linen sofa, a beige rug, a yellow heart-shaped cushion, a pale wood coffee table and a kitchen doorway on frame right, lit by soft daylight entering from frame left, matching the scene-plate reference image\r\n<Audio 1> is the voice-timbre and speaking-delivery reference for <Subject 1> (S1).\nsummary:\n[reference generation + audio reference] A locked overhead view of a phone screen scrolls the app home page through feeding, sleep and diaper cards while the father narrates over it.\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the identity, the navy-and-white checkered sweater and the holding gesture are retained.\r\n<Subject 2> (appears in [Shot 1]): fully_preserved - the phone interface layout, the card order and the warm beige theme are retained.\r\n<Subject 3> (appears in [Shot 1]): fully_preserved - the room layout, the kitchen doorway on frame right and the daylight direction are retained.\r\n<Audio 1>: reference - the FATHER reference voice follows its timbre and measured delivery without copying the original signal.\ndetailed_description:\n[Shot 1] Warm-toned domestic realism, soft daylight, shallow depth of field, 9:16 vertical framing, no on-screen text. A locked overhead view of a vertical smartphone screen fills the frame with no push and no pan, so the interface motion provides the only movement. <Subject 1> (S1) holds the phone at frame center while a thumb swipes upward across the glass. The app home page slides and three stacked cards pass in turn, a feeding record card, a sleep duration card and a diaper counter card, before the thumb stops and the feeding card returns to the top. <Subject 1> (S1), the father with a warm low male voice, measured unhurried delivery and clear standard Mandarin, using the voice-timbre reference from <Audio 1> (starts about one second into the shot, a smooth knowledgeable walkthrough, warm and low, unhurried list rhythm with a confident close) says: <d>[Chinese] 喂养记录、睡眠时长、尿布次数，首页全都有。</d> in a low male voice-over with exact lip sync, the words carried as a calm sales read. The screen acts as the key light and throws a faint warm spill onto the fingers at the lower edge, while the interface keeps a bright beige and pale blue palette. A deep blue smartphone with a matte navy back, rounded corners and a thin bezel is held in the father's hand in portrait orientation; its body colour and silhouette stay consistent with the reference board. The home page then stays parked on the three cards, thumb resting, until the end of the clip.\noverall_soundscape:\nA very low domestic bed under two short swipe swishes and soft interface ticks.\nnon_diegetic_music:\nN/A\nblocking: Dad CENTER foreground facing CAMERA anchor SOFA\nAudio: reference\ndialogue_direction: Natural connected conversational speech, smooth and low; words flow continuously within each line with only brief pauses between phrases; Do not rush, do not clip the words. Exactly as the voice stops, the speaker closes the lips and the jaw ceases speaking motion; during any silent stretch the mouth stays closed with no dialogue, no narration, and no lip movement. No dialogue, narration, voiceover, or singing beyond the exact words enclosed in <d> tags. Any interval with no written line contains no speech at all.",
+    "negativePrompt": "字幕文字，水印，二维码，多余手指，面部畸变，肢体错位，五官变形，画面模糊，闪烁，低清晰度，噪点",
+    "taskType": "",
+    "refs": [
+     {
+      "index": 0,
+      "imageFile": "S006_起始帧.png",
+      "fileName": "S006_起始帧.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/frames"
+     },
+     {
+      "index": 1,
+      "imageFile": "",
+      "fileName": "",
+      "type": "input",
+      "subfolder": ""
+     },
+     {
+      "index": 2,
+      "imageFile": "手机界面_场景板.png",
+      "fileName": "手机界面_场景板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/scenes"
+     },
+     {
+      "index": 3,
+      "imageFile": "蓝色手机_道具板.png",
+      "fileName": "蓝色手机_道具板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/props"
+     }
+    ],
+    "refAudios": [
+     {
+      "index": 0,
+      "audioFile": "爸爸_参考音色.wav",
+      "fileName": "爸爸_参考音色.wav",
+      "type": "input",
+      "subfolder": "来吧奶爸/voices"
+     }
+    ],
+    "refVideos": [],
+    "genImage": {
+     "imageFile": "",
+     "fileName": ""
+    }
+   },
+   {
+    "id": "seg_007",
+    "start": 731,
+    "length": 119,
+    "frameCount": 119,
+    "durationSec": 4.958,
+    "prompt": "subject_definitions:\n<Subject 1> is a 32-year-old East Asian man with wavy dark-blue dyed hair, wearing a navy-and-white checkered wool sweater over a plain white crew-neck tee, holding a newborn wrapped in an orange swaddle, matching the role-sheet reference image\r\n<Subject 2> is a vertical smartphone screen showing the app interface with a warm beige and pale blue theme, matching the scene-plate reference image\r\n<Subject 3> is a warm living room with a pale linen sofa, a beige rug, a yellow heart-shaped cushion, a pale wood coffee table and a kitchen doorway on frame right, lit by soft daylight entering from frame left, matching the scene-plate reference image\r\n<Audio 1> is the voice-timbre and speaking-delivery reference for <Subject 1> (S1).\nsummary:\n[reference generation + audio reference] A locked overhead phone view animates a milk-volume bar chart and a growth curve while the father explains the automatic calculation.\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the identity, the navy-and-white checkered sweater and the holding gesture are retained.\r\n<Subject 2> (appears in [Shot 1]): fully_preserved - the phone interface layout, the card order and the warm beige theme are retained.\r\n<Subject 3> (appears in [Shot 1]): fully_preserved - the room layout, the kitchen doorway on frame right and the daylight direction are retained.\r\n<Audio 1>: reference - the FATHER reference voice follows its timbre and measured delivery without copying the original signal.\ndetailed_description:\n[Shot 1] Warm-toned domestic realism, soft daylight, shallow depth of field, 9:16 vertical framing, no on-screen text. A locked overhead view of a vertical smartphone screen fills the frame with no push and no pan, letting the chart animation provide the movement. <Subject 1> (S1) taps the trend entry, a bar chart grows from left to right, and the page flips to a growth curve view where the plotted points light up one by one and join into a line. <Subject 1> (S1), the father with a warm low male voice, measured unhurried delivery and clear standard Mandarin, using the voice-timbre reference from <Audio 1> (starts about one second into the shot, a light assured explanation, brisk and clear, quiet satisfaction on the last phrase) says: <d>[Chinese] 奶量趋势、生长曲线，自动算好。</d> in a low male voice-over with exact lip sync and a light, assured delivery. The screen remains the key light, the chart area reading slightly brighter than the surrounding interface, and the fingers at the lower edge stay out of the data region. A deep blue smartphone with a matte navy back, rounded corners and a thin bezel is held in the father's hand in portrait orientation; its body colour and silhouette stay consistent with the reference board. The curve then settles and holds with all points connected until the end of the clip.\noverall_soundscape:\nA faint domestic bed under a rising run of soft data ticks.\nnon_diegetic_music:\nN/A\nblocking: Dad CENTER foreground facing CAMERA anchor SOFA\nAudio: reference\ndialogue_direction: Natural connected conversational speech, smooth and low; words flow continuously within each line with only brief pauses between phrases; Do not rush, do not clip the words. Exactly as the voice stops, the speaker closes the lips and the jaw ceases speaking motion; during any silent stretch the mouth stays closed with no dialogue, no narration, and no lip movement. No dialogue, narration, voiceover, or singing beyond the exact words enclosed in <d> tags. Any interval with no written line contains no speech at all.",
+    "negativePrompt": "字幕文字，水印，二维码，多余手指，面部畸变，肢体错位，五官变形，画面模糊，闪烁，低清晰度，噪点",
+    "taskType": "",
+    "refs": [
+     {
+      "index": 0,
+      "imageFile": "S007_起始帧.png",
+      "fileName": "S007_起始帧.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/frames"
+     },
+     {
+      "index": 1,
+      "imageFile": "",
+      "fileName": "",
+      "type": "input",
+      "subfolder": ""
+     },
+     {
+      "index": 2,
+      "imageFile": "手机界面_场景板.png",
+      "fileName": "手机界面_场景板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/scenes"
+     },
+     {
+      "index": 3,
+      "imageFile": "蓝色手机_道具板.png",
+      "fileName": "蓝色手机_道具板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/props"
+     }
+    ],
+    "refAudios": [
+     {
+      "index": 0,
+      "audioFile": "爸爸_参考音色.wav",
+      "fileName": "爸爸_参考音色.wav",
+      "type": "input",
+      "subfolder": "来吧奶爸/voices"
+     }
+    ],
+    "refVideos": [],
+    "genImage": {
+     "imageFile": "",
+     "fileName": ""
+    }
+   },
+   {
+    "id": "seg_008",
+    "start": 850,
+    "length": 119,
+    "frameCount": 119,
+    "durationSec": 4.958,
+    "prompt": "subject_definitions:\n<Subject 1> is a 32-year-old East Asian man with wavy dark-blue dyed hair, wearing a navy-and-white checkered wool sweater over a plain white crew-neck tee, holding a newborn wrapped in an orange swaddle, matching the role-sheet reference image\r\n<Subject 2> is a vertical smartphone screen showing the app interface with a warm beige and pale blue theme, matching the scene-plate reference image\r\n<Subject 3> is a warm living room with a pale linen sofa, a beige rug, a yellow heart-shaped cushion, a pale wood coffee table and a kitchen doorway on frame right, lit by soft daylight entering from frame left, matching the scene-plate reference image\r\n<Audio 1> is the voice-timbre and speaking-delivery reference for <Subject 1> (S1).\nsummary:\n[reference generation + audio reference] A locked extreme close-up of a phone button shows one tap and a green check mark appearing while the father confirms the record.\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the identity, the navy-and-white checkered sweater and the holding gesture are retained.\r\n<Subject 2> (appears in [Shot 1]): fully_preserved - the phone interface layout, the card order and the warm beige theme are retained.\r\n<Subject 3> (appears in [Shot 1]): fully_preserved - the room layout, the kitchen doorway on frame right and the daylight direction are retained.\r\n<Audio 1>: reference - the FATHER reference voice follows its timbre and measured delivery without copying the original signal.\ndetailed_description:\n[Shot 1] Warm-toned domestic realism, soft daylight, shallow depth of field, 9:16 vertical framing, no on-screen text. A locked extreme close overhead view of the phone interface fills the frame with no push and no pan, so the single tap reads clearly. <Subject 1> (S1) presses a thumb onto the completion button. The button sinks under the fingertip and a green check mark pops up above it, holding steady in the warm interface glow. <Subject 1> (S1), the father with a warm low male voice, measured unhurried delivery and clear standard Mandarin, using the voice-timbre reference from <Audio 1> (starts about one second into the shot, a light easy confirmation, short and certain, with a small satisfied lift) says: <d>[Chinese] 点一下就记上了。</d> in a low male voice-over with exact lip sync, delivered as a light confirmation. The screen glow acts as the only light source, the green mark reading a touch brighter than the beige interface around it. A deep blue smartphone with a matte navy back, rounded corners and a thin bezel is held in the father's hand in portrait orientation; its body colour and silhouette stay consistent with the reference board. The green check mark then stays frozen above the button until the end of the clip.\noverall_soundscape:\nA faint domestic bed under one clean confirmation chime.\nnon_diegetic_music:\nN/A\nblocking: Dad CENTER foreground facing CAMERA anchor SOFA\nAudio: reference\ndialogue_direction: Natural connected conversational speech, smooth and low; words flow continuously within each line with only brief pauses between phrases; Do not rush, do not clip the words. Exactly as the voice stops, the speaker closes the lips and the jaw ceases speaking motion; during any silent stretch the mouth stays closed with no dialogue, no narration, and no lip movement. No dialogue, narration, voiceover, or singing beyond the exact words enclosed in <d> tags. Any interval with no written line contains no speech at all.",
+    "negativePrompt": "字幕文字，水印，二维码，多余手指，面部畸变，肢体错位，五官变形，画面模糊，闪烁，低清晰度，噪点",
+    "taskType": "",
+    "refs": [
+     {
+      "index": 0,
+      "imageFile": "S008_起始帧.png",
+      "fileName": "S008_起始帧.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/frames"
+     },
+     {
+      "index": 1,
+      "imageFile": "",
+      "fileName": "",
+      "type": "input",
+      "subfolder": ""
+     },
+     {
+      "index": 2,
+      "imageFile": "手机界面_场景板.png",
+      "fileName": "手机界面_场景板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/scenes"
+     },
+     {
+      "index": 3,
+      "imageFile": "蓝色手机_道具板.png",
+      "fileName": "蓝色手机_道具板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/props"
+     }
+    ],
+    "refAudios": [
+     {
+      "index": 0,
+      "audioFile": "爸爸_参考音色.wav",
+      "fileName": "爸爸_参考音色.wav",
+      "type": "input",
+      "subfolder": "来吧奶爸/voices"
+     }
+    ],
+    "refVideos": [],
+    "genImage": {
+     "imageFile": "",
+     "fileName": ""
+    }
+   },
+   {
+    "id": "seg_009",
+    "start": 969,
+    "length": 170,
+    "frameCount": 170,
+    "durationSec": 7.083,
+    "prompt": "subject_definitions:\n<Subject 1> is a 32-year-old East Asian man with wavy dark-blue dyed hair, wearing a navy-and-white checkered wool sweater over a plain white crew-neck tee, holding a newborn wrapped in an orange swaddle, matching the role-sheet reference image\r\n<Subject 2> is a 29-year-old East Asian woman with long black hair tied low, wearing a cream knit top and light beige lounge trousers, standing with arms folded, matching the role-sheet reference image\r\n<Subject 3> is a warm living room with a pale linen sofa, a beige rug, a yellow heart-shaped cushion, a pale wood coffee table and a kitchen doorway on frame right, lit by soft daylight entering from frame left, matching the scene-plate reference image\r\n<Audio 1> is the voice-timbre and speaking-delivery reference for <Subject 1> (S1).\nsummary:\n[reference generation + audio reference] A locked two-shot lets the father recite feeding times and diaper counts from his phone as the mother cradles the baby and watches, her doubt visibly breaking.\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the identity, the navy-and-white checkered sweater and the screen position are retained.\r\n<Subject 2> (appears in [Shot 1]): fully_preserved - the identity, the cream knit top and the screen position are retained.\r\n<Subject 3> (appears in [Shot 1]): fully_preserved - the room layout, the kitchen doorway on frame right and the daylight direction are retained.\r\n<Audio 1>: reference - the FATHER reference voice follows its timbre and measured delivery without copying the original signal.\ndetailed_description:\n[Shot 1] Warm-toned domestic realism, soft daylight, shallow depth of field, 9:16 vertical framing, no on-screen text. A locked 35 mm eye-level two-shot at frame right and frame left keeps the pair inside the same axis, with no push so the reversal is carried by eyelines instead of camera movement. <Subject 1> (S1) brings the phone up in front of his chest, lifts his chin and recites three figures in an even rhythm. <Subject 2> (S2) watches from frame left cradling the newborn in a bright orange swaddle, one palm supporting the baby, her folded arms loosening as the numbers land. <Subject 1> (S1), the father with a warm low male voice, measured unhurried delivery and clear standard Mandarin, using the voice-timbre reference from <Audio 1> (starts about one second into the shot, an even matter-of-fact recital of figures, measured and confident, unhurried with a steady rhythm) says: <d>[Chinese] 上午 9 点 20，喂的 120 毫升。今天拉了 3 次，都正常。</d> with exact lip sync on every line. Daylight from frame left returns to the man's face and the kitchen doorway throws a thin cool rim onto the woman, while the phone screen lifts a faint glow onto both faces. He then keeps the phone raised and lets his gaze travel toward the woman and the baby in her arms until the end of the clip.\noverall_soundscape:\nDomestic room tone drops back to a normal bed, with a faint touch of the phone case against a palm.\nnon_diegetic_music:\nN/A\nblocking: Dad RIGHT midground facing LEFT anchor SOFA; Mom LEFT midground facing RIGHT anchor DOORWAY\nAudio: reference\ndialogue_direction: Natural connected conversational speech, smooth and low; words flow continuously within each line with only brief pauses between phrases; Do not rush, do not clip the words. Exactly as the voice stops, the speaker closes the lips and the jaw ceases speaking motion; during any silent stretch the mouth stays closed with no dialogue, no narration, and no lip movement. No dialogue, narration, voiceover, or singing beyond the exact words enclosed in <d> tags. Any interval with no written line contains no speech at all.",
+    "negativePrompt": "字幕文字，水印，二维码，多余手指，面部畸变，肢体错位，五官变形，画面模糊，闪烁，低清晰度，噪点",
+    "taskType": "",
+    "refs": [
+     {
+      "index": 0,
+      "imageFile": "S009_起始帧.png",
+      "fileName": "S009_起始帧.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/frames"
+     },
+     {
+      "index": 1,
+      "imageFile": "爸妈_双人定妆板.png",
+      "fileName": "爸妈_双人定妆板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/chars"
+     },
+     {
+      "index": 2,
+      "imageFile": "客厅沙发_场景板.png",
+      "fileName": "客厅沙发_场景板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/scenes"
+     },
+     {
+      "index": 3,
+      "imageFile": "一家三口_服装站位板_妈妈抱娃.png",
+      "fileName": "一家三口_服装站位板_妈妈抱娃.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/props"
+     }
+    ],
+    "refAudios": [
+     {
+      "index": 0,
+      "audioFile": "爸爸_参考音色.wav",
+      "fileName": "爸爸_参考音色.wav",
+      "type": "input",
+      "subfolder": "来吧奶爸/voices"
+     }
+    ],
+    "refVideos": [],
+    "genImage": {
+     "imageFile": "",
+     "fileName": ""
+    }
+   },
+   {
+    "id": "seg_010",
+    "start": 1139,
+    "length": 119,
+    "frameCount": 119,
+    "durationSec": 4.958,
+    "prompt": "subject_definitions:\n<Subject 1> is a 32-year-old East Asian man with wavy dark-blue dyed hair, wearing a navy-and-white checkered wool sweater over a plain white crew-neck tee, holding a newborn wrapped in an orange swaddle, matching the role-sheet reference image\r\n<Subject 2> is a 29-year-old East Asian woman with long black hair tied low, wearing a cream knit top and light beige lounge trousers, standing with arms folded, matching the role-sheet reference image\r\n<Subject 3> is a warm living room with a pale linen sofa, a beige rug, a yellow heart-shaped cushion, a pale wood coffee table and a kitchen doorway on frame right, lit by soft daylight entering from frame left, matching the scene-plate reference image\r\n<Audio 1> is the voice-timbre and speaking-delivery reference for <Subject 1> (S1).\r\n<Audio 2> is the voice-timbre and speaking-delivery reference for <Subject 2> (S2).\nsummary:\n[reference generation + audio reference] The same locked two-shot carries the last figure of the report and the mother's astonished question while she cradles the baby.\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the identity, the navy-and-white checkered sweater and the screen position are retained.\r\n<Subject 2> (appears in [Shot 1]): fully_preserved - the identity, the cream knit top and the screen position are retained.\r\n<Subject 3> (appears in [Shot 1]): fully_preserved - the room layout, the kitchen doorway on frame right and the daylight direction are retained.\r\n<Audio 1>: reference - the FATHER reference voice follows its timbre and measured delivery without copying the original signal.\r\n<Audio 2>: reference - the MOTHER reference voice follows its timbre and measured delivery without copying the original signal.\ndetailed_description:\n[Shot 1] Warm-toned domestic realism, soft daylight, shallow depth of field, 9:16 vertical framing, no on-screen text. A locked 35 mm eye-level two-shot continues the same axis at frame right and frame left with no push and no pan, keeping the eyeline exchange readable. <Subject 1> (S1) finishes the last figure with a small smile forming at the corner of his mouth and turns his eyes toward the woman. <Subject 2> (S2), cradling the newborn in a bright orange swaddle against her chest, lets her folded arm drop and leans a fraction forward, her mouth parting in surprise. <Subject 1> (S1), the father with a warm low male voice, measured unhurried delivery and clear standard Mandarin, using the voice-timbre reference from <Audio 1> (starts about one second into the shot, a warm slightly proud delivery with a gentle smile in the voice, measured and low) says: <d>[Chinese] 这个月长了 1 斤 2 两。</d> and then <Subject 2> (S2), the mother with a clear mid-range female voice, level steady delivery and clear standard Mandarin, using the voice-timbre reference from <Audio 2> (after a brief beat of 0.3 to 0.5 seconds, a bright genuinely surprised question, pitch lifting at the end, quick and curious) asks: <d>[Chinese] 你怎么知道？</d> in a clear mid-range female voice, both with exact lip sync. Daylight from frame left lights both faces more evenly now and the doorway rim separates the woman from the wall, while the phone screen adds a faint glow near the bottom edge. Both then hold the reaction, the baby secure in her arms, her free arm lowered and his smile settled, until the end of the clip.\noverall_soundscape:\nDomestic room tone with a light clothing rustle as her arms drop.\nnon_diegetic_music:\nN/A\nblocking: Dad RIGHT midground facing LEFT anchor SOFA; Mom LEFT midground facing RIGHT anchor DOORWAY\nAudio: reference\ndialogue_direction: Natural connected conversational speech, smooth and low; words flow continuously within each line with only brief pauses between phrases; Do not rush, do not clip the words. Exactly as the voice stops, the speaker closes the lips and the jaw ceases speaking motion; during any silent stretch the mouth stays closed with no dialogue, no narration, and no lip movement. No dialogue, narration, voiceover, or singing beyond the exact words enclosed in <d> tags. Any interval with no written line contains no speech at all.",
+    "negativePrompt": "字幕文字，水印，二维码，多余手指，面部畸变，肢体错位，五官变形，画面模糊，闪烁，低清晰度，噪点",
+    "taskType": "",
+    "refs": [
+     {
+      "index": 0,
+      "imageFile": "S009-2_起始帧.png",
+      "fileName": "S009-2_起始帧.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/frames"
+     },
+     {
+      "index": 1,
+      "imageFile": "爸妈_双人定妆板.png",
+      "fileName": "爸妈_双人定妆板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/chars"
+     },
+     {
+      "index": 2,
+      "imageFile": "客厅沙发_场景板.png",
+      "fileName": "客厅沙发_场景板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/scenes"
+     },
+     {
+      "index": 3,
+      "imageFile": "一家三口_服装站位板_妈妈抱娃.png",
+      "fileName": "一家三口_服装站位板_妈妈抱娃.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/props"
+     }
+    ],
+    "refAudios": [
+     {
+      "index": 0,
+      "audioFile": "爸爸_参考音色.wav",
+      "fileName": "爸爸_参考音色.wav",
+      "type": "input",
+      "subfolder": "来吧奶爸/voices"
+     },
+     {
+      "index": 1,
+      "audioFile": "妈妈_参考音色.wav",
+      "fileName": "妈妈_参考音色.wav",
+      "type": "input",
+      "subfolder": "来吧奶爸/voices"
+     }
+    ],
+    "refVideos": [],
+    "genImage": {
+     "imageFile": "",
+     "fileName": ""
+    }
+   },
+   {
+    "id": "seg_011",
+    "start": 1258,
+    "length": 119,
+    "frameCount": 119,
+    "durationSec": 4.958,
+    "prompt": "subject_definitions:\n<Subject 1> is a 32-year-old East Asian man with wavy dark-blue dyed hair, wearing a navy-and-white checkered wool sweater over a plain white crew-neck tee, holding a newborn wrapped in an orange swaddle, matching the role-sheet reference image\r\n<Subject 2> is a 29-year-old East Asian woman with long black hair tied low, wearing a cream knit top and light beige lounge trousers, standing with arms folded, matching the role-sheet reference image\r\n<Subject 3> is a warm living room with a pale linen sofa, a beige rug, a yellow heart-shaped cushion, a pale wood coffee table and a kitchen doorway on frame right, lit by soft daylight entering from frame left, matching the scene-plate reference image\r\n<Audio 1> is the voice-timbre and speaking-delivery reference for <Subject 1> (S1).\nsummary:\n[reference generation + audio reference] A slow push in lands on the mother handing the newborn to the father, then the family sharing one phone screen before the father delivers the closing line to camera.\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the identity, the navy-and-white checkered sweater and the screen position are retained.\r\n<Subject 2> (appears in [Shot 1]): fully_preserved - the identity, the cream knit top and the screen position are retained.\r\n<Subject 3> (appears in [Shot 1]): fully_preserved - the room layout, the kitchen doorway on frame right and the daylight direction are retained.\r\n<Audio 1>: reference - the FATHER reference voice follows its timbre and measured delivery without copying the original signal.\ndetailed_description:\n[Shot 1] Warm-toned domestic realism, soft daylight, shallow depth of field, 9:16 vertical framing, no on-screen text. A slow push in with small amplitude at slow speed moves from a medium framing toward the father as the family closes in on the phone, keeping the composition centred. <Subject 1> (S1) reaches out and takes the swaddled newborn from <Subject 2>'s arms against his chest, then lifts the phone with one hand and holds it where the family can see it. <Subject 2> (S2) hands the baby over from frame left, her hands withdrawing empty, and leans toward the screen; both parents then raise their eyes to the lens. <Subject 1> (S1), the father with a warm low male voice, measured unhurried delivery and clear standard Mandarin, using the voice-timbre reference from <Audio 1> (starts about one second into the shot, a confident slightly wry contrast, the second half landing with a knowing emphasis, warm and low) says: <d>[Chinese] 妈妈凭感觉带娃，我靠数据看娃。</d> in a warm low male register, his lips matching every line. Soft daylight from frame left shapes the group and a warm backlight rims their shoulders, while the phone screen adds a cool fill from below. A deep blue smartphone with a matte navy back, rounded corners and a thin bezel is held in the father's hand in portrait orientation; its body colour and silhouette stay consistent with the reference board. The father then keeps his eyes on the lens and the family holds this warm arrangement until the end of the clip.\noverall_soundscape:\nDomestic room tone softens, layered with one soft baby hum and the rustle of the swaddle against the father's chest.\nnon_diegetic_music:\nN/A\nblocking: Dad CENTER midground facing CAMERA anchor SOFA; Mom LEFT midground facing RIGHT anchor DOORWAY\nAudio: reference\ndialogue_direction: Natural connected conversational speech, smooth and low; words flow continuously within each line with only brief pauses between phrases; Do not rush, do not clip the words. Exactly as the voice stops, the speaker closes the lips and the jaw ceases speaking motion; during any silent stretch the mouth stays closed with no dialogue, no narration, and no lip movement. No dialogue, narration, voiceover, or singing beyond the exact words enclosed in <d> tags. Any interval with no written line contains no speech at all.",
+    "negativePrompt": "字幕文字，水印，二维码，多余手指，面部畸变，肢体错位，五官变形，画面模糊，闪烁，低清晰度，噪点",
+    "taskType": "",
+    "refs": [
+     {
+      "index": 0,
+      "imageFile": "S010_起始帧.png",
+      "fileName": "S010_起始帧.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/frames"
+     },
+     {
+      "index": 1,
+      "imageFile": "爸妈_双人定妆板.png",
+      "fileName": "爸妈_双人定妆板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/chars"
+     },
+     {
+      "index": 2,
+      "imageFile": "客厅沙发_场景板.png",
+      "fileName": "客厅沙发_场景板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/scenes"
+     },
+     {
+      "index": 3,
+      "imageFile": "蓝色手机_道具板.png",
+      "fileName": "蓝色手机_道具板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/props"
+     }
+    ],
+    "refAudios": [
+     {
+      "index": 0,
+      "audioFile": "爸爸_参考音色.wav",
+      "fileName": "爸爸_参考音色.wav",
+      "type": "input",
+      "subfolder": "来吧奶爸/voices"
+     }
+    ],
+    "refVideos": [],
+    "genImage": {
+     "imageFile": "",
+     "fileName": ""
+    }
+   },
+   {
+    "id": "seg_012",
+    "start": 1377,
+    "length": 119,
+    "frameCount": 119,
+    "durationSec": 4.958,
+    "prompt": "subject_definitions:\n<Subject 1> is a 32-year-old East Asian man with wavy dark-blue dyed hair, wearing a navy-and-white checkered wool sweater over a plain white crew-neck tee, holding a newborn wrapped in an orange swaddle, matching the role-sheet reference image\r\n<Subject 2> is a 29-year-old East Asian woman with long black hair tied low, wearing a cream knit top and light beige lounge trousers, standing with arms folded, matching the role-sheet reference image\r\n<Subject 3> is a warm living room with a pale linen sofa, a beige rug, a yellow heart-shaped cushion, a pale wood coffee table and a kitchen doorway on frame right, lit by soft daylight entering from frame left, matching the scene-plate reference image\r\n<Audio 1> is the voice-timbre and speaking-delivery reference for <Subject 1> (S1).\nsummary:\n[reference generation + audio reference] A slow push in lands on a father cradling the baby he just received, lifting his eyes to the camera to deliver the closing brand line while the mother leans in beside him.\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the identity, the navy-and-white checkered sweater and the screen position are retained.\r\n<Subject 2> (appears in [Shot 1]): fully_preserved - the identity, the cream knit top and the screen position are retained.\r\n<Subject 3> (appears in [Shot 1]): fully_preserved - the room layout, the kitchen doorway on frame right and the daylight direction are retained.\r\n<Audio 1>: reference - the FATHER reference voice follows its timbre and measured delivery without copying the original signal.\ndetailed_description:\n[Shot 1] Warm-toned domestic realism, soft daylight, shallow depth of field, 9:16 vertical framing, no on-screen text. A slow push in with small amplitude at slow speed continues toward the father as he lifts his eyes from the phone to the lens, keeping the composition centred. <Subject 1> (S1) cradles the newborn he has just taken from the mother, steadies the phone in one hand, then raises his chin and shifts his gaze from the screen up to the lens. <Subject 2> (S2) stays close at frame left with empty hands, her shoulder almost touching his arm, both of them holding the same arrangement. <Subject 1> (S1), the father with a warm low male voice, measured unhurried delivery and clear standard Mandarin, using the voice-timbre reference from <Audio 1> (starts about one second into the shot, a warm resonant brand closer, steady and sincere, delivered straight to the lens with quiet conviction) says: <d>[Chinese] 来吧奶爸，用数据说话。</d> in a warm low male register delivered straight to the lens, his lips matching the line exactly. Soft daylight from frame left shapes the group and a warm backlight rims their shoulders, while the phone screen throws a faint cool glow up under the chin. A deep blue smartphone with a matte navy back, rounded corners and a thin bezel is held in the father's hand in portrait orientation; its body colour and silhouette stay consistent with the reference board. He then keeps his eyes on the lens and the family holds this warm arrangement until the end of the clip.\noverall_soundscape:\nDomestic room tone softens, layered with one soft baby hum and the rustle of the swaddle against the father's chest.\nnon_diegetic_music:\nN/A\nblocking: Dad CENTER midground facing CAMERA anchor SOFA; Mom LEFT midground facing RIGHT anchor DOORWAY\nAudio: reference\ndialogue_direction: Natural connected conversational speech, smooth and low; words flow continuously within each line with only brief pauses between phrases; Do not rush, do not clip the words. Exactly as the voice stops, the speaker closes the lips and the jaw ceases speaking motion; during any silent stretch the mouth stays closed with no dialogue, no narration, and no lip movement. No dialogue, narration, voiceover, or singing beyond the exact words enclosed in <d> tags. Any interval with no written line contains no speech at all.",
+    "negativePrompt": "字幕文字，水印，二维码，多余手指，面部畸变，肢体错位，五官变形，画面模糊，闪烁，低清晰度，噪点",
+    "taskType": "",
+    "refs": [
+     {
+      "index": 0,
+      "imageFile": "S010-2_起始帧.png",
+      "fileName": "S010-2_起始帧.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/frames"
+     },
+     {
+      "index": 1,
+      "imageFile": "爸妈_双人定妆板.png",
+      "fileName": "爸妈_双人定妆板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/chars"
+     },
+     {
+      "index": 2,
+      "imageFile": "客厅沙发_场景板.png",
+      "fileName": "客厅沙发_场景板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/scenes"
+     },
+     {
+      "index": 3,
+      "imageFile": "蓝色手机_道具板.png",
+      "fileName": "蓝色手机_道具板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/props"
+     }
+    ],
+    "refAudios": [
+     {
+      "index": 0,
+      "audioFile": "爸爸_参考音色.wav",
+      "fileName": "爸爸_参考音色.wav",
+      "type": "input",
+      "subfolder": "来吧奶爸/voices"
+     }
+    ],
+    "refVideos": [],
+    "genImage": {
+     "imageFile": "",
+     "fileName": ""
+    }
+   },
+   {
+    "id": "seg_013",
+    "start": 1496,
+    "length": 119,
+    "frameCount": 119,
+    "durationSec": 4.958,
+    "prompt": "subject_definitions:\n<Subject 1> is a matte rice-white backdrop wall carrying a centered app logo and a mock search bar, lit by flat even studio light, matching the scene-plate reference image\r\n<Subject 2> is the family wardrobe identity board used as the brand color anchor: a 32-year-old East Asian man with wavy dark-blue dyed hair, wearing a navy-and-white checkered wool sweater over a plain white crew-neck tee, and a 29-year-old East Asian woman with long black hair tied low, wearing a cream knit top and light beige lounge trousers, matching the role-sheet reference image\nsummary:\n[reference generation] A locked straight-on title card presents the app logo and a mock search bar on a rice-white field, closing the film on the brand.\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the card layout, the logo placement and the rice-white field are retained.\r\n<Subject 2> (appears in [Shot 1]): fully_preserved - the brand colour anchor and the warm beige plus pale blue palette are retained.\ndetailed_description:\n[Shot 1] Warm-toned domestic realism, soft daylight, shallow depth of field, 9:16 vertical framing, no on-screen text. A locked straight-on view of a title card holds with no push and only a very slight settle, so the graphic elements carry the ending. <Subject 1> (S1) is a matte rice-white backdrop wall carrying a centered app logo with a mock search bar beneath it. The logo fades in, the search field fills with characters one by one, a cursor blinks once, and the whole card settles back by a few pixels. Flat even studio light removes every shadow, and the beige and pale blue brand palette sits softly against the rice-white field. The finished brand card then holds perfectly still until the end of the clip.\noverall_soundscape:\nA very quiet room bed under one soft interface tap and a short musical decay.\nnon_diegetic_music:\nN/A\nblocking: Logo CENTER foreground facing CAMERA anchor TITLE_CARD\nAudio: none",
+    "negativePrompt": "字幕文字，水印，二维码，多余手指，面部畸变，肢体错位，五官变形，画面模糊，闪烁，低清晰度，噪点",
+    "taskType": "",
+    "refs": [
+     {
+      "index": 0,
+      "imageFile": "S011_起始帧.png",
+      "fileName": "S011_起始帧.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/frames"
+     },
+     {
+      "index": 1,
+      "imageFile": "",
+      "fileName": "",
+      "type": "input",
+      "subfolder": ""
+     },
+     {
+      "index": 2,
+      "imageFile": "定版_场景板.png",
+      "fileName": "定版_场景板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/scenes"
+     },
+     {
+      "index": 3,
+      "imageFile": "一家三口_服装站位板.png",
+      "fileName": "一家三口_服装站位板.png",
+      "type": "input",
+      "subfolder": "来吧奶爸/props"
+     }
+    ],
+    "refAudios": [],
+    "refVideos": [],
+    "genImage": {
+     "imageFile": "",
+     "fileName": ""
+    }
+   }
+  ],
+  "timelineMode": "prompt_batch",
+  "width": 576,
+  "height": 1024,
+  "refMaxSize": 1024,
+  "gen": {},
+  "keyframes": [],
+  "durationSec": 67.292,
+  "shots": [],
+  "refAudioStamp": "0:dc495c8286-575190|0:03d4ad4dc4-1012840|0:dc495c8286-575190|1:03d4ad4dc4-1012840|0:dc495c8286-575190|0:03d4ad4dc4-1012840|0:03d4ad4dc4-1012840|0:03d4ad4dc4-1012840|0:03d4ad4dc4-1012840|0:03d4ad4dc4-1012840|0:03d4ad4dc4-1012840|1:dc495c8286-575190|0:03d4ad4dc4-1012840|0:03d4ad4dc4-1012840"
+ }
+}
