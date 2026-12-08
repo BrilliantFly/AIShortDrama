@@ -100,6 +100,8 @@ H3 / Seedance / Wan 三套方言，按 `00-项目路由` 的 `production_profile
 - 多人同时：主行动者主动语态，其余动作挂 `as / while / at the same time` 从句——**并列句会被按顺序渲染成串行动作**。
 - 双人接触错开 0.3–0.5s（完全同步画成镜像滑稽感）。
 - 武打收尾停在未落定状态时，正文不补"终于站稳""刀停在半空"这类落定句。
+- **大招收尾空间闭环（2026-12-08 吸收，自有实现）**：上面几条治"0.1 秒瞬移"，另有一类穿帮是"大招炸出天坑后在前景凭空刷出一个跪地败者"。最后 2–3 秒必须三选一且只选一个——**遗物定场**（前台不出现败者肉身，坑沿只斜插断裂残兵）/ **抛飞隔离**（写明极远抛物线把败者轰嵌进远景千米外岩壁，禁同平面同框）/ **写意湮灭**（肉身当场光化无实体残留）；终帧定格绝杀瞬间，禁平缓收尾。细则见 `08-表演动作/references/fight-drama-craft.md §4`。
+- **运镜/节奏量化上限（同源）**：同运镜 ≤2s、同景别 ≤3s、同节奏连续 ≤5s；重磅大招走三段式（低仰蓄力→俯冲跟随→碰撞定格）。与本节速度用词分工：这里管时长配额，上面管动词短促度。
 
 ## 对白预算（drama performance-action-timing）
 
@@ -253,6 +255,7 @@ H3 / Seedance / Wan 三套方言，按 `00-项目路由` 的 `production_profile
 | ai-drama-director | 切段触发条件 |
 | film-storyboard-generator | 画幅适配原则（不硬编码参数串） |
 | drama video-prompts（references） | 平台审核规避词表、集间延长衔接、exact_readable 文字分层、VID-27 参考音频行、切段触发补全（ai-drama-director） |
+| xuanhuan-combat-director / martial-arts-director（2026-12-08 吸收） | 大招收尾三协议防爆心瞬移、终帧原则、运镜/节奏量化上限（细则在 08-表演动作/references/fight-drama-craft.md） |
 
 ## references 细节资产
 

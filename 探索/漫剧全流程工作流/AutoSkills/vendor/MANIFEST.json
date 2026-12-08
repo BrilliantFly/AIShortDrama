@@ -9,8 +9,8 @@
   },
   "files": {
     "vendor/SOURCE_MAP.json": {
-      "sha256": "d24e37f3eb1f1a00af25dd565ec07419b581eea97b97911d1a4d13825adcaa30",
-      "bytes": 5275,
+      "sha256": "7c56f75d1eef28a416969a5b82e3a8c0e25350ca5e2bfce2af810c83af08f954",
+      "bytes": 5838,
       "category": "SOURCE_MAP.json",
       "route": null
     },
@@ -389,6 +389,30 @@
     "vendor/参考SKILLS/chinese-novelist-skill-master/SKILL.md": {
       "sha256": "dc62eada9bf039e9bcf7983fc8db7f0c804dd6d52e52af800375315c99d8725b",
       "bytes": 27319,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/combat-choreography/combat-choreography.md": {
+      "sha256": "13eaa0f94e27f7044be1e6962daecc36fe50e2ebed4af6512b0c7099b277871e",
+      "bytes": 9192,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/combat-choreography/LICENSE": {
+      "sha256": "fe37adc859123a542999e7a101ef7ab33dfc80c42df4d00843be45c4148110ed",
+      "bytes": 1089,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/cultivation-designer/LICENSE": {
+      "sha256": "ee3b8040ad9af1315d40997c8b8aac27a8adece36ae95981b6c3994c013e33b6",
+      "bytes": 1080,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/cultivation-designer/SKILL.md": {
+      "sha256": "8f80293fbd09cf18aa41e9034fcccd02a6bbb999d41b959b91013bcac514d6c5",
+      "bytes": 3525,
       "category": "参考SKILLS",
       "route": null
     },
@@ -4664,6 +4688,42 @@
       "category": "参考SKILLS",
       "route": null
     },
+    "vendor/参考SKILLS/fight-prompt-director/LICENSE": {
+      "sha256": "e6410cd0a581a6ff11efd4a1ff01ca9dbe961a0b9d205618ad01369309a27f4d",
+      "bytes": 1112,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/fight-prompt-director/README.md": {
+      "sha256": "ad2da3405e62598710abd7c0d1672f02b37940bb21745977fe12da594e24244b",
+      "bytes": 9307,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/fight-prompt-director/references/camera-guide.md": {
+      "sha256": "6649bb722a5ca0ac242d4bafdaa760e46e7188e19851b8e5fb3d9de0a5f3c0a3",
+      "bytes": 5324,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/fight-prompt-director/references/diagnostics.md": {
+      "sha256": "29f7c8db5485a360e9943aff2c19f6bc6d33af4f85ea04c6990b3b5abd1d5b32",
+      "bytes": 3637,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/fight-prompt-director/references/fight-design.md": {
+      "sha256": "70e61702c21bbf61ec6c6628c57ec3d72c3075331cab1b919eddb027d713ddff",
+      "bytes": 10123,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/fight-prompt-director/SKILL.md": {
+      "sha256": "cba3f72c678ec25b7cfcabb2340db08b66cbc60af9940e8970fd936c42454526",
+      "bytes": 9025,
+      "category": "参考SKILLS",
+      "route": null
+    },
     "vendor/参考SKILLS/film-storyboard-generator/_skillhub_meta.json": {
       "sha256": "772501b4740ca1af9e0b5afc1bfcd52aeb984408f6518f76c34f6a7333aca08d",
       "bytes": 172,
@@ -4703,6 +4763,72 @@
     "vendor/参考SKILLS/film-storyboard-generator/SKILL.md": {
       "sha256": "358ee712d56c0ec6215939feaa3ce6599890f9d5786177890eea86a3c7f2b7a3",
       "bytes": 6889,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/jinyong-style/examples/demo.md": {
+      "sha256": "46d5463a7f35bd7cb85971aa69938bc5dd422a71baa3a8486f3253eecb19e97b",
+      "bytes": 15554,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/jinyong-style/LICENSE": {
+      "sha256": "1424569d2933235323e823f0d84f6e6fbb38866a5db7e6eb9ac7940e4b1eafec",
+      "bytes": 1089,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/jinyong-style/README.md": {
+      "sha256": "77343a24cc5a1ed296798e0dae743c3c642b3be6f9fb5c9ede633cfbe9753e66",
+      "bytes": 8999,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/jinyong-style/SKILL.md": {
+      "sha256": "377da00456074df4a1adda3d7552af01853046f5308b0a0c5d3ad2d9d85f6de7",
+      "bytes": 20110,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/martial-arts-director/LICENSE": {
+      "sha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5",
+      "bytes": 11560,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/martial-arts-director/README.md": {
+      "sha256": "43d9ceaf7c3b44abd5cffc661bd4525d6f8c6b28029c96452333af942905af9d",
+      "bytes": 12760,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/martial-arts-director/references/choreography-beats.md": {
+      "sha256": "37b836fceed6f87c8e8aaf8d07e9309c243f07b91843b11bfb38171c7d8af255",
+      "bytes": 11919,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/martial-arts-director/references/martial-arts-systems.md": {
+      "sha256": "613e3a5d0141009d93d833a7582212d09dcb4f41f183e7dd46f5f7d54d1f6f18",
+      "bytes": 9121,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/martial-arts-director/references/poster-template.md": {
+      "sha256": "bbff866546153ec3df79423460d361843a2477eac9767ecef90f942aae5bdaa6",
+      "bytes": 8217,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/martial-arts-director/references/style-references.md": {
+      "sha256": "c0919b8ab8e7607a811562eaa5806d4c71570900c952ab170e1171eb3a4ba609",
+      "bytes": 4783,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/martial-arts-director/SKILL.md": {
+      "sha256": "c33185493cebdf793886d4289cf029f83b000515c11f3ac7b0612acb70369c0d",
+      "bytes": 84137,
       "category": "参考SKILLS",
       "route": null
     },
@@ -7538,6 +7664,72 @@
       "category": "参考SKILLS",
       "route": null
     },
+    "vendor/参考SKILLS/xuanhuan-combat-director/README.md": {
+      "sha256": "1a68b0a1f5d747e3ad38eabe25fa6c6d4c8c0e528a1422e884d79cdfc926b91d",
+      "bytes": 4082,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/xuanhuan-combat-director/references/01-core-combat-laws-and-protocols.md": {
+      "sha256": "f934708236fd32de4aae462f11907075fc8c2236a459f77bdfa1376991a8b8f2",
+      "bytes": 19981,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/xuanhuan-combat-director/references/02-camera-specs-and-15modes.md": {
+      "sha256": "3a7bff01f87653ae33f22d04b9a2c8cbd877bf373ddd1f44ae40f1b1fda5c9fd",
+      "bytes": 6951,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/xuanhuan-combat-director/references/03-close-quarters-combat-engine.md": {
+      "sha256": "9c964c56c90142f6c58c42da93dc923dd7cf1fb38af4b1c88cd2aac29603b328",
+      "bytes": 4397,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/xuanhuan-combat-director/references/04-xuanhuan-elements-and-vfx.md": {
+      "sha256": "6f71b1bd297abad9da3664fcd6801cb1c2e7b5243bbd9fdaaddbc27123e91d84",
+      "bytes": 6426,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/xuanhuan-combat-director/references/05-grand-scale-domains-and-formations.md": {
+      "sha256": "5425afc00d2e2cba79a0865592fbbd6c561cc467e0127a8922689404f06bbe7e",
+      "bytes": 4916,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/xuanhuan-combat-director/references/06-martial-and-magic-arsenal.md": {
+      "sha256": "194ba46a31b5d59dd57a8512b4e8d0be4759e49f1bb9ffaa6b5b0e956712350a",
+      "bytes": 8260,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/xuanhuan-combat-director/references/07-arsenal-parameter-library.md": {
+      "sha256": "132711b63db7d9283ef8f23e39d42cd90dfad33b4c50ec62e44ed00b9ce1d937",
+      "bytes": 36556,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/xuanhuan-combat-director/references/08-character-and-scene-presets.md": {
+      "sha256": "8a4d5d2e2914571d50bc19796d0994ac4f4f26d505b003a4c7cfe81735bf938d",
+      "bytes": 7389,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/xuanhuan-combat-director/scripts/check_package.py": {
+      "sha256": "506a852cc1b8f3453a7c889ef3673ef288f88b2303ce55881e358c8a3835ccb7",
+      "bytes": 1590,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/xuanhuan-combat-director/SKILL.md": {
+      "sha256": "aaeb0fa6b7446592ee4475c595b19df61b3e6119d2c536deb3001d8c55ca5157",
+      "bytes": 9752,
+      "category": "参考SKILLS",
+      "route": null
+    },
     "vendor/参考SKILLS/导演运镜 · 机位 · 构图SKILL 系.pdf": {
       "sha256": "b33ad6e06db391762b21f9edee99eb52d42b41e9b1cd5fb8fc2a3e04de9da2bd",
       "bytes": 9873425,
@@ -7821,8 +8013,8 @@
       "route": null
     },
     "vendor/参考SKILLS/网络下载来源说明.md": {
-      "sha256": "2cff962ed737745d6dde12c6af1af895d524ff34341e1b5cad554cab3ea9f3ae",
-      "bytes": 4874,
+      "sha256": "169869c8421c56471b9070a3ff8172ca3f68ed67709bf2d55c030879255af479",
+      "bytes": 8441,
       "category": "参考SKILLS",
       "route": null
     },

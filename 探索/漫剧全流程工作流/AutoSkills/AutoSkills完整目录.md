@@ -1422,6 +1422,18 @@ AutoSkills/
 │   │   │   └─ SKILL.md + LICENSE
 │   │   ├─ fanqie-short-story/（网络下载，2026-12-08 补：短篇标题评分/字数口径/8 赛道，GPL-3.0）
 │   │   │   └─ SKILL.md + references/ + assets/ + scripts/ + LICENSE
+│   │   ├─ martial-arts-director/（网络下载，2026-12-08 补：武指七原则/每招配镜头，Apache-2.0）
+│   │   │   └─ SKILL.md + README + LICENSE + references/（媒体 assets 未拷，7 文件）
+│   │   ├─ jinyong-style/（网络下载，2026-12-08 补：中期金庸体指纹，MIT；只登记不吸收文风仿写）
+│   │   │   └─ SKILL.md + README + examples/ + LICENSE
+│   │   ├─ combat-choreography/（网络下载，2026-12-08 补：生物力学/连招链/锁武器，MIT）
+│   │   │   └─ combat-choreography.md + LICENSE
+│   │   ├─ xuanhuan-combat-director/（网络下载，2026-12-08 补：三轮攻守/收尾三协议；仓库无 LICENSE 声明）
+│   │   │   └─ SKILL.md + README + references/（8 份）+ scripts/
+│   │   ├─ fight-prompt-director/（网络下载，2026-12-08 补：通用动作设计表/七类骨架，MIT）
+│   │   │   └─ SKILL.md + README + LICENSE + references/（3 份）
+│   │   ├─ cultivation-designer/（网络下载，2026-12-08 补：力量体系六维表，MIT）
+│   │   │   └─ SKILL.md + LICENSE
 │   │   └─ 网络下载来源说明.md
 │   ├─ 引用/
 │   │   ├─ 交付工具/
