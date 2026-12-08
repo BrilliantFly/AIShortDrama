@@ -2,7 +2,7 @@
   "schema": "1.0",
   "name": "漫剧全流程工作流",
   "version": "0.4.0",
-  "updated": "2026-12-05",
+  "updated": "2026-12-08",
   "principle": "槽位固定，实现可换；要素逐层补，换实现只改 active 一个字段，门禁自动验",
   "workspace": {
     "root": "_工作流产物",
@@ -667,7 +667,8 @@
       ],
       "gates": [
         "gate_root:check_n2_film_fields.py",
-        "skill_root:check_frame_pairing.py"
+        "skill_root:check_frame_pairing.py",
+        "skill_root:check_continuity_selfcheck.py"
       ],
       "gates_by_route": {
         "r2v": [

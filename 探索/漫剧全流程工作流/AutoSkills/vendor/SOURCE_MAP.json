@@ -79,7 +79,8 @@
     "vendor/参考SKILLS/combat-choreography/",
     "vendor/参考SKILLS/xuanhuan-combat-director/",
     "vendor/参考SKILLS/fight-prompt-director/",
-    "vendor/参考SKILLS/cultivation-designer/"
+    "vendor/参考SKILLS/cultivation-designer/",
+    "vendor/引用/实跑脚本/r2v/focus_landing.py"
   ],
-  "no_source_note": "前 3 份为本包自有的索引/说明文件；第 4 份为本包参数化自研脚本的留档副本；第 5-9 份为 r2v 侧合法跨路线复制（fl2v 源端同源），源端无逐字节对应；末 6 项为 2026-12-05 从 GitHub 下载的网络参考 SKILL（来源见 vendor/参考SKILLS/网络下载来源说明.md），无本地源端，不报漂移。 2026-12-07 新增 seedance-vfx/（seedance-2.0 参考件，canonical 4668457e + 镜像历史版 v3.7，只借鉴不运行，MIT；目录整体豁免）。 2026-12-08 新增三套小说 writing skill 参考件（oh-story-claudecode/wangwenwrite-skill/fanqie-short-story），源端本包无对应文件，属外部下载快照，按九步惯例第④条豁免。 2026-12-08 新增六套武侠/仙侠参考件（martial-arts-director/jinyong-style/combat-choreography/xuanhuan-combat-director/fight-prompt-director/cultivation-designer），源端本包无对应文件，属外部下载快照，按九步惯例第④条豁免。"
+  "no_source_note": "前 3 份为本包自有的索引/说明文件；第 4 份为本包参数化自研脚本的留档副本；第 5-9 份为 r2v 侧合法跨路线复制（fl2v 源端同源），源端无逐字节对应；末 6 项为 2026-12-05 从 GitHub 下载的网络参考 SKILL（来源见 vendor/参考SKILLS/网络下载来源说明.md），无本地源端，不报漂移。 2026-12-07 新增 seedance-vfx/（seedance-2.0 参考件，canonical 4668457e + 镜像历史版 v3.7，只借鉴不运行，MIT；目录整体豁免）。 2026-12-08 新增三套小说 writing skill 参考件（oh-story-claudecode/wangwenwrite-skill/fanqie-short-story），源端本包无对应文件，属外部下载快照，按九步惯例第④条豁免。 2026-12-08 新增六套武侠/仙侠参考件（martial-arts-director/jinyong-style/combat-choreography/xuanhuan-combat-director/fight-prompt-director/cultivation-designer），源端本包无对应文件，属外部下载快照，按九步惯例第④条豁免。 2026-12-08 C12 补齐：r2v vendor 新增 focus_landing.py（自 fl2v 零改动复用，md5 同），源端 r2v 尚无此文件，属包内先行副本，按九步惯例第④条豁免；源端 compose_prompt 四段→五段属生产脚本改动，另行决策。"
 }

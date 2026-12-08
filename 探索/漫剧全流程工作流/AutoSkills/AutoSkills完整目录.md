@@ -299,6 +299,7 @@ AutoSkills/
 │   ├─ check_aesthetic.py
 │   ├─ check_asr_subtitles.py
 │   ├─ check_axis_continuity.py
+│   ├─ check_continuity_selfcheck.py（2026-12-08 补：C-to-C/S-to-S 可机检项+人工清单）
 │   ├─ check_blocking_plan.py
 │   ├─ check_blocking_prompts.py
 │   ├─ check_dialogue_voice_plan.py
@@ -311,6 +312,7 @@ AutoSkills/
 │   ├─ check_staging_coarse.py
 │   ├─ check_timing_budget.py
 │   ├─ check_vfx_plan.py
+│   ├─ continuity_gate_tests.py（2026-12-08 补：连续性自检门回归）
 │   ├─ craft_gates_tests.py
 │   ├─ h78_defense_tests.py
 │   ├─ staging_prompt_gates_tests.py
