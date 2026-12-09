@@ -17,14 +17,17 @@
   E2 跨场无转场：相邻镜「来源」场景不同且两镜均无 `- 转场：` 行 → ERROR
   W1 构图雷同：同场景相邻两镜「景别/机位」归一文本完全相同且无「有意跳切」声明 → WARN
   W2 光线突变：相邻镜光线词由日/暖跨到夜/冷（或反向）且无「变化/时间变化/光线变化」声明 → WARN
+  W3 表情跳变：相邻镜「表演」行命中表情反向词对两端（如 哭↔笑）且两镜均无「变化/情绪转折/表情变化/转折」声明 → WARN
 
 可选 --report 人工《连续性自检报告.md》：文件缺失或含 FAIL/未通过/不通过/待补 → FAIL-closed。
 
 用法：
   python SKILLS/check_continuity_selfcheck.py --shots 分镜.md
   python SKILLS/check_continuity_selfcheck.py --shots 分镜.md --report out/连续性自检报告.md
+  python SKILLS/check_continuity_selfcheck.py --shots 分镜.md --strict
 
 退出码：0 = PASS（WARN 与人工清单不阻断）；1 = 有 ERROR。
+  --strict：把 WARN（W1/W2/W3）升为 ERROR。
 """
 from __future__ import annotations
 
@@ -50,6 +53,13 @@ DAY_LIGHT = {"日光", "自然光", "白昼", "暖光", "暖黄", "黄昏"}
 NIGHT_LIGHT = {"冷光", "冷蓝", "屏幕冷光", "夜", "顶灯", "烛光", "逆光"}
 CHANGE_DECL = re.compile(r"变化|有意跳切|时间变化|光线变化|状态变化|转场|切换")
 FAIL_WORDS = ("FAIL", "未通过", "不通过", "待补")
+
+# W3 表情跳变词对：只收明确反向的「哭↔笑」类极端对（宁漏勿误，避免中性情绪词误伤）
+EXPRESSION_PAIRS = (
+    ("大哭", "大笑"), ("痛哭", "微笑"), ("流泪", "大笑"),
+    ("狞笑", "落泪"), ("啜泣", "大笑"),
+)
+EMOTION_DECL = re.compile(r"变化|情绪转折|表情变化|转折")
 
 
 def parse(text: str) -> list[dict]:
@@ -114,6 +124,24 @@ def has_opposite(a: str, b: str) -> bool:
                for x, y in OPPOSITES)
 
 
+def performance_text(shot: dict) -> str:
+    """沿用现有 parse 的字段表，取「表演」行文本（键名含「表演」即认，宁漏勿误不扩到其他字段）。"""
+    return " ".join(v for k, v in shot["fields"].items() if "表演" in k)
+
+
+def has_emotion_decl(shot: dict) -> bool:
+    """任一字段行（名或值）含 W3 豁免声明词即视为已声明。"""
+    return any(EMOTION_DECL.search(k) or EMOTION_DECL.search(v)
+               for k, v in shot["fields"].items())
+
+
+def expression_flip(a: str, b: str) -> tuple[str, str] | None:
+    for x, y in EXPRESSION_PAIRS:
+        if (x in a and y in b) or (y in a and x in b):
+            return (x, y) if x in a and y in b else (y, x)
+    return None
+
+
 def check(shots: list[dict]) -> tuple[list[str], list[str], list[str]]:
     errors: list[str] = []
     warns: list[str] = []
@@ -150,6 +178,13 @@ def check(shots: list[dict]) -> tuple[list[str], list[str], list[str]]:
                          f"跨到「{'/'.join(sorted(lb & (DAY_LIGHT | NIGHT_LIGHT)))}」"
                          f"且无时间/光线变化声明")
 
+        # W3 表情跳变（哭↔笑类明确反向词对，两镜均无变化/情绪转折/表情变化/转折声明）
+        if not (has_emotion_decl(a) or has_emotion_decl(b)):
+            flip = expression_flip(performance_text(a), performance_text(b))
+            if flip:
+                warns.append(f"W3 {pair} 表演表情跳变：前镜「{flip[0]}」/ 后镜「{flip[1]}」"
+                             f"且无变化/情绪转折声明（表情板↔17项表演清单需人工对账）")
+
     manual = [
         f"{len(shots)} 镜共 {len(shots) - 1} 个相邻对，以下语义项须人工逐对确认（不可机检、不阻断）：",
         "  C-to-C 删镜测试：删掉任一镜是否不丢动作/情绪/信息/连续性",
@@ -164,6 +199,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="C-to-C / S-to-S 连续性自检（可机检项 + 人工清单）")
     ap.add_argument("--shots", required=True, help="分镜.md（含 SHOT 段落与字段行）")
     ap.add_argument("--report", help="人工《连续性自检报告.md》；缺失或含 FAIL 即 FAIL-closed")
+    ap.add_argument("--strict", action="store_true",
+                    help="把 WARN（W1/W2/W3）升为 ERROR（默认 WARN 不阻断）")
     a = ap.parse_args(argv)
 
     p = Path(a.shots)
@@ -172,6 +209,9 @@ def main(argv=None) -> int:
         return 1
     shots = parse(p.read_text(encoding="utf-8-sig", errors="replace"))
     errors, warns, manual = check(shots)
+    if a.strict and warns:
+        errors.extend(warns)
+        warns = []
 
     print(f"=== C-to-C / S-to-S 连续性自检：{len(shots)} 镜 ===")
     for w in warns:

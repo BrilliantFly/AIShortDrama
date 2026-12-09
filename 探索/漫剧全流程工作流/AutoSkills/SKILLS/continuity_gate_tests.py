@@ -7,6 +7,7 @@
   E2 跨场景无转场 ERROR / 带转场豁免
   W1 同场景构图雷同 WARN / 有意跳切豁免
   W2 日夜光线突变 WARN / 带变化声明豁免
+  W3 表情跳变（哭↔笑反向对）WARN / 变化声明豁免 / 干净稿不误报 / --strict 升 ERROR
   --report 缺失 FAIL-closed / 含 FAIL FAIL-closed / 干净报告通过
   单镜边界（不误报）
 
@@ -110,6 +111,30 @@ code, out = run("--shots", with_md("## SHOT-S001 · 单镜\n- 来源：SC001\n- 
 check("单镜不误报", code == 0 and "PASS" in out, out)
 code, out = run("--shots", str(HERE / "no-such-shots.md"))
 check("分镜文件不存在 FAIL", code == 1 and "不存在" in out, out)
+
+print("=== W3 表情跳变 ===")
+W3_A = "- 表演：角色伏案大哭"
+W3_B = "- 表演：角色仰头大笑"
+code, out = run("--shots", with_md(two_shots("完好", "完好", extra_a=W3_A, extra_b=W3_B)))
+check("W3 哭→笑跨镜无声明 WARN", code == 0 and "W3" in out, out)
+code, out = run("--shots", with_md(two_shots("完好", "完好", extra_a=W3_A,
+                                             extra_b="- 表演：情绪转折后角色仰头大笑")))
+check("W3 后镜含「情绪转折」声明豁免", code == 0 and "W3" not in out, out)
+code, out = run("--shots", with_md(two_shots("完好", "完好", extra_a="- 表演：角色伏案大哭",
+                                             extra_b="- 变化：表情变化由悲转喜\n- 表演：角色仰头大笑")))
+check("W3 独立「变化」声明行豁免", code == 0 and "W3" not in out, out)
+code, out = run("--shots", with_md(two_shots("完好", "完好")))
+check("W3 干净稿（无表演跳变）不报", code == 0 and "W3" not in out, out)
+code, out = run("--shots", with_md(two_shots("完好", "完好",
+                                             extra_a="- 表演：角色狞笑逼近",
+                                             extra_b="- 表演：角色眼角落泪")))
+check("W3 狞笑→落泪反向对 WARN", code == 0 and "W3" in out, out)
+code, out = run("--shots", with_md(two_shots("完好", "完好", extra_a=W3_A, extra_b=W3_B)),
+                "--strict")
+check("W3 --strict 升 ERROR", code == 1 and "ERROR: W3" in out, out)
+code, out = run("--shots", with_md(two_shots("完好", "完好", extra_a="- 表演：角色低头不语",
+                                             extra_b="- 表演：角色抬头苦笑")))
+check("W3 非词对内中性表情不误报", code == 0 and "W3" not in out, out)
 
 print()
 if FAILED:

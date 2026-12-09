@@ -16,6 +16,10 @@
   W 类 WARN（提示修，不阻断）：
     3. 特效光误读禁词——眼神光/红晕/气场/光晕 等不可见物理描述（改写为可见的
        肌肉收缩、皮肤反光点变化、布料位移）；人物不发光。
+  W 类 WARN（A1#7 看镜头防护，2026-12-09 吸收；默认不阻断，--strict 升 ERROR）：
+    4. 直视镜头词——直视镜头/看向镜头/看着镜头/望向镜头/直接看镜头/
+       look at camera/looking at camera（大小写不敏感）；同行或邻行含
+       「理由：」或 `<!-- 允许 -->` 豁免则跳过（视线任务化，见 12-视频提示词）。
 
 提示词字段识别：行首出现 提示词/视频提示词/prompt（--fields 自定义）即视为
 提示词行；--all 扫全部非空行。
@@ -23,6 +27,8 @@
 用法：
   python SKILLS/check_prompt_redline.py --plan 分镜.md
   python SKILLS/check_prompt_redline.py --plan 分镜.md --all
+  python SKILLS/check_prompt_redline.py --plan 分镜.md --strict
+  python SKILLS/check_prompt_redline.py --plan 分镜.md --legacy-ok
   python SKILLS/check_prompt_redline.py --csv shotlist.csv
 
 退出码：0 = PASS（或仅 WARN）；1 = 有 ERROR。
@@ -64,6 +70,14 @@ GLOW_WORDS_RE = re.compile(r"眼神光|红晕|气场(?:全开)?|光晕|周身发
 # W: 原始风险词（送审拒稿风险，提示转译；仅提示词行内检查）
 RISK_WORDS_RE = re.compile(r"流血|血迹斑斑|伤口|痛苦扭曲|惨死|断肢")
 
+# W: 直视镜头词（A1#7 看镜头防护，2026-12-09 吸收）：视线须指向任务对象，
+# 无叙事理由直视按穿帮处理。豁免：同行/邻行含「理由：」或 `<!-- 允许 -->`。
+# 词表固定，不做正则花活。
+LOOK_CAMERA_RE = re.compile(
+    r"直视镜头|看向镜头|看着镜头|望向镜头|直接看镜头|look at camera|looking at camera",
+    re.IGNORECASE)
+LOOK_EXEMPT_RE = re.compile(r"理由：|理由:|<!--\s*允许\s*-->")
+
 FIELD_RE_DEFAULT = r"(?:[-*]\s*)?(?:视频)?提示词\s*[：:]|prompt\s*[：:]"
 
 
@@ -93,6 +107,12 @@ def check_text(lines: list[str], field_re: re.Pattern | None) -> tuple[list, lis
         m = RISK_WORDS_RE.search(text)
         if m:
             warns.append((lineno, "W 风险词原始直写（按美学转译表降档）", m.group(0), text))
+        # A1#7 看镜头防护：直视镜头须带叙事理由，同行/邻行豁免则跳过
+        m = LOOK_CAMERA_RE.search(text)
+        if m and not any(
+                LOOK_EXEMPT_RE.search(lines[j])
+                for j in (lineno - 2, lineno - 1, lineno) if 0 <= j < len(lines)):
+            warns.append((lineno, "W 直视镜头无叙事理由（视线任务化：目光锁定任务对象）", m.group(0), text))
     return errors, warns
 
 
@@ -122,6 +142,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fields", default=FIELD_RE_DEFAULT,
                     help="提示词字段行识别正则；--all 时忽略")
     ap.add_argument("--all", action="store_true", help="扫描全部非空行（默认只扫提示词字段行）")
+    ap.add_argument("--strict", action="store_true",
+                    help="WARN 升 ERROR（门禁降级通则，含直视镜头词 A1#7）")
+    ap.add_argument("--legacy-ok", action="store_true",
+                    help="老项目豁免：ERROR 仅提示不阻断（解析失败除外）")
     args = ap.parse_args(argv)
 
     if not args.plan and not args.csv:
@@ -135,12 +159,20 @@ def main(argv: list[str] | None = None) -> int:
 
     errors, warns = check_text(lines, field_re)
 
+    if args.strict and warns:
+        errors.extend((lineno, f"[strict] {label}", hit, text)
+                      for lineno, label, hit, text in warns)
+        warns = []
+
     print(f"== 提示词红线门禁 ==  扫描行数 {len(lines)}")
     for lineno, label, hit, text in errors:
         print(f"  [ERROR] 行{lineno} {label}：「{hit}」｜{text[:60]}")
     for lineno, label, hit, text in warns:
         print(f"  [WARN ] 行{lineno} {label}：「{hit}」｜{text[:60]}")
     print(f"结果：ERROR {len(errors)} / WARN {len(warns)}")
+    if args.legacy_ok and errors:
+        print(f"WARN: 老项目豁免（--legacy-ok），{len(errors)} 项错误仅提示不阻断")
+        errors = []
     if errors:
         print("修复方向：把选项改成单一决定；删承接式表述改为自包含重述；"
               "特效光禁词改写为可见物理描写（见 12-视频提示词 §提示词红线 lint）。")

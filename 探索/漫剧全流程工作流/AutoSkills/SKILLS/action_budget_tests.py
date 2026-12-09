@@ -12,6 +12,8 @@
   4. 改对必须不再报（不得误报）
   5. 降级开关边界：可降的降（legacy-ok），不可降的不降（解析失败）
   6. strict 把细节/预算缺失升为阻断
+  7. A1#2 八禁滥用词：命中 WARN / strict 升 ERROR / 行内豁免 / 干净稿不报
+  8. A1#1 武打配额门（--fight-quota）：相位声明门 / 防扎堆 / 长镜分拍 / 无武打 SKIP
 """
 from __future__ import annotations
 
@@ -164,6 +166,138 @@ class ActionBudgetTests(unittest.TestCase):
         rc, out = run_tool(txt, "--strict")
         self.assertEqual(rc, 1, out)
         self.assertIn("缺可见身体细节", out)
+
+
+# ---------------------------------------------------------------------------
+# A1#2 八禁滥用词 WARN + A1#1 武打配额门（追加用例，不删既有）
+# ---------------------------------------------------------------------------
+
+def fight_shot(sid, phase="起手", dur=None, beats=None, exempt=False,
+               perf="右腕悬停压住 → 指节微松酒线将落 → 眼睫低垂（先压住→再泄露）"):
+    """构造登记了 - 武打： 的镜头块（内联表演格式，基线各项只 WARN 不 FAIL）。"""
+    lines = [f"## SHOT-{sid}", ""]
+    if dur is not None:
+        lines.append(f"- 时长：{dur}s")
+    lines.append(f"- 表演：{perf}")
+    wl = []
+    if phase is not None:
+        wl.append(f"相位={phase}")
+    wl.append("兵器·短刀")
+    if exempt:
+        wl.append("连相")
+    lines.append("- 武打：" + " ".join(wl))
+    if beats:
+        for i, b in enumerate(beats, 1):
+            lines.append(f"  拍 {i}：{b}")
+    return "\n".join(lines) + "\n"
+
+
+def fight_doc(*shots):
+    return "# 第一场 巷战\n\n" + "\n".join(shots)
+
+
+class FightQuotaAndEmoWordTests(unittest.TestCase):
+    # ---- A1#2 八禁滥用词（默认开启，词表与 08:42-44 一字不差）----
+
+    def test_emo_word_hit_warns_by_default(self):
+        txt = dedicated(action="动作：她彻底失控挥手（1.2s）")
+        rc, out = run_tool(txt)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("八禁滥用词命中", out)
+        self.assertIn("彻底失控", out)
+
+    def test_emo_word_strict_elevates_to_error(self):
+        txt = dedicated(action="动作：她歇斯底里挥手（1.2s）")
+        rc, out = run_tool(txt, "--strict")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("八禁滥用词命中", out)
+
+    def test_emo_word_exempt_by_script_declaration(self):
+        txt = dedicated(action="动作：崩溃怒吼（剧本明确写崩溃）（1.2s）")
+        rc, out = run_tool(txt)
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("八禁滥用词", out)
+
+    def test_emo_word_exempt_by_html_comment(self):
+        txt = dedicated(detail="可见细节：爆哭 <!-- 允许 -->")
+        rc, out = run_tool(txt)
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("八禁滥用词", out)
+
+    def test_clean_doc_no_emo_report(self):
+        rc, out = run_tool(dedicated())
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("八禁", out)
+
+    # ---- A1#1 武打配额门（opt-in --fight-quota，全 WARN 档）----
+
+    def test_fight_quota_skip_without_fight(self):
+        rc, out = run_tool(dedicated(), "--fight-quota")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("武打配额门：SKIP", out)
+        self.assertNotIn("武打配额·", out)
+
+    def test_fight_gate_phase_missing_warns(self):
+        txt = fight_doc(fight_shot("S001", phase=None))
+        rc, out = run_tool(txt, "--fight-quota")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("武打配额·相位门", out)
+        rc, out = run_tool(txt, "--fight-quota", "--strict")
+        self.assertEqual(rc, 1, out)
+
+    def test_fight_gate_phase_wu_rejected(self):
+        # fight-shot-budget.md §五末：填「无」同样报
+        txt = fight_doc(fight_shot("S001", phase="无"))
+        rc, out = run_tool(txt, "--fight-quota")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("武打配额·相位门", out)
+
+    def test_fight_crowding_three_same_phase_warns(self):
+        # 门1 防扎堆（§三）：同场连续三镜同相位
+        txt = fight_doc(fight_shot("S001"), fight_shot("S002"), fight_shot("S003"))
+        rc, out = run_tool(txt, "--fight-quota")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("武打配额·防扎堆", out)
+        rc, out = run_tool(txt, "--fight-quota", "--strict")
+        self.assertEqual(rc, 1, out)
+
+    def test_fight_crowding_lianxiang_exempt(self):
+        # §三：- 武打： 末尾追加 连相，门放行
+        txt = fight_doc(fight_shot("S001"), fight_shot("S002"),
+                        fight_shot("S003", exempt=True))
+        rc, out = run_tool(txt, "--fight-quota")
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("武打配额·防扎堆", out)
+
+    def test_fight_crowding_broken_by_non_fight_shot(self):
+        plain = ("## SHOT-S009\n\n"
+                 "- 表演：右腕悬停压住 → 指节微松酒线将落 → 眼睫低垂（先压住→再泄露）\n")
+        txt = fight_doc(fight_shot("S001"), fight_shot("S002"), plain, fight_shot("S003"))
+        rc, out = run_tool(txt, "--fight-quota")
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("武打配额·防扎堆", out)
+
+    def test_fight_long_shot_beats_missing_warns(self):
+        # 门3 长镜分拍（§一）：≥8s 无「拍 N」分拍行
+        txt = fight_doc(fight_shot("S001", dur=9))
+        rc, out = run_tool(txt, "--fight-quota")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("武打配额·长镜分拍", out)
+        rc, out = run_tool(txt, "--fight-quota", "--strict")
+        self.assertEqual(rc, 1, out)
+
+    def test_fight_long_shot_with_beats_passes(self):
+        txt = fight_doc(fight_shot("S001", dur=9,
+                                   beats=["起手压住", "接触爆点", "收势余波"]))
+        rc, out = run_tool(txt, "--fight-quota")
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("武打配额·长镜分拍", out)
+
+    def test_fight_short_shot_no_beat_requirement(self):
+        txt = fight_doc(fight_shot("S001", dur=2.1))
+        rc, out = run_tool(txt, "--fight-quota")
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("武打配额·长镜分拍", out)
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@
 
 覆盖：
   check_blocking_plan.py — 区块识别/六要素/简版豁免/无源之光/孤儿机位/最少区块
+                           + A1#6 场景框回指地点条目 / A1#8 简版站位人数计数（2026-12-09 追加）
   check_axis_continuity.py — 视线反转/运动方向反转/越轴豁免/换机位合法/连续同景别
 """
 import csv
@@ -192,6 +193,136 @@ class AxisTests(unittest.TestCase):
         ]
         rc, out = run(AXIS, "--csv", self.write_csv(rows))
         self.assertEqual(rc, 0, out)
+
+
+def _write_md(text):
+    f = tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8")
+    f.write(text)
+    f.close()
+    return f.name
+
+
+class BlockingPlanA1Tests(unittest.TestCase):
+    """2026-12-09 第二轮审计追加：A1#6 地点条目回指 / A1#8 简版站位人数计数。"""
+
+    def _full_block(self, head, staging):
+        return (head + "\n"
+                + staging + "\n"
+                + "机位:C1◀MS(S001)·轴线=甲↔乙,机位全左侧\n"
+                + "灯位:K1=窗光→(暖·弱)\n")
+
+    # ---------- A1#6：场景框回指地点条目 ----------
+
+    def test_a1_6_location_ref_present_passes(self):
+        """显式引用「地点条目：XXX」→ 通过（rc 0，无未回指 WARN）。"""
+        doc = self._full_block(
+            "## 调度图 · EP01-S1 咖啡馆（地点条目：老街咖啡馆）· 俯视 · 上=北",
+            "站位:甲窗边坐，乙门口立")
+        rc, out = run(PLAN, "--plan", _write_md(doc), "--require-location-ref")
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("未回指", out)
+
+    def test_a1_6_location_ref_alt_formats_pass(self):
+        """「（地点：XXX）」与「视觉设定#XXX」两种显式格式均通过。"""
+        for head in ("【调度图 · S1（地点：老街咖啡馆门口）】",
+                     "### 调度图 · S1 视觉设定#老街咖啡馆"):
+            doc = self._full_block(head, "站位:甲窗边坐，乙门口立")
+            rc, out = run(PLAN, "--plan", _write_md(doc), "--require-location-ref")
+            self.assertEqual(rc, 0, out)
+            self.assertNotIn("未回指", out)
+
+    def test_a1_6_missing_ref_warns(self):
+        """缺显式引用 → WARN（rc 0，WARN 默认不阻断）。"""
+        doc = self._full_block("## 调度图 · EP01-S2 咖啡馆 · 俯视",
+                               "站位:甲窗边坐，乙门口立")
+        rc, out = run(PLAN, "--plan", _write_md(doc), "--require-location-ref")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("WARN", out)
+        self.assertIn("未回指", out)
+
+    def test_a1_6_first_scene_exempt(self):
+        """首场声明 → 豁免，不报未回指。"""
+        doc = self._full_block("## 调度图 · EP01-S1 首场 咖啡馆 · 俯视",
+                               "站位:甲窗边坐，乙门口立")
+        rc, out = run(PLAN, "--plan", _write_md(doc), "--require-location-ref")
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("未回指", out)
+
+    def test_a1_6_allow_marker_exempt(self):
+        """区块内 `<!-- 允许 -->` → 豁免。"""
+        doc = (self._full_block("## 调度图 · EP01-S3 仓库 · 俯视",
+                                "站位:甲门前立，乙角落蹲")
+               + "<!-- 允许 -->\n")
+        rc, out = run(PLAN, "--plan", _write_md(doc), "--require-location-ref")
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("未回指", out)
+
+    def test_a1_6_no_switch_zero_impact(self):
+        """未传 --require-location-ref → 检查不生效，老项目零影响。"""
+        doc = self._full_block("## 调度图 · EP01-S2 咖啡馆 · 俯视",
+                               "站位:甲窗边坐，乙门口立")
+        rc, out = run(PLAN, "--plan", _write_md(doc))
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("未回指", out)
+
+    def test_a1_6_strict_escalates_to_error(self):
+        """--strict → 缺引用升 ERROR，退出码 1。"""
+        doc = self._full_block("## 调度图 · EP01-S2 咖啡馆 · 俯视",
+                               "站位:甲窗边坐，乙门口立")
+        rc, out = run(PLAN, "--plan", _write_md(doc),
+                      "--require-location-ref", "--strict")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("ERROR", out)
+        self.assertIn("未回指", out)
+
+    # ---------- A1#8：简版站位人数计数 ----------
+
+    def test_a1_8_simple_three_subjects_warns(self):
+        """简版 + 站位行 3 个主体 → WARN（rc 0）。"""
+        doc = self._full_block(
+            "### 调度图 · S8 对峙（简版）",
+            "站位:甲窗边坐，乙门口立，丙桌旁倒水")
+        rc, out = run(PLAN, "--plan", _write_md(doc))
+        self.assertEqual(rc, 0, out)
+        self.assertIn("WARN", out)
+        self.assertIn("3 个主体", out)
+
+    def test_a1_8_simple_two_subjects_ok(self):
+        """双人简版 → 正常，不报人数 WARN。"""
+        doc = self._full_block(
+            "### 调度图 · S5 双人静态（简版）",
+            "站位:甲窗边坐，乙门口立")
+        rc, out = run(PLAN, "--plan", _write_md(doc))
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("个主体", out)
+
+    def test_a1_8_full_block_three_subjects_no_warn(self):
+        """非简版区块 3 人 → 正常（一致性逻辑），不报人数 WARN。"""
+        doc = self._full_block(
+            "## 调度图 · EP01-S9 咖啡馆 · 俯视 · 上=北",
+            "站位:甲窗边坐，乙门口立，丙桌旁倒水")
+        rc, out = run(PLAN, "--plan", _write_md(doc))
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("个主体", out)
+
+    def test_a1_8_allow_marker_exempts_count(self):
+        """简版 3 人 + `<!-- 允许 -->` → 豁免通道生效。"""
+        doc = (self._full_block(
+                   "### 调度图 · S8 对峙（简版）",
+                   "站位:甲窗边坐，乙门口立，丙桌旁倒水")
+               + "<!-- 允许 -->\n")
+        rc, out = run(PLAN, "--plan", _write_md(doc))
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("个主体", out)
+
+    def test_a1_8_no_subject_words_no_warn(self):
+        """切分后无位置词（0 个主体）→ 无法判定，宁漏勿误不报。"""
+        doc = self._full_block(
+            "### 调度图 · S8 对峙（简版）",
+            "站位:甲和乙和丙在场对峙")
+        rc, out = run(PLAN, "--plan", _write_md(doc))
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("个主体", out)
 
 
 if __name__ == "__main__":

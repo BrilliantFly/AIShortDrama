@@ -4,7 +4,8 @@
 
 运行：python SKILLS/lighting_tests.py（在工作流根目录执行）
 覆盖：三字段齐全 PASS、缺字段 FAIL、解析失败不可豁免、emotion-link WARN/strict、
-      色板占比校验、legacy 降级。
+      色板占比校验、legacy 降级、
+      光源实体 opt-in（--require-light-source）WARN/通过/未传开关零影响/strict/豁免。
 """
 from __future__ import annotations
 
@@ -98,6 +99,45 @@ class LightingTests(unittest.TestCase):
         rc, out = run_tool(txt, "--legacy-ok")
         self.assertEqual(rc, 0, out)
         self.assertIn("老项目豁免", out)
+
+    # ---- A1#5 光源实体 opt-in（--require-light-source）----
+
+    NO_SOURCE = FULL.replace("侧光 + 冷 5000K", "轮廓光 + 冷 5000K").replace(
+        "顶光压下来", "底光压上来")
+
+    def test_no_light_source_warn(self):
+        rc, out = run_tool(self.NO_SOURCE, "--require-light-source")
+        self.assertEqual(rc, 0, out)  # WARN 不 FAIL
+        self.assertIn("无光源实体词", out)
+
+    def test_light_source_present_passes(self):
+        txt = self.NO_SOURCE.replace("轮廓光", "窗光轮廓").replace("底光", "顶灯底光")
+        rc, out = run_tool(txt, "--require-light-source")
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("无光源实体词", out)
+        self.assertIn("PASS:", out)
+
+    def test_flag_absent_zero_impact(self):
+        rc, out = run_tool(self.NO_SOURCE)
+        self.assertEqual(rc, 0, out)  # 未传开关完全不检查
+        self.assertNotIn("无光源实体词", out)
+        self.assertIn("PASS:", out)
+
+    def test_no_light_source_strict_fails(self):
+        rc, out = run_tool(self.NO_SOURCE, "--require-light-source", "--strict")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("无光源实体词", out)
+
+    def test_no_source_decl_and_allow_exempt(self):
+        txt = self.NO_SOURCE.replace(
+            "- 光线：轮廓光 + 冷 5000K，依据 L2-表演:S001 压抑情绪",
+            "- 光线：轮廓光 + 冷 5000K（无源之光：夜戏剪影，不交代光源）")
+        txt = txt.replace("- 光线：底光压上来，情绪从压抑转暴怒",
+                          "- 光线：底光压上来，情绪从压抑转暴怒 <!-- 允许 -->")
+        rc, out = run_tool(txt, "--require-light-source")
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("无光源实体词", out)
+        self.assertIn("PASS:", out)
 
 
 if __name__ == "__main__":

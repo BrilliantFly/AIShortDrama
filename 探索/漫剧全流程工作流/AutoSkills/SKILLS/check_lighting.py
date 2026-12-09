@@ -15,6 +15,10 @@
      若写了百分比，检查本镜各色占比之和 ≈100%（±5%）；
      若出现"转折"beat 却无任何 shift 标注，WARN 提醒。
   4. 解析失败（无 SHOT 块 / 无任何 L3 字段）→ 硬错误，任何开关不豁免。
+  5. 光源实体（opt-in --require-light-source）：- 光线: 行不含任何光源实体词
+     （窗/门/灯/烛/月/日/阳光/天光/屏/火/闪电/灯笼/烛光/月光/晨光/夕照，允许行内自由组合）→ WARN；
+     行内含「无源之光」类负面声明或 <!-- 允许 --> 豁免则跳过；--strict 升 FAIL；
+     未传开关时完全不检查（老项目零影响）。
 
 设计边界（drama 纪律）：
   色板/情绪一致只做 WARN 与审查判据，不做机械 FAIL——"不用固定词表/数值比例阻断交付"。
@@ -25,6 +29,7 @@
   python check_lighting.py 分镜.md
   python check_lighting.py 分镜.md --require-emotion-link --require-palette
   python check_lighting.py 分镜.md --strict --expect-shots 5
+  python check_lighting.py 分镜.md --require-light-source --strict
 退出码：0 = PASS（可有 WARN）；1 = FAIL。
 """
 from __future__ import annotations
@@ -43,6 +48,16 @@ EMOTION_HINT = re.compile(r"依据\s*L2|表演.*情绪|情绪|愤怒|恐惧|悲�
 PCT = re.compile(r"(\d{1,3})\s*%")
 TURN_BEAT = re.compile(r"beat类型[:：]\s*转折|转折")
 SHIFT = re.compile(r"shift|占比.*变|色板.*变|转变色|情绪强调色", re.I)
+
+# A1#5 光源实体词表（opt-in --require-light-source；单字+多字混排，允许行内自由组合）
+LIGHT_SOURCE_WORDS = (
+    "窗", "门", "灯", "烛", "月", "日", "阳光", "天光", "屏", "火",
+    "闪电", "灯笼", "烛光", "月光", "晨光", "夕照",
+)
+LIGHT_SOURCE_RE = re.compile("|".join(LIGHT_SOURCE_WORDS))
+# 「无源之光」类负面声明：与 09-光影构图 三域负面词包「无源之光」语义对齐
+NO_SOURCE_DECL = re.compile(r"无源|无光源|不交代光源")
+ALLOW_EXEMPT_RE = re.compile(r"<!--\s*允许\s*-->")
 
 
 def parse_shots(text: str) -> list[tuple[str, str]]:
@@ -66,6 +81,8 @@ def main(argv=None) -> int:
     ap.add_argument("--expect-shots", type=int, default=0)
     ap.add_argument("--require-emotion-link", action="store_true", help="要求光线/色彩情绪行含 L2 情绪依据")
     ap.add_argument("--require-palette", action="store_true", help="校验色板占比之和与转折 shift")
+    ap.add_argument("--require-light-source", action="store_true",
+                    help="要求 - 光线: 行含光源实体词（opt-in，未传时零影响）")
     ap.add_argument("--strict", action="store_true", help="把 WARN 升为 FAIL")
     ap.add_argument("--legacy-ok", action="store_true", help="老项目只报 WARN 不 FAIL")
     args = ap.parse_args(argv)
@@ -96,6 +113,12 @@ def main(argv=None) -> int:
                 if not EMOTION_HINT.search(v):
                     (errs if args.strict else warns).append(
                         f"SHOT-{sid}: - {f}: 未引用 L2 表演情绪依据（光可能与表演情绪不一致）")
+            if args.require_light_source and f == "光线":
+                if not (LIGHT_SOURCE_RE.search(v) or NO_SOURCE_DECL.search(v)
+                        or ALLOW_EXEMPT_RE.search(v)):
+                    (errs if args.strict else warns).append(
+                        f"SHOT-{sid}: - 光线: 行无光源实体词（窗/门/灯/烛/月/日/阳光/天光/屏/火/"
+                        f"闪电/灯笼/烛光/月光/晨光/夕照 任一），光源动机不明")
         if args.require_palette:
             vals = [int(x) for x in PCT.findall(body)]
             if vals:

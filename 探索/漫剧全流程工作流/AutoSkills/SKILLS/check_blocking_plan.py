@@ -32,6 +32,20 @@
   python SKILLS/check_blocking_plan.py --plan 调度图.md          # 不限最少区块数
 
 退出码：0 = PASS；1 = FAIL（缺区块 / 区块缺要素 / 简版越权 / 无源之光）。
+（--strict 时 --require-location-ref 的地点条目检查亦计入 FAIL。）
+
+第二轮审计新增（2026-12-09，均为 WARN 级新增项，不改变既有 ERROR 行为）：
+  A1#6 场景框回指地点条目（opt-in，默认关闭，老项目零影响）：
+    开启 --require-location-ref 后，区块头（场景框行）若未出现任一显式引用格式
+    ——「地点条目：XXX」/「（地点：XXX）」/「视觉设定#XXX」→ WARN；
+    场景框行含「首场」声明 → 豁免（首场建立时地点条目可能未定）；
+    区块内含 `<!-- 允许 -->` → 豁免。--strict 时升 ERROR。
+    判定设计：宁漏勿误，只认显式引用格式，不做名称模糊匹配。
+  A1#8 简版站位人数计数（默认开启的 WARN，仅对标「简版」的区块生效）：
+    解析「站位:」行——按 逗号/顿号/分号 切分，每段必须含位置词
+    （左侧|右侧|中间|后方|门前|窗边|台阶|栏杆|桌旁|角落 等）才算一个主体；
+    主体 ≥3 且标「简版」→ WARN（简版豁免限双人静态对话；非简版 ≥3 正常不报）；
+    区块内含 `<!-- 允许 -->` → 豁免。切分后识别不出主体（0 个）视为无法判定，不报。
 """
 from __future__ import annotations
 
@@ -45,6 +59,42 @@ SIMPLE_MARK = re.compile(r"简版")
 AXIS_RE = re.compile(r"轴线")
 # 走位/打斗/群像场景 → 不允许简版
 FULL_PLAN_HINTS = ("三人", "3 人", "走位", "打斗", "群像", "多人")
+
+# --- A1#6：场景框回指《视觉设定》地点条目（location-and-view.md 的 Location 主数据）---
+# 显式引用格式（任一即通过）：「地点条目：XXX」/「（地点：XXX）」/「视觉设定#XXX」
+LOC_REF_RE = re.compile(
+    r"地点条目\s*[:：]\s*\S+"
+    r"|[（(]\s*地点\s*[:：]\s*[^）)]+\s*[）)]"
+    r"|视觉设定\s*#\S+"
+)
+# 豁免标记（两个新 WARN 共用）：区块内出现即豁免
+LOC_EXEMPT_MARK = "<!-- 允许 -->"
+# A1#6 专用豁免：首场建立时地点条目可能未定
+FIRST_SCENE_MARK = "首场"
+
+# --- A1#8：站位人数计数 —— 位置词（保守清单，宁漏勿误；可按项目格式追加）---
+POSITION_WORDS = ("左侧", "右侧", "中间", "后方", "门前", "窗边", "台阶", "栏杆",
+                  "桌旁", "角落", "左边", "右边", "门口", "窗前", "桌前", "墙边",
+                  "床边", "柜台", "沙发",
+                  "LEFT", "RIGHT", "CENTER", "left", "right", "center")
+SUBJECT_SPLIT_RE = re.compile(r"[，、；,;]")
+
+# A1#6 开关（模块级，避免改动既有 check_block 签名；默认关闭 = 老项目零影响）
+REQUIRE_LOC_REF = False
+STRICT = False
+
+
+def count_subjects(line: str) -> int:
+    """A1#8：统计站位行主体数（保守规则）。
+
+    仅按 逗号/顿号/分号 切分，且每段必须含位置词才算一个主体；
+    识别不出主体（返回 0）视为无法判定，调用方不触发 WARN（宁漏勿误）。
+    """
+    n = 0
+    for seg in SUBJECT_SPLIT_RE.split(line):
+        if any(w in seg for w in POSITION_WORDS):
+            n += 1
+    return n
 
 
 def find_blocks(text: str) -> list[dict]:
@@ -95,6 +145,30 @@ def check_block(b: dict) -> tuple[list[str], list[str]]:
             if hint in body:
                 warns.append(f"{tag} 标了简版但正文含「{hint}」——此类场景必须全图")
                 break
+
+    # --- A1#8：简版区块站位人数计数（新增 WARN，仅对简版区块生效；非简版 ≥3 正常不报）---
+    if simple and LOC_EXEMPT_MARK not in body:
+        sline = next((l for l in body.splitlines()
+                      if re.match(r"\s*站位\s*[:：]", l)), "")
+        subjects = count_subjects(sline)
+        if subjects >= 3:
+            warns.append(f"{tag} 标了简版但站位行识别到 {subjects} 个主体（≥3）"
+                         f"——简版豁免限双人静态对话，必须全图"
+                         f"（如确需简版可加 `<!-- 允许 -->` 豁免）")
+
+    # --- A1#6：场景框回指地点条目（opt-in --require-location-ref；--strict 升 ERROR）---
+    if REQUIRE_LOC_REF:
+        if (LOC_REF_RE.search(head) or FIRST_SCENE_MARK in head
+                or LOC_EXEMPT_MARK in body):
+            pass  # 显式引用 / 首场豁免 / 允许豁免
+        else:
+            msg = (f"{tag} 场景框行未回指《视觉设定》地点条目"
+                   f"（写「地点条目：XXX」/「（地点：XXX）」/「视觉设定#XXX」任一；"
+                   f"首场可标「首场」豁免，或加 `<!-- 允许 -->`）")
+            if STRICT:
+                errs.append(msg)
+            else:
+                warns.append(msg)
     return errs, warns
 
 
@@ -102,7 +176,15 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="调度图完整性硬门禁（先画图后拆镜）")
     ap.add_argument("--plan", required=True, help="含调度图区块的 markdown 文档")
     ap.add_argument("--min-blocks", type=int, default=0, help="最少区块数（通常=场景数）")
+    ap.add_argument("--require-location-ref", action="store_true",
+                    help="A1#6（opt-in，默认关闭）：场景框行未回指《视觉设定》地点条目 → WARN")
+    ap.add_argument("--strict", action="store_true",
+                    help="将 --require-location-ref 的 WARN 升级为 ERROR（不影响其他既有 WARN）")
     a = ap.parse_args(argv)
+
+    global REQUIRE_LOC_REF, STRICT
+    REQUIRE_LOC_REF = a.require_location_ref
+    STRICT = a.strict
 
     p = Path(a.plan)
     if not p.exists():
