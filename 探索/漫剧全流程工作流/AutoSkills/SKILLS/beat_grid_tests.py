@@ -170,6 +170,58 @@ JP2 = with_text(json.dumps(PLAN, ensure_ascii=False), ".json")
 code, out = run("check_beat_grid.py", "--json", JP2)
 check("grid: JSON OFF_GRID ERROR", code == 1 and "OFF_GRID" in out, out)
 
+# 23~29 第三轮类型片审计 A 档：豁免词（蒙太奇段/调度长镜/音乐主导段）
+print("== 第三轮审计 A 档豁免词 ==")
+
+# 23 蒙太奇段：重音密集 + 同画面重复 → W8/W11 均不报
+MONT = (cut("01", 0, 144, "- 画面：雨夜街口，她转身。\n- 重音：是\n- 备注：蒙太奇段（快剪重复）")
+        + cut("02", 144, 192, "- 画面：雨夜街口，她转身。\n- 重音：是\n- 备注：蒙太奇段（快剪重复）")
+        + cut("03", 192, 240, "- 重音：是\n- 备注：蒙太奇段（快剪重复）")
+        + cut("04", 240, 288, "- 重音：是\n- 备注：蒙太奇段（快剪重复）"))
+code, out = run("check_beat_grid.py", "--plan", with_text(MONT))
+check("豁免: 蒙太奇段跳过 W8/W11", code == 0 and "ACCENT_FLOOD" not in out
+      and "STALL" not in out, out)
+
+# 24 对照组：同稿去掉豁免词 → W8/W11 仍报
+PLAIN = MONT.replace("- 备注：蒙太奇段（快剪重复）", "")
+code, out = run("check_beat_grid.py", "--plan", with_text(PLAIN))
+check("对照组: 无豁免词 W8/W11 仍报", code == 0 and "ACCENT_FLOOD" in out
+      and "STALL" in out, out)
+
+# 25 调度长镜：同画面长镜 → W11 不报
+MONO = (cut("01", 0, 144, "- 画面：雨夜街口，她转身。\n- 备注：调度长镜（镜头等人物）")
+        + cut("02", 144, 192, "- 画面：雨夜街口，她转身。"))
+code, out = run("check_beat_grid.py", "--plan", with_text(MONO))
+check("豁免: 调度长镜跳过 W11", code == 0 and "STALL" not in out, out)
+
+# 26 映射精确性：调度长镜不豁免 W8（4 次重音仍 FLOOD）
+DMONT = (cut("01", 0, 48, "- 重音：是\n- 备注：调度长镜")
+         + cut("02", 48, 96, "- 重音：是\n- 备注：调度长镜")
+         + cut("03", 96, 144, "- 重音：是\n- 备注：调度长镜")
+         + cut("04", 144, 192, "- 重音：是\n- 备注：调度长镜"))
+code, out = run("check_beat_grid.py", "--plan", with_text(DMONT))
+check("映射: 调度长镜不豁免 W8", code == 0 and "ACCENT_FLOOD" in out, out)
+
+# 27 音乐主导段：重音压台词 + 重音密集 → W10/W8 均不报
+MUSIC = (cut("01", 0, 48, "- 重音：是\n- 台词：「听。」\n- 备注：音乐主导段（音乐压倒画面）")
+         + cut("02", 48, 96, "- 重音：是\n- 备注：音乐主导段")
+         + cut("03", 96, 144, "- 重音：是\n- 备注：音乐主导段")
+         + cut("04", 144, 192, "- 重音：是\n- 备注：音乐主导段"))
+code, out = run("check_beat_grid.py", "--plan", with_text(MUSIC))
+check("豁免: 音乐主导段跳过 W10/W8", code == 0 and "HIT_UNDER_VOICE" not in out
+      and "ACCENT_FLOOD" not in out, out)
+
+# 28 映射精确性：蒙太奇段不豁免 W10（重音压台词仍提示）
+MVOICE = (cut("01", 0, 48) + cut("02", 48, 96, "- 重音：是\n- 台词：「小心！」\n- 备注：蒙太奇段")
+          + cut("03", 96, 144))
+code, out = run("check_beat_grid.py", "--plan", with_text(MVOICE))
+check("映射: 蒙太奇段不豁免 W10", code == 0 and "HIT_UNDER_VOICE" in out, out)
+
+# 29 豁免段 ERROR 不豁免：蒙太奇段含 OFF_GRID 仍 FAIL
+MERR = (cut("01", 5, 48, "- 备注：蒙太奇段") + cut("02", 48, 96) + cut("03", 96, 144))
+code, out = run("check_beat_grid.py", "--plan", with_text(MERR))
+check("豁免段 ERROR 仍报（OFF_GRID 不豁免）", code == 1 and "OFF_GRID" in out, out)
+
 print()
 if FAILED:
     print(f"FAILED {len(FAILED)}: {FAILED}")

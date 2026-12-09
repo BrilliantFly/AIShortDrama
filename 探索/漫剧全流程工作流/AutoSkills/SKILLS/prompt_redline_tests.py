@@ -12,6 +12,11 @@
   7. --legacy-ok 降级既有 ERROR 退出 0
   8. 既有检查零变化回归（特效光禁词仍 WARN、工作台语言仍 ERROR）
   9. 解析失败（文件不存在）FAIL-closed 退出 1
+  10. S6 第三轮：眼神光无理由 → WARN（既有行为零变化）
+  11. S6 第三轮：眼神光+同行「理由：」→ GLOW_EXEMPT_RE 豁免
+  12. S6 第三轮：眼神光+邻行「理由：」→ 豁免
+  13. S6 第三轮：干净稿不报
+  14. S6 第三轮：--strict 下豁免项不升 ERROR（退出 0）
 """
 import io
 import os
@@ -123,6 +128,40 @@ r = subprocess.run(
     encoding="utf-8", errors="replace",
     env={**os.environ, "PYTHONIOENCODING": "utf-8"})
 ok("解析失败 FAIL-closed 退出 1", r.returncode == 1, f"rc={r.returncode} err={r.stderr[-120:]}")
+
+# ---- S6 第三轮：叙事必需的眼神光豁免通道（GLOW_EXEMPT_RE）----
+
+# S6-1 眼神光无理由 → 仍 WARN（既有行为零变化）
+errs, warns = check_text_of(plan("他的眼神光在雨夜里闪烁，虹膜边缘一点红。"))
+ok("S6 眼神光无理由 WARN", not errs and len(warns) == 1 and "特效光" in warns[0][1],
+   f"errs={errs} warns={warns}")
+
+# S6-2 眼神光 + 同行「理由：」→ 豁免跳过
+errs, warns = check_text_of(plan("仿生人虹膜边缘红色微点，眼神光隐约可见(理由：身份线索=仿生人识别标记)。"))
+ok("S6 带理由豁免", not errs and not warns, f"errs={errs} warns={warns}")
+
+# S6-3 眼神光 + 邻行「理由：」（下一非提示词行）→ 豁免
+md = plan("特写：仿生人瞳孔微光，暗光中可见。") + "- 注：状态灯设计，理由：身份线索，登记于 05 特效清单\n"
+errs, warns = check_text_of(md)
+ok("S6 邻行理由豁免", not errs and not warns, f"errs={errs} warns={warns}")
+
+# S6-4 干净稿不报（可见物理写法，无 GLOW 词）
+errs, warns = check_text_of(plan("暗光中虹膜边缘一点红色微点，随呼吸明灭。"))
+ok("S6 干净稿不报", not errs and not warns, f"errs={errs} warns={warns}")
+
+# S6-5 --strict 下带理由眼神光不升 ERROR（退出 0）
+with tempfile.TemporaryDirectory() as td:
+    p = Path(td) / "s6.md"
+    p.write_text(plan("虹膜边缘红色微点，眼神光可见(理由：身份线索=仿生人识别标记)。"), encoding="utf-8")
+    rc, out = run_with_output(["--plan", str(p), "--strict"])
+    ok("S6 strict 豁免不升 ERROR", rc == 0 and "[ERROR]" not in out, f"rc={rc} out={out}")
+
+# S6-6 对照：--strict 下无理由眼神光仍升 ERROR 退出 1
+with tempfile.TemporaryDirectory() as td:
+    p = Path(td) / "s6b.md"
+    p.write_text(plan("他的眼神光在暗处闪动。"), encoding="utf-8")
+    rc, out = run_with_output(["--plan", str(p), "--strict"])
+    ok("S6 strict 无理由仍 ERROR", rc == 1 and "[strict]" in out and "特效光" in out, f"rc={rc} out={out}")
 
 print(f"\n== 提示词红线门禁测试：{PASS} 通过 / {FAIL} 失败 ==")
 sys.exit(1 if FAIL else 0)

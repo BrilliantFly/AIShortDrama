@@ -1,7 +1,7 @@
 {
   "schema": "1.0",
   "name": "漫剧全流程工作流",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "updated": "2026-12-09",
   "principle": "槽位固定，实现可换；要素逐层补，换实现只改 active 一个字段，门禁自动验",
   "workspace": {
@@ -457,14 +457,15 @@
         "媒体素材/"
       ],
       "gates": [
-        "gate_root:check_fl2v_timeline.py"
+        "gate_root:check_fl2v_timeline.py",
+        "skill_root:check_theme_song_track.py"
       ],
       "gates_by_route": {
         "r2v": [
           "r2v_gate_root:csv_to_timeline.py"
         ]
       },
-      "notes": "check_fl2v_timeline=fl2v 装配产物导入契约门禁（timelineMode/taskType 前缀/32 倍数/length==frameCount≤144/17n 网格/相对路径无盘符/refs≤1 同源/refAudios-refVideos 恒空/段尾 Audio 行/首帧存在），在装配完成、导入导演台前必须通过；r2v 路线用 gates_by_route.r2v 的 csv_to_timeline.py --check-only 做等价导入契约体检；源端补出 check_r2v_timeline.py 后替换该条",
+      "notes": "check_fl2v_timeline=fl2v 装配产物导入契约门禁（timelineMode/taskType 前缀/32 倍数/length==frameCount≤144/17n 网格/相对路径无盘符/refs≤1 同源/refAudios-refVideos 恒空/段尾 Audio 行/首帧存在），在装配完成、导入导演台前必须通过；r2v 路线用 gates_by_route.r2v 的 csv_to_timeline.py --check-only 做等价导入契约体检；源端补出 check_r2v_timeline.py 后替换该条 2026-12-09 第三轮 A 档：新增 check_theme_song_track.py（R3 主题曲轨排他：非登记集出现主题曲轨 ERROR、登记集缺标识 WARN、无登记 SKIP、--strict 升 ERROR）+ 10 层「音乐专属时刻」登记条文。",
       "cinema_elements": [
         "技术执行"
       ],
@@ -503,7 +504,7 @@
         "skill_root:check_asr_subtitles.py",
         "skill_root:check_beat_grid.py"
       ],
-      "notes": "N11A 成品精修终验用 vendor/引用/交付工具/delivery_qc.py（10 项+验收报告，不在 gate_root 解析范围内故不入 gates；两门禁互补：check_delivery_media=媒体规格，delivery_qc=内容终验） check_beat_grid=音乐卡点/剪辑率 opt-in 门（2026-12-09 吸收 cut-on-the-one）：6 项算术 ERROR（OFF_GRID/SHORT_READ/GAP_OR_OVERLAP/SFX_LATE/PAST_SONG/ENDS_MID_PHRASE）+ 6 项阈值 WARN（--strict 升 ERROR），无网格声明 SKIP 老项目豁免；解析失败 FAIL-closed。方法论来源 cut-on-the-one(MIT,77767e1)，自有实现不 import vendor。",
+      "notes": "N11A 成品精修终验用 vendor/引用/交付工具/delivery_qc.py（10 项+验收报告，不在 gate_root 解析范围内故不入 gates；两门禁互补：check_delivery_media=媒体规格，delivery_qc=内容终验） check_beat_grid=音乐卡点/剪辑率 opt-in 门（2026-12-09 吸收 cut-on-the-one）：6 项算术 ERROR（OFF_GRID/SHORT_READ/GAP_OR_OVERLAP/SFX_LATE/PAST_SONG/ENDS_MID_PHRASE）+ 6 项阈值 WARN（--strict 升 ERROR），无网格声明 SKIP 老项目豁免；解析失败 FAIL-closed。方法论来源 cut-on-the-one(MIT,77767e1)，自有实现不 import vendor。 2026-12-09 第三轮 A 档：check_beat_grid 加豁免词（蒙太奇段→W8/W11、调度长镜→W11、音乐主导段→W10/W8，ERROR 项永不豁免）；14 层配套蒙太奇段登记/剪辑驱动双模式/音乐主导段与声音三态条文。",
       "cinema_elements": [
         "剪辑第二度创作",
         "转场",
@@ -547,7 +548,7 @@
       ],
       "desc": "补电影分析发现的高权重缺口：声音是被忽视的一半体验（电影分析新增）",
       "skill": "SKILLS/10-声音设计/SKILL.md",
-      "notes": " 2026-12-09 A1 档：check_prompt_redline 新增直视镜头词 WARN（7 词大小写不敏感，豁免=理由：声明/<!-- 允许 -->），12 正文新增视线任务化条文（与 06 视点唯一性正交）；A1#7 自研。 2026-12-09 A2+B：焦点转移与锚点回收句式（A2#10，伪深度感最便宜来源，锚点物须 06 账本登记过）。"
+      "notes": " 2026-12-09 A1 档：check_prompt_redline 新增直视镜头词 WARN（7 词大小写不敏感，豁免=理由：声明/<!-- 允许 -->），12 正文新增视线任务化条文（与 06 视点唯一性正交）；A1#7 自研。 2026-12-09 A2+B：焦点转移与锚点回收句式（A2#10，伪深度感最便宜来源，锚点物须 06 账本登记过）。 2026-12-09 第三轮 A 档：check_prompt_redline 加 GLOW_EXEMPT_RE（眼神光+理由声明豁免，与直视镜头豁免同构）+ 12 层叙事必需光豁免条文（S6）。"
     },
     {
       "id": "N13",
@@ -611,7 +612,7 @@
       "gates": [
         "skill_root:check_asr_subtitles.py"
       ],
-      "notes": "质量链横切门；ASR/字幕对齐门在此复跑一次，防止剪辑端漏跑。与 N11 同门不同时点：N11 在烧字幕后，N14 在交付终验前。切换实现 --use N14 r2v-quality-chain 后质量链走 r2v 三阶段（n2/csv/delivery），frames/assemble 由 N05 静帧门与 N10 装配体检承担 2026-12-09 A2+B：片头片尾执行 CUT-00/99 模板与合规字卡（B#22）+A/B 线交叉决策行（B#30）+集间回顾剪入（B#24）+字幕样式登记（B#23）+静帧运镜审美纪律（B#31，references 自有增补）。",
+      "notes": "质量链横切门；ASR/字幕对齐门在此复跑一次，防止剪辑端漏跑。与 N11 同门不同时点：N11 在烧字幕后，N14 在交付终验前。切换实现 --use N14 r2v-quality-chain 后质量链走 r2v 三阶段（n2/csv/delivery），frames/assemble 由 N05 静帧门与 N10 装配体检承担 2026-12-09 A2+B：片头片尾执行 CUT-00/99 模板与合规字卡（B#22）+A/B 线交叉决策行（B#30）+集间回顾剪入（B#24）+字幕样式登记（B#23）+静帧运镜审美纪律（B#31，references 自有增补）。 2026-12-09 第三轮 A 档：14 层混音记录扩主题曲轨标识行（R3 格式）。",
       "cinema_elements": [
         "合规门禁"
       ],
@@ -651,7 +652,7 @@
         "视觉基调"
       ],
       "desc": "补 L3 三字段；无独立门禁，由 N13 审片层审美验收",
-      "notes": " 2026-12-09 A1 档：check_lighting 新增 --require-light-source opt-in（L3 光线行无光源实体词 WARN，豁免=无源声明/<!-- 允许 -->），09:18 文档失实同步修复。 2026-12-09 A2+B：AI 味 9 特征终审勾选清单（B#26 新建自有 references）+系列视觉签名抽 3 帧对账（B#27）。"
+      "notes": " 2026-12-09 A1 档：check_lighting 新增 --require-light-source opt-in（L3 光线行无光源实体词 WARN，豁免=无源声明/<!-- 允许 -->），09:18 文档失实同步修复。 2026-12-09 A2+B：AI 味 9 特征终审勾选清单（B#26 新建自有 references）+系列视觉签名抽 3 帧对账（B#27）。 2026-12-09 第三轮 A 档：ai-taste-checklist 加第 10 项「空壳未来感」（S2b，银翼杀手 2049 日常化参照）。"
     },
     {
       "id": "N16",
@@ -692,7 +693,7 @@
         "情绪能量"
       ],
       "desc": "补 L5 转场字段与全场情绪曲线诊断，逐层补最后一环",
-      "notes": "check_frame_pairing=首尾帧/边界衔接门禁（边界台账 N-1/四策略/出入画右出左入/头尾余量，与 N09 check_axis_continuity 镜间方向检查互补，2026-12-06 吸收自网络参考后自有实现）"
+      "notes": "check_frame_pairing=首尾帧/边界衔接门禁（边界台账 N-1/四策略/出入画右出左入/头尾余量，与 N09 check_axis_continuity 镜间方向检查互补，2026-12-06 吸收自网络参考后自有实现） 2026-12-09 第三轮 A 档：CHANGE_DECL 加豁免词「结构重复」（E3 库布里克同构图 2-3 次），06 层结构重复镜条文配套。"
     },
     {
       "id": "N17",

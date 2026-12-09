@@ -20,6 +20,9 @@
     4. 直视镜头词——直视镜头/看向镜头/看着镜头/望向镜头/直接看镜头/
        look at camera/looking at camera（大小写不敏感）；同行或邻行含
        「理由：」或 `<!-- 允许 -->` 豁免则跳过（视线任务化，见 12-视频提示词）。
+    5. 特效光禁词豁免通道（S6 第三轮，2026-12-09 吸收）：命中 GLOW 词的提示词行，
+       同行/邻行含「理由：」声明即豁免跳过（叙事必需的身份线索光，登记义务写在
+       条文里，脚本只查声明存在性；与直视镜头豁免同构）。
 
 提示词字段识别：行首出现 提示词/视频提示词/prompt（--fields 自定义）即视为
 提示词行；--all 扫全部非空行。
@@ -78,6 +81,12 @@ LOOK_CAMERA_RE = re.compile(
     re.IGNORECASE)
 LOOK_EXEMPT_RE = re.compile(r"理由：|理由:|<!--\s*允许\s*-->")
 
+# W: 特效光禁词豁免（S6 第三轮，2026-12-09 吸收）：叙事必需的身份线索光
+# （仿生人瞳孔微光=身份识别、状态灯）须①登记进 05 特效清单七字段②写成可见
+# 物理③带「理由：」声明，三条齐备才豁免；脚本只查「理由：」声明存在性，
+# 理由是否成立留人工终审。与 LOOK_EXEMPT_RE 同构，不做正则花活。
+GLOW_EXEMPT_RE = re.compile(r"理由：|理由:")
+
 FIELD_RE_DEFAULT = r"(?:[-*]\s*)?(?:视频)?提示词\s*[：:]|prompt\s*[：:]"
 
 
@@ -102,7 +111,9 @@ def check_text(lines: list[str], field_re: re.Pattern | None) -> tuple[list, lis
         if m:
             errors.append((lineno, "E 自包含破坏：英文承接式表述", m.group(0), text))
         m = GLOW_WORDS_RE.search(text)
-        if m:
+        if m and not any(
+                GLOW_EXEMPT_RE.search(lines[j])
+                for j in (lineno - 2, lineno - 1, lineno) if 0 <= j < len(lines)):
             warns.append((lineno, "W 特效光误读禁词（改写为可见物理描写）", m.group(0), text))
         m = RISK_WORDS_RE.search(text)
         if m:

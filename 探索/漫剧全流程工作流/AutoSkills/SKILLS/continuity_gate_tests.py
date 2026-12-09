@@ -136,6 +136,22 @@ code, out = run("--shots", with_md(two_shots("完好", "完好", extra_a="- 表�
                                              extra_b="- 表演：角色抬头苦笑")))
 check("W3 非词对内中性表情不误报", code == 0 and "W3" not in out, out)
 
+print("=== 第三轮审计 E3：结构重复豁免 ===")
+code, out = run("--shots", with_md(two_shots(
+    "完好", "完好", a_frame="中景，画左", b_frame="中景，画左",
+    extra_b="- 结构重复：同构图回归，仅改茶杯位置")))
+check("W1 结构重复声明豁免", code == 0 and "W1" not in out, out)
+code, out = run("--shots", with_md(two_shots(
+    "完好", "完好", a_frame="中景，画左", b_frame="中景，画左")))
+check("W1 结构重复无声明仍报", code == 0 and "W1" in out, out)
+code, out = run("--shots", with_md(two_shots(
+    "完好", "完好", a_frame="中景，画左", b_frame="中景，画左",
+    extra_b="- 转场：有意跳切")))
+check("W1 有意跳切豁免行为不变", code == 0 and "W1" not in out, out)
+code, out = run("--shots", with_md(two_shots(
+    "完好", "完好", a_frame="日光下中景", b_frame="夜色冷光中景")))
+check("W2 无声明仍报（CHANGE_DECL 加词不影响既有判定）", code == 0 and "W2" in out, out)
+
 print()
 if FAILED:
     print(f"FAILED {len(FAILED)}: {FAILED}")

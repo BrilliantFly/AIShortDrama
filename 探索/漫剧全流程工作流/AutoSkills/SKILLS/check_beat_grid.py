@@ -39,6 +39,10 @@ BPM/offset 一律人工声明：本门禁不自动估 BPM、不自动排镜（�
   W11 STALL            相邻 CUT 画面相同且前段时长 > 5s
   W12 LOW_CONFIDENCE   网格 confidence < 0.5（提醒人工试听确认，禁盲信自动检测）
   W7–W12 默认 WARN 不阻断；--strict 按门禁降级通则升为 ERROR。
+  第三轮类型片审计 A 档豁免：只作用于阈值/意图类 WARN，ERROR 项（OFF_GRID/GAP_OR_OVERLAP
+  等算术项）永不豁免。CUT 段内任一字段行的「值」含豁免词即该段跳过对应 WARN
+  （JSON plan 同规则：扫 shot 字符串值）：
+    蒙太奇段 → 跳过 W8/W11；调度长镜 → 跳过 W11；音乐主导段 → 跳过 W10/W8。
 
 用法：
   python SKILLS/check_beat_grid.py --plan 剪辑单.md
@@ -73,6 +77,21 @@ NUMBER_RE = re.compile(r"[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
 HAN_RE = re.compile(r"[\u4e00-\u9fff]")
 ACCENT_TRUE = {"是", "有", "强", "重音", "强拍", "yes", "y", "true", "1", "big", "accent", "major"}
 NOISE_RE = re.compile(r"[\s*`\"'（）()【】\[\]]")
+
+# 第三轮类型片审计 A 档豁免词（固定词表，不做正则花活）：值命中即按映射跳过对应 WARN
+EXEMPT_WORDS = {
+    "蒙太奇段": frozenset({"W8", "W11"}),   # 快剪重复段：重音密集 + 同画面重复是合法句法
+    "调度长镜": frozenset({"W11"}),          # 调度先行段：长镜是刻意的
+    "音乐主导段": frozenset({"W10", "W8"}),  # 音乐压倒画面段：故意压对白、重音密集
+}
+
+
+def exempt_codes(value: str) -> set:
+    out: set = set()
+    for word, codes in EXEMPT_WORDS.items():
+        if word in (value or ""):
+            out |= codes
+    return out
 
 FIELD_ALIASES = {
     "入出帧": ("入出帧", "入出点帧", "帧范围", "framerange", "frames"),
@@ -183,7 +202,7 @@ def parse_plan_md(text: str) -> list[dict]:
         if CUT_HEAD_RE.match(s):
             cur = {"id": s, "lineno": lineno, "frames": None, "grid": None,
                    "peaks": [], "onscreen": "", "dialogue": "", "picture": "",
-                   "accent": False, "cut_rate": None}
+                   "accent": False, "cut_rate": None, "exempt": set()}
             cuts.append(cur)
             continue
         if cur is None:
@@ -192,6 +211,8 @@ def parse_plan_md(text: str) -> list[dict]:
         if not m:
             continue
         key, value = logical_field(m.group(1)), m.group(2).strip()
+        # 豁免词看「任一字段行的值」，不要求字段名可识别（追加式：不影响既有字段解析）
+        cur["exempt"] |= exempt_codes(value)
         if key is None:
             continue
         where = f"{cur['id']}(行{lineno})"
@@ -286,13 +307,18 @@ def parse_plan_json(text: str) -> tuple[list[dict], int | None]:
         accent = bool(shot.get("accent") or shot.get("重音") or
                       shot.get("weight") == "big" or
                       shot.get("role") in ("impact", "section"))
+        exempt: set = set()
+        for v in shot.values():
+            if isinstance(v, str):
+                exempt |= exempt_codes(v)
         cuts.append({"id": sid, "lineno": idx, "frames": frames, "grid": grid,
                      "peaks": list(peaks.get(sid, [])),
                      "onscreen": str(shot.get("text") or shot.get("onscreen") or ""),
                      "dialogue": voice_map.get(sid, "") or str(shot.get("dialogue") or ""),
                      "picture": str(shot.get("picture") or shot.get("画面") or ""),
                      "accent": accent,
-                     "cut_rate": shot.get("cut_rate") or shot.get("剪辑率")})
+                     "cut_rate": shot.get("cut_rate") or shot.get("剪辑率"),
+                     "exempt": exempt})
     if not any(c["frames"] for c in cuts):
         raise ParseError("JSON shots 无任何 from/to，无法核对帧号")
     return cuts, song_frames
@@ -385,12 +411,13 @@ def check(cuts: list[dict], song_frames: int | None) -> tuple[list, list]:
                 warns.append((where(c), f"W7 BIG_OFF_BAR：重音落点 k={k}，k % meter "
                                          f"({g['meter']}) = {k % g['meter']} != 0（不在强拍）"))
 
-    # W8：任意 30 秒内重音 > 3（滑窗）
+    # W8：任意 30 秒内重音 > 3（滑窗）；W8 豁免段（蒙太奇段/音乐主导段）的重音不参与统计
+    flood_frames = sorted(c["frames"][0] for c in accents if "W8" not in c["exempt"])
     window = FLOOD_WINDOW_S * fps
     left = 0
     peak_count = 0
-    for right, frame in enumerate(accent_frames):
-        while accent_frames[left] <= frame - window:
+    for right, frame in enumerate(flood_frames):
+        while flood_frames[left] <= frame - window:
             left += 1
         peak_count = max(peak_count, right - left + 1)
     if peak_count > FLOOD_MAX:
@@ -408,15 +435,17 @@ def check(cuts: list[dict], song_frames: int | None) -> tuple[list, list]:
             warns.append(("全片", f"W9 ACCENT_CROWD：两小节内重复重音（{a}→{b} 帧，"
                                    f"两小节={two_bar:.0f} 帧）"))
 
-    # W10：重音压台词
+    # W10：重音压台词（音乐主导段豁免：故意压对白）
     for c in accents:
-        if c["dialogue"]:
+        if c["dialogue"] and "W10" not in c["exempt"]:
             warns.append((where(c), "W10 HIT_UNDER_VOICE：重音 CUT 同时含台词"
                                      "（重音落在人声上会盖字，建议错开或降重音）"))
 
-    # W11：相邻同画面且前段 > 5s
+    # W11：相邻同画面且前段 > 5s（蒙太奇段/调度长镜豁免：重复与长镜是刻意句法）
     stall_fps = fps
     for prev, nxt in zip(cuts, cuts[1:]):
+        if ("W11" in prev["exempt"] or "W11" in nxt["exempt"]):
+            continue
         if (prev["picture"] and prev["picture"] == nxt["picture"] and prev["frames"]
                 and prev["frames"][1] - prev["frames"][0] > STALL_S * stall_fps):
             dur = prev["frames"][1] - prev["frames"][0]
