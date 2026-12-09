@@ -192,6 +192,10 @@ ECU/CU/MCU/MS/MLS/LS/WS/EWS 完整表 + 各自"何时用"。避免全片同景�
 - **道具状态链**：每个状态会变的重要道具建链 `道具→场→持有人→位置→状态→状态改变动作→结果状态`。**参考标签不携带状态**——每个片段边界必须重申道具可见开场状态；不得为连接两次提及而虚构中间状态。已有 `check_storyboard_frames.py --props` 道具门（在场检查）继续生效，本条把检查深度从「在场」升级为「状态链闭合」。
 - **问答链**：每个镜头干两件事——回答上一镜提出的问题，提出下一镜要回答的问题；哪一镜既没回答也没提问，就是该删的镜头。信息释放三策略（先知=悬念/同步=代入/后知=震惊）：对敌人用先知，对底牌用后知。
 
+**预感—延迟—兑现的视觉兑现端回指（screenwriting 增量，2026-12-09 吸收）**
+
+与 02 揭示账本 / 04 反转对账配套，本层只做兑现端回指，不新增产物。视觉兑现人工核对：对账本登记的预感物 / 动作 / 画面，逐条在对应场次的分镜里查它是否可见地出现，兑现帧号回指到本层镜号（SHOT-S00N）；道具状态链变化须与预感登记一致，不得在兑现场次之前提前改变状态。仅作人工回指核对，不改 `check_storyboard_frames.py --props` 机检口径、不新增字段、不写死帧数阈值。(来源: screenwriting-skills·sw-scene-craft, 2026-12-09 吸收)
+
 ## 段内情绪形状八字段（2026-12-06 吸收自 tudou EMOTIONAL_RHYTHM_MAP，自有实现；与段落形状学六型互补——六型管段间曲线，八字段管段内粒度）
 
 每叙事单元在骨架里填八字段：`opening_pressure`（可见基线与已有张力）/ `trigger`（精确扰动源）/ `turn`（关系或认知改变的唯一时刻）/ `release_or_withholding`（释放或拒绝释放）/ `afterimage`（观众带走的稳定残像）/ `visual_motif`（承载压力的本场专属图像）/ `sonic_pulse`（标记时间的声音节拍）/ `tempo_curve`（hold/gather/accelerate/arrest/release 带实际时间窗）。没有 trigger、turn、afterimage 的单元是 coverage 不是 dramatic beat。
@@ -233,6 +237,7 @@ ECU/CU/MCU/MS/MLS/LS/WS/EWS 完整表 + 各自"何时用"。避免全片同景�
 | universal | 8 级景别、机位角度词表 |
 | ai-drama-director | 台词逐字保真、人物位置图 |
 | drama storyboard（补遗） | DUO 拆镜与镜型判定、消费四列与 `分镜.csv`、H3 帧长公式、Seedance 2.0 参考上限 9 张、`视觉依据` 必写字段 |
+| screenwriting-skills·sw-scene-craft（2026-12-09 吸收） | 预感—延迟—兑现的视觉兑现端回指：预感物/动作/画面可见出现、帧号回指镜号、状态链一致；人工清单不机检，不改 `--props` 口径 |
 
 ## references 细节资产
 

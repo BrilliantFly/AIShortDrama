@@ -57,6 +57,10 @@ S001 琴音 J-cut 入 → S002 琴音 L-cut 入 S003 → S003 静默 L-cut 入 S
 ```
 universal 的 panel 标注格式（SFX / Music 分列）作为逐镜标注参考。
 
+**预感—延迟—兑现的声音兑现端回指（screenwriting 增量，2026-12-09 吸收）**
+
+与 02 揭示账本 / 04 反转对账配套，本层只做兑现端回指，不新增产物。声音兑现人工核对：预感若靠声音给出（某句台词 / 某个拟音 / 某段音乐意图），查 L4 四层是否登记该事件、且在兑现场次真正出现；J-cut / L-cut 声桥只延续氛围，不把预感在兑现场次之前提前用掉。仅作人工核对，不改 `check_sound_layers.py` 槽位口径、不新增字段。(来源: screenwriting-skills·sw-scene-craft, 2026-12-09 吸收)
+
 ## 剧本信号路由承接（00 路由表的下沉落地，2026-12-05 补）
 
 | 剧本信号（beat 清单） | 本层动作 |
@@ -92,6 +96,7 @@ universal 的 panel 标注格式（SFX / Music 分列）作为逐镜标注参考
 | tudou | VOICE_BIBLE 声线圣经、音色绑定八字段、声音节奏 pulse |
 | universal | panel SFX/Music 分列标注 |
 | drama voice-layer-craft | 配乐不进声音字段的边界（保留，见冲突裁决）；三层分流表、五槽位写法、有台词镜改写示例（本轮落成 `references/voice-layer-craft.md`） |
+| screenwriting-skills·sw-scene-craft（2026-12-09 吸收） | 预感—延迟—兑现的声音兑现端回指：台词/拟音/音乐意图在兑现场次真正出现、声桥不提前用掉预感；人工清单不机检，不改槽位口径 |
 
 ## references 细节资产
 
