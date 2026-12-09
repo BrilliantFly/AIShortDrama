@@ -144,9 +144,10 @@
         "剧本.md"
       ],
       "gates": [
-        "skill_root:check_dialogue_voice_plan.py"
+        "skill_root:check_dialogue_voice_plan.py",
+        "skill_root:check_outline_contract.py"
       ],
-      "notes": "check_dialogue_voice_plan=对白声线计划硬门（H8 防线）：识别 <d>[Lang] 对白，含对白但缺 PLAN-VOICE 映射直接 FAIL；无对白 SKIP。N09 装配前复跑一次",
+      "notes": "check_dialogue_voice_plan=对白声线计划硬门（H8 防线）：识别 <d>[Lang] 对白，含对白但缺 PLAN-VOICE 映射直接 FAIL；无对白 SKIP。N09 装配前复跑一次 | check_outline_contract=细纲契约写前硬门（intent 三字段必填、拒[待补充]，2026-12-09 吸收自有门禁）",
       "cinema_elements": [
         "剧本结构",
         "人物弧光",
@@ -177,7 +178,8 @@
         "节奏审计.md"
       ],
       "gates": [
-        "gate_root:check_n2_skills.py"
+        "gate_root:check_n2_skills.py",
+        "skill_root:check_deslop_lint.py"
       ],
       "cinema_elements": [
         "叙事节奏",
@@ -185,7 +187,8 @@
         "留白"
       ],
       "desc": "独立审计注意力管理：何时给信息、留白、反转（电影分析新增）",
-      "skill": "SKILLS/04-节奏审计/SKILL.md"
+      "skill": "SKILLS/04-节奏审计/SKILL.md",
+      "notes": "check_deslop_lint=去AI味表达层门（review_required 强制清零/附理由，advisory 只提示，2026-12-09 吸收自有门禁）"
     },
     {
       "id": "N05",
