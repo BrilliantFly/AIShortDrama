@@ -63,6 +63,10 @@ cinema_element: 制作管理
 4. **节奏/生产契约**：`creator_authority.rhythm_profile` 与 `production_profile` 走"提议→接受→写入"三步；下游只按 `status=accepted` 的档案核对。
 5. **生产硬闸门**：外部生产永远 `preview → explicit confirm → run`；归档只复制点名文档，排除凭据与绝对路径。
 
+**全剧色彩弧线（2026-12-09 吸收，§79 遗留兑现）**
+
+全剧在项目登记层登记一行色彩弧线：起点主色板 / 终点主色板 / 载体（人物服化或场景色）/ 允许 shift 的集号。人物黑化=主色漂移，须登记漂移轨迹（自哪集起、向哪个色漂、经哪些集号过渡）；09 层按此消费，本层只登记、不做机检。(来源: 第二轮审计 B#29 自研登记格式, 2026-12-09 吸收)
+
 ## 阶段 0 · 开工问卷（项目级，init 时问一次）
 
 > 来源：novelist `chinese-novelist-skill-master` 的"8 问确认"与 drama `production-form-profiles` 提问维度的合并改造。
@@ -135,6 +139,7 @@ cinema_element: 制作管理
 | drama `short-drama` | 五文档路由、Dashboard、创作者决策三步写入、生产硬闸门、跨文档检查（第 6/9/10 步） |
 | drama `short-drama`（补遗） | project_tool.py 生命周期命令（publish/accept/set-authority/status/export）、dashboard_server.py 运行方式、manifest+sha256 交付包校验（原则性描述，工具本体在参考源） |
 | novelist（改造吸收） | "8 问确认"的项目级 5 问（制作形态/画幅体量/生产环境/生产路线/语言边界），答案走既有决策三步写入（阶段 0 节） |
+| seedance-2.5-scene-director / 第二轮审计 | 全剧色彩弧线登记格式（B#29，2026-12-09 吸收，人工清单不机检） |
 
 ## 关联
 

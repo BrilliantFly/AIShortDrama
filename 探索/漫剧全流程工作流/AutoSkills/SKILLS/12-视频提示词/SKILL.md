@@ -29,6 +29,12 @@ cinema_element: 提示词落地 / 站位契约 / 段长控制
 镜头信息放前三句，主体在后——前 30 字决定模型怎么理解全句。
 **运镜三参数**：做什么（种类）· 多快（速度）· 到哪停（终点）。给时间优于形容词："5 秒内推到水珠特写" 比 "缓慢推进" 稳。
 
+**焦点转移与视觉锚点回收句式（seedance-2.5-scene-director 增量，2026-12-09 吸收）**：
+- 句式模板：「焦点从 X 移到 Y，Y 处回收前场锚点物」（如"焦点从前景她的侧脸滑向后景的画框，画框里正是第三镜一闪而过的那封信"）。
+- 这是伪深度感最便宜的来源：同一镜内前后景各承载一次信息，比加灯光、加特效都省。
+- 锚点物必须是 06 层信息覆盖账本登记过的可见物件，防凭空回收（前场没出现过的物件不能在回收句里冒出来）。
+- 焦点变化要与运镜路径同步，不凭空跳焦；只给句式模板，不新增字段。
+
 ## 方言适配（drama 原版）
 
 H3 / Seedance / Wan 三套方言，按 `00-项目路由` 的 `production_profile` 选；口型、原生时长、参考方式按方言契约。**Wan 3.0 方言细则已补复制**（2026-12-05）：中文正文、素材编号、多镜时间段，见 `references/wan-3.0.md`——此前正文声称支持 Wan 档但细则缺失，属断链已修。切到 `film-prompt-6layer` 时需重映射方言字段，并确认 `--gate csv` 通过。
@@ -263,6 +269,7 @@ H3 / Seedance / Wan 三套方言，按 `00-项目路由` 的 `production_profile
 | film-storyboard-generator | 画幅适配原则（不硬编码参数串） |
 | drama video-prompts（references） | 平台审核规避词表、集间延长衔接、exact_readable 文字分层、VID-27 参考音频行、切段触发补全（ai-drama-director） |
 | xuanhuan-combat-director / martial-arts-director（2026-12-08 吸收） | 大招收尾三协议防爆心瞬移、终帧原则、运镜/节奏量化上限（细则在 08-表演动作/references/fight-drama-craft.md） |
+| seedance-2.5-scene-director | 第二轮审计 B#18、B#28（2026-12-09 吸收，人工清单不机检）——A2#10 焦点转移与锚点回收句式 |
 
 ## references 细节资产
 

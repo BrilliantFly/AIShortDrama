@@ -95,6 +95,10 @@ cinema_element: 剧本结构 / 人物弧光 / 对白
 
 潜台词与角色声音差异挂进本层主层自检，与既有「反 AI 三问」并列核对；只挂接不复制参考方法正文，参考源不作运行时引用。每个具名角色登记一条「他不直接说什么 / 他用什么句式」，遮住角色名仍能分辨谁在说才算过；分不出就重写该句。核以剧本原句作证据引文，只作人工自检，不新增产物文件、不加字段到剧本格式契约、不进门禁。(来源: screenwriting-skills·sw-dialogue, 2026-12-09 吸收)
 
+**多人场发言轮次标注（2026-12-09 吸收，B#17）**
+
+三人以上对话场，剧本端逐句标发言轮次——说话 / 被打断 / 插话 / 沉默四类；沉默者须有可拍反应（动作/表情/离场理由），不许「整场没他戏份却始终在场」的隐形人；被插话方的句子写断点位置供 06 层切镜。只作剧本端人工标注，不新增字段到剧本格式契约、不进门禁；06 层三人切点轮转（B#16）消费本层轮次。(来源: 第二轮审计 B#17, 2026-12-09 吸收)
+
 ### 铁则（film-storyboard-generator）
 对白信息量足够但不灌水；有钩子/悬念/爆发/收尾的完整节奏，禁止全程匀速；剧本绝对还原时不删改不意译。
 
@@ -151,6 +155,7 @@ N03 门禁（H8 防线）：`python SKILLS/check_dialogue_voice_plan.py --script
 | wangwenwrite-skill（2026-12-08 吸收） | 反 AI 三问、Show-Don't-Tell 动作对照、过渡词禁用 |
 | screenwriting-skills·sw-scene-craft（2026-12-09 吸收） | 场卡五要素自检（押上的价值/欲望/策略/转折点/退出状态），无价值翻转按解说场处理 |
 | screenwriting-skills·sw-character-conflict / sw-dialogue / sw-story-structure / sw-premise-theme / sw-scene-craft（2026-12-09 吸收） | 本层 B 档增量：配角弧线进支点场、冲突四型与过渡阶梯（sw-character-conflict）、对白节拍工作单主层挂接（sw-dialogue）；sw-story-structure / sw-premise-theme / sw-scene-craft 的对应条文落 02/04。全部人工清单 + 证据引文，不机检 |
+| 第二轮审计 B#17（2026-12-09 吸收） | 多人场逐句标发言轮次（说话/被打断/插话/沉默），沉默者须有可拍反应；人工清单不机检 |
 
 ## references 细节资产
 

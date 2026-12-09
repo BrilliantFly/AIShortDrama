@@ -129,6 +129,10 @@ cinema_element: 主题立意 / 叙事节奏 / 伏笔预警
 - **B 作者真相 / 读者已知双时间线账本（增量/边界）**：每集维护两条时间线，事件条目至少带 `objective_fact`（客观事实）、`reader_knowledge`（读者截至本集已知）、`reveal_status`（未揭示/部分揭示/已揭示）、`reveal_chapter`；未揭示时 `reveal_chapter` 必须为 `null`。读者视图（对白/画面/梗概/集间交接摘要）禁混入未揭示的 `objective_fact`；查询默认走读者视角，需真相时显式双表对照。与 `reveal-reversal-payoff` 的公平揭示联动。(来源: oh-story tracking-protocol.md·timeline_events + story-explorer.md·timeline 流程, 2026-12-09 吸收)
 - **C 单一真相源 + 派生视图 + 漂移检测（增量/边界）**：跨集记忆与 continuity-lock 只维护一份主数据；读者视图、角色状态、伏笔清单等一律由主数据派生、禁止手改。人工改派生视图记 `drift_warnings` 并要求回主数据修正；每次改动作带修订号（乐观锁，版本不符先重读再改），正文改动以 `body_sha256` 漂移识别"改了正文没同步账本"。只取纪律，不搬任何 JS 实现。(来源: oh-story tracking-protocol.md·check 漂移/逐章事务 JSON, 2026-12-09 吸收)
 
+**集间回顾执行路径（2026-12-09 吸收，B#24）**
+
+每集片头回顾二选一，在分集地图集条目登记所选路径：①复用上集成片片段——14 层直接剪入，零重生成成本；②重生成——须登记新提示词并过 12 红线。回顾时长建议 3–8s 内由人工按集内节奏定，不写死比例；回顾字卡"前情提要"的叠加样式与 #23 字幕规范一致（字体/描边/位置样式统一档由 14 层登记消费）。(来源: 第二轮审计 B#24, 2026-12-09 吸收，人工清单不机检)
+
 ### mechanism-loop 机制循环与耗尽（drama references/mechanism-loop.md）
 
 单元故事里同一套机制被反复运行、或中段开始重复越写越薄时读取。机制循环是引擎与分集之间的那一层：写清一次运行的完整因果（进入状态→运行→改变什么→出去状态），区分"一次运行"与"一次重复"——重复只换场面不换结果，循环每轮要真实改变状态。
@@ -212,6 +216,7 @@ drama 原版开发弱于长线伏笔。需要时切 `--use N02 chinese-novelist`
 | chinese-novelist | 伏笔账本（外部候选，原件不动）；"8 问确认"改造为方向确认问卷 4 问（问完即连续创作） |
 | screenwriting-skills·sw-story-structure（2026-12-09 吸收） | 中点假象性质/低谷「失去一切」登记，中点与低谷互为反面、只记性质与集号 |
 | screenwriting-skills·sw-premise-theme / sw-story-structure / sw-character-conflict / sw-scene-craft（2026-12-09 吸收） | 主控思想证明命题、第三条轨道、配角群像表、中点支点动作与四件事、伏笔三元组及巧合三禁（人工清单，不机检） |
+| seedance-2.5-scene-director / 第二轮审计 | 影片参考引用规范（references/film-style-visual-reference.md 末尾自有增补）、集间回顾执行路径；B#24、B#29（2026-12-09 吸收，人工清单不机检） |
 
 ## references 细节资产
 
