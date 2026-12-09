@@ -1,0 +1,15 @@
+{
+  "project": "EP002-明明知道相思苦",
+  "created": "2026-12-09",
+  "language": "zh-CN",
+  "prompt_language": "zh-CN",
+  "aspect": "9:16",
+  "episodes": 2,
+  "episode_target_seconds": [60, 90],
+  "form": "实拍（现代真人剧，form-cards 实拍卡承接）",
+  "production": "minimax_h3",
+  "route": "fl2v",
+  "boundary": "普通话对白，校园言情常规尺度（牵手/拥抱为限）",
+  "source": "黄安《明明知道相思苦》(1995) 主题改编，歌词引用合规待确认",
+  "purpose": "AutoSkills 第四轮实战驱动审计的验证项目（文本链路 00→02 本轮，后续逐层推进）"
+}
