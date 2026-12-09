@@ -13,11 +13,14 @@ cinema_element: 剧本结构 / 人物弧光 / 对白
 ## 输入 / 输出
 
 - 读：`故事设定.md`、`分集地图.md`
+- 读：`001-大纲.md`（须 status: accepted；未确认不得开写，见 02「大纲产出与确认停靠」）
 - 写：`剧本.md`
 - 门禁：`check_prompt_content.py`（对白/台词体检）
 
 ### 写前检查与大纲契约门禁（增量，2026-12-09 吸收）
 > 新增自有门禁 `check_outline_contract.py` 的口径：写前检查按 blocking / advisory 两级——目标情绪、主角目标/关键选择为必填项，写 `[待补充]` 或空洞占位按 blocking 处理，其余字段缺失只报 advisory。02-开发分集产出侧要对齐这三个字段：目标情绪写清前状态→后状态，主角目标/关键选择写清本章要什么与必须做出的判断，避免本层写前检查无据可依。只说明门禁口径，不搬参考实现脚本。(来源: oh-story check-outline-contract.js·intent-fields-substantive, 2026-12-09 吸收)
+
+写前先确认 `001-大纲.md` 头部 `status: accepted`，未确认直接停（02 的 preview → explicit confirm → write 停靠未完成，不写剧本）；已确认后才执行上段写前检查。门禁 `check_outline_contract.py` 默认输入改为 `001-大纲.md`，与人工确认读同一份文件；`--outline <文件>` 仍可覆盖（覆盖路径不要求 status 字段，保持既有细纲测试兼容）。(来源: 用户确认方案，2026-12-09 固化；闸门口径沿用 00-项目路由 生产硬闸门)
 
 ## 剧本格式契约（drama screenplay-format，机械门依赖）
 

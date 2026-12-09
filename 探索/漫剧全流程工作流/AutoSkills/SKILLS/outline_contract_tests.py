@@ -2,16 +2,19 @@
 # -*- coding: utf-8 -*-
 """outline_contract_tests.py — check_outline_contract.py 回归测试（子进程调用式）。
 
-覆盖（10 项）：
+覆盖（13 项）：
   三字段齐全 PASS / 缺关键选择 ERROR / 含 [待补充] ERROR /
   抽象词关键选择 ERROR / --strict 词数目标缺失 ERROR / 默认 WARN 不阻断 /
   advisory 缺失仅 WARN / 文件缺失 FAIL-closed / 空解析 FAIL-closed /
-  --episode 只检某一集。
+  --episode 只检某一集 /
+  默认 001-大纲.md 已确认 PASS / 默认 001-大纲.md 未确认 ERROR /
+  显式 --outline 其他文件无 status 仍 PASS。
 
 运行：python SKILLS/outline_contract_tests.py（全绿退出 0，任何失败退出 1）
 """
 from __future__ import annotations
 
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -20,11 +23,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 FAILED: list[str] = []
 TMP: list[str] = []
+TMPDIRS: list[str] = []
 
 
-def run(*args: str) -> tuple[int, str]:
+def run(*args: str, cwd: str | None = None) -> tuple[int, str]:
     p = subprocess.run([sys.executable, str(HERE / "check_outline_contract.py"), *args],
-                       capture_output=True, text=True, encoding="utf-8")
+                       capture_output=True, text=True, encoding="utf-8", cwd=cwd)
     return p.returncode, (p.stdout + p.stderr)
 
 
@@ -42,6 +46,14 @@ def with_md(text: str) -> str:
     f.close()
     TMP.append(f.name)
     return f.name
+
+
+def with_outline_dir(name: str, text: str) -> str:
+    """在临时目录里放一份指定文件名的 markdown，返回该目录（供默认路径测试用 cwd 进入）。"""
+    d = tempfile.mkdtemp(prefix="outline-gate-")
+    TMPDIRS.append(d)
+    (Path(d) / name).write_text(text, encoding="utf-8")
+    return d
 
 
 def outline(*, emotion="紧张 → 期待", goal="拿到档案室的报告",
@@ -124,9 +136,27 @@ check("--episode 只检第2集（命中 ERROR）", code == 1 and "抽象词" in 
 code, out = run("--outline", with_md(MULTI), "--episode", "1")
 check("--episode 只检第1集（不误报）", code == 0 and "PASS" in out, out)
 
+# 默认 001-大纲.md：人工确认闸门（status: accepted）与显式 --outline 覆盖路径
+ACCEPTED_MD = "status: accepted\n确认日期：2026-12-09\n" + outline()
+code, out = run(cwd=with_outline_dir("001-大纲.md", ACCEPTED_MD))
+check("默认 001-大纲.md 已确认 PASS", code == 0 and "PASS" in out, out)
+
+UNCONFIRMED_MD = "status: pending\n" + outline()
+code, out = run(cwd=with_outline_dir("001-大纲.md", UNCONFIRMED_MD))
+check("默认 001-大纲.md 未确认 ERROR", code == 1 and "status: accepted" in out, out)
+
+OTHER_MD = "status: pending\n" + outline()  # 无 accepted，显式覆盖路径不应被新检查误伤
+code, out = run("--outline", "其他文件.md", cwd=with_outline_dir("其他文件.md", OTHER_MD))
+check("显式 --outline 其他文件无 status 仍 PASS", code == 0 and "PASS" in out, out)
+
 for tmp in TMP:
     try:
         Path(tmp).unlink(missing_ok=True)
+    except OSError:
+        pass
+for d in TMPDIRS:
+    try:
+        shutil.rmtree(d, ignore_errors=True)
     except OSError:
         pass
 

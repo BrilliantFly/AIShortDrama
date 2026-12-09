@@ -20,11 +20,20 @@
     抽象词（抉择、成长、坚持等）或「做出选择」式空话 → ERROR。
   W1 默认 WARN：字数目标（wordcount-target）缺失/非法；--strict 时升为 ERROR。
   A1 advisory(WARN)：五幕结构标记、plotpoint 表、setting 引用存在性。只提示，不阻断。
+  E3 blocking(ERROR)：默认输入 001-大纲.md 时，文件头部（前 60 行）须有
+    status: accepted（大小写不敏感）；未确认的大纲不得作为写剧本依据。
+    显式 --outline 其他文件时不核此字段（保持既有细纲测试兼容）。
 
-输入：--outline 细纲.md；可选 --episode N 只检某一集；--strict 把字数目标缺失升 ERROR。
+输入：--outline 大纲/细纲.md；**默认 `001-大纲.md`**（N02 产出、须 status: accepted），--outline 可覆盖；
+可选 --episode N 只检某一集；--strict 把字数目标缺失升 ERROR。
 支持 markdown 表格（表头列名）与 `- 字段: 值`（可带 **粗体**）两种写法。
 
+与人工确认的分工：人工在前确认方向/意图（02「大纲产出与确认停靠」的 preview → explicit confirm
+→ status: accepted），本门只做机械结构校验，不判断大纲好坏；默认读 001-大纲.md 时额外核对其头部
+是否已有 status: accepted，显式 --outline 其他文件时不核（保持既有细纲测试兼容）。
+
 用法：
+  python SKILLS/check_outline_contract.py                      # 默认读 001-大纲.md
   python SKILLS/check_outline_contract.py --outline 细纲.md
   python SKILLS/check_outline_contract.py --outline 细纲.md --episode 3
   python SKILLS/check_outline_contract.py --outline 细纲.md --strict
@@ -75,6 +84,19 @@ SEP_CELL_RE = re.compile(r"^\s*:?-{2,}:?\s*$")
 REF_RE = re.compile(r"(?:设定|大纲|追踪)/[^`\s，。；]+?\.md")
 FIVE_ACT = ("起因", "发展", "转折", "高潮", "结尾")
 FIVE_MOVES = ("第一幕", "第二幕", "第三幕", "第四幕", "第五幕")
+
+DEFAULT_OUTLINE = "001-大纲.md"
+HEADER_LINES = 60
+ACCEPTED_RE = re.compile(
+    r"^\s*(?:[-*+]\s*)?(?:\*\*)?status(?:\*\*)?\s*[：:]\s*accepted\b",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
+def has_accepted_status(text: str) -> bool:
+    """只在文件头部（前 60 行）找 status: accepted，大小写不敏感。"""
+    header = "\n".join(text.splitlines()[:HEADER_LINES])
+    return bool(ACCEPTED_RE.search(header))
 
 
 def norm_key(key: str) -> str:
@@ -236,7 +258,8 @@ def check_entries(entries: list[dict], strict: bool) -> tuple[list[str], list[st
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="细纲契约门禁（无细纲拦写 / intent 三字段）")
-    ap.add_argument("--outline", required=True, help="细纲.md 路径")
+    ap.add_argument("--outline", required=False, default=DEFAULT_OUTLINE,
+                    help="大纲/细纲.md 路径（默认 001-大纲.md，须 status: accepted）")
     ap.add_argument("--episode", type=int, help="只检某一集（匹配 `# 第N集` 小节）")
     ap.add_argument("--strict", action="store_true", help="字数目标缺失升为 ERROR")
     args = ap.parse_args(argv)
@@ -269,6 +292,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     errors, warns = check_entries(entries, args.strict)
+    # 默认 001-大纲.md 须经人工确认（status: accepted）；显式 --outline 其他文件不做此检查。
+    if str(Path(args.outline)) == DEFAULT_OUTLINE and not has_accepted_status(text):
+        errors.insert(0, "E3 001-大纲.md 头部缺 status: accepted —— 未确认的大纲不得作为写剧本依据")
     warns.extend(advisory(active_text, has_plotpoint_table, path))
 
     scope = f"第{args.episode}集" if args.episode is not None else "全文"
