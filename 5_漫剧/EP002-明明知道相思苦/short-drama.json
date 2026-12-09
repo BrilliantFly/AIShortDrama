@@ -5,11 +5,42 @@
   "prompt_language": "zh-CN",
   "aspect": "9:16",
   "episodes": 2,
-  "episode_target_seconds": [60, 90],
+  "episode_target_seconds": [
+    60,
+    90
+  ],
   "form": "实拍（现代真人剧，form-cards 实拍卡承接）",
   "production": "minimax_h3",
   "route": "fl2v",
   "boundary": "普通话对白，校园言情常规尺度（牵手/拥抱为限）",
   "source": "黄安《明明知道相思苦》(1995) 主题改编，歌词引用合规待确认",
-  "purpose": "AutoSkills 第四轮实战驱动审计的验证项目（文本链路 00→02 本轮，后续逐层推进）"
+  "purpose": "AutoSkills 第四轮实战驱动审计的验证项目（文本链路 00→02 本轮，后续逐层推进）",
+  "creator_authority": {
+    "rhythm_profile": {
+      "first_hook_seconds": 5,
+      "beat_interval_seconds_max": 30,
+      "opposed_reversals_per_episode_min": 1,
+      "end_on_peak": true,
+      "reprise_previous_last_beat": true,
+      "vo_share_max": 0.3,
+      "target_avg_shot_seconds": 2.5,
+      "close_shot_share_min": 0.45,
+      "source": "02:108 默认档（真人 2.5），00-项目路由 set-authority 口径",
+      "set_by": "auto（用户方向问卷选推荐项，2026-12-09）"
+    }
+  },
+  "format": {
+    "pacing": {
+      "spoken_characters_per_second": 4.5,
+      "on_screen_text_characters_per_second": 5,
+      "seconds_per_action_paragraph": 2.5,
+      "declared_by": "人工声明（02:108 口径，语速参考档，不盲信自动检测）",
+      "date": "2026-12-09"
+    },
+    "target_seconds_per_episode": {
+      "EP001": 75,
+      "EP002": 90,
+      "band": "60-90s 档（人工目标，参考非门禁）"
+    }
+  }
 }
