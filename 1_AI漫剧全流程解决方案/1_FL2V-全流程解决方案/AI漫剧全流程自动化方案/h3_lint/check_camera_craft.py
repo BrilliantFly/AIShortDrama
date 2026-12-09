@@ -229,9 +229,13 @@ def diagnosis_of(shot_block: str) -> str:
 AMBIGUOUS_PUSH_WORDS = ("推进", "推近")
 
 #: 明确的推镜词（不含多义词）——命中即认为本镜要推
+# v3（2026-12-09）：按**运镜 token** 过滤，而非词面歧义——
+# 旧实现把「缓拉」（token=PULL）、「手持」（token=HANDHELD）也收进显式推词，
+# 导致：①门禁自己建议的离场 remedy「缓拉」会触发自己的「离场配缓推」违规；
+# ②任何诊断提到「手持轻晃」的固定镜都被判成推镜（实测 EP001 S026/S035）。
 EXPLICIT_PUSH_WORDS = tuple(
-    kw for kw, _ in CAMERA_MOVES
-    if kw not in AMBIGUOUS_PUSH_WORDS
+    kw for kw, token in CAMERA_MOVES
+    if kw not in AMBIGUOUS_PUSH_WORDS and token == "PUSH"
 )
 
 
@@ -506,7 +510,9 @@ def main() -> int:
         if "PUSH" not in mv:
             continue
         # 内容在"离场/走远/没入" → 推与之相悖
-        if re.search(r"没入|走远|离场|远去|远山|背影.*走|走进", blk):
+        # v3（2026-12-09）：扫描范围从整镜块收窄到诊断段——镜块边界只认 SHOT- 头，
+        # 末镜会吸收其后的边界台账/全场诊断段，尾部离场词会误报缓推冲突（实测 EP001 S035）。
+        if re.search(r"没入|走远|离场|远去|远山|背影.*走|走进", diag):
             msg = (
                 f"{sid}: 内容是「离场/走远」却配了**缓推**——"
                 f"镜头往里推，人物在画面里变大，与「走远、变小、消失」相悖；"

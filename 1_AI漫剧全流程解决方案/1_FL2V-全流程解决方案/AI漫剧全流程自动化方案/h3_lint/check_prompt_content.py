@@ -120,7 +120,7 @@ def load_md_shots(path):
     if not path or not os.path.isfile(path):
         return {}
     text = open(path, encoding="utf-8").read()
-    chunks = re.split(r"(?m)^##\s+(SHOT-[^\s]+)", text)
+    chunks = re.split(r"(?m)^##\s+((?:SHOT|MOTION)-[^\s]+)", text)
     out = {}
     for i in range(1, len(chunks), 2):
         head, body = chunks[i], chunks[i + 1] if i + 1 < len(chunks) else ""

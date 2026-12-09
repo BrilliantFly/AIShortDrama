@@ -29,7 +29,7 @@ DIAG_START = "【导演运镜诊断"
 # 诊断层：想要镜头运动
 WANT_PUSH = re.compile(r"缓推|极缓推|缓慢推|推轨|slow push|gentle push|dolly", re.I)
 # 诊断层：明确不要运镜（不含「非运镜」「是动作非运镜」这类否定辨析）
-WANT_FIXED = re.compile(r"彻底固定|固定中景|不要运镜|机位锁死|代替运镜|相机固定", re.I)
+WANT_FIXED = re.compile(r"彻底固定|完全固定|固定机位|固定中景|固定近景|固定全景|固定插入|固定微距|固定正面|固定低角度|固定 OTS|固定远景|固定仰拍|全程固定|固定\+|升格定格|不要运镜|机位锁死|代替运镜|相机固定", re.I)
 # 提示词层：镜头句
 PROMPT_NO_PUSH = re.compile(r"no push|does not move|camera (?:stays |remains )?locked|camera fixed", re.I)
 PROMPT_PUSH = re.compile(r"slow push|gentle push|very slow push|dolly (?:in|forward)|push in", re.I)
