@@ -35,6 +35,10 @@ cinema_element: 提示词落地 / 站位契约 / 段长控制
 - 锚点物必须是 06 层信息覆盖账本登记过的可见物件，防凭空回收（前场没出现过的物件不能在回收句里冒出来）。
 - 焦点变化要与运镜路径同步，不凭空跳焦；只给句式模板，不新增字段。
 
+**心动三件套合并句式（2026-12-09 吸收，R2 第三轮·参照：台偶心动三件套、《恶作剧之吻》告白奔跑）**
+
+言情题材的心动峰值镜可三件套合并进同一镜：升格慢动作一镜 + 峰值定格约半拍（0.3-0.5s）+ 一句内心 OS，写进同一条提示词、不拆三镜；**每集限 1 次**，超频即失效。相机相位写法见 `07-运镜设计/references/CAMERA_EMOTION.md`「心动」行（互指）；执行落点照旧：生成端只写慢速动作描述，变速与定格帧归 14 层 `- 后期：` 行承载。
+
 ## 方言适配（drama 原版）
 
 H3 / Seedance / Wan 三套方言，按 `00-项目路由` 的 `production_profile` 选；口型、原生时长、参考方式按方言契约。**Wan 3.0 方言细则已补复制**（2026-12-05）：中文正文、素材编号、多镜时间段，见 `references/wan-3.0.md`——此前正文声称支持 Wan 档但细则缺失，属断链已修。切到 `film-prompt-6layer` 时需重映射方言字段，并确认 `--gate csv` 通过。
@@ -59,6 +63,11 @@ H3 / Seedance / Wan 三套方言，按 `00-项目路由` 的 `production_profile
 | 都市/现实 | cramped apartment, neon storefront, wet asphalt reflecting signage | exhausted posture, phone screen glow on face, forced smile | cold fluorescent overhead light, cluttered background, muted saturation |
 | 古装/历史 | courtyard with stone paving, wooden lattice windows, dust in light shafts | layered silk robes, restrained gesture, lowered gaze | warm candlelight, deep shadow, ink-wash tonality |
 | 悬疑/犯罪 | narrow corridor, single door at the end, flickering bulb | half-lit face, unreadable expression, hand near pocket | hard side light, high contrast, deep black shadows |
+
+**科技日常化写法（2026-12-09 吸收，S2a 第三轮·参照：《银翼杀手2049》全息广告嵌入街头摊贩）**
+
+- 科幻词块必须绑定人物动作使用：全息广告嵌进街头摊贩、行人从光幕下穿行接单——**禁纯空镜交代未来感**；环境词块里每个科幻物都要带「谁在用它/谁被它影响」。
+- 与 15 层 AI 味清单第 10 项「空壳未来感」互指：本条是上游写法防线，终审按该条勾选归档。
 
 **这是可选词表，不是必填**——与全片色彩方案（09 的 Step 0）冲突时以项目色板为准，
 不拿词块覆盖 `short-drama.json` 的画幅/风格声明。单镜 ≤15s、C-to-C 不过必须打回重做这两条是硬约束。
@@ -108,6 +117,16 @@ H3 / Seedance / Wan 三套方言，按 `00-项目路由` 的 `production_profile
 - 武打收尾停在未落定状态时，正文不补"终于站稳""刀停在半空"这类落定句。
 - **大招收尾空间闭环（2026-12-08 吸收，自有实现）**：上面几条治"0.1 秒瞬移"，另有一类穿帮是"大招炸出天坑后在前景凭空刷出一个跪地败者"。最后 2–3 秒必须三选一且只选一个——**遗物定场**（前台不出现败者肉身，坑沿只斜插断裂残兵）/ **抛飞隔离**（写明极远抛物线把败者轰嵌进远景千米外岩壁，禁同平面同框）/ **写意湮灭**（肉身当场光化无实体残留）；终帧定格绝杀瞬间，禁平缓收尾。细则见 `08-表演动作/references/fight-drama-craft.md §4`。
 - **运镜/节奏量化上限（同源）**：同运镜 ≤2s、同景别 ≤3s、同节奏连续 ≤5s；重磅大招走三段式（低仰蓄力→俯冲跟随→碰撞定格）。与本节速度用词分工：这里管时长配额，上面管动词短促度。
+
+## 速度情绪选型查表（2026-12-09 吸收，W2 第三轮·参照）
+
+把散落各文件的快/慢/变速规则汇总成选型表——先定情绪意图，再选速度处理，最后看落哪层执行（速度本体归 14 层「后期」行，生成端只写动作描述）：
+
+| 情绪意图 | 速度处理 | 落哪层执行 |
+|---|---|---|
+| 优雅/仪式/心动 | 升格慢动作，动作放半速 | 生成端写慢速动词，变速记 14 层 `- 后期：` 行（《卧虎藏龙》升格） |
+| 紧张/慌乱/冲击 | 短促动词 snap/whip + 变速 time-ramp | 速度动词归本节「动作速度与同时性文法」，time-ramp 归 14 层 `- 后期：` |
+| 顿挫/跳脱主观感 | 抽帧 step-printing（欠格跳帧） | 14 层后期抽帧承载，生成端禁抽帧指令（《重庆森林》/《蜘蛛侠：平行宇宙》抽帧） |
 
 ## 对白预算（drama performance-action-timing）
 

@@ -10,6 +10,9 @@ The camera can become the emotional double of the focal character, but emotion i
 | **Anger / rage / tension / on edge** | Handheld breathing, **jittery, unstable** — broken breath rhythm, visible vertical/horizontal twitches. Small amplitude, irregular rhythm. | `摄影机不安、紧张——画面有较明显的呼吸式漂移、上下微抖、左右轻摆。手持摄影，画面带有不规则的呼吸节奏。禁稳定器。` |
 | **Calm / control / confidence** | Handheld breathing, **smooth** — steady breath, regular micro-amplitude. | `摄影机平稳、流畅、克制——只剩下极细微的、规律的呼吸式微动。手持摄影但呼吸感极微。禁稳定器。` |
 | **Sadness / vulnerability** | Handheld, **slow, low** — lower breath frequency, slight downward camera drift. | `摄影机缓慢、低位手持——呼吸节奏放慢，画面有极轻微的下沉感。` |
+| **心动 / crush flutter**（2026-12-09 吸收，R2 第三轮·参照：台偶心动三件套、《恶作剧之吻》告白奔跑） | 升格慢速微推进 + 峰值定格半拍 — slow-motion push-in, brief freeze at flutter peak. | `镜头升格慢动作并极缓慢推近人物面部，动作放半速；心动峰值处画面定格约半拍（0.3-0.5秒），可叠一句内心 OS。` |
+
+心动行补充说明（R2）：心动三件套（升格一镜+定格半拍+一句 OS）合并进同一镜的合并句式落在 12 层，每集限 1 次；本表只给对应相机相位写法。
 | **Shock / revelation** | Static + slow push-in or pull-out — sharp freeze at start, then very slow movement. | `镜头开始严格静止——0.5秒后开始极缓慢推进/拉远（push-in/pull-out），整段移动距离不超过15厘米。` |
 | **Action** | 60fps, 180° shutter — clear motion, motion blur within shutter range only. | `60fps流畅运动，180°快门运动模糊，禁止超出快门范围的拖影。` |
 | **Final beat / verdict, when explicitly motivated** | A brief top-shot freeze can create formal judgment, but it is one option among stable holds, negative space, reactions, or action residue. | `仅当俯拍本身承担审判、命运或空间揭示功能时，使用短暂正上方停顿；否则选择与本场落点一致的稳定画面。` |
