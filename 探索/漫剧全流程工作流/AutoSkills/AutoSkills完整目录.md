@@ -1,13 +1,13 @@
 # AutoSkills 完整目录
 
- > 生成：2026-12-05 ｜ 根：`探索/漫剧全流程工作流/AutoSkills/` ｜ 一切引用相对本包根（规则见 `节点契约/00-契约规范.md`「引用与路径纪律」及 `工作流总手册.md` 第十五节）
+ > 生成：2026-12-05；计数更新：2026-12-09（本轮新增三套参考件 + check_beat_grid，按实际文件数刷新） ｜ 根：`探索/漫剧全流程工作流/AutoSkills/` ｜ 一切引用相对本包根（规则见 `节点契约/00-契约规范.md`「引用与路径纪律」及 `工作流总手册.md` 第十五节）
 
 | 一级目录 | 文件 | 子目录 | 职责 |
 |---|---:|---:|---|
-| `SKILLS/` | 260 | 39 | 实现层：17 节点 SKILL + references + 门禁脚本（含 ASR/字幕门、真实转写回放、静帧硬门、H7/H8 防线、调度图门、轴线连续性门、台词估时门、提示词红线门、首尾帧边界门、特效归属门、细纲契约门、去AI味表达层门） |
+| `SKILLS/` | 262 | 39 | 实现层：17 节点 SKILL + references + 门禁脚本（含 ASR/字幕门、真实转写回放、静帧硬门、H7/H8 防线、调度图门、轴线连续性门、台词估时门、提示词红线门、首尾帧边界门、特效归属门、细纲契约门、去AI味表达层门） |
 | `implementations/` | 3 | 4 | 扩展层：可热切换运镜实现三套 |
 | `tools/` | 2 | 0 | 调度层：orchestrator.py + vendor_manifest.py（副本指纹） |
-| `vendor/` | 1131 | 240 | 外部副本收纳层：门禁/引用/参考SKILLS 三类原件副本 + MANIFEST.json + SOURCE_MAP.json + 网络下载参考 SKILL 6 项 |
+| `vendor/` | 1581 | 240 | 外部副本收纳层：门禁/引用/参考SKILLS 三类原件副本 + MANIFEST.json + SOURCE_MAP.json + 网络下载参考 SKILL 18 项 |
 | `节点契约/` | 6 | 0 | 规范层：契约、派生源与首帧内容审查清单 |
 | （根目录文件） | 4 | — | SKILL.md / registry.json / 工作流总手册.md / AutoSkills完整目录.md |
 
@@ -15,8 +15,8 @@
 
 | 子目录 | 文件 | 内容 |
 |---|---:|---|
-| `vendor/参考SKILLS/` | 985 | 见该目录 README 或上级说明 |
-| `vendor/引用/` | 72 | 见该目录 README 或上级说明 |
+| `vendor/参考SKILLS/` | 1434 | 见该目录 README 或上级说明 |
+| `vendor/引用/` | 76 | 见该目录 README 或上级说明 |
 | `vendor/门禁/` | 69 | 见该目录 README 或上级说明 |
 
 ## 树形清单
@@ -302,6 +302,7 @@ AutoSkills/
 │   ├─ check_continuity_selfcheck.py（2026-12-08 补：C-to-C/S-to-S 可机检项+人工清单）
 │   ├─ check_outline_contract.py（2026-12-09 补：细纲契约写前硬门 intent 三字段）
 │   ├─ check_deslop_lint.py（2026-12-09 补：去AI味表达层机械套话门）
+│   ├─ check_beat_grid.py（2026-12-09 补：音乐卡点/剪辑率 opt-in 门，6 ERROR+6 WARN）
 │   ├─ check_blocking_plan.py
 │   ├─ check_blocking_prompts.py
 │   ├─ check_dialogue_voice_plan.py
@@ -317,6 +318,7 @@ AutoSkills/
 │   ├─ continuity_gate_tests.py（2026-12-08 补：连续性自检门回归）
 │   ├─ outline_contract_tests.py（2026-12-09 补：11 项）
 │   ├─ deslop_tests.py（2026-12-09 补：12 项）
+│   ├─ beat_grid_tests.py（2026-12-09 补：22 项）
 │   ├─ craft_gates_tests.py
 │   ├─ h78_defense_tests.py
 │   ├─ staging_prompt_gates_tests.py
@@ -1440,6 +1442,13 @@ AutoSkills/
 │   │   │   └─ SKILL.md + README + LICENSE + references/（3 份）
 │   │   ├─ cultivation-designer/（网络下载，2026-12-08 补：力量体系六维表，MIT）
 │   │   │   └─ SKILL.md + LICENSE
+│   │   ├─ screenwriting-skills/（网络下载，2026-12-09 补：27 skill 编剧理论集，MIT；引文版权不在 MIT 范围）
+│   │   │   └─ skills/（27 目录，SKILL.md + reference*.md）+ LICENSE + NOTICE + README_ZH.md
+│   │   ├─ cut-on-the-one/（网络下载，2026-12-09 补：音乐卡点剪辑网格，MIT）
+│   │   │   └─ SKILL.md + SKILL.zh-CN.md + README + LICENSE + scripts/grid.py + examples/（3）
+│   │   ├─ sfx-skill/（网络下载，2026-12-09 补：音效分层设计方法论，MIT；未拷运行时/音效库）
+│   │   │   └─ skills/sound-effects/（SKILL.md + references/7 + examples/2）+ LICENSE + README.zh-CN.md
+│   │   ├─ 深读裁决清单_20261209.md（本包自有第⑤步裁决留痕，非外部原件）
 │   │   └─ 网络下载来源说明.md
 │   ├─ 引用/
 │   │   ├─ 交付工具/

@@ -1,8 +1,8 @@
 {
   "schema": "1.0",
   "name": "漫剧全流程工作流",
-  "version": "0.4.0",
-  "updated": "2026-12-08",
+  "version": "0.4.1",
+  "updated": "2026-12-09",
   "principle": "槽位固定，实现可换；要素逐层补，换实现只改 active 一个字段，门禁自动验",
   "workspace": {
     "root": "_工作流产物",
@@ -499,9 +499,10 @@
       ],
       "gates": [
         "gate_root:check_delivery_media.py",
-        "skill_root:check_asr_subtitles.py"
+        "skill_root:check_asr_subtitles.py",
+        "skill_root:check_beat_grid.py"
       ],
-      "notes": "N11A 成品精修终验用 vendor/引用/交付工具/delivery_qc.py（10 项+验收报告，不在 gate_root 解析范围内故不入 gates；两门禁互补：check_delivery_media=媒体规格，delivery_qc=内容终验）",
+      "notes": "N11A 成品精修终验用 vendor/引用/交付工具/delivery_qc.py（10 项+验收报告，不在 gate_root 解析范围内故不入 gates；两门禁互补：check_delivery_media=媒体规格，delivery_qc=内容终验） check_beat_grid=音乐卡点/剪辑率 opt-in 门（2026-12-09 吸收 cut-on-the-one）：6 项算术 ERROR（OFF_GRID/SHORT_READ/GAP_OR_OVERLAP/SFX_LATE/PAST_SONG/ENDS_MID_PHRASE）+ 6 项阈值 WARN（--strict 升 ERROR），无网格声明 SKIP 老项目豁免；解析失败 FAIL-closed。方法论来源 cut-on-the-one(MIT,77767e1)，自有实现不 import vendor。",
       "cinema_elements": [
         "剪辑第二度创作",
         "转场",

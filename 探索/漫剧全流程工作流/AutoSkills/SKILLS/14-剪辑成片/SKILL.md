@@ -101,6 +101,15 @@ N11 粗剪产出（逐段 mp4 + SRT）
 **解说字幕**（【S0xx】章节注记等，不来自剧本，逐字比对豁免）。剪辑单“字幕”行须标注类型；
 混编 SRT（EP001 型）在复核备注里说明，WARN 不算缺陷。
 
+### 发布前混音执行（sfx-skill 增量 + A档第5条接线，2026-12-09）
+
+发布前必用现成脚本 `vendor/引用/交付工具/mix_background.py`（sidechaincompress ducking + 两遍 loudnorm + 实测 LUFS/真峰 + 幂等写记录），不复制脚本代码：
+
+- 把完整命令与实测结果写进剪辑单 `## 混音记录`，参数含对白轨/环境轨/BGM 轨时长与增益、duck 区间。
+- 整片 LUFS 达标 ≠ 逐句对白清楚：对白/环境/BGM 分轨 ducking 后再测，记入 `## 混音记录`；`delivery_qc.py` 终验时核对混音记录存在。
+
+(来源: sfx-skill·checks, 2026-12-09 吸收；接线 §79 A 档第 5 条)
+
 ## ① qc_gate 逐镜门禁
 
 ```bash
@@ -207,6 +216,7 @@ python "vendor/引用/交付工具/delivery_qc.py" --episode <剧集/EP> \
 | 节点契约 | 节奏呼吸（来自 04/11 产物） |
 | drama short-drama（2026-12-05 补） | 母版/补拍/替代版三版本语义与补拍去向逐项交代（pickup-and-alternate） |
 | fl2v 手册后期链 N14–N17（2026-12-05 并入，原独立 14A-成品精修） | 成品精修六步：qc_gate/联系表/audio_tighten/拼接/烧字幕/delivery_qc；含 F0 语音区重测坑、SRT 锚点校验、字幕烧录规范 |
+| sfx-skill·checks（2026-12-09 吸收） | 发布前混音执行：mix_background.py（ducking + 两遍 loudnorm + 实测 LUFS/真峰），记入剪辑单混音记录；接线 §79 A 档第 5 条 |
 
 ## references 细节资产
 

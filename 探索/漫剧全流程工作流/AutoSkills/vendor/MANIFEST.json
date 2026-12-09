@@ -1,6 +1,6 @@
 {
   "schema": "1.0",
-  "generated": "2026-12-08",
+  "generated": "2026-12-09",
   "note": "vendor 为原版快照；清单只记指纹，不改副本。副本合法更新后须重跑 --refresh。",
   "category_roots": {
     "门禁": "两路线 h3_lint 与质量链原件副本",
@@ -9,8 +9,8 @@
   },
   "files": {
     "vendor/SOURCE_MAP.json": {
-      "sha256": "d7dd8fc8c9dbd111bf92bb0f7eb9087db4ed698bfa95803c1948f2642e8e3c10",
-      "bytes": 6158,
+      "sha256": "bf703ddbf3b59809ff03ff2bb2b4311b767374210fe7e967df1b3f02355cfa56",
+      "bytes": 6803,
       "category": "SOURCE_MAP.json",
       "route": null
     },
@@ -416,6 +416,60 @@
       "category": "参考SKILLS",
       "route": null
     },
+    "vendor/参考SKILLS/cut-on-the-one/examples/plan.json": {
+      "sha256": "19bd9a621c3e177ed4fe48bbc7d2c550b666b4d48811b14ea3f2f44c90b9d2a3",
+      "bytes": 3600,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/cut-on-the-one/examples/shots.json": {
+      "sha256": "db6a99b80ad8a227eaf4c9c744769bc5ddf1964e5a62a012189c1fb6450a80db",
+      "bytes": 718,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/cut-on-the-one/examples/song.json": {
+      "sha256": "cfd701259585ebdaf3a7e9c0c124a6d99b7d074e18b2eb44d3d5ce6f1a436608",
+      "bytes": 304,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/cut-on-the-one/LICENSE": {
+      "sha256": "e724e4cfc5b9e825a6ee57d7db3f4aa124f8e2dfad1729db42d15aaf9c44c9f7",
+      "bytes": 1088,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/cut-on-the-one/README.md": {
+      "sha256": "1ca8230b819257e39412057b24d0a121c216644fe32d80272edf6e302e937b23",
+      "bytes": 5529,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/cut-on-the-one/README.zh-CN.md": {
+      "sha256": "06702c3bb32ffcdac8ab948a25a79dc482b5f1fc247062bb3b6395c21fd774c4",
+      "bytes": 5574,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/cut-on-the-one/scripts/grid.py": {
+      "sha256": "fa0222884a0b3ebe7c51ccc57ef219d3ff1652645ed471bae133947dd8a62fff",
+      "bytes": 29325,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/cut-on-the-one/SKILL.md": {
+      "sha256": "af1223654abda2cae4a5c4bf99c5d962fecba209d4ad25d5a2b388002ea309c7",
+      "bytes": 9952,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/cut-on-the-one/SKILL.zh-CN.md": {
+      "sha256": "2563dc295bfd1e6d06ce2579e2a9ab74b63806bc959cbd790c5f989787953e60",
+      "bytes": 10044,
+      "category": "参考SKILLS",
+      "route": null
+    },
     "vendor/参考SKILLS/director-staging/assets/cover.png": {
       "sha256": "a66097f37d50b96ba2fadb0063cbc58d3be5f58087a4394dfb38a3ffe007284c",
       "bytes": 1270225,
@@ -423,8 +477,8 @@
       "route": null
     },
     "vendor/参考SKILLS/director-staging/SKILL.md": {
-      "sha256": "861d798ddb764ce683c66c02e4d715057030e2947bd867db97476968e75223ed",
-      "bytes": 8402,
+      "sha256": "7cba2e7304bc616ada66663ae808820b5c072dead9126edd2f529f078acb2155",
+      "bytes": 8575,
       "category": "参考SKILLS",
       "route": null
     },
@@ -6686,6 +6740,498 @@
       "category": "参考SKILLS",
       "route": null
     },
+    "vendor/参考SKILLS/screenwriting-skills/LICENSE": {
+      "sha256": "dcf1862caccc15b318642682e347ae9794ca5d3376ece18a0e94773968959276",
+      "bytes": 1066,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/NOTICE": {
+      "sha256": "e6a992ef62ff5eb4b4a5f55223b30f496388a75071d45265395476ec72324bc3",
+      "bytes": 3923,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/README_ZH.md": {
+      "sha256": "98ca95f242b786a10b1342caf9e4c1ce71605bccfdc1e066c93d386290154665",
+      "bytes": 28899,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/chekhov-dramaturgy/reference.md": {
+      "sha256": "62e0ca7f7ff3923de05c8aa7765e0fb77bf708c3ae2ff27253f72bbb60b33ebb",
+      "bytes": 39849,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/chekhov-dramaturgy/SKILL.md": {
+      "sha256": "1baaec90da04dce0f7d1e3d798843850660ca7bccc804c5ea0c5c1486e6191b6",
+      "bytes": 34714,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/ozu-screenplay-style/reference.md": {
+      "sha256": "22bc545fc6f7e2c2c07895f44c02bec884bd24544449cf2d1708e1b9cbc1fcd8",
+      "bytes": 37571,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/ozu-screenplay-style/SKILL.md": {
+      "sha256": "b17c23abb6e9c48c8149fa312bc57139774b786563d662a267a4d93ba6043f98",
+      "bytes": 27941,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/succession-series-writing/reference.md": {
+      "sha256": "3a40aff0163fe6f7bb2fab686cb55a00e14d6781b7e72b543e95747d2e601df5",
+      "bytes": 79744,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/succession-series-writing/SKILL.md": {
+      "sha256": "76cb8e3a1e24c22037e5ad148b4d12bdcedf7c834019f954c11d8ecfb3355bed",
+      "bytes": 35659,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-american-case-studies/reference.md": {
+      "sha256": "bc9b750c25886c108673e3aca099c6aef3fc8b4b33b9b85b7261b45c597ead48",
+      "bytes": 10513,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-american-case-studies/SKILL.md": {
+      "sha256": "a136e1232a3b2d9996e05df1259d17eb370720f4ac4532387de2c10b02ed6aa4",
+      "bytes": 24104,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-character-bio/reference.md": {
+      "sha256": "fd13179b6871ed316282d174ee1490145469e5dfdbce1ebd959f89f37fabde37",
+      "bytes": 51463,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-character-bio/SKILL.md": {
+      "sha256": "a826c2482082eed3e03eef926111faaf8e51fd8f39420b40173b9eedc1e38e35",
+      "bytes": 34763,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-character-conflict/reference.md": {
+      "sha256": "610b37466a4168249a3688478dcbfba07d65977377777cb385fc2b6c0e8ad2d3",
+      "bytes": 20012,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-character-conflict/SKILL.md": {
+      "sha256": "fffc377f5b5a21360ce85fa455862c40731c8c0a5c85bf8c13ead552819053f4",
+      "bytes": 31709,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-banqiang/reference-common.md": {
+      "sha256": "b71710714f2a1d540daf11acf4d34a1fb040f4c9dfb4791d4da60a13dc6b7179",
+      "bytes": 59632,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-banqiang/reference-hangdang.md": {
+      "sha256": "d1fe06b53ebd9d1a034e60b75ac6b9759472add4f67cde614c3f89845200afae",
+      "bytes": 58342,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-banqiang/reference-shisanzhe.md": {
+      "sha256": "ef0a47f86c55e1bb43c32c3a2ac7c0e0028b2ba14b4d0ea3e3e765749c1bf482",
+      "bytes": 9383,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-banqiang/reference-yuju-difang.md": {
+      "sha256": "07934f2c8768ab9fbd7a6a85c184d73c3a47e4d3aaaa249544ba435bd37228c1",
+      "bytes": 57121,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-banqiang/reference.md": {
+      "sha256": "ef31bb10df9444312e3c4386e98c434e9d48c2b48735a0759a03cf54dc3ede39",
+      "bytes": 59993,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-banqiang/SKILL.md": {
+      "sha256": "cf850f32a396256aee2baddec9ea663a7577ffd44640b2c98780cd2a31c98370",
+      "bytes": 39882,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-banqiang-cases/reference-baishezhuan.md": {
+      "sha256": "d72e7aef7d04b71666270ac60fc0f146a8eaec030f81ec290114d32f3b95094a",
+      "bytes": 30601,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-banqiang-cases/reference-chaoyanggou.md": {
+      "sha256": "5198e2cbaf87c2de585bd8307a5f825895b47e5de9ac9b0123058e2bda224183",
+      "bytes": 38067,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-banqiang-cases/reference-chuangzuoji.md": {
+      "sha256": "52231ac9dfae6824033d5fd5b7703b5fa794185518481d72023a694919ec0b7e",
+      "bytes": 59995,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-banqiang-cases/reference-jingju.md": {
+      "sha256": "a50f83787088ef1cbf963119c3c9eda9f4b7e94e9cbc642128f801819768b3cb",
+      "bytes": 50163,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-banqiang-cases/reference-luo-difangxi.md": {
+      "sha256": "1b405cd9963df2472a14cc39880f9998054f41de9a67f24e786b8145f540c888",
+      "bytes": 55323,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-banqiang-cases/reference-luo-yueju.md": {
+      "sha256": "f9cab6ebc8f9337d47f9e50fb7186d7b5b539196a134da47af35dce9146673ad",
+      "bytes": 44408,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-banqiang-cases/reference-panjinlian.md": {
+      "sha256": "859b84856b2a36cbf823ca56ed4e240a7929f3ba1ac99dbc713a592ff2066cbc",
+      "bytes": 33421,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-banqiang-cases/SKILL.md": {
+      "sha256": "5c8532e579efce5bee41e34b0de1b9f0cfee18ac2e23acb479973a50a498cd2f",
+      "bytes": 38694,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-qupai/reference-jinji.md": {
+      "sha256": "9c850233230becd35f68fa13de5ba6fc94789e9b9c4f633c02825b8fae92dd22",
+      "bytes": 49438,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-qupai/reference-taoshu.md": {
+      "sha256": "c3265a4cbb0839bdbf0d83759907415d1f9c22eb00bf8fc16bea485315ca65f2",
+      "bytes": 56701,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-qupai/reference-tizhi.md": {
+      "sha256": "024ca3ba15884aef9d39d6b85a3da7fe5764015a58f11bf0b8b3d6eb851f5954",
+      "bytes": 56919,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-qupai/reference.md": {
+      "sha256": "cb8162a1b2425fcd71c1dfca5c64afd4ade4a476ca14006ecb6e63095a34f0ac",
+      "bytes": 44975,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-qupai/SKILL.md": {
+      "sha256": "7b90d0ded1563c682828d34812d45d9380ac27c984f160e7c7963e998cf5e544",
+      "bytes": 39260,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-qupai-cases/reference-bashan.md": {
+      "sha256": "5d17cbea3249bb1a1b614791a145f6aaf857d8c974c22cda32b36227084317a5",
+      "bytes": 50043,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-qupai-cases/reference-changshengdian.md": {
+      "sha256": "45719e9608a80daa6a26b7579ba91e2422a16c26335e4b3437dcfdc1541f5612",
+      "bytes": 13722,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-qupai-cases/reference-mudanting.md": {
+      "sha256": "27d51b01f92ab64cecbaa669c62337e4b2a729c62366d9df414a9b6521821709",
+      "bytes": 59129,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-qupai-cases/reference-taohuashan.md": {
+      "sha256": "8732f79128b8cdf5ed6bbe83659b37634eada93337697a9ac22d1aec3fa89bf2",
+      "bytes": 59200,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-qupai-cases/reference-zaju.md": {
+      "sha256": "89beb7b78f98f91193cff978faaf274dce3ac70e45fdb94a33b369cf7bd9d0a3",
+      "bytes": 57069,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-opera-qupai-cases/SKILL.md": {
+      "sha256": "e39b2b298b50bacdddd4d18456c49328d517212ed393f30470fa75cc973e873a",
+      "bytes": 37998,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-series-practice/reference-cases.md": {
+      "sha256": "f754deb084bd5d43979265760daac0af552f0426f1bfe5328985df372119732b",
+      "bytes": 57482,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-series-practice/reference-rules.md": {
+      "sha256": "bc48d8d2143ea5138eac50a455f6ac353572b67e2d9891bedc685dacc1bffd61",
+      "bytes": 46855,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-series-practice/reference-samples.md": {
+      "sha256": "4659b0b2e03331dbc68abccab72479c9e77578b3345bdc5f75b5ddf071586123",
+      "bytes": 68834,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-series-practice/reference.md": {
+      "sha256": "21ad118cbf4fc6ed92d6c2bdaa9ebe9813011e98ac96a990a4ed03ae7d33c7a5",
+      "bytes": 51261,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-chinese-series-practice/SKILL.md": {
+      "sha256": "4e34ff78e5c54c3bf829d964562046f48b5050835e7ad8a86bc4302b8ff7c7e8",
+      "bytes": 46953,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-dialogue/reference.md": {
+      "sha256": "05208fc37ad225436a32fa1cbcf07ae39d71419d912eb2a5e7b2aed4616635db",
+      "bytes": 14071,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-dialogue/SKILL.md": {
+      "sha256": "9d1ff48f5f804937c1a370cc663cc5c164189ae229bcf47b421f1c2c71eb2cb0",
+      "bytes": 24303,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-format-adaptation/reference.md": {
+      "sha256": "5b5329c585374a7267ee3b0ee1576a7b98035ea8af65c484513ab29c63ec13eb",
+      "bytes": 20366,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-format-adaptation/SKILL.md": {
+      "sha256": "8d819e136a9e9178c801cca59856482ede6f4f1dedc3f9e293df6c15bdd49511",
+      "bytes": 31372,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-genre-anatomy/reference-cases.md": {
+      "sha256": "e75135c2759df0fc6e3617428de9b94c9481f88a8e162d0f8fa8a912cc0597e0",
+      "bytes": 24821,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-genre-anatomy/reference.md": {
+      "sha256": "99b01184e66a09f6a347b8ab119a86c8728321a756c3f25443ff7ca5a2787367",
+      "bytes": 67431,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-genre-anatomy/SKILL.md": {
+      "sha256": "055245ddb7cf27a9267f3c3230d0dd75603e014aa5fedcb83de060abe9effaca",
+      "bytes": 40047,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-industry-business/reference.md": {
+      "sha256": "485083abf2b571b7d6a94db972cfa95b1cc09e3174d59ca2cec014a0438d13d9",
+      "bytes": 16304,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-industry-business/SKILL.md": {
+      "sha256": "3266bd8da4eda1489ca2ab5ec9745108fdb3d224f1d3f55073a5f536fb4c09f8",
+      "bytes": 22969,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-japanese-screenwriting/reference.md": {
+      "sha256": "41928f3f82c17a2216f6b3aa3e5a108aa0e6418cebd9b485732f56e7bb8fc8e3",
+      "bytes": 14788,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-japanese-screenwriting/SKILL.md": {
+      "sha256": "b1338353560e5ef568b49c7601cbac205e20afdc520dc77738fff6d2ac1e6584",
+      "bytes": 20179,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-korean-french-screenwriting/SKILL.md": {
+      "sha256": "c45a60f05f7dbf29d625d2fb6553cc1d90241ea3710b9307bd7a8e52acd19e19",
+      "bytes": 21097,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-premise-theme/reference.md": {
+      "sha256": "47fdede6501fabef3ff5837e282cd24094af01e1e748ebe94b96eb6bf3255c92",
+      "bytes": 14250,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-premise-theme/SKILL.md": {
+      "sha256": "1a715602130e43a14da78f700d4af757e856e4bd1466ae3d23ee7c91473259c5",
+      "bytes": 24000,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-scene-craft/reference.md": {
+      "sha256": "2f2e998eadca198c76cca1ba56a7fc89fa398cef015b8b9262611320b36077be",
+      "bytes": 11756,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-scene-craft/SKILL.md": {
+      "sha256": "8e17bd548c7b27e7c88d8bceb498cf7d61e545d567085efecb1e4818f4e0e902",
+      "bytes": 23122,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-series-case-studies/reference-asia.md": {
+      "sha256": "6412c24b7c05a8fea9952daf4e3aca5e79914d9c8c037d2f903c9777bb423293",
+      "bytes": 50343,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-series-case-studies/reference-pilots.md": {
+      "sha256": "7e6524f2528d28167b1f7082631afb5c18af31b147706fe686bfdc7d4dbe4ff2",
+      "bytes": 74187,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-series-case-studies/reference.md": {
+      "sha256": "c52bd63f7e5b5e8fa8ccdf64ce7f538daa6c95acb388240a7c24e6665e10f6e4",
+      "bytes": 52074,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-series-case-studies/SKILL.md": {
+      "sha256": "98748f99b7ebeba2fb9cdd216aace5dcc307fb57b2c9121f78bdc23bae2b1811",
+      "bytes": 42336,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-series-engine-bible/reference-documents.md": {
+      "sha256": "6ee7e3b007e16714653e80acc6fc05cc3f14ecfd328eef003d78736cec697a5f",
+      "bytes": 28550,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-series-engine-bible/reference-samples.md": {
+      "sha256": "3292f62cd5ab3f18d1d41d885ae7cefa5eacf7c63422b4b9824fd40b56ab6814",
+      "bytes": 39273,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-series-engine-bible/reference.md": {
+      "sha256": "1d8ef77438a36d3c58d93938fa99b26e66400feb543ef7f3239376f58e1ce64a",
+      "bytes": 33273,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-series-engine-bible/SKILL.md": {
+      "sha256": "4e5d5f070c97f5dc68315ca507ec9c53a4447c4cdc260869edaf2224fe73a78d",
+      "bytes": 45275,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-series-structure/reference.md": {
+      "sha256": "839c66e5f348c204d78e99d3c57c0b128db23740f9856c4c6d24eef7aff2ccd9",
+      "bytes": 59148,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-series-structure/SKILL.md": {
+      "sha256": "31303baba5cdc36931b42cac9b7ddc346e10c970596122c31b92b98227ef2cbf",
+      "bytes": 39958,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-sitcom-comedy/reference.md": {
+      "sha256": "8e3a8f50a38ebc35f30a1036dccbdf64ed47a6dfe12b2a96fdeea18b23c4dd19",
+      "bytes": 59387,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-sitcom-comedy/SKILL.md": {
+      "sha256": "d3e4c1f6cdb604e2f0b92d8797530306fea0b5033db8f891f565cb5cc6e6db6b",
+      "bytes": 37827,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-story-structure/reference.md": {
+      "sha256": "7ff1cc985e98478a21c7cd125f97c812b1e0f93f38c2406c9baaf455a68f1883",
+      "bytes": 14076,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-story-structure/SKILL.md": {
+      "sha256": "342aeeabd58cd40446d46673ca7ca8b7fadc38fe0ed8de518469ef8e87faa64a",
+      "bytes": 31477,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-truby-anatomy/reference.md": {
+      "sha256": "41a067ee71ebb85e6e48a1e99a51577426c3706e8c5f2f8e06f1bff3440ab06f",
+      "bytes": 15671,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-truby-anatomy/SKILL.md": {
+      "sha256": "e057bdd7ffc34e070b9ec3906b9563b3a2fac7c421e5d7ca2b600e799b58c102",
+      "bytes": 20735,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-workflow/reference.md": {
+      "sha256": "e5a96a8d23ad3a89ca5cd208bda3a55b6b798c212457c576ec943f7d5ef6f59e",
+      "bytes": 9426,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-workflow/SKILL.md": {
+      "sha256": "5fda088a1cad45411a044fb38edee63942179987fa102289cd14d6457a0001ee",
+      "bytes": 28653,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-workflow/terms.md": {
+      "sha256": "3b114f0f9a2117fb26a76e45dc97d0bffb51c530bd277cba12122b2d95c3263a",
+      "bytes": 19287,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-writers-room/reference.md": {
+      "sha256": "78980e21df6268cf6522a25595e7056406771c36508a0b27d94bf4fe89df9e30",
+      "bytes": 74690,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/screenwriting-skills/skills/sw-writers-room/SKILL.md": {
+      "sha256": "4c9e6a563740698cd616582a8ec87ce6e038184ed3641e8734e86121e87944a9",
+      "bytes": 39930,
+      "category": "参考SKILLS",
+      "route": null
+    },
     "vendor/参考SKILLS/seedance-2.5-scene-director/references/光影事件模板库.md": {
       "sha256": "f7afa7dfa7e315740ff34e1871e6cd9f958ed2769e482aa8a57a20cca4923da3",
       "bytes": 5945,
@@ -6777,20 +7323,68 @@
       "route": null
     },
     "vendor/参考SKILLS/seedance-vfx/directors-read.md": {
-      "sha256": "f7021ac0e01d5c570fa262f9c3970272377eb775dc7c0616e6e8b6af2859071d",
-      "bytes": 12070,
+      "sha256": "8ba97316e9bc5075795a3b0da5b88fe0c1f99407b5f02d9531d2b93811f82d85",
+      "bytes": 12188,
       "category": "参考SKILLS",
       "route": null
     },
     "vendor/参考SKILLS/seedance-vfx/SKILL.md": {
-      "sha256": "dc4d91d1acd543a4f33ea2b938a0fd11db7be8950c8e9e7287667f09b4506979",
-      "bytes": 3248,
+      "sha256": "6cbc3ad11e3c12053a308e5fa35d10c8ae1511e849663e1fb62355c6b48593e2",
+      "bytes": 3302,
       "category": "参考SKILLS",
       "route": null
     },
     "vendor/参考SKILLS/seedance-vfx/历史版_v3.7_SKILL.md": {
-      "sha256": "9333430ad0ebec8c55f8fadb84b01e831d0fda2a802dfe4664faae4270bf5edc",
-      "bytes": 5287,
+      "sha256": "c4dc1ee536ca3ca6f586ffd3399eaf06b3628324e2c4c01336976899415df8c1",
+      "bytes": 5449,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/sfx-skill/skills/sound-effects/references/building-blocks.md": {
+      "sha256": "1420a5fdac8bc6f0cdcbeb0b345a011e1cab4b8ade682a6eedc42641384c4bc6",
+      "bytes": 7850,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/sfx-skill/skills/sound-effects/references/categories.md": {
+      "sha256": "fdcd682c53c44e9e6b6b6754856927563f624531cdce6d55770a29e9044548d4",
+      "bytes": 9675,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/sfx-skill/skills/sound-effects/references/checks.md": {
+      "sha256": "bca3e3f7a39219dfb16c31cc0ebdea145c53c1ec6191a2c61e57befc4ac3ffc9",
+      "bytes": 15898,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/sfx-skill/skills/sound-effects/references/export.md": {
+      "sha256": "821d12f633c99ff4565ca8555163193fcfac0f678aca62c1cebd717326a345de",
+      "bytes": 7208,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/sfx-skill/skills/sound-effects/references/project-format.md": {
+      "sha256": "7eaa1d12bc01de16a48e6062bc1f9973564587f32c07eaf08f3e2570766be0f7",
+      "bytes": 17604,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/sfx-skill/skills/sound-effects/references/sound-design.md": {
+      "sha256": "027fcfa9521829f2b3fe68dc0967a6bcfdd8596dbe37c7348119021e1a6e8e32",
+      "bytes": 32988,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/sfx-skill/skills/sound-effects/references/ui-sounds.md": {
+      "sha256": "62c51ce01d9e2272667a35e1535447597dfff6b100fdae1dd1e79e00be94dc0a",
+      "bytes": 5262,
+      "category": "参考SKILLS",
+      "route": null
+    },
+    "vendor/参考SKILLS/sfx-skill/skills/sound-effects/SKILL.md": {
+      "sha256": "29ecc582d224b51f59b5235c8109e090e4a53ac17a5ee173f298d5d0bea978b1",
+      "bytes": 19489,
       "category": "参考SKILLS",
       "route": null
     },
@@ -8012,9 +8606,15 @@
       "category": "参考SKILLS",
       "route": null
     },
+    "vendor/参考SKILLS/深读裁决清单_20261209.md": {
+      "sha256": "7e1993002b79422b7b0b9b51b1e1f095eb501c8a975f17a9a53574e54ae9c0b1",
+      "bytes": 11765,
+      "category": "参考SKILLS",
+      "route": null
+    },
     "vendor/参考SKILLS/网络下载来源说明.md": {
-      "sha256": "169869c8421c56471b9070a3ff8172ca3f68ed67709bf2d55c030879255af479",
-      "bytes": 8441,
+      "sha256": "ee4e5047c3272d76c5422b4551c547d1c89808bea41e10eb0d5513ebf2bb535a",
+      "bytes": 11262,
       "category": "参考SKILLS",
       "route": null
     },
@@ -8025,14 +8625,14 @@
       "route": null
     },
     "vendor/引用/交付工具/delivery_qc.py": {
-      "sha256": "c1ea1db1c0e1a853d5e0045219d7265dbc3bd4d3925c4a57ea39fba71b09a8bb",
-      "bytes": 24633,
+      "sha256": "85654a1edd6d8f05255c5ce0999d2bc9547d7ef3d1a1ee2031ba39bca54555fd",
+      "bytes": 25124,
       "category": "引用",
       "route": null
     },
     "vendor/引用/交付工具/mix_background.py": {
-      "sha256": "4b565f38cb26f2aeefb6d3cf55e35b93c5d1b12e6e11d8d310b73b8ce8e34e6e",
-      "bytes": 20175,
+      "sha256": "8ba77e56c599116683e8d493b9510c0990a88e265b65728f7e83cff64c5e52ab",
+      "bytes": 20602,
       "category": "引用",
       "route": null
     },
@@ -8061,8 +8661,8 @@
       "route": "fl2v"
     },
     "vendor/引用/实跑脚本/fl2v/check_storyboard_frames.py": {
-      "sha256": "cbcb92ef21955af38593d50c8f0b69377c4835505748132cbe6bbac343965a67",
-      "bytes": 2623,
+      "sha256": "755bb2ff415854d4c8104d8b4cf0644b55c39ae4f703475d2cfe132b5d50f7e7",
+      "bytes": 2686,
       "category": "引用",
       "route": "fl2v"
     },
@@ -8115,8 +8715,8 @@
       "route": "fl2v"
     },
     "vendor/引用/实跑脚本/fl2v/连续出图器/分镜师强化草案_办公室.md": {
-      "sha256": "9b42d337b9eac62c102c77880ef90bd8c1e0bf4e39e1428ee87b92bccddde196",
-      "bytes": 11380,
+      "sha256": "16f2d8598eb28ad69852395481e5b93046254c8be7f58d2a735dd498444228d0",
+      "bytes": 11511,
       "category": "引用",
       "route": "fl2v"
     },
@@ -8607,8 +9207,8 @@
       "route": "fl2v"
     },
     "vendor/门禁/fl2v/md_to_h3_lint.py": {
-      "sha256": "5fa9b63963abeaa5deb764b10c6f5bb7259ac47d502f4cf180f4697ffccfa93c",
-      "bytes": 14453,
+      "sha256": "d1d60cc3d173dec52d6a2e82b03d22a2d7de254000e560f01537a1ba33e6427b",
+      "bytes": 14752,
       "category": "门禁",
       "route": "fl2v"
     },

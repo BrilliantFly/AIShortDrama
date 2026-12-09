@@ -59,6 +59,12 @@ cinema_element: 剧本结构 / 人物弧光 / 对白
 ### 每场三句话 + 删镜测试（professional-storyboard）
 每场写一句功能、一句情绪、一句高潮时刻；写完后对每场做删镜测试——删掉这场若不影响故事，就删掉它。需要观众视觉得知的信息用物件/动作证明，不用台词陈述。
 
+**场卡五要素（screenwriting 增量，2026-12-09 吸收）**
+
+支点场在「每场三句话」基础上按五要素自检：押上的价值（开场→场尾怎么变）、角色欲望、实现策略、转折点、退出状态（交出什么给下一场）；场尾留未解决张力（晚进早出）。无价值翻转的场按解说场处理，不得冒充支点场。
+
+只作人工自检清单，不新增门禁、不新增产物文件；与「删镜测试」同向。(来源: screenwriting-skills·sw-scene-craft, 2026-12-09 吸收)
+
 ### 新增物三级授权（来源 oh-story-claudecode，2026-12-08 吸收）
 > 剧本创作时新增元素按"下章需不需要知道它存在过"分三级，防止 AI 擅自扩设定或漏登记。
 
@@ -131,6 +137,7 @@ N03 门禁（H8 防线）：`python SKILLS/check_dialogue_voice_plan.py --script
 | ai-drama-director（补全） | The preceding plot 段首状态行 + Shot-N 段式（15 秒小段方言适用） |
 | oh-story-claudecode（2026-12-08 吸收） | 新增物三级授权（直接写/补上并记下/先问作者），只取分级判据 |
 | wangwenwrite-skill（2026-12-08 吸收） | 反 AI 三问、Show-Don't-Tell 动作对照、过渡词禁用 |
+| screenwriting-skills·sw-scene-craft（2026-12-09 吸收） | 场卡五要素自检（押上的价值/欲望/策略/转折点/退出状态），无价值翻转按解说场处理 |
 
 ## references 细节资产
 
