@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>经典电影分镜片段 · 学习手册</title>
+<style>
+  :root{
+    --ink:#1f2328; --ink2:#4a5158; --ink3:#7a848d;
+    --line:#e2e6ea; --line2:#cdd4da; --paper:#ffffff; --bg:#f5f7f9;
+    --accent:#b3261e; --accent2:#8c1d18;
+    --wu:#8a5a12; --idol:#a3306a; --campus:#2f6db3; --tech:#3b3f8a; --mainland:#7a2c2c;
+    --jp:#2e7d6b; --kr:#7a4a12; --eu:#4a3f8c; --genre:#33566e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC",system-ui,sans-serif;
+    line-height:1.75;-webkit-font-smoothing:antialiased}
+  .page{max-width:1000px;margin:0 auto;background:var(--paper);
+    box-shadow:0 1px 3px rgba(0,0,0,.06),0 12px 40px rgba(0,0,0,.05)}
+  header{padding:54px 60px 40px;border-bottom:3px solid var(--accent);position:relative}
+  header:before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--accent)}
+  .kicker{font-size:12px;letter-spacing:.22em;color:var(--accent);font-weight:700;margin:0 0 14px}
+  h1{font-size:34px;line-height:1.3;margin:0 0 12px;letter-spacing:.02em}
+  .subtitle{font-size:15px;color:var(--ink2);margin:0}
+  .meta{margin-top:24px;font-size:12.5px;color:var(--ink3);display:flex;gap:26px;flex-wrap:wrap}
+  .meta b{color:var(--ink2);font-weight:600}
+  nav{margin:0;padding:20px 60px;background:#fbfcfd;border-bottom:1px solid var(--line)}
+  nav a{display:inline-block;margin:0 20px 0 0;font-size:13px;color:var(--ink2);text-decoration:none;
+    border-bottom:1px solid transparent;padding-bottom:2px}
+  nav a:hover{color:var(--accent);border-color:var(--accent)}
+  section{padding:44px 60px;border-bottom:1px solid var(--line)}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin:0 0 8px}
+  .sec-no{font-size:13px;font-weight:700;color:#fff;background:var(--accent);
+    width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+  h2{font-size:23px;margin:0;letter-spacing:.01em}
+  .sec-desc{color:var(--ink2);font-size:14px;margin:0 0 26px}
+  h3{font-size:16px;margin:34px 0 12px;padding-left:11px;border-left:3px solid var(--line2)}
+  .note{background:#fbf8f2;border:1px solid #ecdfc9;border-left:3px solid var(--wu);
+    padding:12px 16px;font-size:12.5px;color:#6b5a3a;border-radius:4px;margin:0 0 22px}
+  table{width:100%;border-collapse:collapse;font-size:12.7px;margin:6px 0 10px}
+  th{background:#f3f5f7;color:var(--ink2);font-weight:600;text-align:left;
+    padding:10px 11px;border:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 11px;border:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+  tbody tr:nth-child(even){background:#fafbfc}
+  td.f{color:var(--ink);font-weight:600}
+  .scroll{overflow-x:auto}
+  .tag{display:inline-block;font-size:11px;font-weight:600;color:#fff;padding:2px 9px;border-radius:20px;white-space:nowrap}
+  .t-wu{background:var(--wu)} .t-idol{background:var(--idol)} .t-campus{background:var(--campus)}
+  .t-tech{background:var(--tech)} .t-mainland{background:var(--mainland)}
+  .t-jp{background:var(--jp)} .t-kr{background:var(--kr)} .t-eu{background:var(--eu)} .t-genre{background:var(--genre)}
+  .board{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+  .cell{border:1px solid var(--line2);border-radius:6px;overflow:hidden;background:#fff}
+  .cell svg{display:block;width:100%;height:auto;background:#f7f9fa}
+  .cap{padding:8px 10px;font-size:11.5px;color:var(--ink2);border-top:1px solid var(--line)}
+  .cap b{color:var(--ink);font-weight:600}
+  .takeaway{background:#f4f8fc;border:1px solid #d6e4f0;border-left:3px solid var(--campus);
+    padding:16px 20px;border-radius:4px;margin-top:20px}
+  .takeaway h4{margin:0 0 8px;font-size:14px;color:#234f78}
+  .takeaway ul{margin:0;padding-left:20px;font-size:13px;color:#33465a}
+  .takeaway li{margin:4px 0}
+  .group-title{display:flex;align-items:center;gap:10px;margin:30px 0 10px;font-size:15px;font-weight:600}
+  .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  footer{padding:28px 60px 40px;font-size:12px;color:var(--ink3);background:#fbfcfd}
+  .btn{position:fixed;right:22px;bottom:22px;background:var(--accent);color:#fff;border:0;
+    border-radius:24px;padding:11px 20px;font-size:13px;cursor:pointer;box-shadow:0 6px 18px rgba(179,38,30,.28)}
+  .btn:hover{background:var(--accent2)}
+  @media print{
+    body{background:#fff}.page{box-shadow:none;max-width:none}.btn{display:none}
+    section{page-break-inside:auto}table{page-break-inside:auto}tr{page-break-inside:avoid}
+    header{padding-top:20px}
+  }
+  @media(max-width:720px){
+    header,section,nav,footer{padding-left:22px;padding-right:22px}
+    h1{font-size:27px}.board{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <p class="kicker">FILM STORYBOARD STUDY GUIDE</p>
+  <h1>经典电影分镜片段 · 学习手册</h1>
+  <p class="subtitle">逐镜头拆解 · 分类总表 · 跨地域补充——从港台武侠到好莱坞科幻，建立可复用的镜头语言坐标</p>
+  <div class="meta">
+    <span><b>内容</b>　八部分 / 两组逐镜拆解 / 110+ 片段 / 术语速查</span>
+    <span><b>用途</b>　拉片学习 · 分镜参考 · 教学素材</span>
+    <span><b>版本</b>　2026.11</span>
+  </div>
+</header>
+
+<nav>
+  <a href="#p1">① 逐镜头分镜拆解</a>
+  <a href="#p2">② 五类经典片段总表</a>
+  <a href="#p3">③ 日韩 · 欧洲 · 其他类型</a>
+  <a href="#p4">学习建议</a>
+  <a href="#p5">⑤ 术语速查与练习模板</a>
+  <a href="#p6">⑥ 台湾偶像剧</a>
+  <a href="#p7">⑦ 更多类型</a>
+  <a href="#p8">⑧ 科幻专题</a>
+</nav>
+
+<!-- ============ PART 1 ============ -->
+<section id="p1">
+  <div class="sec-head"><span class="sec-no">1</span><h2>逐镜头分镜拆解</h2></div>
+  <p class="sec-desc">以《卧虎藏龙》"竹海轻功对决"为例，把一段 3 分钟的经典动作戏拆成可逐格研究的镜头清单。这段戏是华语武侠"写意派"分镜的巅峰：不靠拳拳到肉，而靠空间、节奏与留白制造张力。</p>
+
+  <div class="note">说明：以下为教学性拉片还原。镜号与时长为近似值（不同版本剪辑略有差异），重点在镜头逻辑与分镜意图，而非逐帧计时。</div>
+
+  <h3>段落基本信息</h3>
+  <div class="scroll"><table style="max-width:760px">
+    <tr><th style="width:120px">影片</th><td>《卧虎藏龙》（Crouching Tiger, Hidden Dragon，2000）</td></tr>
+    <tr><th>导演 / 摄影 / 动作</th><td>李安 / 鲍德熹（Peter Pau）/ 袁和平</td></tr>
+    <tr><th>片段</th><td>李慕白（周润发）追玉娇龙（章子怡），竹林轻功对决</td></tr>
+    <tr><th>核心手法</th><td>俯仰交替、升格慢镜、借竹借力的细节特写、写意留白、弦乐推动节奏</td></tr>
+  </table></div>
+
+  <h3>分镜表（16 镜）</h3>
+  <div class="scroll">
+  <table>
+    <thead><tr>
+      <th style="width:42px">镜号</th><th style="width:66px">景别</th><th style="width:86px">运镜 / 机位</th>
+      <th style="width:52px">时长</th><th>画面内容</th><th style="width:118px">声音</th><th style="width:168px">分镜意图</th>
+    </tr></thead>
+    <tbody>
+      <tr><td class="f">01</td><td>大全景</td><td>固定、微摇</td><td>≈5s</td><td>晨雾竹海，阳光斜穿竹叶，竹梢轻摆</td><td>风声、竹叶沙沙，弦乐轻起</td><td>建立空间与诗意基调，先"静"后"动"</td></tr>
+      <tr><td class="f">02</td><td>全景</td><td>横移</td><td>≈3s</td><td>玉娇龙素衣立于竹梢，衣袂随风</td><td>音乐渐强</td><td>人物登场，交代"踏竹而行"的轻功设定</td></tr>
+      <tr><td class="f">03</td><td>中景</td><td>仰拍、上摇</td><td>≈2s</td><td>李慕白踩竹而来，竹枝下沉</td><td>脚下竹枝轻响</td><td>用仰拍强化"高来高去"的空间高度</td></tr>
+      <tr><td class="f">04</td><td>特写</td><td>固定</td><td>≈1.5s</td><td>脚尖点竹，竹身弯曲随即回弹</td><td>竹枝回弹声</td><td>给"轻功"一个可信的物理支点，细节取信</td></tr>
+      <tr><td class="f">05</td><td>中远景</td><td>横向跟拍</td><td>≈3s</td><td>二人竹梢交错掠过，互不相看</td><td>衣袂破空声</td><td>速度感与对抗感，同时保留人物克制</td></tr>
+      <tr><td class="f">06</td><td>近景</td><td>环绕</td><td>≈2s</td><td>玉娇龙回眸，眼神冷傲</td><td>弦乐重音</td><td>用微环绕凸显人物性格与心理博弈</td></tr>
+      <tr><td class="f">07</td><td>全景</td><td>俯拍</td><td>≈3s</td><td>李慕白跃起，脚下竹海如波浪起伏</td><td>乐句上扬</td><td>俯拍把"竹"拍成海，制造流动的视觉韵律</td></tr>
+      <tr><td class="f">08</td><td>特写</td><td>快速切</td><td>≈1s</td><td>青冥剑出鞘，一道寒光</td><td>剑鸣、音乐顿住</td><td>一个"顿"字，让出鞘成为节奏转折</td></tr>
+      <tr><td class="f">09</td><td>中景</td><td>升格慢镜</td><td>≈2.5s</td><td>空中交剑，竹叶被剑气带得纷飞</td><td>音乐推至高点</td><td>慢镜放大"舞"的意味，武舞合一</td></tr>
+      <tr><td class="f">10</td><td>大全景</td><td>固定</td><td>≈4s</td><td>整片竹林剧烈晃动，却不见人影</td><td>竹枝齐响、鼓点</td><td>"不拍人只拍竹"——以景写人，留白生张力</td></tr>
+      <tr><td class="f">11</td><td>近景</td><td>缓慢推镜</td><td>≈2s</td><td>李慕白凝神注视，神色克制</td><td>音乐转柔</td><td>推镜入心理层，动静对比</td></tr>
+      <tr><td class="f">12</td><td>中景</td><td>跟拍</td><td>≈3s</td><td>玉娇龙借竹弹力飞退，身形轻巧</td><td>破空声渐远</td><td>再次强调"借力"，形成动作母题</td></tr>
+      <tr><td class="f">13</td><td>特写</td><td>固定</td><td>≈1.5s</td><td>剑穗在风中摆动，余韵未尽</td><td>余音、风声回归</td><td>用物件特写承接情绪，过渡收束</td></tr>
+      <tr><td class="f">14</td><td>全景</td><td>仰拍</td><td>≈3s</td><td>玉娇龙跃向竹林深处，渐成小点</td><td>音乐上扬后转轻</td><td>纵深调度，人物"远去"的空间收尾</td></tr>
+      <tr><td class="f">15</td><td>中远景</td><td>固定</td><td>≈3s</td><td>李慕白停于竹梢，目送，不动</td><td>弦乐渐收</td><td>以静制动，点出"追而不发"的人物关系</td></tr>
+      <tr><td class="f">16</td><td>大全景</td><td>缓慢拉远</td><td>≈5s</td><td>竹海复归平静，雾气重新弥漫</td><td>风声、余韵淡出</td><td>首尾呼应，回到开篇构图，完成闭环</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>关键构图故事板（6 格）</h3>
+  <div class="board">
+    <div class="cell">
+      <svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" role="img"><title>镜1 晨雾竹海</title>
+        <rect width="200" height="120" fill="#eef3f2"/>
+        <g stroke="#9fb8ae" stroke-width="3"><path d="M25 0V120M55 0V120M95 0V120M135 0V120M170 0V120"/></g>
+        <g stroke="#cfe0d9" stroke-width="1"><path d="M0 85H200M0 100H200"/></g>
+        <g stroke="#f5e6b8" stroke-width="2" opacity=".9"><path d="M20 0L80 120M120 0L175 120"/></g>
+      </svg>
+      <div class="cap"><b>镜 01</b> 大全景 · 晨雾竹海建立空间</div>
+    </div>
+    <div class="cell">
+      <svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" role="img"><title>镜2 玉娇龙立竹梢</title>
+        <rect width="200" height="120" fill="#eef3f2"/>
+        <g stroke="#9fb8ae" stroke-width="3"><path d="M60 0V120M140 0V120"/></g>
+        <circle cx="60" cy="44" r="5" fill="#37474f"/>
+        <path d="M60 49v26M60 55l-12 10M60 55l12 10M60 75l-9 18M60 75l9 18" stroke="#37474f" stroke-width="3" fill="none"/>
+        <path d="M44 34h-16M44 40h-14" stroke="#b3261e" stroke-width="2"/>
+      </svg>
+      <div class="cap"><b>镜 02</b> 全景 · 人物立于竹梢登场</div>
+    </div>
+    <div class="cell">
+      <svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" role="img"><title>镜4 脚尖点竹</title>
+        <rect width="200" height="120" fill="#eef3f2"/>
+        <path d="M100 0V120" stroke="#9fb8ae" stroke-width="5"/>
+        <path d="M100 60Q130 78 100 96" stroke="#7d968c" stroke-width="3" fill="none"/>
+        <circle cx="100" cy="46" r="6" fill="#37474f"/>
+        <path d="M100 52v12M100 64l-10 6M100 64l10 6" stroke="#37474f" stroke-width="3"/>
+        <path d="M96 70l4-8 4 8" fill="#37474f"/>
+        <path d="M132 84q14-10 26 0" stroke="#b3261e" stroke-width="1.5" fill="none" marker-end="url(#a1)"/>
+        <defs><marker id="a1" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#b3261e"/></marker></defs>
+      </svg>
+      <div class="cap"><b>镜 04</b> 特写 · 脚尖点竹、竹身回弹</div>
+    </div>
+    <div class="cell">
+      <svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" role="img"><title>镜9 空中交剑</title>
+        <rect width="200" height="120" fill="#eef3f2"/>
+        <g stroke="#9fb8ae" stroke-width="2"><path d="M20 0V120M180 0V120M50 0V120M150 0V120"/></g>
+        <circle cx="62" cy="50" r="6" fill="#37474f"/><circle cx="138" cy="50" r="6" fill="#37474f"/>
+        <path d="M62 56v20M138 56v20M62 62l-12 12M138 62l12 12" stroke="#37474f" stroke-width="3"/>
+        <path d="M62 66L138 40M138 66L62 40" stroke="#b3261e" stroke-width="2.5"/>
+        <g fill="#8fae9f"><path d="M100 30l6 4-6 4-6-4zM112 74l6 4-6 4-6-4zM88 78l6 4-6 4-6-4z"/></g>
+      </svg>
+      <div class="cap"><b>镜 09</b> 中景升格 · 空中交剑、竹叶纷飞</div>
+    </div>
+    <div class="cell">
+      <svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" role="img"><title>镜10 只拍竹林</title>
+        <rect width="200" height="120" fill="#eef3f2"/>
+        <g stroke="#9fb8ae" stroke-width="3" fill="none">
+          <path d="M30 0Q10 60 38 120M70 0Q92 60 62 120M110 0Q88 60 118 120M150 0Q172 60 142 120M185 0Q165 60 190 120"/>
+        </g>
+        <path d="M0 60H200" stroke="#f0dcae" stroke-width="1.5" opacity=".7"/>
+      </svg>
+      <div class="cap"><b>镜 10</b> 大全景 · 不见人，只拍竹浪（留白）</div>
+    </div>
+    <div class="cell">
+      <svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" role="img"><title>镜16 竹海归静</title>
+        <rect width="200" height="120" fill="#f1f5f4"/>
+        <g stroke="#a9bfb6" stroke-width="2.5"><path d="M35 0V120M75 0V120M115 0V120M155 0V120"/></g>
+        <g stroke="#d6e2dd" stroke-width="6" opacity=".7"><path d="M0 92H200M0 104H200"/></g>
+        <path d="M0 30H200" stroke="#f6ead0" stroke-width="2" opacity=".8"/>
+      </svg>
+      <div class="cap"><b>镜 16</b> 大全景缓拉 · 竹海归静，首尾呼应</div>
+    </div>
+  </div>
+
+  <div class="takeaway">
+    <h4>这段戏的镜头语言规律（可迁移的 5 条）</h4>
+    <ul>
+      <li><b>动静交替</b>：大全景静 → 特写动 → 留白静，节奏靠"静"托出"动"。</li>
+      <li><b>以景写人</b>：第 10 镜完全不拍人，只拍竹浪，把打斗留在观众想象里。</li>
+      <li><b>细节取信</b>：脚尖点竹、竹身回弹的特写，让超现实的轻功有了物理可信度。</li>
+      <li><b>俯仰交替</b>：仰拍显高度、俯拍显流动，两者切换构建三维空间感。</li>
+      <li><b>闭环构图</b>：开篇与收尾都是晨雾竹海大全景，情绪完整落地。</li>
+    </ul>
+  </div>
+
+  <h3>第二组拆解：《复仇者联盟》(2012) 纽约大战长镜头</h3>
+  <p class="sec-desc" style="margin:0 0 6px">这是导演乔斯·韦登最受称道的一段调度：一个约 4 分钟的连续镜头，把分散在战场各处的六位英雄依次"接力"进同一画面。它的经典不在单格构图，而在<b>镜头如何在空间中穿行、把群像串成整体</b>——与《卧虎藏龙》的写意快切正好构成两种极端。</p>
+  <div class="note">说明：此段落是好莱坞工业级"隐形拼接"长镜头的代表（部分转场经数字接缝处理，观感上连续）。下表按镜头运动依次点到的空间区域拆解，数字为节点而非严格镜号。</div>
+
+  <div class="scroll">
+  <table>
+    <thead><tr>
+      <th style="width:42px">节点</th><th style="width:96px">画面焦点</th><th style="width:104px">运镜 / 调度</th>
+      <th>画面内容</th><th style="width:170px">分镜意图</th>
+    </tr></thead>
+    <tbody>
+      <tr><td class="f">01</td><td>纽约街景</td><td>高机位俯冲下降</td><td>从城市上空俯冲进入战火中的街道</td><td>建立战场规模，一镜完成"从天到地"的入场</td></tr>
+      <tr><td class="f">02</td><td>美国队长</td><td>侧面跟拍</td><td>队长在车流中搏斗，镜头随其移动横移</td><td>以个体切入，让观众先"跟住一个人"</td></tr>
+      <tr><td class="f">03</td><td>托尼 / 钢铁侠</td><td>跟随＋上升</td><td>镜头掠过巷战，切到钢铁侠从空中俯冲支援</td><td>用视线与动作方向"接力"，掩盖转场</td></tr>
+      <tr><td class="f">04</td><td>雷神</td><td>平移接入</td><td>镜头横移带出雷神掷锤、引雷击落敌人</td><td>沿用同一运动方向，保持时空连续错觉</td></tr>
+      <tr><td class="f">05</td><td>绿巨人</td><td>低机位仰拍</td><td>浩克破墙而出、砸击敌群</td><td>机位高度突变制造冲击与节奏起伏</td></tr>
+      <tr><td class="f">06</td><td>黑寡妇 / 鹰眼</td><td>快速摇镜</td><td>镜头甩向屋顶，两人协同作战</td><td>用"甩镜"提升速度感，覆盖更多角色</td></tr>
+      <tr><td class="f">07</td><td>六人同框</td><td>拉远成全景</td><td>镜头退开，六位英雄在广场汇聚、并肩而立</td><td>全片情绪高点：从"各自为战"到"团队成型"</td></tr>
+      <tr><td class="f">08</td><td>齐射 / 巨型敌人</td><td>仰拍＋轻微震动</td><td>众人合力迎战，镜头随爆炸轻微抖动</td><td>手持感注入临场危机，收束长镜头</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="board" style="grid-template-columns:1fr">
+    <div class="cell">
+      <svg viewBox="0 0 900 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="纽约大战长镜头的镜头接力路线示意">
+        <title>纽约大战长镜头的镜头接力路线</title>
+        <text x="12" y="20" font-size="12" fill="#4a5158" font-family="sans-serif">镜头接力路线：俯冲入城 → 逐一串联六位英雄 → 拉远同框 → 合围</text>
+        <g font-family="sans-serif" font-size="11">
+          <rect x="12" y="40" width="120" height="46" rx="7" fill="#eef2f6" stroke="#cdd4da" stroke-width=".5"/>
+          <text x="72" y="60" text-anchor="middle" fill="#1f2328">俯冲入城</text><text x="72" y="76" text-anchor="middle" fill="#7a848d">建立战场</text>
+          <rect x="158" y="40" width="120" height="46" rx="7" fill="#eef2f6" stroke="#cdd4da" stroke-width=".5"/>
+          <text x="218" y="60" text-anchor="middle" fill="#1f2328">美队 → 钢铁侠</text><text x="218" y="76" text-anchor="middle" fill="#7a848d">跟拍接力</text>
+          <rect x="304" y="40" width="120" height="46" rx="7" fill="#eef2f6" stroke="#cdd4da" stroke-width=".5"/>
+          <text x="364" y="60" text-anchor="middle" fill="#1f2328">雷神 → 浩克</text><text x="364" y="76" text-anchor="middle" fill="#7a848d">方向连续</text>
+          <rect x="450" y="40" width="120" height="46" rx="7" fill="#eef2f6" stroke="#cdd4da" stroke-width=".5"/>
+          <text x="510" y="60" text-anchor="middle" fill="#1f2328">寡妇 / 鹰眼</text><text x="510" y="76" text-anchor="middle" fill="#7a848d">甩镜提速</text>
+          <rect x="596" y="40" width="120" height="46" rx="7" fill="#fdeceb" stroke="#b3261e" stroke-width=".5"/>
+          <text x="656" y="60" text-anchor="middle" fill="#b3261e">六人同框</text><text x="656" y="76" text-anchor="middle" fill="#b3261e">拉远 · 情绪高点</text>
+        </g>
+        <g stroke="#b3261e" stroke-width="1.5" fill="none">
+          <path d="M134 63 L156 63"/><path d="M280 63 L302 63"/><path d="M426 63 L448 63"/><path d="M572 63 L594 63"/>
+        </g>
+        <g fill="#b3261e">
+          <path d="M156 63 l-6 -3 v6 z"/><path d="M302 63 l-6 -3 v6 z"/><path d="M448 63 l-6 -3 v6 z"/><path d="M594 63 l-6 -3 v6 z"/>
+        </g>
+        <text x="12" y="118" font-size="11" fill="#7a848d" font-family="sans-serif">关键：运动方向一致 + 动作/视线接力 + 单一空间纵深，让多次转场观感上"隐形"。</text>
+        <text x="12" y="136" font-size="11" fill="#7a848d" font-family="sans-serif">对照：与《卧虎藏龙》的"静态写意 + 快切留白"相反，这里是"动态连续 + 空间串联"。</text>
+      </svg>
+      <div class="cap"><b>接力路线</b>　长镜头靠"接力"把群像串成一个整体</div>
+    </div>
+  </div>
+
+  <div class="takeaway">
+    <h4>两种分镜哲学对照</h4>
+    <ul>
+      <li><b>《卧虎藏龙》</b>：以静制动、快切留白、以景写人——亲密、诗意、向内。</li>
+      <li><b>《复仇者联盟》</b>：连续运动、空间串联、接力同框——宏大、流畅、向外。</li>
+      <li><b>共同点</b>：都服务于一个清晰目标——前者让"轻功可信"，后者让"团队成立"。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ PART 2 ============ -->
+<section id="p2">
+  <div class="sec-head"><span class="sec-no">2</span><h2>五类经典片段总表</h2></div>
+  <p class="sec-desc">把上一轮列出的港台武侠、港台偶像、校园青春、美国科技大片、内地电影五大类，统一整理为可检索的学习总表。字段：影片 / 年份 / 导演 / 经典片段 / 分镜与镜头手法 / 学习要点。</p>
+
+  <h3><span class="tag t-wu">港台武侠</span></h3>
+  <div class="scroll"><table>
+    <thead><tr><th>影片</th><th style="width:56px">年份</th><th style="width:130px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th><th>学习要点</th></tr></thead>
+    <tbody>
+      <tr><td class="f">侠女</td><td>1971</td><td>胡金铨</td><td>竹林大战</td><td>短镜头快切、鼓点节奏、逆光剪影</td><td>用剪辑节奏代替招式，武侠分镜鼻祖</td></tr>
+      <tr><td class="f">卧虎藏龙</td><td>2000</td><td>李安</td><td>竹海轻功对决</td><td>俯仰交替、升格慢镜、写意留白</td><td>以景写人，武舞合一的东方美学</td></tr>
+      <tr><td class="f">新龙门客栈</td><td>1992</td><td>李惠民（徐克监制）</td><td>大漠客栈终战</td><td>全景交代空间＋近景飞刀特写</td><td>封闭空间的层次化场面调度</td></tr>
+      <tr><td class="f">笑傲江湖之东方不败</td><td>1992</td><td>程小东（徐克监制）</td><td>湖上决战 / 绣花针</td><td>芦苇小船、轻盈与杀机的镜头反差</td><td>色彩、环境的反差塑造人物</td></tr>
+      <tr><td class="f">一代宗师</td><td>2013</td><td>王家卫</td><td>雨夜叶问对宫二</td><td>慢动作、雨丝特写、极近面部大特写</td><td>留白与"意"胜过招式</td></tr>
+      <tr><td class="f">黄飞鸿</td><td>1991</td><td>徐克</td><td>狮王争霸</td><td>高机位全景＋动态跟拍</td><td>民俗场面与武打的结合</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3><span class="tag t-idol">港台偶像 / 爱情</span></h3>
+  <div class="scroll"><table>
+    <thead><tr><th>影片</th><th style="width:56px">年份</th><th style="width:130px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th><th>学习要点</th></tr></thead>
+    <tbody>
+      <tr><td class="f">花样年华</td><td>2000</td><td>王家卫</td><td>狭窄走廊擦肩慢镜</td><td>重复构图、旗袍特写、升格慢动作</td><td>用重复与克制制造暧昧张力</td></tr>
+      <tr><td class="f">重庆森林</td><td>1994</td><td>王家卫</td><td>抽帧与独白段落</td><td>降格抽帧、手持晃镜、贴脸特写</td><td>主观镜头语言塑造都市孤独</td></tr>
+      <tr><td class="f">甜蜜蜜</td><td>1996</td><td>陈可辛</td><td>邓丽君歌声中的重逢</td><td>声音蒙太奇串联两次相遇、回眸定格</td><td>用音乐做时空转场</td></tr>
+      <tr><td class="f">那些年，我们一起追的女孩</td><td>2011</td><td>九把刀</td><td>毕业与天台段落</td><td>自然光、青春群像、情绪快切</td><td>台湾校园偶像片的清新范本</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3><span class="tag t-campus">校园青春</span></h3>
+  <div class="scroll"><table>
+    <thead><tr><th>影片</th><th style="width:56px">年份</th><th style="width:130px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th><th>学习要点</th></tr></thead>
+    <tbody>
+      <tr><td class="f">牯岭街少年杀人事件</td><td>1991</td><td>杨德昌</td><td>长镜头与固定机位</td><td>固定机位、极少运动、光线压迫构图</td><td>冷静凝视，用构图写出青春的闷与痛</td></tr>
+      <tr><td class="f">阳光灿烂的日子</td><td>1994</td><td>姜文</td><td>屋顶漫步与泳池段落</td><td>主观视角、暖色调、升格</td><td>呈现记忆的主观性与"不可靠"感</td></tr>
+      <tr><td class="f">蓝色大门</td><td>2002</td><td>易智言</td><td>海边与单车</td><td>自然光、长镜、干净构图</td><td>华语青春片的清新视觉基调</td></tr>
+      <tr><td class="f">我的少女时代</td><td>2015</td><td>陈玉珊</td><td>教室与运动会</td><td>类型化校园分镜、节奏明快</td><td>情绪点密集的商业青春片打法</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3><span class="tag t-tech">美国科技 / 科幻大片</span></h3>
+  <div class="scroll"><table>
+    <thead><tr><th>影片</th><th style="width:56px">年份</th><th style="width:140px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th><th>学习要点</th></tr></thead>
+    <tbody>
+      <tr><td class="f">2001太空漫游</td><td>1968</td><td>斯坦利·库布里克</td><td>骨头抛空匹配剪辑成飞船</td><td>影史最著名的匹配剪辑</td><td>一个镜头跨越数百万年的转场</td></tr>
+      <tr><td class="f">黑客帝国</td><td>1999</td><td>沃卓斯基姐妹</td><td>子弹时间（Bullet Time）</td><td>环绕机位＋时间放慢，多机位阵列</td><td>重新定义动作分镜的视觉语汇</td></tr>
+      <tr><td class="f">复仇者联盟</td><td>2012</td><td>乔斯·韦登</td><td>纽约大战约 4 分钟长镜头</td><td>镜头在六位英雄间接力轮转、无缝调度</td><td>群像长镜头的空间与节奏控制</td></tr>
+      <tr><td class="f">星际穿越</td><td>2014</td><td>克里斯托弗·诺兰</td><td>五维书架 / 黑洞</td><td>实拍＋视效、跨时空信息视觉化</td><td>把抽象概念转成可感的镜头</td></tr>
+      <tr><td class="f">盗梦空间</td><td>2010</td><td>克里斯托弗·诺兰</td><td>折叠城市 / 失重走廊</td><td>视效长镜、机械装置实拍打斗</td><td>把"规则"视觉化，建立世界观</td></tr>
+      <tr><td class="f">阿凡达</td><td>2009</td><td>詹姆斯·卡梅隆</td><td>潘多拉悬浮山与飞行</td><td>3D 立体构图、虚拟摄影</td><td>现代视效大片的镜头标准</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3><span class="tag t-mainland">内地电影</span></h3>
+  <div class="scroll"><table>
+    <thead><tr><th>影片</th><th style="width:56px">年份</th><th style="width:110px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th><th>学习要点</th></tr></thead>
+    <tbody>
+      <tr><td class="f">红高粱</td><td>1987</td><td>张艺谋</td><td>野合与颠轿</td><td>高饱和色彩、大远景、强烈构图</td><td>用色彩与场面调度张扬生命力</td></tr>
+      <tr><td class="f">霸王别姬</td><td>1993</td><td>陈凯歌</td><td>戏台转身 / 自刎</td><td>戏曲程式与电影镜头互文、戏中戏</td><td>戏与现实的镜像叙事</td></tr>
+      <tr><td class="f">英雄</td><td>2002</td><td>张艺谋</td><td>棋馆对决与箭雨</td><td>色彩分区叙事、雨中剑气、万箭齐发</td><td>国产大片分镜的里程碑</td></tr>
+      <tr><td class="f">让子弹飞</td><td>2010</td><td>姜文</td><td>鸿门宴三人对峙</td><td>快速对白、正反打特写、权力关系调度</td><td>高信息密度对话的镜头节奏</td></tr>
+      <tr><td class="f">疯狂的石头</td><td>2006</td><td>宁浩</td><td>多线交叉剪辑</td><td>环形叙事、快切、时空拼贴</td><td>巧合与黑色幽默的剪辑法</td></tr>
+      <tr><td class="f">流浪地球</td><td>2019</td><td>郭帆</td><td>行星发动机与地球停转</td><td>宏大视效、长镜头调度</td><td>国产重工业科幻的开篇范式</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ PART 3 ============ -->
+<section id="p3">
+  <div class="sec-head"><span class="sec-no">3</span><h2>日韩 · 欧洲 · 其他类型补充</h2></div>
+  <p class="sec-desc">补齐亚洲与欧洲的经典坐标，并按枪战、恐怖、动画三种类型单独成表。这些片段与前面的五类一起，构成一套跨地域、跨类型的分镜参照系。</p>
+
+  <h3><span class="tag t-jp">日本</span></h3>
+  <div class="scroll"><table>
+    <thead><tr><th>影片</th><th style="width:56px">年份</th><th style="width:120px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th><th>学习要点</th></tr></thead>
+    <tbody>
+      <tr><td class="f">罗生门</td><td>1950</td><td>黑泽明</td><td>林中证词 / 雨中奔跑</td><td>多视角重复叙事、雨景与树林构图</td><td>同一事件的多版本分镜对照</td></tr>
+      <tr><td class="f">七武士</td><td>1954</td><td>黑泽明</td><td>雨中战斗</td><td>多机位剪辑、泥水与动作的节奏</td><td>群战调度的教科书</td></tr>
+      <tr><td class="f">东京物语</td><td>1953</td><td>小津安二郎</td><td>榻榻米视角家庭场景</td><td>低机位固定镜头、"枕头镜头"</td><td>极致克制的形式感与构图秩序</td></tr>
+      <tr><td class="f">千与千寻</td><td>2001</td><td>宫崎骏</td><td>海上列车</td><td>长镜、静谧构图、光影叙事</td><td>用"慢"与"静"营造情绪</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3><span class="tag t-kr">韩国</span></h3>
+  <div class="scroll"><table>
+    <thead><tr><th>影片</th><th style="width:56px">年份</th><th style="width:110px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th><th>学习要点</th></tr></thead>
+    <tbody>
+      <tr><td class="f">老男孩</td><td>2003</td><td>朴赞郁</td><td>走廊格斗长镜头</td><td>一镜到底式长镜头、横向平移跟拍</td><td>单一空间内的动作编排</td></tr>
+      <tr><td class="f">寄生虫</td><td>2019</td><td>奉俊昊</td><td>暴雨夜楼梯下行</td><td>长镜头垂直调度、空间阶层隐喻</td><td>用镜头运动承载社会隐喻</td></tr>
+      <tr><td class="f">杀人回忆</td><td>2003</td><td>奉俊昊</td><td>结尾雨夜与凝望</td><td>长镜凝视、自然光、留白</td><td>以"无解"的镜头收束悬疑</td></tr>
+      <tr><td class="f">黄海</td><td>2010</td><td>罗泓轸</td><td>追车与近身打斗</td><td>手持跟拍、粗粝剪辑</td><td>写实动作片的临场感</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3><span class="tag t-eu">欧洲</span></h3>
+  <div class="scroll"><table>
+    <thead><tr><th>影片</th><th style="width:56px">年份</th><th style="width:130px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th><th>学习要点</th></tr></thead>
+    <tbody>
+      <tr><td class="f">四百击</td><td>1959</td><td>弗朗索瓦·特吕弗</td><td>结尾海边奔跑定格</td><td>长镜头＋突然定格、空旷构图</td><td>新浪潮的开创性收尾</td></tr>
+      <tr><td class="f">精疲力尽</td><td>1960</td><td>让-吕克·戈达尔</td><td>跳切段落</td><td>跳切（Jump Cut）、打破连贯性</td><td>用不连贯剪辑制造现代感</td></tr>
+      <tr><td class="f">这个杀手不太冷</td><td>1994</td><td>吕克·贝松</td><td>公寓走廊与终局</td><td>近景特写、干净的动作剪辑</td><td>法式动作片的节奏与情感</td></tr>
+      <tr><td class="f">1917</td><td>2019</td><td>萨姆·门德斯</td><td>战场"一镜到底"</td><td>伪长镜头、隐藏剪辑点、纵深调度</td><td>沉浸感长镜的当代范本</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="group-title"><span class="dot" style="background:var(--genre)"></span>其他类型</div>
+
+  <h3><span class="tag t-genre">枪战</span></h3>
+  <div class="scroll"><table>
+    <thead><tr><th>影片</th><th style="width:56px">年份</th><th style="width:120px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th><th>学习要点</th></tr></thead>
+    <tbody>
+      <tr><td class="f">英雄本色</td><td>1986</td><td>吴宇森</td><td>教堂枪战 / 白鸽</td><td>双枪慢镜、对称构图、象征性意象</td><td>暴力美学的分镜范式</td></tr>
+      <tr><td class="f">辣手神探</td><td>1992</td><td>吴宇森</td><td>医院长镜头枪战</td><td>长镜头跟拍、空间纵深调度</td><td>复杂空间内的连续动作</td></tr>
+      <tr><td class="f">盗火线</td><td>1995</td><td>迈克尔·曼</td><td>街头枪战</td><td>写实机位、战术式剪辑、音效驱动</td><td>真实感枪战的镜头语言</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3><span class="tag t-genre">恐怖</span></h3>
+  <div class="scroll"><table>
+    <thead><tr><th>影片</th><th style="width:56px">年份</th><th style="width:120px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th><th>学习要点</th></tr></thead>
+    <tbody>
+      <tr><td class="f">闪灵</td><td>1980</td><td>斯坦利·库布里克</td><td>走廊轮滑 / 血水电梯</td><td>对称走廊构图、Steadicam 跟拍、低频铺垫</td><td>用空间对称与长镜制造压迫</td></tr>
+      <tr><td class="f">咒怨</td><td>2002</td><td>清水崇</td><td>楼梯爬行的伽椰子</td><td>固定机位、画外空间、突然的形体扭曲</td><td>以"不动"衬"惊吓"的剪辑法</td></tr>
+      <tr><td class="f">遗传厄运</td><td>2018</td><td>阿里·艾斯特</td><td>阁楼与终局仪式</td><td>微缩模型式构图、长镜凝视</td><td>用构图的"盒子感"制造心理压迫</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3><span class="tag t-genre">动画</span></h3>
+  <div class="scroll"><table>
+    <thead><tr><th>影片</th><th style="width:56px">年份</th><th style="width:120px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th><th>学习要点</th></tr></thead>
+    <tbody>
+      <tr><td class="f">你的名字。</td><td>2016</td><td>新海诚</td><td>彗星划过 / 黄昏时分</td><td>极致光影、快速剪辑与静谧长镜对比</td><td>美术与剪辑共同驱动情绪</td></tr>
+      <tr><td class="f">蜘蛛侠：平行宇宙</td><td>2018</td><td>鲍勃·佩斯凯蒂 等</td><td>漫画分格与抽帧动作</td><td>抽帧、分格构图、色彩分区</td><td>把漫画语言直接转成分镜</td></tr>
+      <tr><td class="f">攻壳机动队</td><td>1995</td><td>押井守</td><td>城市空镜与对话</td><td>大量静态空镜、哲思性长镜</td><td>用"静止"承载思想密度</td></tr>
+      <tr><td class="f">飞屋环游记</td><td>2009</td><td>彼特·道格特</td><td>开篇十分钟蒙太奇</td><td>无对白叙事、音乐驱动剪辑</td><td>纯镜头的情感叙事范本</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ PART 4 ============ -->
+<section id="p4">
+  <div class="sec-head"><span class="sec-no">4</span><h2>学习建议</h2></div>
+  <p class="sec-desc">把这份手册当成"坐标"，真正的进步来自拉片——逐帧看、动手画、复现拍。</p>
+  <div class="takeaway">
+    <h4>四步拉片法</h4>
+    <ul>
+      <li><b>① 看一遍不看表</b>：只感受节奏和情绪，记下最打动你的 3 个瞬间。</li>
+      <li><b>② 逐镜记录</b>：按本手册的表格字段（景别 / 运镜 / 时长 / 声音 / 意图），边看边填。</li>
+      <li><b>③ 画分镜草图</b>：选 6–8 个关键镜头，用简笔勾出构图与运镜箭头，像第 1 部分的故事板那样。</li>
+      <li><b>④ 复现拍摄</b>：用手机挑一个段落模仿拍摄，你会立刻理解每个机位为什么那么摆。</li>
+    </ul>
+  </div>
+  <p style="font-size:12.5px;color:var(--ink3);margin-top:22px">
+    提示：本手册可直接在浏览器中"打印 → 另存为 PDF"长期保存；表格也可复制到 Excel / 表格软件中继续整理。
+  </p>
+</section>
+
+<!-- ============ PART 5 ============ -->
+<section id="p5">
+  <div class="sec-head"><span class="sec-no">5</span><h2>术语速查与练习模板</h2></div>
+  <p class="sec-desc">解决两个实际门槛：看懂前面表格里的专业词，以及有一张能直接打印填写的空白分镜纸。</p>
+
+  <h3>分镜术语速查表</h3>
+  <div class="scroll"><table>
+    <thead><tr><th style="width:110px">术语</th><th style="width:96px">英文</th><th>含义</th><th style="width:210px">本手册中的例子</th></tr></thead>
+    <tbody>
+      <tr><td class="f">景别</td><td>Shot size</td><td>画面中主体的取景范围，从大远景到特写</td><td>分镜表第 2 列</td></tr>
+      <tr><td class="f">推 / 拉</td><td>Push in / Pull out</td><td>摄影机朝向或远离主体移动</td><td>《一代宗师》推镜入心理层</td></tr>
+      <tr><td class="f">摇 / 移</td><td>Pan / Truck</td><td>机位不动转动镜头 / 机位整体平移</td><td>《复仇者联盟》横移接力</td></tr>
+      <tr><td class="f">跟拍</td><td>Follow shot</td><td>镜头跟随运动中的主体</td><td>《卧虎藏龙》横向跟拍</td></tr>
+      <tr><td class="f">升降 / 俯仰</td><td>Crane / Tilt</td><td>机位垂直升降 / 镜头上下转动</td><td>竹海俯拍、美队俯冲入城</td></tr>
+      <tr><td class="f">升格 / 降格</td><td>Slow / Fast motion</td><td>高于或低于 24 格拍摄，产生快慢动作</td><td>《卧虎藏龙》升格慢镜</td></tr>
+      <tr><td class="f">抽帧</td><td>Step printing</td><td>抽去部分帧再复制，动作顿挫、跳脱</td><td>《重庆森林》《蜘蛛侠：平行宇宙》</td></tr>
+      <tr><td class="f">长镜头</td><td>Long take</td><td>单个持续时间很长的镜头，常含复杂调度</td><td>《复仇者联盟》纽约大战</td></tr>
+      <tr><td class="f">匹配剪辑</td><td>Match cut</td><td>用形状/动作相似把两个镜头接在一起</td><td>《2001太空漫游》骨头变飞船</td></tr>
+      <tr><td class="f">交叉剪辑</td><td>Cross-cutting</td><td>两条线交替呈现，制造并行或对比</td><td>《疯狂的石头》多线叙事</td></tr>
+      <tr><td class="f">跳切</td><td>Jump cut</td><td>故意打破连贯，制造突兀与跳脱</td><td>《精疲力尽》戈达尔</td></tr>
+      <tr><td class="f">正反打</td><td>Shot / reverse shot</td><td>对话双方交替的镜头，建立视线关系</td><td>《让子弹飞》鸿门宴</td></tr>
+      <tr><td class="f">轴线 / 180° 法则</td><td>Axis of action</td><td>机位保持在轴线一侧，避免方向错乱</td><td>群战与对话调度的基本原则</td></tr>
+      <tr><td class="f">场面调度</td><td>Mise-en-scène</td><td>画面内一切元素的安排：走位、布景、光影</td><td>《闪灵》对称走廊构图</td></tr>
+      <tr><td class="f">声音蒙太奇</td><td>Sound montage</td><td>用声音串联或转场，而非仅靠画面</td><td>《甜蜜蜜》邓丽君歌声串联重逢</td></tr>
+      <tr><td class="f">留白</td><td>Negative space</td><td>画面中的空处，用"不拍"传递情绪</td><td>《卧虎藏龙》只拍竹浪不见人</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>空白分镜练习模板（可打印填写）</h3>
+  <p class="sec-desc" style="margin-bottom:12px">用法：选一段 1–2 分钟的经典片段，逐镜填写下面 8 列；先不看分镜表，凭观察填，再对照修正。</p>
+  <div class="scroll"><table>
+    <thead><tr>
+      <th style="width:42px">镜号</th><th style="width:76px">景别</th><th style="width:96px">运镜 / 机位</th>
+      <th style="width:52px">时长</th><th>画面内容</th><th style="width:104px">声音</th><th style="width:96px">剪辑 / 转场</th><th style="width:130px">分镜意图</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+      <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+      <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+      <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+      <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+      <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+      <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+      <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="takeaway">
+    <h4>拉片自检清单（填完后逐条核对）</h4>
+    <ul>
+      <li>每个镜头的<b>景别</b>变化是否有规律，还是平均用力？</li>
+      <li>镜头运动是<b>跟随</b>主体，还是<b>独立于</b>主体制造情绪？</li>
+      <li>剪辑点是落在<b>动作中</b>，还是动作前后？为什么？</li>
+      <li>声音是<b>同步</b>画面，还是提前/延后（声画错位）？</li>
+      <li>有没有"不拍"的地方（留白/画外空间），它在传递什么？</li>
+      <li>这段的镜头语言，是否服务于一个清晰的目标？</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ PART 6 ============ -->
+<section id="p6">
+  <div class="sec-head"><span class="sec-no">6</span><h2>台湾偶像剧专题</h2></div>
+  <p class="sec-desc">台湾偶像是 2000 年代兴起的独立类型，镜头语言高度程式化——柔光、大特写、慢动作、固定桥段。它的分镜不追求"真实"，而追求"梦幻感"，是一套可以拆解、复用的商业剧集语法。</p>
+
+  <h3>类型分镜特征（偶像剧为什么"看起来不一样"）</h3>
+  <div class="scroll"><table>
+    <thead><tr><th style="width:130px">特征</th><th>具体做法</th><th style="width:210px">代表画面</th></tr></thead>
+    <tbody>
+      <tr><td class="f">柔光与逆光</td><td>高曝光、柔焦、大量逆光光斑，皮肤与轮廓"发光"</td><td>《星苹果乐园》农场逆光、麦田场景</td></tr>
+      <tr><td class="f">大特写依赖</td><td>面部、眼睛、手部动作特写占比极高，情绪直接可读</td><td>《流星花园》道明寺的凝视特写</td></tr>
+      <tr><td class="f">升格慢动作</td><td>关键情绪点（转身、落泪、奔跑）一律升格</td><td>《恶作剧之吻》告白与奔跑段落</td></tr>
+      <tr><td class="f">桥段程式化</td><td>雨中告白、壁咚、天台谈心、机场追人等固定分镜套路</td><td>见下方"经典桥段分镜模板"</td></tr>
+      <tr><td class="f">音乐蒙太奇</td><td>用插曲配一组快速剪辑，压缩时间、推进关系</td><td>《海派甜心》恋情推进蒙太奇</td></tr>
+      <tr><td class="f">淡入淡出转场</td><td>偏爱叠化、淡出，营造梦幻与抒情节奏</td><td>各剧集片头与回忆段落</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>代表片段表</h3>
+  <div class="scroll"><table>
+    <thead><tr><th style="width:150px">剧名</th><th style="width:56px">年份</th><th>经典场景 / 桥段</th><th>分镜与镜头手法</th></tr></thead>
+    <tbody>
+      <tr><td class="f">流星花园</td><td>2001</td><td>F4 出场、道明寺告白</td><td>偶像式群像构图、仰拍塑造成员气场、大量特写</td></tr>
+      <tr><td class="f">星苹果乐园</td><td>2006</td><td>农场与星苹果树下的情感戏</td><td>自然光＋柔光、田园大远景与人物特写交替、浪漫桥段</td></tr>
+      <tr><td class="f">恶作剧之吻</td><td>2005</td><td>直树告白、湘琴的追逐</td><td>轻喜剧节奏、快速剪辑＋关键升格、漫画式夸张</td></tr>
+      <tr><td class="f">转角遇到爱</td><td>2007</td><td>雨中与天台场景</td><td>雨景柔光、升格、近景情绪堆叠</td></tr>
+      <tr><td class="f">放羊的星星</td><td>2007</td><td>赛车与珠宝设计段落</td><td>速度剪辑＋特写细节，类型混搭</td></tr>
+      <tr><td class="f">海派甜心</td><td>2009</td><td>恋情推进蒙太奇</td><td>插曲配快切、造型变化特写串联</td></tr>
+      <tr><td class="f">犀利人妻</td><td>2010</td><td>情感对峙与转折</td><td>正反打密集、近景压迫，偶像剧中的写实转向</td></tr>
+      <tr><td class="f">我可能不会爱你</td><td>2011</td><td>轻熟龄情感与独白</td><td>生活化构图、大量内心独白与定格，偶像剧的成熟变体</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>经典桥段分镜模板（可复用）</h3>
+  <p class="sec-desc" style="margin-bottom:10px">偶像剧的分镜之所以好"学"，是因为桥段高度套路化。下表把三个最常见的桥段拆成固定的镜头序列——理解它，就理解了偶像剧的情绪发动机。</p>
+  <div class="scroll"><table>
+    <thead><tr><th style="width:110px">桥段</th><th>标准镜头序列</th><th style="width:170px">情绪目标</th></tr></thead>
+    <tbody>
+      <tr><td class="f">雨中告白</td><td>①雨景空镜建立氛围 → ②主角近景（雨水顺脸颊）→ ③对方特写（眼神动摇）→ ④升格：奔向对方 → ⑤两人中景相拥/对视 → ⑥定格或淡出</td><td>用环境放大情绪，把"告白"变成视觉高潮</td></tr>
+      <tr><td class="f">壁咚 / 近身对峙</td><td>①双人中景建立距离 → ②一方逼近的推镜 → ③手臂撑墙特写 → ④面部大特写对视 → ⑤对方呼吸/眼神特写 → ⑥突然切远，留白</td><td>用空间压缩制造张力与暧昧</td></tr>
+      <tr><td class="f">机场 / 车站追人</td><td>①广播与时钟特写（时间压力）→ ②主角奔跑跟拍 → ③人群逆流全景 → ④脚步与呼吸特写 → ⑤升格：回眸 → ⑥两人相望的对称构图</td><td>用运动与时间双重紧迫，推向重逢</td></tr>
+    </tbody>
+  </table></div>
+  <div class="takeaway">
+    <h4>偶像剧分镜一句话总结</h4>
+    <ul>
+      <li><b>把情绪拍大</b>：特写、升格、柔光、慢镜——所有手段都为了让"心动"可见。</li>
+      <li><b>把套路拍熟</b>：桥段固定，靠镜头序列的稳定复用建立观众预期。</li>
+      <li><b>与武侠对照</b>：武侠用留白"藏"情绪，偶像剧用特写"放大"情绪，二者互为镜像。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ PART 7 ============ -->
+<section id="p7">
+  <div class="sec-head"><span class="sec-no">7</span><h2>更多类型补充</h2></div>
+  <p class="sec-desc">继续向外扩展类型边界。每类挑出分镜上最有代表性的作品，标注其镜头语言的核心看点，作为进一步拉片的索引。</p>
+
+  <h3>警匪 / 犯罪</h3>
+  <div class="scroll"><table>
+    <thead><tr><th style="width:140px">影片</th><th style="width:56px">年份</th><th style="width:110px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th></tr></thead>
+    <tbody>
+      <tr><td class="f">无间道</td><td>2002</td><td>刘伟强、麦兆辉</td><td>天台对峙</td><td>正反打、仰拍天空、双人对立构图</td></tr>
+      <tr><td class="f">暗战</td><td>1999</td><td>杜琪峰</td><td>公交车上的周旋</td><td>长镜、错位空间、冷峻调度</td></tr>
+      <tr><td class="f">七宗罪</td><td>1995</td><td>大卫·芬奇</td><td>雨中追捕、结尾送餐</td><td>阴冷色调、手持、压迫性构图</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>喜剧 / 无厘头</h3>
+  <div class="scroll"><table>
+    <thead><tr><th style="width:140px">影片</th><th style="width:56px">年份</th><th style="width:110px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th></tr></thead>
+    <tbody>
+      <tr><td class="f">功夫</td><td>2004</td><td>周星驰</td><td>猪笼城寨大战、如来神掌</td><td>夸张构图、快切、特效与肢体喜剧节奏</td></tr>
+      <tr><td class="f">喜剧之王</td><td>1999</td><td>周星驰</td><td>"我是一个演员"段落</td><td>近景独白、现实与戏中戏交错</td></tr>
+      <tr><td class="f">布达佩斯大饭店</td><td>2014</td><td>韦斯·安德森</td><td>开场与对称场景</td><td>极致对称构图、定镜、糖果色</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>家庭 / 亲情</h3>
+  <div class="scroll"><table>
+    <thead><tr><th style="width:140px">影片</th><th style="width:56px">年份</th><th style="width:110px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th></tr></thead>
+    <tbody>
+      <tr><td class="f">饮食男女</td><td>1994</td><td>李安</td><td>开场做菜长镜</td><td>连续长镜、厨房空间的精准调度</td></tr>
+      <tr><td class="f">步履不停</td><td>2008</td><td>是枝裕和</td><td>家庭日常与楼梯对话</td><td>固定长镜、自然光、克制留白</td></tr>
+      <tr><td class="f">岁月童话</td><td>1991</td><td>高畑勋</td><td>回忆与现实交织</td><td>动画中的长镜与色调转换</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>战争 / 史诗</h3>
+  <div class="scroll"><table>
+    <thead><tr><th style="width:140px">影片</th><th style="width:56px">年份</th><th style="width:110px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th></tr></thead>
+    <tbody>
+      <tr><td class="f">拯救大兵瑞恩</td><td>1998</td><td>斯皮尔伯格</td><td>奥马哈海滩登陆</td><td>手持晃镜、冷色调、去英雄化的混乱构图</td></tr>
+      <tr><td class="f">敦刻尔克</td><td>2017</td><td>诺兰</td><td>海滩与空战三线并行</td><td>多线交叉剪辑、不同时间尺度的并置</td></tr>
+      <tr><td class="f">七武士</td><td>1954</td><td>黑泽明</td><td>雨中战斗</td><td>多机位、泥水与动作的节奏剪辑（与第 3 部分呼应）</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>悬疑 / 惊悚</h3>
+  <div class="scroll"><table>
+    <thead><tr><th style="width:140px">影片</th><th style="width:56px">年份</th><th style="width:110px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th></tr></thead>
+    <tbody>
+      <tr><td class="f">看不见的客人</td><td>2016</td><td>奥里奥尔·保罗</td><td>多次反转的问询</td><td>密室正反打、信息误导的剪辑</td></tr>
+      <tr><td class="f">消失的爱人</td><td>2014</td><td>大卫·芬奇</td><td>妻子"归来"段落</td><td>冷峻对称构图、主观视角的不可靠性</td></tr>
+      <tr><td class="f">记忆碎片</td><td>2000</td><td>诺兰</td><td>倒叙结构</td><td>非线性剪辑、黑白与彩色分流</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>歌舞 / 音乐</h3>
+  <div class="scroll"><table>
+    <thead><tr><th style="width:140px">影片</th><th style="width:56px">年份</th><th style="width:110px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th></tr></thead>
+    <tbody>
+      <tr><td class="f">爱乐之城</td><td>2016</td><td>达米恩·查泽雷</td><td>天文台双人舞</td><td>长镜舞蹈、旋转布景、色彩浪漫化</td></tr>
+      <tr><td class="f">芝加哥</td><td>2002</td><td>罗伯·马歇尔</td><td>"Cell Block Tango"</td><td>舞台化机位、快切与歌舞调度</td></tr>
+      <tr><td class="f">雨中曲</td><td>1952</td><td>金·凯利、斯坦利·多南</td><td>雨中独舞</td><td>经典歌舞片长镜、摄影机与舞者共舞</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ PART 8 ============ -->
+<section id="p8">
+  <div class="sec-head"><span class="sec-no">8</span><h2>科幻专题</h2></div>
+  <p class="sec-desc">科幻是分镜的"极限测试场"——它要拍不存在的东西。分镜的任务是把抽象概念（时空、黑洞、人工智能、平行宇宙）变成可看的画面。按子类型组织，看每一派如何用自己的镜头语言解决这个难题。</p>
+
+  <h3>太空与硬科幻</h3>
+  <div class="scroll"><table>
+    <thead><tr><th style="width:140px">影片</th><th style="width:56px">年份</th><th style="width:120px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th></tr></thead>
+    <tbody>
+      <tr><td class="f">2001太空漫游</td><td>1968</td><td>库布里克</td><td>骨头变飞船、星际之门</td><td>匹配剪辑、对称构图、极简太空长镜（详见第 2 章）</td></tr>
+      <tr><td class="f">星际穿越</td><td>2014</td><td>诺兰</td><td>黑洞卡冈图雅、五维书架</td><td>实拍＋视效、跨时空信息视觉化</td></tr>
+      <tr><td class="f">火星救援</td><td>2015</td><td>雷德利·斯科特</td><td>火星独居与种植</td><td>明亮暖色、独角戏的空间调度、幽默节奏</td></tr>
+      <tr><td class="f">地心引力</td><td>2013</td><td>阿方索·卡隆</td><td>开场 12 分钟长镜</td><td>超长镜、旋转视角模拟失重</td></tr>
+      <tr><td class="f">接触未来</td><td>1997</td><td>罗伯特·泽米吉斯</td><td>穿越虫洞</td><td>长镜隧道、主观视角穿越</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>赛博朋克与反乌托邦</h3>
+  <div class="scroll"><table>
+    <thead><tr><th style="width:140px">影片</th><th style="width:56px">年份</th><th style="width:120px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th></tr></thead>
+    <tbody>
+      <tr><td class="f">银翼杀手</td><td>1982</td><td>雷德利·斯科特</td><td>雨夜霓虹城市</td><td>烟雾、霓虹、低机位大特写，定义赛博朋克视觉</td></tr>
+      <tr><td class="f">银翼杀手 2049</td><td>2017</td><td>丹尼斯·维伦纽瓦</td><td>废墟与全息投影</td><td>极简对称、色彩分区（橙/蓝）、缓慢推镜</td></tr>
+      <tr><td class="f">黑客帝国</td><td>1999</td><td>沃卓斯基姐妹</td><td>子弹时间</td><td>环绕机位阵列、时间放慢（详见第 2 章）</td></tr>
+      <tr><td class="f">V 字仇杀队</td><td>2005</td><td>詹姆斯·麦克提格</td><td>独白与爆炸</td><td>对称构图、极近特写、象征性场面</td></tr>
+      <tr><td class="f">攻壳机动队</td><td>1995</td><td>押井守</td><td>城市空镜与对话</td><td>大量静态空镜、哲思性长镜（详见第 3 章）</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>时间旅行与平行宇宙</h3>
+  <div class="scroll"><table>
+    <thead><tr><th style="width:140px">影片</th><th style="width:56px">年份</th><th style="width:120px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th></tr></thead>
+    <tbody>
+      <tr><td class="f">回到未来</td><td>1985</td><td>罗伯特·泽米吉斯</td><td>时钟塔广场</td><td>经典追逐剪辑、时间线的视觉化</td></tr>
+      <tr><td class="f">降临</td><td>2016</td><td>丹尼斯·维伦纽瓦</td><td>文字圆环与"预感"</td><td>非线性叙事、圆形文字的视觉母题、冷色调留白</td></tr>
+      <tr><td class="f">记忆碎片</td><td>2000</td><td>诺兰</td><td>倒叙结构</td><td>非线性剪辑、黑白与彩色分流（详见第 7 章）</td></tr>
+      <tr><td class="f">盗梦空间</td><td>2010</td><td>诺兰</td><td>折叠城市</td><td>视效长镜、梦境规则视觉化（详见第 2 章）</td></tr>
+      <tr><td class="f">蝴蝶效应</td><td>2004</td><td>博卡·格德斯维特</td><td>多次改写时间线</td><td>重复场景的细微差异剪辑</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>人工智能与机器人</h3>
+  <div class="scroll"><table>
+    <thead><tr><th style="width:140px">影片</th><th style="width:56px">年份</th><th style="width:120px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th></tr></thead>
+    <tbody>
+      <tr><td class="f">终结者 2</td><td>1991</td><td>詹姆斯·卡梅隆</td><td>液态金属 T-1000</td><td>CG 变形、低温色调、追车动作的快切</td></tr>
+      <tr><td class="f">人工智能</td><td>2001</td><td>斯皮尔伯格</td><td>大卫与蓝仙女</td><td>童话式柔光、缓慢镜头、跨类型情绪</td></tr>
+      <tr><td class="f">月球</td><td>2009</td><td>邓肯·琼斯</td><td>主角与复制体对话</td><td>极简布景、独角戏的双人调度</td></tr>
+      <tr><td class="f">机械姬</td><td>2014</td><td>亚力克斯·加兰</td><td>图灵测试对话</td><td>密室正反打、玻璃隔断的构图隐喻</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>怪兽、灾难与生物科幻</h3>
+  <div class="scroll"><table>
+    <thead><tr><th style="width:140px">影片</th><th style="width:56px">年份</th><th style="width:120px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th></tr></thead>
+    <tbody>
+      <tr><td class="f">侏罗纪公园</td><td>1993</td><td>斯皮尔伯格</td><td>霸王龙初次现身</td><td>悬念铺垫、雨水倒影、先看反应再看怪物</td></tr>
+      <tr><td class="f">哥斯拉</td><td>1954</td><td>本多猪四郎</td><td>怪兽登陆东京</td><td>微缩模型、定机位、灾害场面调度</td></tr>
+      <tr><td class="f">湮灭</td><td>2018</td><td>亚力克斯·加兰</td><td>"跳舞"的异形与镜像</td><td>对称构图、扭曲反射、诡谲色彩</td></tr>
+      <tr><td class="f">阿凡达</td><td>2009</td><td>卡梅隆</td><td>潘多拉悬浮山</td><td>3D 立体构图、虚拟摄影（详见第 2 章）</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>中国科幻</h3>
+  <div class="scroll"><table>
+    <thead><tr><th style="width:140px">影片</th><th style="width:56px">年份</th><th style="width:120px">导演</th><th>经典片段</th><th>分镜 / 镜头手法</th></tr></thead>
+    <tbody>
+      <tr><td class="f">流浪地球</td><td>2019</td><td>郭帆</td><td>行星发动机与地球停转</td><td>宏大视效、长镜调度（详见第 2 章）</td></tr>
+      <tr><td class="f">流浪地球 2</td><td>2023</td><td>郭帆</td><td>太空电梯、月球危机</td><td>大规模视效长镜、多线并行叙事</td></tr>
+      <tr><td class="f">独行月球</td><td>2022</td><td>张吃鱼</td><td>月球独居与航天段落</td><td>喜剧节奏＋太空视效、冷暖色对比</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="takeaway">
+    <h4>科幻分镜的核心命题：把"看不见的概念"变成"看得见的画面"</h4>
+    <ul>
+      <li><b>匹配与隐喻</b>：《2001》用骨头变飞船表达文明跃迁，一个剪辑胜过千言。</li>
+      <li><b>色彩定义世界</b>：《银翼杀手 2049》用橙/蓝分区，《降临》用冷灰留白——色调本身就是世界观。</li>
+      <li><b>长镜制造沉浸</b>：《地心引力》开场、《银翼杀手》的城市空镜，用"不剪"让观众待在异世界里。</li>
+      <li><b>视效服务叙事</b>：黑洞、折叠城市、太空电梯——技术再炫，也要落在"让概念可感"上。</li>
+      <li><b>与武侠对照</b>：武侠用威亚与写意"造"轻功，科幻用视效与长镜"造"宇宙，都是把不可能拍成可信。</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  经典电影分镜片段 · 学习手册　|　内容为教学性拉片分析，镜头参数（年份、时长、镜号）为近似值，仅供学习与研究参考。
+</footer>
+
+</div>
+<button class="btn" onclick="window.print()">打印 / 保存为 PDF</button>
+</body>
+</html>
