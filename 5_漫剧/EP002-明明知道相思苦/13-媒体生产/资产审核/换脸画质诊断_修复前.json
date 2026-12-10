@@ -1,0 +1,672 @@
+[
+  {
+    "sid": "S113",
+    "ep": "EP002",
+    "face_sharp_before": 7.93,
+    "face_sharp_after": 2.9,
+    "face_sharp_ratio": 0.365,
+    "bg_sharp_ratio": 0.995,
+    "diff_area_ratio": 0.0253,
+    "pixel_diff_mean": 2.051
+  },
+  {
+    "sid": "S126",
+    "ep": "EP002",
+    "face_sharp_before": 4.6,
+    "face_sharp_after": 1.97,
+    "face_sharp_ratio": 0.428,
+    "bg_sharp_ratio": 0.986,
+    "diff_area_ratio": 0.0249,
+    "pixel_diff_mean": 2.274
+  },
+  {
+    "sid": "S111",
+    "ep": "EP002",
+    "face_sharp_before": 7.13,
+    "face_sharp_after": 3.15,
+    "face_sharp_ratio": 0.442,
+    "bg_sharp_ratio": 0.997,
+    "diff_area_ratio": 0.0186,
+    "pixel_diff_mean": 1.549
+  },
+  {
+    "sid": "S112",
+    "ep": "EP002",
+    "face_sharp_before": 8.7,
+    "face_sharp_after": 3.96,
+    "face_sharp_ratio": 0.455,
+    "bg_sharp_ratio": 0.997,
+    "diff_area_ratio": 0.0172,
+    "pixel_diff_mean": 1.461
+  },
+  {
+    "sid": "S034",
+    "ep": "EP001",
+    "face_sharp_before": 5.94,
+    "face_sharp_after": 2.92,
+    "face_sharp_ratio": 0.491,
+    "bg_sharp_ratio": 0.997,
+    "diff_area_ratio": 0.0107,
+    "pixel_diff_mean": 0.987
+  },
+  {
+    "sid": "S101",
+    "ep": "EP002",
+    "face_sharp_before": 8.56,
+    "face_sharp_after": 4.24,
+    "face_sharp_ratio": 0.496,
+    "bg_sharp_ratio": 0.997,
+    "diff_area_ratio": 0.0081,
+    "pixel_diff_mean": 0.758
+  },
+  {
+    "sid": "S109",
+    "ep": "EP002",
+    "face_sharp_before": 8.72,
+    "face_sharp_after": 4.53,
+    "face_sharp_ratio": 0.519,
+    "bg_sharp_ratio": 0.998,
+    "diff_area_ratio": 0.0092,
+    "pixel_diff_mean": 0.727
+  },
+  {
+    "sid": "S110",
+    "ep": "EP002",
+    "face_sharp_before": 8.51,
+    "face_sharp_after": 4.53,
+    "face_sharp_ratio": 0.532,
+    "bg_sharp_ratio": 0.998,
+    "diff_area_ratio": 0.0163,
+    "pixel_diff_mean": 1.224
+  },
+  {
+    "sid": "S028",
+    "ep": "EP001",
+    "face_sharp_before": 4.8,
+    "face_sharp_after": 2.58,
+    "face_sharp_ratio": 0.538,
+    "bg_sharp_ratio": 0.996,
+    "diff_area_ratio": 0.0166,
+    "pixel_diff_mean": 1.44
+  },
+  {
+    "sid": "S107",
+    "ep": "EP002",
+    "face_sharp_before": 8.74,
+    "face_sharp_after": 4.76,
+    "face_sharp_ratio": 0.544,
+    "bg_sharp_ratio": 0.999,
+    "diff_area_ratio": 0.0094,
+    "pixel_diff_mean": 0.698
+  },
+  {
+    "sid": "S005",
+    "ep": "EP001",
+    "face_sharp_before": 8.26,
+    "face_sharp_after": 4.53,
+    "face_sharp_ratio": 0.548,
+    "bg_sharp_ratio": 0.999,
+    "diff_area_ratio": 0.0098,
+    "pixel_diff_mean": 0.804
+  },
+  {
+    "sid": "S030",
+    "ep": "EP001",
+    "face_sharp_before": 6.49,
+    "face_sharp_after": 3.59,
+    "face_sharp_ratio": 0.554,
+    "bg_sharp_ratio": 0.997,
+    "diff_area_ratio": 0.0077,
+    "pixel_diff_mean": 0.69
+  },
+  {
+    "sid": "S035",
+    "ep": "EP001",
+    "face_sharp_before": 7.07,
+    "face_sharp_after": 3.94,
+    "face_sharp_ratio": 0.557,
+    "bg_sharp_ratio": 0.999,
+    "diff_area_ratio": 0.0071,
+    "pixel_diff_mean": 0.642
+  },
+  {
+    "sid": "S027",
+    "ep": "EP001",
+    "face_sharp_before": 9.01,
+    "face_sharp_after": 5.22,
+    "face_sharp_ratio": 0.579,
+    "bg_sharp_ratio": 0.999,
+    "diff_area_ratio": 0.0101,
+    "pixel_diff_mean": 0.807
+  },
+  {
+    "sid": "S033",
+    "ep": "EP001",
+    "face_sharp_before": 6.23,
+    "face_sharp_after": 3.63,
+    "face_sharp_ratio": 0.583,
+    "bg_sharp_ratio": 0.999,
+    "diff_area_ratio": 0.0055,
+    "pixel_diff_mean": 0.534
+  },
+  {
+    "sid": "S022",
+    "ep": "EP001",
+    "face_sharp_before": 9.01,
+    "face_sharp_after": 5.28,
+    "face_sharp_ratio": 0.586,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0102,
+    "pixel_diff_mean": 0.844
+  },
+  {
+    "sid": "S129",
+    "ep": "EP002",
+    "face_sharp_before": 5.97,
+    "face_sharp_after": 3.51,
+    "face_sharp_ratio": 0.587,
+    "bg_sharp_ratio": 0.998,
+    "diff_area_ratio": 0.0061,
+    "pixel_diff_mean": 0.679
+  },
+  {
+    "sid": "S106",
+    "ep": "EP002",
+    "face_sharp_before": 3.9,
+    "face_sharp_after": 2.3,
+    "face_sharp_ratio": 0.59,
+    "bg_sharp_ratio": 0.992,
+    "diff_area_ratio": 0.0156,
+    "pixel_diff_mean": 1.421
+  },
+  {
+    "sid": "S102",
+    "ep": "EP002",
+    "face_sharp_before": 7.91,
+    "face_sharp_after": 4.8,
+    "face_sharp_ratio": 0.606,
+    "bg_sharp_ratio": 0.999,
+    "diff_area_ratio": 0.004,
+    "pixel_diff_mean": 0.409
+  },
+  {
+    "sid": "S124",
+    "ep": "EP002",
+    "face_sharp_before": 6.55,
+    "face_sharp_after": 3.98,
+    "face_sharp_ratio": 0.607,
+    "bg_sharp_ratio": 0.999,
+    "diff_area_ratio": 0.005,
+    "pixel_diff_mean": 0.483
+  },
+  {
+    "sid": "S118",
+    "ep": "EP002",
+    "face_sharp_before": 6.0,
+    "face_sharp_after": 3.77,
+    "face_sharp_ratio": 0.629,
+    "bg_sharp_ratio": 0.998,
+    "diff_area_ratio": 0.012,
+    "pixel_diff_mean": 1.044
+  },
+  {
+    "sid": "S125",
+    "ep": "EP002",
+    "face_sharp_before": 6.52,
+    "face_sharp_after": 4.11,
+    "face_sharp_ratio": 0.63,
+    "bg_sharp_ratio": 0.999,
+    "diff_area_ratio": 0.0046,
+    "pixel_diff_mean": 0.383
+  },
+  {
+    "sid": "S007",
+    "ep": "EP001",
+    "face_sharp_before": 9.57,
+    "face_sharp_after": 6.13,
+    "face_sharp_ratio": 0.641,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.005,
+    "pixel_diff_mean": 0.439
+  },
+  {
+    "sid": "S015",
+    "ep": "EP001",
+    "face_sharp_before": 5.36,
+    "face_sharp_after": 3.47,
+    "face_sharp_ratio": 0.648,
+    "bg_sharp_ratio": 0.999,
+    "diff_area_ratio": 0.0033,
+    "pixel_diff_mean": 0.34
+  },
+  {
+    "sid": "S014",
+    "ep": "EP001",
+    "face_sharp_before": 10.45,
+    "face_sharp_after": 6.84,
+    "face_sharp_ratio": 0.654,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0023,
+    "pixel_diff_mean": 0.202
+  },
+  {
+    "sid": "S021",
+    "ep": "EP001",
+    "face_sharp_before": 8.77,
+    "face_sharp_after": 5.75,
+    "face_sharp_ratio": 0.656,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0058,
+    "pixel_diff_mean": 0.544
+  },
+  {
+    "sid": "S128",
+    "ep": "EP002",
+    "face_sharp_before": 9.24,
+    "face_sharp_after": 6.08,
+    "face_sharp_ratio": 0.657,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0047,
+    "pixel_diff_mean": 0.397
+  },
+  {
+    "sid": "S105",
+    "ep": "EP002",
+    "face_sharp_before": 6.78,
+    "face_sharp_after": 4.49,
+    "face_sharp_ratio": 0.662,
+    "bg_sharp_ratio": 0.999,
+    "diff_area_ratio": 0.0071,
+    "pixel_diff_mean": 0.618
+  },
+  {
+    "sid": "S031",
+    "ep": "EP001",
+    "face_sharp_before": 9.1,
+    "face_sharp_after": 6.04,
+    "face_sharp_ratio": 0.663,
+    "bg_sharp_ratio": 0.999,
+    "diff_area_ratio": 0.0023,
+    "pixel_diff_mean": 0.201
+  },
+  {
+    "sid": "S115",
+    "ep": "EP002",
+    "face_sharp_before": 4.8,
+    "face_sharp_after": 3.18,
+    "face_sharp_ratio": 0.664,
+    "bg_sharp_ratio": 0.998,
+    "diff_area_ratio": 0.0075,
+    "pixel_diff_mean": 0.588
+  },
+  {
+    "sid": "S120",
+    "ep": "EP002",
+    "face_sharp_before": 10.12,
+    "face_sharp_after": 6.73,
+    "face_sharp_ratio": 0.665,
+    "bg_sharp_ratio": 0.999,
+    "diff_area_ratio": 0.005,
+    "pixel_diff_mean": 0.413
+  },
+  {
+    "sid": "S117",
+    "ep": "EP002",
+    "face_sharp_before": 7.79,
+    "face_sharp_after": 5.23,
+    "face_sharp_ratio": 0.671,
+    "bg_sharp_ratio": 0.999,
+    "diff_area_ratio": 0.0047,
+    "pixel_diff_mean": 0.354
+  },
+  {
+    "sid": "S108",
+    "ep": "EP002",
+    "face_sharp_before": 6.02,
+    "face_sharp_after": 4.09,
+    "face_sharp_ratio": 0.679,
+    "bg_sharp_ratio": 0.999,
+    "diff_area_ratio": 0.0097,
+    "pixel_diff_mean": 0.805
+  },
+  {
+    "sid": "S133",
+    "ep": "EP002",
+    "face_sharp_before": 10.84,
+    "face_sharp_after": 7.38,
+    "face_sharp_ratio": 0.681,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0039,
+    "pixel_diff_mean": 0.307
+  },
+  {
+    "sid": "S008",
+    "ep": "EP001",
+    "face_sharp_before": 5.39,
+    "face_sharp_after": 3.7,
+    "face_sharp_ratio": 0.686,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0027,
+    "pixel_diff_mean": 0.23
+  },
+  {
+    "sid": "S009",
+    "ep": "EP001",
+    "face_sharp_before": 14.1,
+    "face_sharp_after": 9.73,
+    "face_sharp_ratio": 0.691,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.004,
+    "pixel_diff_mean": 0.406
+  },
+  {
+    "sid": "S127",
+    "ep": "EP002",
+    "face_sharp_before": 7.54,
+    "face_sharp_after": 5.26,
+    "face_sharp_ratio": 0.698,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.004,
+    "pixel_diff_mean": 0.342
+  },
+  {
+    "sid": "S012",
+    "ep": "EP001",
+    "face_sharp_before": 9.6,
+    "face_sharp_after": 6.73,
+    "face_sharp_ratio": 0.701,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0032,
+    "pixel_diff_mean": 0.319
+  },
+  {
+    "sid": "S114",
+    "ep": "EP002",
+    "face_sharp_before": 4.49,
+    "face_sharp_after": 3.15,
+    "face_sharp_ratio": 0.702,
+    "bg_sharp_ratio": 0.999,
+    "diff_area_ratio": 0.0081,
+    "pixel_diff_mean": 0.678
+  },
+  {
+    "sid": "S122",
+    "ep": "EP002",
+    "face_sharp_before": 13.99,
+    "face_sharp_after": 9.84,
+    "face_sharp_ratio": 0.704,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0017,
+    "pixel_diff_mean": 0.134
+  },
+  {
+    "sid": "S119",
+    "ep": "EP002",
+    "face_sharp_before": 2.54,
+    "face_sharp_after": 1.81,
+    "face_sharp_ratio": 0.71,
+    "bg_sharp_ratio": 0.996,
+    "diff_area_ratio": 0.0088,
+    "pixel_diff_mean": 0.844
+  },
+  {
+    "sid": "S135",
+    "ep": "EP002",
+    "face_sharp_before": 15.07,
+    "face_sharp_after": 10.78,
+    "face_sharp_ratio": 0.716,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0027,
+    "pixel_diff_mean": 0.217
+  },
+  {
+    "sid": "S025",
+    "ep": "EP001",
+    "face_sharp_before": 8.79,
+    "face_sharp_after": 6.31,
+    "face_sharp_ratio": 0.718,
+    "bg_sharp_ratio": 0.999,
+    "diff_area_ratio": 0.0019,
+    "pixel_diff_mean": 0.213
+  },
+  {
+    "sid": "S032",
+    "ep": "EP001",
+    "face_sharp_before": 7.15,
+    "face_sharp_after": 5.14,
+    "face_sharp_ratio": 0.718,
+    "bg_sharp_ratio": 0.999,
+    "diff_area_ratio": 0.0027,
+    "pixel_diff_mean": 0.224
+  },
+  {
+    "sid": "S130",
+    "ep": "EP002",
+    "face_sharp_before": 10.93,
+    "face_sharp_after": 7.86,
+    "face_sharp_ratio": 0.719,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0019,
+    "pixel_diff_mean": 0.151
+  },
+  {
+    "sid": "S010",
+    "ep": "EP001",
+    "face_sharp_before": 11.5,
+    "face_sharp_after": 8.29,
+    "face_sharp_ratio": 0.721,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0038,
+    "pixel_diff_mean": 0.43
+  },
+  {
+    "sid": "S123",
+    "ep": "EP002",
+    "face_sharp_before": 6.65,
+    "face_sharp_after": 4.82,
+    "face_sharp_ratio": 0.724,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0016,
+    "pixel_diff_mean": 0.143
+  },
+  {
+    "sid": "S103",
+    "ep": "EP002",
+    "face_sharp_before": 5.16,
+    "face_sharp_after": 3.77,
+    "face_sharp_ratio": 0.731,
+    "bg_sharp_ratio": 0.998,
+    "diff_area_ratio": 0.0028,
+    "pixel_diff_mean": 0.273
+  },
+  {
+    "sid": "S121",
+    "ep": "EP002",
+    "face_sharp_before": 8.48,
+    "face_sharp_after": 6.2,
+    "face_sharp_ratio": 0.731,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0021,
+    "pixel_diff_mean": 0.196
+  },
+  {
+    "sid": "S104",
+    "ep": "EP002",
+    "face_sharp_before": 11.97,
+    "face_sharp_after": 8.82,
+    "face_sharp_ratio": 0.737,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0029,
+    "pixel_diff_mean": 0.239
+  },
+  {
+    "sid": "S011",
+    "ep": "EP001",
+    "face_sharp_before": 7.28,
+    "face_sharp_after": 5.38,
+    "face_sharp_ratio": 0.739,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0017,
+    "pixel_diff_mean": 0.167
+  },
+  {
+    "sid": "S017",
+    "ep": "EP001",
+    "face_sharp_before": 10.34,
+    "face_sharp_after": 7.65,
+    "face_sharp_ratio": 0.74,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0016,
+    "pixel_diff_mean": 0.139
+  },
+  {
+    "sid": "S020",
+    "ep": "EP001",
+    "face_sharp_before": 8.0,
+    "face_sharp_after": 5.95,
+    "face_sharp_ratio": 0.744,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0025,
+    "pixel_diff_mean": 0.222
+  },
+  {
+    "sid": "S132",
+    "ep": "EP002",
+    "face_sharp_before": 12.74,
+    "face_sharp_after": 9.48,
+    "face_sharp_ratio": 0.744,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0038,
+    "pixel_diff_mean": 0.313
+  },
+  {
+    "sid": "S003",
+    "ep": "EP001",
+    "face_sharp_before": 7.51,
+    "face_sharp_after": 5.61,
+    "face_sharp_ratio": 0.747,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.002,
+    "pixel_diff_mean": 0.174
+  },
+  {
+    "sid": "S016",
+    "ep": "EP001",
+    "face_sharp_before": 5.74,
+    "face_sharp_after": 4.31,
+    "face_sharp_ratio": 0.75,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0012,
+    "pixel_diff_mean": 0.111
+  },
+  {
+    "sid": "S131",
+    "ep": "EP002",
+    "face_sharp_before": 10.25,
+    "face_sharp_after": 7.72,
+    "face_sharp_ratio": 0.753,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0027,
+    "pixel_diff_mean": 0.233
+  },
+  {
+    "sid": "S019",
+    "ep": "EP001",
+    "face_sharp_before": 7.97,
+    "face_sharp_after": 6.06,
+    "face_sharp_ratio": 0.76,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.003,
+    "pixel_diff_mean": 0.266
+  },
+  {
+    "sid": "S116",
+    "ep": "EP002",
+    "face_sharp_before": 12.39,
+    "face_sharp_after": 9.53,
+    "face_sharp_ratio": 0.769,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0023,
+    "pixel_diff_mean": 0.176
+  },
+  {
+    "sid": "S006",
+    "ep": "EP001",
+    "face_sharp_before": 4.36,
+    "face_sharp_after": 3.39,
+    "face_sharp_ratio": 0.777,
+    "bg_sharp_ratio": 0.999,
+    "diff_area_ratio": 0.0054,
+    "pixel_diff_mean": 0.52
+  },
+  {
+    "sid": "S018",
+    "ep": "EP001",
+    "face_sharp_before": 4.16,
+    "face_sharp_after": 3.23,
+    "face_sharp_ratio": 0.777,
+    "bg_sharp_ratio": 0.999,
+    "diff_area_ratio": 0.0046,
+    "pixel_diff_mean": 0.449
+  },
+  {
+    "sid": "S004",
+    "ep": "EP001",
+    "face_sharp_before": 5.32,
+    "face_sharp_after": 4.22,
+    "face_sharp_ratio": 0.793,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0042,
+    "pixel_diff_mean": 0.351
+  },
+  {
+    "sid": "S029",
+    "ep": "EP001",
+    "face_sharp_before": 7.72,
+    "face_sharp_after": 6.13,
+    "face_sharp_ratio": 0.794,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0016,
+    "pixel_diff_mean": 0.141
+  },
+  {
+    "sid": "S134",
+    "ep": "EP002",
+    "face_sharp_before": 7.51,
+    "face_sharp_after": 6.18,
+    "face_sharp_ratio": 0.822,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0023,
+    "pixel_diff_mean": 0.177
+  },
+  {
+    "sid": "S023",
+    "ep": "EP001",
+    "face_sharp_before": 10.75,
+    "face_sharp_after": 8.89,
+    "face_sharp_ratio": 0.828,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0015,
+    "pixel_diff_mean": 0.127
+  },
+  {
+    "sid": "S024",
+    "ep": "EP001",
+    "face_sharp_before": 10.96,
+    "face_sharp_after": 9.11,
+    "face_sharp_ratio": 0.831,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0015,
+    "pixel_diff_mean": 0.142
+  },
+  {
+    "sid": "S026",
+    "ep": "EP001",
+    "face_sharp_before": 4.9,
+    "face_sharp_after": 4.83,
+    "face_sharp_ratio": 0.986,
+    "bg_sharp_ratio": 1.0,
+    "diff_area_ratio": 0.0004,
+    "pixel_diff_mean": 0.025
+  }
+]
