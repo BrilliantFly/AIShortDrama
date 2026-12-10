@@ -1,0 +1,631 @@
+{
+  "tool": "check_swap_quality",
+  "diag": "5_漫剧\\EP002-明明知道相思苦\\13-媒体生产\\资产审核\\换脸画质诊断.json",
+  "rows_total": 67,
+  "thresholds": {
+    "min_sharp_ratio": 0.85,
+    "max_diff_area": 0.05,
+    "bg_tol": 0.1,
+    "min_pixel": 0.01
+  },
+  "machine": {
+    "pass": 67,
+    "warn": 0,
+    "fail": 0,
+    "rows": [
+      {
+        "sid": "S122",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.238,
+        "diff_area_ratio": 0.0019,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.162
+      },
+      {
+        "sid": "S104",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.343,
+        "diff_area_ratio": 0.0032,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.278
+      },
+      {
+        "sid": "S135",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.376,
+        "diff_area_ratio": 0.0038,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.312
+      },
+      {
+        "sid": "S014",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.384,
+        "diff_area_ratio": 0.0025,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.249
+      },
+      {
+        "sid": "S116",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.4,
+        "diff_area_ratio": 0.0028,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.237
+      },
+      {
+        "sid": "S024",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.417,
+        "diff_area_ratio": 0.0018,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.175
+      },
+      {
+        "sid": "S130",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.425,
+        "diff_area_ratio": 0.0021,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.181
+      },
+      {
+        "sid": "S113",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.427,
+        "diff_area_ratio": 0.0312,
+        "bg_sharp_ratio": 1.001,
+        "pixel_diff_mean": 2.577
+      },
+      {
+        "sid": "S017",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.467,
+        "diff_area_ratio": 0.0016,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.156
+      },
+      {
+        "sid": "S010",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.481,
+        "diff_area_ratio": 0.0043,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.488
+      },
+      {
+        "sid": "S025",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.484,
+        "diff_area_ratio": 0.0033,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.326
+      },
+      {
+        "sid": "S112",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.485,
+        "diff_area_ratio": 0.0217,
+        "bg_sharp_ratio": 1.001,
+        "pixel_diff_mean": 2.079
+      },
+      {
+        "sid": "S009",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.49,
+        "diff_area_ratio": 0.0063,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.601
+      },
+      {
+        "sid": "S109",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.492,
+        "diff_area_ratio": 0.0113,
+        "bg_sharp_ratio": 1.001,
+        "pixel_diff_mean": 0.913
+      },
+      {
+        "sid": "S007",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.508,
+        "diff_area_ratio": 0.0066,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.583
+      },
+      {
+        "sid": "S107",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.516,
+        "diff_area_ratio": 0.0109,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.841
+      },
+      {
+        "sid": "S132",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.534,
+        "diff_area_ratio": 0.005,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.47
+      },
+      {
+        "sid": "S121",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.536,
+        "diff_area_ratio": 0.0031,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.3
+      },
+      {
+        "sid": "S133",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.557,
+        "diff_area_ratio": 0.0052,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.431
+      },
+      {
+        "sid": "S029",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.565,
+        "diff_area_ratio": 0.0022,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.191
+      },
+      {
+        "sid": "S023",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.568,
+        "diff_area_ratio": 0.0022,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.182
+      },
+      {
+        "sid": "S005",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.64,
+        "diff_area_ratio": 0.0119,
+        "bg_sharp_ratio": 1.001,
+        "pixel_diff_mean": 1.05
+      },
+      {
+        "sid": "S131",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.644,
+        "diff_area_ratio": 0.004,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.325
+      },
+      {
+        "sid": "S012",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.647,
+        "diff_area_ratio": 0.0035,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.377
+      },
+      {
+        "sid": "S027",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.651,
+        "diff_area_ratio": 0.0135,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 1.119
+      },
+      {
+        "sid": "S111",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.661,
+        "diff_area_ratio": 0.0251,
+        "bg_sharp_ratio": 1.001,
+        "pixel_diff_mean": 2.051
+      },
+      {
+        "sid": "S128",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.689,
+        "diff_area_ratio": 0.0063,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.543
+      },
+      {
+        "sid": "S022",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.701,
+        "diff_area_ratio": 0.0147,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 1.174
+      },
+      {
+        "sid": "S011",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.706,
+        "diff_area_ratio": 0.0026,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.248
+      },
+      {
+        "sid": "S120",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.708,
+        "diff_area_ratio": 0.0069,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.583
+      },
+      {
+        "sid": "S021",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.722,
+        "diff_area_ratio": 0.0074,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.699
+      },
+      {
+        "sid": "S031",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.723,
+        "diff_area_ratio": 0.0034,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.299
+      },
+      {
+        "sid": "S123",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.754,
+        "diff_area_ratio": 0.0018,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.167
+      },
+      {
+        "sid": "S110",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.761,
+        "diff_area_ratio": 0.0194,
+        "bg_sharp_ratio": 1.001,
+        "pixel_diff_mean": 1.564
+      },
+      {
+        "sid": "S127",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.835,
+        "diff_area_ratio": 0.0055,
+        "bg_sharp_ratio": 1.001,
+        "pixel_diff_mean": 0.467
+      },
+      {
+        "sid": "S020",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.868,
+        "diff_area_ratio": 0.0028,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.279
+      },
+      {
+        "sid": "S134",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.868,
+        "diff_area_ratio": 0.0026,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.213
+      },
+      {
+        "sid": "S117",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.878,
+        "diff_area_ratio": 0.0071,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.524
+      },
+      {
+        "sid": "S035",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.886,
+        "diff_area_ratio": 0.0115,
+        "bg_sharp_ratio": 1.001,
+        "pixel_diff_mean": 0.948
+      },
+      {
+        "sid": "S101",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.888,
+        "diff_area_ratio": 0.0132,
+        "bg_sharp_ratio": 1.001,
+        "pixel_diff_mean": 1.125
+      },
+      {
+        "sid": "S102",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.894,
+        "diff_area_ratio": 0.0076,
+        "bg_sharp_ratio": 1.001,
+        "pixel_diff_mean": 0.654
+      },
+      {
+        "sid": "S034",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.927,
+        "diff_area_ratio": 0.0172,
+        "bg_sharp_ratio": 1.003,
+        "pixel_diff_mean": 1.436
+      },
+      {
+        "sid": "S105",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.927,
+        "diff_area_ratio": 0.0085,
+        "bg_sharp_ratio": 1.001,
+        "pixel_diff_mean": 0.779
+      },
+      {
+        "sid": "S126",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.934,
+        "diff_area_ratio": 0.0332,
+        "bg_sharp_ratio": 1.009,
+        "pixel_diff_mean": 2.866
+      },
+      {
+        "sid": "S016",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.941,
+        "diff_area_ratio": 0.0013,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.141
+      },
+      {
+        "sid": "S019",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.957,
+        "diff_area_ratio": 0.0039,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.349
+      },
+      {
+        "sid": "S125",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.963,
+        "diff_area_ratio": 0.0056,
+        "bg_sharp_ratio": 1.001,
+        "pixel_diff_mean": 0.501
+      },
+      {
+        "sid": "S124",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.974,
+        "diff_area_ratio": 0.0085,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.765
+      },
+      {
+        "sid": "S033",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 1.983,
+        "diff_area_ratio": 0.0098,
+        "bg_sharp_ratio": 1.002,
+        "pixel_diff_mean": 0.816
+      },
+      {
+        "sid": "S129",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 2.02,
+        "diff_area_ratio": 0.0082,
+        "bg_sharp_ratio": 1.001,
+        "pixel_diff_mean": 0.853
+      },
+      {
+        "sid": "S008",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 2.029,
+        "diff_area_ratio": 0.0032,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.281
+      },
+      {
+        "sid": "S003",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 2.052,
+        "diff_area_ratio": 0.0029,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.239
+      },
+      {
+        "sid": "S030",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 2.075,
+        "diff_area_ratio": 0.0111,
+        "bg_sharp_ratio": 1.002,
+        "pixel_diff_mean": 0.964
+      },
+      {
+        "sid": "S028",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 2.12,
+        "diff_area_ratio": 0.0241,
+        "bg_sharp_ratio": 1.002,
+        "pixel_diff_mean": 1.971
+      },
+      {
+        "sid": "S108",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 2.126,
+        "diff_area_ratio": 0.0106,
+        "bg_sharp_ratio": 1.001,
+        "pixel_diff_mean": 0.922
+      },
+      {
+        "sid": "S032",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 2.202,
+        "diff_area_ratio": 0.0038,
+        "bg_sharp_ratio": 1.001,
+        "pixel_diff_mean": 0.334
+      },
+      {
+        "sid": "S015",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 2.221,
+        "diff_area_ratio": 0.0043,
+        "bg_sharp_ratio": 1.003,
+        "pixel_diff_mean": 0.459
+      },
+      {
+        "sid": "S004",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 2.225,
+        "diff_area_ratio": 0.0057,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.443
+      },
+      {
+        "sid": "S118",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 2.236,
+        "diff_area_ratio": 0.0164,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 1.35
+      },
+      {
+        "sid": "S114",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 2.239,
+        "diff_area_ratio": 0.0093,
+        "bg_sharp_ratio": 1.001,
+        "pixel_diff_mean": 0.801
+      },
+      {
+        "sid": "S115",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 2.411,
+        "diff_area_ratio": 0.0102,
+        "bg_sharp_ratio": 1.003,
+        "pixel_diff_mean": 0.849
+      },
+      {
+        "sid": "S103",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 2.535,
+        "diff_area_ratio": 0.005,
+        "bg_sharp_ratio": 1.001,
+        "pixel_diff_mean": 0.444
+      },
+      {
+        "sid": "S106",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 2.669,
+        "diff_area_ratio": 0.0194,
+        "bg_sharp_ratio": 1.011,
+        "pixel_diff_mean": 1.86
+      },
+      {
+        "sid": "S006",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 2.749,
+        "diff_area_ratio": 0.0062,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.638
+      },
+      {
+        "sid": "S018",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 2.773,
+        "diff_area_ratio": 0.006,
+        "bg_sharp_ratio": 1.001,
+        "pixel_diff_mean": 0.531
+      },
+      {
+        "sid": "S119",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 3.257,
+        "diff_area_ratio": 0.0164,
+        "bg_sharp_ratio": 1.001,
+        "pixel_diff_mean": 1.329
+      },
+      {
+        "sid": "S026",
+        "status": "PASS",
+        "reason": "-",
+        "face_sharp_ratio": 3.504,
+        "diff_area_ratio": 0.0006,
+        "bg_sharp_ratio": 1.0,
+        "pixel_diff_mean": 0.045
+      }
+    ]
+  },
+  "swap_files": {
+    "checked": 67,
+    "missing": []
+  },
+  "manual_report": {
+    "status": "PASS",
+    "reason": "显式换脸放行结论：放行",
+    "verdict": "放行"
+  },
+  "status": "PASS"
+}

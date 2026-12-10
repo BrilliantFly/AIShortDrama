@@ -1,734 +1,735 @@
 {
-  "schema": "1.0",
-  "name": "漫剧全流程工作流",
-  "version": "0.4.6",
-  "updated": "2026-12-09",
-  "principle": "槽位固定，实现可换；要素逐层补，换实现只改 active 一个字段，门禁自动验",
-  "workspace": {
-    "root": "_工作流产物",
-    "pattern": "<项目根>/_工作流产物/<节点ID>/<实现ID>/<产物文件>",
-    "active_pointer": "<项目根>/_工作流产物/_active.json",
-    "principle": "每个实现的产物落各自命名空间目录；切换实现不覆盖旧产物；下游按 active 指针解析当前生效产物",
-    "rationale": "novelist 与 drama 等实现会产出同名文件（如 故事设定.md），混放会互相覆盖、无法比对与回滚；按实现隔离后可同屏对照、随时切回"
-  },
-  "gate_root": "vendor/门禁/fl2v",
-  "r2v_gate_root": "vendor/门禁/r2v",
-  "skill_root": "SKILLS",
-  "drama_root": "vendor/依赖/drama-skills",
-  "layers": [
-    "叙事根基",
-    "表演动作",
-    "镜头语言",
-    "视听剪辑",
-    "声音",
-    "落地连续",
-    "元层"
-  ],
-  "nodes": [
-    {
-      "id": "N00",
-      "name": "项目路由与初始化",
-      "layer": "元层",
-      "phase": "meta",
-      "origin": "drama",
-      "swap": true,
-      "active": "drama-router",
-      "candidates": {
-        "drama-router": {
-          "name": "drama short-drama 主编排",
-          "source": "SKILLS/00-项目路由/SKILL.md",
-          "note": "五文档路由 + Dashboard，全流程入口"
-        }
-      },
-      "inputs": [
-        "用户需求"
-      ],
-      "outputs": [
-        "项目骨架"
-      ],
-      "gates": [
-        "skill_root:check_env_paths.py"
-      ],
-      "notes": "check_env_paths=外部环境路径有效性门（H7 防线）：COMFYUI_ROOT/INPUT/OUTPUT 已设置但无效时 stderr 告警，缺失 WARN，--strict 即 FAIL；WORKFLOW_CARDS/PROJECT_ROOT 为可选指针 2026-12-09 A2+B：全剧色彩弧线登记行（B#29 §79 遗留兑现），09 层消费。 2026-12-09 第三轮条文全量：N5 全剧首尾对仗登记行。",
-      "cinema_elements": [
-        "制作管理"
-      ],
-      "desc": "初始化项目、判定制作形态、路由到后续节点",
-      "skill": "SKILLS/00-项目路由/SKILL.md"
-    },
-    {
-      "id": "N01",
-      "name": "原著分析与改编价值",
-      "layer": "叙事根基",
-      "phase": "pre",
-      "origin": "drama",
-      "swap": true,
-      "active": "drama-novel-analyze",
-      "candidates": {
-        "drama-novel-analyze": {
-          "name": "drama novel-analyze",
-          "source": "SKILLS/01-原著分析/SKILL.md",
-          "note": "章节索引、改编价值、剧情单元、分集候选"
-        }
-      },
-      "inputs": [
-        "原著/梗概"
-      ],
-      "outputs": [
-        "原著分析.md"
-      ],
-      "gates": [],
-      "cinema_elements": [
-        "剧本结构",
-        "主题立意"
-      ],
-      "desc": "长篇拆成可追溯分析，判改编价值",
-      "skill": "SKILLS/01-原著分析/SKILL.md",
-      "notes": " 2026-12-09 第三轮条文全量：S8 力量体系六维适用域扩展声明。"
-    },
-    {
-      "id": "N02",
-      "name": "开发与分集地图",
-      "layer": "叙事根基",
-      "phase": "pre",
-      "origin": "drama",
-      "swap": true,
-      "active": "drama-develop",
-      "candidates": {
-        "drama-develop": {
-          "name": "drama develop",
-          "source": "SKILLS/02-开发分集/SKILL.md",
-          "note": "导演阐述、故事引擎、分集地图、节奏契约"
-        },
-        "chinese-novelist": {
-          "name": "中文小说创作 skill",
-          "source": "vendor/依赖/候选实现/chinese-novelist-SKILL.md",
-          "note": "伏笔账本更强，适合长线叙事；无分集地图"
-        }
-      },
-      "inputs": [
-        "原著分析.md"
-      ],
-      "outputs": [
-        "001-大纲.md",
-        "故事设定.md",
-        "分集地图.md"
-      ],
-      "gates": [],
-      "cinema_elements": [
-        "主题立意",
-        "叙事节奏",
-        "伏笔预警"
-      ],
-      "desc": "发展成可追溯改编方案与分集契约",
-      "skill": "SKILLS/02-开发分集/SKILL.md",
-      "notes": "001-大纲.md=人工确认视图（故事核+人物弧线+分集梗概+intent三字段），preview→明确确认→status:accepted 才解锁 N03；细部交接仍看 分集地图.md（2026-12-09 固化） 2026-12-09 A2+B：影片参考引用规范（A2#11，references 自有增补）+集间回顾执行路径（B#24 字段悬空修复）。 2026-12-09 第三轮条文全量：R1 心动证据链跨集账本、S1 规则教学节拍、E4 开场型分型、E5 act 卡点、E6 预告物料读者视图、N1 倒计时登记、N4 天气标点行、N5 集级收尾分型、R4 暧昧第三方戏。 2026-12-09 暂缓项激活：V5 罗生门式多视角三条判据（episode-design）。"
-    },
-    {
-      "id": "N03",
-      "name": "剧本创作",
-      "layer": "叙事根基",
-      "phase": "create",
-      "origin": "drama",
-      "swap": true,
-      "active": "drama-write",
-      "candidates": {
-        "drama-write": {
-          "name": "drama write",
-          "source": "SKILLS/03-剧本创作/SKILL.md",
-          "note": "可拍摄中文剧本、去模板感、对白信息量"
-        }
-      },
-      "inputs": [
-        "001-大纲.md",
-        "故事设定.md",
-        "分集地图.md"
-      ],
-      "outputs": [
-        "剧本.md"
-      ],
-      "gates": [
-        "skill_root:check_dialogue_voice_plan.py",
-        "skill_root:check_outline_contract.py"
-      ],
-      "notes": "check_dialogue_voice_plan=对白声线计划硬门（H8 防线）：识别 <d>[Lang] 对白，含对白但缺 PLAN-VOICE 映射直接 FAIL；无对白 SKIP。N09 装配前复跑一次 | check_outline_contract=细纲契约写前硬门（默认读 N02 产出的 001-大纲.md，须 status:accepted；intent 三字段必填、拒[待补充]，2026-12-09 吸收并对齐） 2026-12-09 A2+B：多人场逐句标发言轮次（B#17：说话/被打断/插话/沉默，沉默者须有可拍反应），06 层切点轮转消费。 2026-12-09 第三轮条文全量：N4 天气标点「登记在先不算新造」半句。",
-      "cinema_elements": [
-        "剧本结构",
-        "人物弧光",
-        "对白"
-      ],
-      "desc": "写单集剧本，结构成立、对白自然且有信息量",
-      "skill": "SKILLS/03-剧本创作/SKILL.md"
-    },
-    {
-      "id": "N04",
-      "name": "叙事节奏审计",
-      "layer": "叙事根基",
-      "phase": "create",
-      "origin": "new",
-      "swap": true,
-      "active": "rhythm-basic",
-      "candidates": {
-        "rhythm-basic": {
-          "name": "基础节奏审计（内置）",
-          "source": "SKILLS/04-节奏审计/SKILL.md",
-          "note": "beat 密度、信息/留白配比、情绪曲线；drama 原流程缺此独立节点"
-        }
-      },
-      "inputs": [
-        "剧本.md"
-      ],
-      "outputs": [
-        "节奏审计.md"
-      ],
-      "gates": [
-        "gate_root:check_n2_skills.py",
-        "skill_root:check_deslop_lint.py"
-      ],
-      "cinema_elements": [
-        "叙事节奏",
-        "情绪曲线",
-        "留白"
-      ],
-      "desc": "独立审计注意力管理：何时给信息、留白、反转（电影分析新增）",
-      "skill": "SKILLS/04-节奏审计/SKILL.md",
-      "notes": "check_deslop_lint=去AI味表达层门（review_required 强制清零/附理由，advisory 只提示，2026-12-09 吸收自有门禁） 2026-12-09 第三轮条文全量：N1 倒计时「等待期间反复可感知」回访核对。"
-    },
-    {
-      "id": "N05",
-      "name": "视觉资产与场景锚",
-      "layer": "落地连续",
-      "phase": "create",
-      "origin": "drama",
-      "swap": true,
-      "active": "drama-assets",
-      "candidates": {
-        "drama-assets": {
-          "name": "drama assets + image-prompts",
-          "source": "SKILLS/05-视觉资产/SKILL.md",
-          "note": "人物/造型/地点/道具 + 图片提示词，含母题物件"
-        }
-      },
-      "inputs": [
-        "剧本.md"
-      ],
-      "outputs": [
-        "视觉设定.md",
-        "图片提示词.md"
-      ],
-      "gates": [
-        "gate_root:check_castset_slot.py",
-        "skill_root:check_asset_plates.py",
-        "skill_root:check_storyboard_frames.py",
-        "skill_root:check_blocking_prompts.py",
-        "skill_root:check_staging_coarse.py"
-      ],
-      "notes": "check_asset_plates=资产板出图后机器自检门（2026-12-10 补）：CSV 三类引用覆盖/文件存在/尺寸(chars,props 1024²,scenes 1344×768)/目录污染/人工审核报告 FAIL-closed，先于 C10 人工总览，补 C10 缺的自检前半段，与 check_storyboard_frames(逐镜帧) 正交；check_storyboard_frames=N5 静帧硬门禁：静帧存在/尺寸/资产污染 + 人工《静帧审核报告_vN.md》存在且无 FAIL，缺报告即 FAIL-closed；--props 逐镜核关键道具，清单见 节点契约/首帧内容审查清单.md；路线无关，fl2v/r2v 都跑；2026-12-06 补图片路线站位缺口：check_blocking_prompts=出图提示词站位文本门禁（站位段/frame/facing 硬维/互换禁令/空间词，单人镜不豁免），check_staging_coarse=C10-b 站位粗图门脚本化（总览+人工记录 FAIL-closed+镜号覆盖）。 2026-12-09 A2+B：人格指纹跨段盖章（A2#12）+人物识别色三栏锁死（A2#13）+造型弧线映射行（B#15）+系列视觉签名三件套（B#27）。 2026-12-09 第三轮条文全量：W3 兵器性格化、W7 招式视觉锚主登记、S4 母题物件承载规则、S5 UI 资产条目、R5 情感服装语汇、H3 群像/空间色彩分区、S3 机器音景声效锚点示例。",
-      "cinema_elements": [
-        "美术服化道",
-        "身份资产",
-        "场景锚"
-      ],
-      "desc": "建场景母版与身份锚，为一致性锁死打底",
-      "skill": "SKILLS/05-视觉资产/SKILL.md"
-    },
-    {
-      "id": "N06",
-      "name": "分镜结构",
-      "layer": "镜头语言",
-      "phase": "create",
-      "origin": "drama",
-      "swap": true,
-      "active": "drama-storyboard",
-      "candidates": {
-        "drama-storyboard": {
-          "name": "drama storyboard",
-          "source": "SKILLS/06-分镜骨架/SKILL.md",
-          "note": "戏剧职责、连续性边界、冻结关键帧"
-        },
-        "director-storyboard": {
-          "name": "导演分镜表 14 列",
-          "source": "vendor/依赖/候选实现/director-storyboard-SKILL.md",
-          "note": "14 列标准表 + C-to-C 连续性自检，连续性强但无 H3 字段"
-        },
-        "universal-storyboard": {
-          "name": "通用影视分镜",
-          "source": "vendor/依赖/候选实现/universal-film-storyboarding-SKILL.md",
-          "note": "180°/动作匹配/视线匹配规则清晰，偏教学"
-        }
-      },
-      "inputs": [
-        "剧本.md",
-        "视觉设定.md"
-      ],
-      "outputs": [
-        "分镜.md"
-      ],
-      "gates": [
-        "gate_root:check_n2_film_fields.py",
-        "drama_root:short-drama-storyboard/scripts/storyboard_lint.py",
-        "skill_root:check_storyboard_frames.py",
-        "skill_root:check_blocking_plan.py",
-        "skill_root:check_timing_budget.py",
-        "skill_root:check_vfx_plan.py"
-      ],
-      "gates_by_route": {
-        "r2v": [
-          "r2v_gate_root:check_shot_size_ladder.py"
-        ]
-      },
-      "notes": "景别阶梯机械门为 r2v 路线专属（r2v 节奏靠景别阶梯做、不靠运镜做）；fl2v 路线等价门禁是 N07 的 check_camera_craft，勿跨路线套用；check_blocking_plan=调度图硬门禁（先画图后拆镜：区块存在/站位机位灯位行/动机源括号/机位镜号引用/简版越权，2026-12-06 吸收自网络参考后自有实现）；check_timing_budget=台词估时/字数预算门禁（语速公式+三档字数+40硬顶，2026-12-06 吸收自网络参考后自有实现）；2026-12-07 补特效归属门：check_vfx_plan=画面级动态效果镜必建特效归属表（生成内/后期/不做三选一、七字段、一镜一主特效、四级层级、终点收束），吸收自 seedance-vfx 后自有实现 2026-12-09 A1 档：check_blocking_plan 新增 --require-location-ref opt-in（场景框未引用《视觉设定》地点条目 WARN，首场豁免）+ 站位人数计数 WARN（简版区块实际 3+ 主体，位置词保守判定）。 2026-12-09 A2+B：弧线转折位绑定（B#15）+三人切点轮转 L0（B#16）+建立镜编排（B#20）+陈设变化入账本（B#21）+片头片尾镜编排（B#22 06 侧）+特效动机第 8 列（B#25）；references/blocking-playbooks.md 自有增补四人对峙两阵营跨轴规则（B#19）。 2026-12-09 第三轮条文全量：N3 视线接力 L0、S7 比例镜、S4 承载规则联动；playbooks 加长镜接力段（H2）与初雪/天台+雨中告白六镜桥段（R6）。 2026-12-09 暂缓项激活：V1 垂直调度权力语义（playbooks 自有增补）、V3 留白镜句式（06 信息覆盖账本）。",
-      "cinema_elements": [
-        "景别阶梯",
-        "剪辑连续性",
-        "轴线"
-      ],
-      "desc": "定镜头骨架与连续性边界，运镜细节交 N07",
-      "skill": "SKILLS/06-分镜骨架/SKILL.md"
-    },
-    {
-      "id": "N07",
-      "name": "运镜设计",
-      "layer": "镜头语言",
-      "phase": "create",
-      "origin": "new",
-      "swap": true,
-      "active": "director-camera",
-      "candidates": {
-        "director-camera": {
-          "name": "导演运镜与机位构图",
-          "source": "SKILLS/07-运镜设计/SKILL.md",
-          "note": "12 情绪×六维处方，反推机位强；当前启用",
-          "impl": "implementations/camera/director-camera"
-        },
-        "drama-camera": {
-          "name": "drama 原版运镜",
-          "source": "vendor/依赖/候选实现/short-drama-storyboard-SKILL.md",
-          "note": "含在 storyboard 内，散落无独立门禁",
-          "impl": "implementations/camera/drama-camera"
-        },
-        "universal-camera": {
-          "name": "通用影视镜头语言",
-          "source": "vendor/依赖/候选实现/universal-film-storyboarding-SKILL.md",
-          "note": "12 种运动定义清晰，无情绪映射",
-          "impl": "implementations/camera/universal-camera"
-        }
-      },
-      "inputs": [
-        "分镜.md",
-        "节奏审计.md",
-        "视觉设定.md"
-      ],
-      "outputs": [
-        "分镜.md（L1 四字段：焦点/运镜意图/落点/纪律）"
-      ],
-      "gates": [
-        "gate_root:check_camera_craft.py",
-        "gate_root:check_camera_landing.py"
-      ],
-      "gates_by_route": {
-        "r2v": [
-          "r2v_gate_root:check_camera_craft.py",
-          "r2v_gate_root:check_camera_landing.py"
-        ]
-      },
-      "notes": "check_camera_craft/check_camera_landing 为路线无关门禁，两版副本逐字一致；r2v 路线走 gates_by_route.r2v 的 r2v 副本，不再借 fl2v gate_root 2026-12-09 A2+B：群像到个人焦点转移序列（B#18）+POV 三类处方（B#28 §79 遗留兑现，references 自有增补）。 2026-12-09 第三轮条文全量：R2 心动三件套「心动」行（CAMERA_EMOTION）。",
-      "cinema_elements": [
-        "镜头语言",
-        "运镜语法",
-        "动作预警",
-        "机位六维"
-      ],
-      "desc": "★返工根因槽位：单一权威运镜方案，可热切换实现",
-      "skill": "SKILLS/07-运镜设计/SKILL.md"
-    },
-    {
-      "id": "N08",
-      "name": "表演与动作设计",
-      "layer": "表演动作",
-      "phase": "create",
-      "origin": "new",
-      "swap": true,
-      "active": "performance-basic",
-      "candidates": {
-        "performance-basic": {
-          "name": "基础表演动作设计（内置）",
-          "source": "SKILLS/08-表演动作/SKILL.md",
-          "note": "动作预警 anticipation→动作→落点；动作预算；可见身体细节；drama 缺此独立节点"
-        }
-      },
-      "inputs": [
-        "剧本.md",
-        "分镜.md"
-      ],
-      "outputs": [
-        "分镜.md（L2 表演字段）"
-      ],
-      "gates": [
-        "gate_root:check_n2_film_fields.py",
-        "skill_root:check_action_budget.py"
-      ],
-      "gates_by_route": {
-        "r2v": [
-          "r2v_gate_root:check_n2_film_fields.py"
-        ]
-      },
-      "cinema_elements": [
-        "表演",
-        "动作预警",
-        "动作预算",
-        "镜像神经元触发"
-      ],
-      "desc": "补电影分析发现的最大缺口：动作预警与动作预算（电影分析新增）",
-      "skill": "SKILLS/08-表演动作/SKILL.md",
-      "notes": " 2026-12-09 A1 档：check_action_budget 新增 --fight-quota opt-in（武打配额三门：相位声明/防扎堆/长镜分拍，判据取自 fight-shot-budget.md，全 WARN）+ 八禁滥用词词表 WARN（疯狂/崩溃/歇斯底里/撕心裂肺/爆哭/浑身颤抖/彻底失控/气场炸裂，豁免=剧本明确/<!-- 允许 -->）；§79 A 档 #2 遗留收敛。 2026-12-09 A2+B：站位四模板语义（A2#14）+首次出场两件套（A2#12）+建立镜配方泛化（B#20）。 2026-12-09 第三轮条文全量：W4 动作喜剧节拍三拍、W5 机位重放段 opt-in、W7 对招列招式锚。"
-    },
-    {
-      "id": "N09",
-      "name": "视频提示词",
-      "layer": "落地连续",
-      "phase": "prompt",
-      "origin": "drama",
-      "swap": true,
-      "active": "drama-video-prompts",
-      "candidates": {
-        "drama-video-prompts": {
-          "name": "drama video-prompts",
-          "source": "SKILLS/12-视频提示词/SKILL.md",
-          "note": "H3/Seedance/Wan 方言，口型与时长"
-        },
-        "film-prompt-6layer": {
-          "name": "AI 电影感六层提示词（内置）",
-          "source": "节点契约/06-提示词.md",
-          "note": "主体→动作→环境→机位→光线→风格，一镜一主导运动；网络 AI 提示词结论"
-        }
-      },
-      "inputs": [
-        "分镜.md（L1 运镜 + L2 表演字段）",
-        "视觉设定.md"
-      ],
-      "outputs": [
-        "视频提示词.md",
-        "shotlist.csv"
-      ],
-      "gates": [
-        "gate_root:check_prompt_content.py",
-        "gate_root:check_segment_length.py",
-        "gate_root:check_blocking.py",
-        "gate_root:md_to_h3_lint.py",
-        "gate_root:h3_prompt_lint.py",
-        "gate_root:h3_unit_lint.py",
-        "skill_root:check_dialogue_voice_plan.py",
-        "skill_root:check_axis_continuity.py",
-        "skill_root:check_prompt_redline.py"
-      ],
-      "gates_by_route": {
-        "r2v": [
-          "r2v_gate_root:check_prompt_content.py"
-        ]
-      },
-      "notes": "r2v 路线时 check_prompt_content 改用 r2v 版（含官方 Ref2VA 符合性断言：summary 前缀/retention 标记集/Subject 跨段一致/<d>语种/词数≥60/Audio 三处一致），替换 fl2v 版同脚本；md_to_h3_lint→h3_prompt_lint/h3_unit_lint 为 tudou 桥接双 lint（先桥接成校验视图再机械 lint，台词字数 40 硬限/density 警告），须查作者层；视频提示词必须含分镜标注的关键道具，按 节点契约/首帧内容审查清单.md 回查；check_dialogue_voice_plan 在此复跑，防作者层 <d> 对白无 PLAN-VOICE；check_axis_continuity=轴线连续性门禁（同组同场景相邻镜视线/运动方向反转拦 ERROR，豁免词=合法越轴通道，--ladder 连续同景别 WARN；与 check_blocking 分工互补，2026-12-06）；check_prompt_redline=提示词红线门禁（工作台语言泄漏/自包含/特效光误读禁词/风险词转译，2026-12-06 吸收自网络参考后自有实现） 2026-12-09 A2+B：光影事件模板库整库复制+查询路由（A2#9）+段内动态光路由（B#32）+色彩弧线消费（B#29 09 侧）。 2026-12-09 第三轮条文全量：R6 初雪/天台光影模板、R7 回忆闪回光态、N4 天气事件消费句。 2026-12-09 暂缓项激活：V2 对称/破对称成对语义、V4 遮蔽二次框定通用化（09 构图层）。",
-      "cinema_elements": [
-        "提示词落地",
-        "站位契约",
-        "段长控制"
-      ],
-      "desc": "把运镜+表演落成可生成提示词与装配表",
-      "skill": "SKILLS/12-视频提示词/SKILL.md"
-    },
-    {
-      "id": "N10",
-      "name": "媒体生产",
-      "layer": "落地连续",
-      "phase": "produce",
-      "origin": "drama",
-      "swap": true,
-      "active": "drama-produce",
-      "candidates": {
-        "drama-produce": {
-          "name": "drama produce",
-          "source": "SKILLS/13-媒体生产/SKILL.md",
-          "note": "预览→显式确认→生产，验对白真生成"
-        }
-      },
-      "inputs": [
-        "视频提示词.md",
-        "shotlist.csv"
-      ],
-      "outputs": [
-        "媒体素材/"
-      ],
-      "gates": [
-        "gate_root:check_fl2v_timeline.py",
-        "skill_root:check_theme_song_track.py"
-      ],
-      "gates_by_route": {
-        "r2v": [
-          "r2v_gate_root:csv_to_timeline.py"
-        ]
-      },
-      "notes": "check_fl2v_timeline=fl2v 装配产物导入契约门禁（timelineMode/taskType 前缀/32 倍数/length==frameCount≤144/17n 网格/相对路径无盘符/refs≤1 同源/refAudios-refVideos 恒空/段尾 Audio 行/首帧存在），在装配完成、导入导演台前必须通过；r2v 路线用 gates_by_route.r2v 的 csv_to_timeline.py --check-only 做等价导入契约体检；源端补出 check_r2v_timeline.py 后替换该条 2026-12-09 第三轮 A 档：新增 check_theme_song_track.py（R3 主题曲轨排他：非登记集出现主题曲轨 ERROR、登记集缺标识 WARN、无登记 SKIP、--strict 升 ERROR）+ 10 层「音乐专属时刻」登记条文。 2026-12-09 第三轮条文全量：W3 兵器音色词签名、S3 机器音景三类+平稳度=威胁等级。",
-      "cinema_elements": [
-        "技术执行"
-      ],
-      "desc": "按确认的提示词跑图/视频/配音",
-      "skill": "SKILLS/13-媒体生产/SKILL.md"
-    },
-    {
-      "id": "N11",
-      "name": "剪辑与转场",
-      "layer": "视听剪辑",
-      "phase": "edit",
-      "origin": "drama",
-      "swap": true,
-      "active": "drama-edit",
-      "candidates": {
-        "drama-edit": {
-          "name": "drama edit",
-          "source": "SKILLS/14-剪辑成片/SKILL.md",
-          "note": "入出点、镜序、字幕、响度、交付规格"
-        },
-        "director-edit": {
-          "name": "导演 C-to-C 剪辑",
-          "source": "vendor/依赖/候选实现/director-storyboard-SKILL.md",
-          "note": "7 项 C-to-C 检查 + 7 种合法剪接动机"
-        }
-      },
-      "inputs": [
-        "媒体素材/"
-      ],
-      "outputs": [
-        "剪辑单.md",
-        "成片/"
-      ],
-      "gates": [
-        "gate_root:check_delivery_media.py",
-        "skill_root:check_asr_subtitles.py",
-        "skill_root:check_beat_grid.py"
-      ],
-      "notes": "N11A 成品精修终验用 vendor/引用/交付工具/delivery_qc.py（10 项+验收报告，不在 gate_root 解析范围内故不入 gates；两门禁互补：check_delivery_media=媒体规格，delivery_qc=内容终验） check_beat_grid=音乐卡点/剪辑率 opt-in 门（2026-12-09 吸收 cut-on-the-one）：6 项算术 ERROR（OFF_GRID/SHORT_READ/GAP_OR_OVERLAP/SFX_LATE/PAST_SONG/ENDS_MID_PHRASE）+ 6 项阈值 WARN（--strict 升 ERROR），无网格声明 SKIP 老项目豁免；解析失败 FAIL-closed。方法论来源 cut-on-the-one(MIT,77767e1)，自有实现不 import vendor。 2026-12-09 第三轮 A 档：check_beat_grid 加豁免词（蒙太奇段→W8/W11、调度长镜→W11、音乐主导段→W10/W8，ERROR 项永不豁免）；14 层配套蒙太奇段登记/剪辑驱动双模式/音乐主导段与声音三态条文。 2026-12-09 第三轮条文全量：E1 宣告式转场（划像/分屏/时间压缩）+H1 声音宣告与声画错位声明。",
-      "cinema_elements": [
-        "剪辑第二度创作",
-        "转场",
-        "节奏呼吸"
-      ],
-      "desc": "剪辑成片，转场与节奏在此兑现",
-      "skill": "SKILLS/14-剪辑成片/SKILL.md"
-    },
-    {
-      "id": "N12",
-      "name": "声音设计",
-      "layer": "声音",
-      "phase": "edit",
-      "origin": "new",
-      "swap": true,
-      "active": "sound-basic",
-      "candidates": {
-        "sound-basic": {
-          "name": "基础声音设计（内置）",
-          "source": "SKILLS/10-声音设计/SKILL.md",
-          "note": "对白/环境/拟音/音乐四层 + J-cut/L-cut；卢卡斯'声音占一半体验'"
-        }
-      },
-      "inputs": [
-        "剧本.md（声音分层清单，03 层产物）",
-        "分镜.md（L0–L3 已完成）"
-      ],
-      "optional_read": [
-        "剪辑单.md（仅当已存在；N12 在 N11 之前，非必读）"
-      ],
-      "outputs": [
-        "分镜.md（L4 声音字段）"
-      ],
-      "gates": [
-        "skill_root:check_sound_layers.py"
-      ],
-      "cinema_elements": [
-        "声音设计",
-        "配乐",
-        "J-cut/L-cut"
-      ],
-      "desc": "补电影分析发现的高权重缺口：声音是被忽视的一半体验（电影分析新增）",
-      "skill": "SKILLS/10-声音设计/SKILL.md",
-      "notes": " 2026-12-09 A1 档：check_prompt_redline 新增直视镜头词 WARN（7 词大小写不敏感，豁免=理由：声明/<!-- 允许 -->），12 正文新增视线任务化条文（与 06 视点唯一性正交）；A1#7 自研。 2026-12-09 A2+B：焦点转移与锚点回收句式（A2#10，伪深度感最便宜来源，锚点物须 06 账本登记过）。 2026-12-09 第三轮 A 档：check_prompt_redline 加 GLOW_EXEMPT_RE（眼神光+理由声明豁免，与直视镜头豁免同构）+ 12 层叙事必需光豁免条文（S6）。 2026-12-09 第三轮条文全量：R2 三件套合并句式、W2 速度情绪选型查表（含抽帧）、S2a 科技日常化词块。"
-    },
-    {
-      "id": "N13",
-      "name": "审片与要素验收",
-      "layer": "元层",
-      "phase": "review",
-      "origin": "drama",
-      "swap": true,
-      "active": "drama-review",
-      "candidates": {
-        "drama-review": {
-          "name": "drama review",
-          "source": "SKILLS/15-审片验收/SKILL.md",
-          "note": "审各阶段产物、模板感、生产观察校准"
-        }
-      },
-      "inputs": [
-        "成片/",
-        "全部阶段产物"
-      ],
-      "outputs": [
-        "审片报告.md"
-      ],
-      "gates": [
-        "gate_root:check_review_report.py",
-        "skill_root:check_aesthetic.py"
-      ],
-      "cinema_elements": [
-        "情绪传递",
-        "审美门禁"
-      ],
-      "desc": "成片后按电影要素矩阵验收，防'全绿但像 PPT'",
-      "skill": "SKILLS/15-审片验收/SKILL.md"
-    },
-    {
-      "id": "N14",
-      "name": "质量门禁链",
-      "layer": "元层",
-      "phase": "meta",
-      "origin": "project",
-      "swap": true,
-      "active": "h3-quality-chain",
-      "candidates": {
-        "h3-quality-chain": {
-          "name": "H3 现役质量链（fl2v）",
-          "source": "vendor/门禁/fl2v/run_quality_chain.py",
-          "note": "n2/csv/frames/assemble/delivery 五阶段，横切所有节点"
-        },
-        "r2v-quality-chain": {
-          "name": "H3 质量链（r2v）",
-          "source": "vendor/门禁/r2v/run_quality_chain.py",
-          "note": "n2/csv/delivery 三阶段；官方 Ref2VA 符合性 + 景别阶梯 + check_blocking --route r2v；无 frames/assemble 阶段，这两项由 N05 静帧门与 N10 csv_to_timeline --check-only 承担"
-        }
-      },
-      "inputs": [
-        "全部阶段产物"
-      ],
-      "outputs": [
-        "门禁报告"
-      ],
-      "gates": [
-        "skill_root:check_asr_subtitles.py"
-      ],
-      "notes": "质量链横切门；ASR/字幕对齐门在此复跑一次，防止剪辑端漏跑。与 N11 同门不同时点：N11 在烧字幕后，N14 在交付终验前。切换实现 --use N14 r2v-quality-chain 后质量链走 r2v 三阶段（n2/csv/delivery），frames/assemble 由 N05 静帧门与 N10 装配体检承担 2026-12-09 A2+B：片头片尾执行 CUT-00/99 模板与合规字卡（B#22）+A/B 线交叉决策行（B#30）+集间回顾剪入（B#24）+字幕样式登记（B#23）+静帧运镜审美纪律（B#31，references 自有增补）。 2026-12-09 第三轮 A 档：14 层混音记录扩主题曲轨标识行（R3 格式）。 2026-12-09 第三轮条文全量：N2 蓄力交叉剪辑危险源回访行。",
-      "cinema_elements": [
-        "合规门禁"
-      ],
-      "desc": "横切节点：合规门禁 ≠ 审美门禁，两者都要跑"
-    },
-    {
-      "id": "N15",
-      "name": "光影与构图",
-      "layer": "镜头语言",
-      "phase": "create",
-      "origin": "new",
-      "swap": true,
-      "active": "lighting-composition",
-      "skill": "SKILLS/09-光影构图/SKILL.md",
-      "candidates": {
-        "lighting-composition": {
-          "name": "合并光影构图",
-          "source": "SKILLS/09-光影构图/SKILL.md",
-          "note": "并入 director-storyboard 色彩方案/情绪映射 + professional 透视 + 导演运镜 11 工具/竖屏"
-        }
-      },
-      "inputs": [
-        "分镜.md",
-        "视觉设定.md",
-        "节奏审计.md"
-      ],
-      "outputs": [
-        "分镜.md（L3 光线/构图/色彩情绪）"
-      ],
-      "gates": [
-        "skill_root:check_lighting.py"
-      ],
-      "cinema_elements": [
-        "光影",
-        "构图",
-        "色彩情绪",
-        "视觉基调"
-      ],
-      "desc": "补 L3 三字段；无独立门禁，由 N13 审片层审美验收",
-      "notes": " 2026-12-09 A1 档：check_lighting 新增 --require-light-source opt-in（L3 光线行无光源实体词 WARN，豁免=无源声明/<!-- 允许 -->），09:18 文档失实同步修复。 2026-12-09 A2+B：AI 味 9 特征终审勾选清单（B#26 新建自有 references）+系列视觉签名抽 3 帧对账（B#27）。 2026-12-09 第三轮 A 档：ai-taste-checklist 加第 10 项「空壳未来感」（S2b，银翼杀手 2049 日常化参照）。 2026-12-09 第三轮条文全量：S5 终审 UI 抽帧核对。"
-    },
-    {
-      "id": "N16",
-      "name": "转场与连续性",
-      "layer": "视听剪辑",
-      "phase": "create",
-      "origin": "new",
-      "swap": true,
-      "active": "transition-continuity",
-      "skill": "SKILLS/11-转场连续性/SKILL.md",
-      "candidates": {
-        "transition-continuity": {
-          "name": "合并转场连续性",
-          "source": "SKILLS/11-转场连续性/SKILL.md",
-          "note": "并入 director-storyboard C-to-C/S-to-S + tudou 四边界 + 导演运镜朝向写法"
-        }
-      },
-      "inputs": [
-        "分镜.md"
-      ],
-      "outputs": [
-        "分镜.md（L5 转场 + 全场诊断）"
-      ],
-      "gates": [
-        "gate_root:check_n2_film_fields.py",
-        "skill_root:check_frame_pairing.py",
-        "skill_root:check_continuity_selfcheck.py"
-      ],
-      "gates_by_route": {
-        "r2v": [
-          "r2v_gate_root:check_n2_film_fields.py"
-        ]
-      },
-      "cinema_elements": [
-        "转场",
-        "剪辑连续性",
-        "轴线",
-        "情绪能量"
-      ],
-      "desc": "补 L5 转场字段与全场情绪曲线诊断，逐层补最后一环",
-      "notes": "check_frame_pairing=首尾帧/边界衔接门禁（边界台账 N-1/四策略/出入画右出左入/头尾余量，与 N09 check_axis_continuity 镜间方向检查互补，2026-12-06 吸收自网络参考后自有实现） 2026-12-09 第三轮 A 档：CHANGE_DECL 加豁免词「结构重复」（E3 库布里克同构图 2-3 次），06 层结构重复镜条文配套。 2026-12-09 第三轮条文全量：W6 动作四问、H4 拉片三问+手册挂参考件索引、S7 比例镜量化复用。"
-    },
-    {
-      "id": "N17",
-      "name": "对标拆解",
-      "layer": "元层",
-      "phase": "optional",
-      "origin": "drama",
-      "swap": false,
-      "active": "drama-breakdown",
-      "skill": "SKILLS/16-对标拆解/SKILL.md",
-      "candidates": {
-        "drama-breakdown": {
-          "name": "drama short-drama-breakdown",
-          "source": "SKILLS/16-对标拆解/SKILL.md",
-          "note": "对标成片测量/视频反推剧本/同尺差距对照;旁支不阻塞主干,原流水线唯一完全未吸收技能,本轮补建"
-        }
-      },
-      "inputs": [
-        "对标视频",
-        "字幕转写稿"
-      ],
-      "outputs": [
-        "对标拆解.md",
-        "可借鉴手法清单",
-        "同尺差距表"
-      ],
-      "gates": [],
-      "cinema_elements": [
-        "节奏实测",
-        "对标学习"
-      ],
-      "desc": "旁支节点:拆解对标成片或反推自家成片,实测数据交 N02 拟节奏方案,手法清单供各创作层参考"
+ "schema": "1.0",
+ "name": "漫剧全流程工作流",
+ "version": "0.4.7",
+ "updated": "2026-12-10",
+ "principle": "槽位固定，实现可换；要素逐层补，换实现只改 active 一个字段，门禁自动验",
+ "workspace": {
+  "root": "_工作流产物",
+  "pattern": "<项目根>/_工作流产物/<节点ID>/<实现ID>/<产物文件>",
+  "active_pointer": "<项目根>/_工作流产物/_active.json",
+  "principle": "每个实现的产物落各自命名空间目录；切换实现不覆盖旧产物；下游按 active 指针解析当前生效产物",
+  "rationale": "novelist 与 drama 等实现会产出同名文件（如 故事设定.md），混放会互相覆盖、无法比对与回滚；按实现隔离后可同屏对照、随时切回"
+ },
+ "gate_root": "vendor/门禁/fl2v",
+ "r2v_gate_root": "vendor/门禁/r2v",
+ "skill_root": "SKILLS",
+ "drama_root": "vendor/依赖/drama-skills",
+ "layers": [
+  "叙事根基",
+  "表演动作",
+  "镜头语言",
+  "视听剪辑",
+  "声音",
+  "落地连续",
+  "元层"
+ ],
+ "nodes": [
+  {
+   "id": "N00",
+   "name": "项目路由与初始化",
+   "layer": "元层",
+   "phase": "meta",
+   "origin": "drama",
+   "swap": true,
+   "active": "drama-router",
+   "candidates": {
+    "drama-router": {
+     "name": "drama short-drama 主编排",
+     "source": "SKILLS/00-项目路由/SKILL.md",
+     "note": "五文档路由 + Dashboard，全流程入口"
     }
-  ],
-  "note": "SKILLS/ 下 16 个要素 skill：06 分镜骨架建主干，07/08/09/10/11 在同一份分镜.md 上逐层补字段（见 SKILLS/字段契约.md）"
+   },
+   "inputs": [
+    "用户需求"
+   ],
+   "outputs": [
+    "项目骨架"
+   ],
+   "gates": [
+    "skill_root:check_env_paths.py"
+   ],
+   "notes": "check_env_paths=外部环境路径有效性门（H7 防线）：COMFYUI_ROOT/INPUT/OUTPUT 已设置但无效时 stderr 告警，缺失 WARN，--strict 即 FAIL；WORKFLOW_CARDS/PROJECT_ROOT 为可选指针 2026-12-09 A2+B：全剧色彩弧线登记行（B#29 §79 遗留兑现），09 层消费。 2026-12-09 第三轮条文全量：N5 全剧首尾对仗登记行。",
+   "cinema_elements": [
+    "制作管理"
+   ],
+   "desc": "初始化项目、判定制作形态、路由到后续节点",
+   "skill": "SKILLS/00-项目路由/SKILL.md"
+  },
+  {
+   "id": "N01",
+   "name": "原著分析与改编价值",
+   "layer": "叙事根基",
+   "phase": "pre",
+   "origin": "drama",
+   "swap": true,
+   "active": "drama-novel-analyze",
+   "candidates": {
+    "drama-novel-analyze": {
+     "name": "drama novel-analyze",
+     "source": "SKILLS/01-原著分析/SKILL.md",
+     "note": "章节索引、改编价值、剧情单元、分集候选"
+    }
+   },
+   "inputs": [
+    "原著/梗概"
+   ],
+   "outputs": [
+    "原著分析.md"
+   ],
+   "gates": [],
+   "cinema_elements": [
+    "剧本结构",
+    "主题立意"
+   ],
+   "desc": "长篇拆成可追溯分析，判改编价值",
+   "skill": "SKILLS/01-原著分析/SKILL.md",
+   "notes": " 2026-12-09 第三轮条文全量：S8 力量体系六维适用域扩展声明。"
+  },
+  {
+   "id": "N02",
+   "name": "开发与分集地图",
+   "layer": "叙事根基",
+   "phase": "pre",
+   "origin": "drama",
+   "swap": true,
+   "active": "drama-develop",
+   "candidates": {
+    "drama-develop": {
+     "name": "drama develop",
+     "source": "SKILLS/02-开发分集/SKILL.md",
+     "note": "导演阐述、故事引擎、分集地图、节奏契约"
+    },
+    "chinese-novelist": {
+     "name": "中文小说创作 skill",
+     "source": "vendor/依赖/候选实现/chinese-novelist-SKILL.md",
+     "note": "伏笔账本更强，适合长线叙事；无分集地图"
+    }
+   },
+   "inputs": [
+    "原著分析.md"
+   ],
+   "outputs": [
+    "001-大纲.md",
+    "故事设定.md",
+    "分集地图.md"
+   ],
+   "gates": [],
+   "cinema_elements": [
+    "主题立意",
+    "叙事节奏",
+    "伏笔预警"
+   ],
+   "desc": "发展成可追溯改编方案与分集契约",
+   "skill": "SKILLS/02-开发分集/SKILL.md",
+   "notes": "001-大纲.md=人工确认视图（故事核+人物弧线+分集梗概+intent三字段），preview→明确确认→status:accepted 才解锁 N03；细部交接仍看 分集地图.md（2026-12-09 固化） 2026-12-09 A2+B：影片参考引用规范（A2#11，references 自有增补）+集间回顾执行路径（B#24 字段悬空修复）。 2026-12-09 第三轮条文全量：R1 心动证据链跨集账本、S1 规则教学节拍、E4 开场型分型、E5 act 卡点、E6 预告物料读者视图、N1 倒计时登记、N4 天气标点行、N5 集级收尾分型、R4 暧昧第三方戏。 2026-12-09 暂缓项激活：V5 罗生门式多视角三条判据（episode-design）。"
+  },
+  {
+   "id": "N03",
+   "name": "剧本创作",
+   "layer": "叙事根基",
+   "phase": "create",
+   "origin": "drama",
+   "swap": true,
+   "active": "drama-write",
+   "candidates": {
+    "drama-write": {
+     "name": "drama write",
+     "source": "SKILLS/03-剧本创作/SKILL.md",
+     "note": "可拍摄中文剧本、去模板感、对白信息量"
+    }
+   },
+   "inputs": [
+    "001-大纲.md",
+    "故事设定.md",
+    "分集地图.md"
+   ],
+   "outputs": [
+    "剧本.md"
+   ],
+   "gates": [
+    "skill_root:check_dialogue_voice_plan.py",
+    "skill_root:check_outline_contract.py"
+   ],
+   "notes": "check_dialogue_voice_plan=对白声线计划硬门（H8 防线）：识别 <d>[Lang] 对白，含对白但缺 PLAN-VOICE 映射直接 FAIL；无对白 SKIP。N09 装配前复跑一次 | check_outline_contract=细纲契约写前硬门（默认读 N02 产出的 001-大纲.md，须 status:accepted；intent 三字段必填、拒[待补充]，2026-12-09 吸收并对齐） 2026-12-09 A2+B：多人场逐句标发言轮次（B#17：说话/被打断/插话/沉默，沉默者须有可拍反应），06 层切点轮转消费。 2026-12-09 第三轮条文全量：N4 天气标点「登记在先不算新造」半句。",
+   "cinema_elements": [
+    "剧本结构",
+    "人物弧光",
+    "对白"
+   ],
+   "desc": "写单集剧本，结构成立、对白自然且有信息量",
+   "skill": "SKILLS/03-剧本创作/SKILL.md"
+  },
+  {
+   "id": "N04",
+   "name": "叙事节奏审计",
+   "layer": "叙事根基",
+   "phase": "create",
+   "origin": "new",
+   "swap": true,
+   "active": "rhythm-basic",
+   "candidates": {
+    "rhythm-basic": {
+     "name": "基础节奏审计（内置）",
+     "source": "SKILLS/04-节奏审计/SKILL.md",
+     "note": "beat 密度、信息/留白配比、情绪曲线；drama 原流程缺此独立节点"
+    }
+   },
+   "inputs": [
+    "剧本.md"
+   ],
+   "outputs": [
+    "节奏审计.md"
+   ],
+   "gates": [
+    "gate_root:check_n2_skills.py",
+    "skill_root:check_deslop_lint.py"
+   ],
+   "cinema_elements": [
+    "叙事节奏",
+    "情绪曲线",
+    "留白"
+   ],
+   "desc": "独立审计注意力管理：何时给信息、留白、反转（电影分析新增）",
+   "skill": "SKILLS/04-节奏审计/SKILL.md",
+   "notes": "check_deslop_lint=去AI味表达层门（review_required 强制清零/附理由，advisory 只提示，2026-12-09 吸收自有门禁） 2026-12-09 第三轮条文全量：N1 倒计时「等待期间反复可感知」回访核对。"
+  },
+  {
+   "id": "N05",
+   "name": "视觉资产与场景锚",
+   "layer": "落地连续",
+   "phase": "create",
+   "origin": "drama",
+   "swap": true,
+   "active": "drama-assets",
+   "candidates": {
+    "drama-assets": {
+     "name": "drama assets + image-prompts",
+     "source": "SKILLS/05-视觉资产/SKILL.md",
+     "note": "人物/造型/地点/道具 + 图片提示词，含母题物件"
+    }
+   },
+   "inputs": [
+    "剧本.md"
+   ],
+   "outputs": [
+    "视觉设定.md",
+    "图片提示词.md"
+   ],
+   "gates": [
+    "gate_root:check_castset_slot.py",
+    "skill_root:check_asset_plates.py",
+    "skill_root:check_storyboard_frames.py",
+    "skill_root:check_blocking_prompts.py",
+    "skill_root:check_staging_coarse.py",
+    "skill_root:check_swap_quality.py"
+   ],
+   "notes": "check_asset_plates=资产板出图后机器自检门（2026-12-10 补）：CSV 三类引用覆盖/文件存在/尺寸(chars,props 1024²,scenes 1344×768)/目录污染/人工审核报告 FAIL-closed，先于 C10 人工总览，补 C10 缺的自检前半段，与 check_storyboard_frames(逐镜帧) 正交；check_storyboard_frames=N5 静帧硬门禁：静帧存在/尺寸/资产污染 + 人工《静帧审核报告_vN.md》存在且无 FAIL，缺报告即 FAIL-closed；--props 逐镜核关键道具，清单见 节点契约/首帧内容审查清单.md；路线无关，fl2v/r2v 都跑；2026-12-06 补图片路线站位缺口：check_blocking_prompts=出图提示词站位文本门禁（站位段/frame/facing 硬维/互换禁令/空间词，单人镜不豁免），check_staging_coarse=C10-b 站位粗图门脚本化（总览+人工记录 FAIL-closed+镜号覆盖）。 2026-12-09 A2+B：人格指纹跨段盖章（A2#12）+人物识别色三栏锁死（A2#13）+造型弧线映射行（B#15）+系列视觉签名三件套（B#27）。 2026-12-09 第三轮条文全量：W3 兵器性格化、W7 招式视觉锚主登记、S4 母题物件承载规则、S5 UI 资产条目、R5 情感服装语汇、H3 群像/空间色彩分区、S3 机器音景声效锚点示例。 2026-12-10 补C11换脸画质自检门：check_swap_quality.py读画质诊断JSON(脸区清晰度比<0.85/变化面积>5%即FAIL,背景比偏离/低diff只WARN)+逐镜成品存在+人工显式放行行FAIL-closed;防face_restore=none误用生产期致128²裸放大发糊(F71),把人工审核抓到的画质问题前置成机器门。 2026-12-10 实战验证:相思苦67镜PASS。",
+   "cinema_elements": [
+    "美术服化道",
+    "身份资产",
+    "场景锚"
+   ],
+   "desc": "建场景母版与身份锚，为一致性锁死打底",
+   "skill": "SKILLS/05-视觉资产/SKILL.md"
+  },
+  {
+   "id": "N06",
+   "name": "分镜结构",
+   "layer": "镜头语言",
+   "phase": "create",
+   "origin": "drama",
+   "swap": true,
+   "active": "drama-storyboard",
+   "candidates": {
+    "drama-storyboard": {
+     "name": "drama storyboard",
+     "source": "SKILLS/06-分镜骨架/SKILL.md",
+     "note": "戏剧职责、连续性边界、冻结关键帧"
+    },
+    "director-storyboard": {
+     "name": "导演分镜表 14 列",
+     "source": "vendor/依赖/候选实现/director-storyboard-SKILL.md",
+     "note": "14 列标准表 + C-to-C 连续性自检，连续性强但无 H3 字段"
+    },
+    "universal-storyboard": {
+     "name": "通用影视分镜",
+     "source": "vendor/依赖/候选实现/universal-film-storyboarding-SKILL.md",
+     "note": "180°/动作匹配/视线匹配规则清晰，偏教学"
+    }
+   },
+   "inputs": [
+    "剧本.md",
+    "视觉设定.md"
+   ],
+   "outputs": [
+    "分镜.md"
+   ],
+   "gates": [
+    "gate_root:check_n2_film_fields.py",
+    "drama_root:short-drama-storyboard/scripts/storyboard_lint.py",
+    "skill_root:check_storyboard_frames.py",
+    "skill_root:check_blocking_plan.py",
+    "skill_root:check_timing_budget.py",
+    "skill_root:check_vfx_plan.py"
+   ],
+   "gates_by_route": {
+    "r2v": [
+     "r2v_gate_root:check_shot_size_ladder.py"
+    ]
+   },
+   "notes": "景别阶梯机械门为 r2v 路线专属（r2v 节奏靠景别阶梯做、不靠运镜做）；fl2v 路线等价门禁是 N07 的 check_camera_craft，勿跨路线套用；check_blocking_plan=调度图硬门禁（先画图后拆镜：区块存在/站位机位灯位行/动机源括号/机位镜号引用/简版越权，2026-12-06 吸收自网络参考后自有实现）；check_timing_budget=台词估时/字数预算门禁（语速公式+三档字数+40硬顶，2026-12-06 吸收自网络参考后自有实现）；2026-12-07 补特效归属门：check_vfx_plan=画面级动态效果镜必建特效归属表（生成内/后期/不做三选一、七字段、一镜一主特效、四级层级、终点收束），吸收自 seedance-vfx 后自有实现 2026-12-09 A1 档：check_blocking_plan 新增 --require-location-ref opt-in（场景框未引用《视觉设定》地点条目 WARN，首场豁免）+ 站位人数计数 WARN（简版区块实际 3+ 主体，位置词保守判定）。 2026-12-09 A2+B：弧线转折位绑定（B#15）+三人切点轮转 L0（B#16）+建立镜编排（B#20）+陈设变化入账本（B#21）+片头片尾镜编排（B#22 06 侧）+特效动机第 8 列（B#25）；references/blocking-playbooks.md 自有增补四人对峙两阵营跨轴规则（B#19）。 2026-12-09 第三轮条文全量：N3 视线接力 L0、S7 比例镜、S4 承载规则联动；playbooks 加长镜接力段（H2）与初雪/天台+雨中告白六镜桥段（R6）。 2026-12-09 暂缓项激活：V1 垂直调度权力语义（playbooks 自有增补）、V3 留白镜句式（06 信息覆盖账本）。",
+   "cinema_elements": [
+    "景别阶梯",
+    "剪辑连续性",
+    "轴线"
+   ],
+   "desc": "定镜头骨架与连续性边界，运镜细节交 N07",
+   "skill": "SKILLS/06-分镜骨架/SKILL.md"
+  },
+  {
+   "id": "N07",
+   "name": "运镜设计",
+   "layer": "镜头语言",
+   "phase": "create",
+   "origin": "new",
+   "swap": true,
+   "active": "director-camera",
+   "candidates": {
+    "director-camera": {
+     "name": "导演运镜与机位构图",
+     "source": "SKILLS/07-运镜设计/SKILL.md",
+     "note": "12 情绪×六维处方，反推机位强；当前启用",
+     "impl": "implementations/camera/director-camera"
+    },
+    "drama-camera": {
+     "name": "drama 原版运镜",
+     "source": "vendor/依赖/候选实现/short-drama-storyboard-SKILL.md",
+     "note": "含在 storyboard 内，散落无独立门禁",
+     "impl": "implementations/camera/drama-camera"
+    },
+    "universal-camera": {
+     "name": "通用影视镜头语言",
+     "source": "vendor/依赖/候选实现/universal-film-storyboarding-SKILL.md",
+     "note": "12 种运动定义清晰，无情绪映射",
+     "impl": "implementations/camera/universal-camera"
+    }
+   },
+   "inputs": [
+    "分镜.md",
+    "节奏审计.md",
+    "视觉设定.md"
+   ],
+   "outputs": [
+    "分镜.md（L1 四字段：焦点/运镜意图/落点/纪律）"
+   ],
+   "gates": [
+    "gate_root:check_camera_craft.py",
+    "gate_root:check_camera_landing.py"
+   ],
+   "gates_by_route": {
+    "r2v": [
+     "r2v_gate_root:check_camera_craft.py",
+     "r2v_gate_root:check_camera_landing.py"
+    ]
+   },
+   "notes": "check_camera_craft/check_camera_landing 为路线无关门禁，两版副本逐字一致；r2v 路线走 gates_by_route.r2v 的 r2v 副本，不再借 fl2v gate_root 2026-12-09 A2+B：群像到个人焦点转移序列（B#18）+POV 三类处方（B#28 §79 遗留兑现，references 自有增补）。 2026-12-09 第三轮条文全量：R2 心动三件套「心动」行（CAMERA_EMOTION）。",
+   "cinema_elements": [
+    "镜头语言",
+    "运镜语法",
+    "动作预警",
+    "机位六维"
+   ],
+   "desc": "★返工根因槽位：单一权威运镜方案，可热切换实现",
+   "skill": "SKILLS/07-运镜设计/SKILL.md"
+  },
+  {
+   "id": "N08",
+   "name": "表演与动作设计",
+   "layer": "表演动作",
+   "phase": "create",
+   "origin": "new",
+   "swap": true,
+   "active": "performance-basic",
+   "candidates": {
+    "performance-basic": {
+     "name": "基础表演动作设计（内置）",
+     "source": "SKILLS/08-表演动作/SKILL.md",
+     "note": "动作预警 anticipation→动作→落点；动作预算；可见身体细节；drama 缺此独立节点"
+    }
+   },
+   "inputs": [
+    "剧本.md",
+    "分镜.md"
+   ],
+   "outputs": [
+    "分镜.md（L2 表演字段）"
+   ],
+   "gates": [
+    "gate_root:check_n2_film_fields.py",
+    "skill_root:check_action_budget.py"
+   ],
+   "gates_by_route": {
+    "r2v": [
+     "r2v_gate_root:check_n2_film_fields.py"
+    ]
+   },
+   "cinema_elements": [
+    "表演",
+    "动作预警",
+    "动作预算",
+    "镜像神经元触发"
+   ],
+   "desc": "补电影分析发现的最大缺口：动作预警与动作预算（电影分析新增）",
+   "skill": "SKILLS/08-表演动作/SKILL.md",
+   "notes": " 2026-12-09 A1 档：check_action_budget 新增 --fight-quota opt-in（武打配额三门：相位声明/防扎堆/长镜分拍，判据取自 fight-shot-budget.md，全 WARN）+ 八禁滥用词词表 WARN（疯狂/崩溃/歇斯底里/撕心裂肺/爆哭/浑身颤抖/彻底失控/气场炸裂，豁免=剧本明确/<!-- 允许 -->）；§79 A 档 #2 遗留收敛。 2026-12-09 A2+B：站位四模板语义（A2#14）+首次出场两件套（A2#12）+建立镜配方泛化（B#20）。 2026-12-09 第三轮条文全量：W4 动作喜剧节拍三拍、W5 机位重放段 opt-in、W7 对招列招式锚。"
+  },
+  {
+   "id": "N09",
+   "name": "视频提示词",
+   "layer": "落地连续",
+   "phase": "prompt",
+   "origin": "drama",
+   "swap": true,
+   "active": "drama-video-prompts",
+   "candidates": {
+    "drama-video-prompts": {
+     "name": "drama video-prompts",
+     "source": "SKILLS/12-视频提示词/SKILL.md",
+     "note": "H3/Seedance/Wan 方言，口型与时长"
+    },
+    "film-prompt-6layer": {
+     "name": "AI 电影感六层提示词（内置）",
+     "source": "节点契约/06-提示词.md",
+     "note": "主体→动作→环境→机位→光线→风格，一镜一主导运动；网络 AI 提示词结论"
+    }
+   },
+   "inputs": [
+    "分镜.md（L1 运镜 + L2 表演字段）",
+    "视觉设定.md"
+   ],
+   "outputs": [
+    "视频提示词.md",
+    "shotlist.csv"
+   ],
+   "gates": [
+    "gate_root:check_prompt_content.py",
+    "gate_root:check_segment_length.py",
+    "gate_root:check_blocking.py",
+    "gate_root:md_to_h3_lint.py",
+    "gate_root:h3_prompt_lint.py",
+    "gate_root:h3_unit_lint.py",
+    "skill_root:check_dialogue_voice_plan.py",
+    "skill_root:check_axis_continuity.py",
+    "skill_root:check_prompt_redline.py"
+   ],
+   "gates_by_route": {
+    "r2v": [
+     "r2v_gate_root:check_prompt_content.py"
+    ]
+   },
+   "notes": "r2v 路线时 check_prompt_content 改用 r2v 版（含官方 Ref2VA 符合性断言：summary 前缀/retention 标记集/Subject 跨段一致/<d>语种/词数≥60/Audio 三处一致），替换 fl2v 版同脚本；md_to_h3_lint→h3_prompt_lint/h3_unit_lint 为 tudou 桥接双 lint（先桥接成校验视图再机械 lint，台词字数 40 硬限/density 警告），须查作者层；视频提示词必须含分镜标注的关键道具，按 节点契约/首帧内容审查清单.md 回查；check_dialogue_voice_plan 在此复跑，防作者层 <d> 对白无 PLAN-VOICE；check_axis_continuity=轴线连续性门禁（同组同场景相邻镜视线/运动方向反转拦 ERROR，豁免词=合法越轴通道，--ladder 连续同景别 WARN；与 check_blocking 分工互补，2026-12-06）；check_prompt_redline=提示词红线门禁（工作台语言泄漏/自包含/特效光误读禁词/风险词转译，2026-12-06 吸收自网络参考后自有实现） 2026-12-09 A2+B：光影事件模板库整库复制+查询路由（A2#9）+段内动态光路由（B#32）+色彩弧线消费（B#29 09 侧）。 2026-12-09 第三轮条文全量：R6 初雪/天台光影模板、R7 回忆闪回光态、N4 天气事件消费句。 2026-12-09 暂缓项激活：V2 对称/破对称成对语义、V4 遮蔽二次框定通用化（09 构图层）。",
+   "cinema_elements": [
+    "提示词落地",
+    "站位契约",
+    "段长控制"
+   ],
+   "desc": "把运镜+表演落成可生成提示词与装配表",
+   "skill": "SKILLS/12-视频提示词/SKILL.md"
+  },
+  {
+   "id": "N10",
+   "name": "媒体生产",
+   "layer": "落地连续",
+   "phase": "produce",
+   "origin": "drama",
+   "swap": true,
+   "active": "drama-produce",
+   "candidates": {
+    "drama-produce": {
+     "name": "drama produce",
+     "source": "SKILLS/13-媒体生产/SKILL.md",
+     "note": "预览→显式确认→生产，验对白真生成"
+    }
+   },
+   "inputs": [
+    "视频提示词.md",
+    "shotlist.csv"
+   ],
+   "outputs": [
+    "媒体素材/"
+   ],
+   "gates": [
+    "gate_root:check_fl2v_timeline.py",
+    "skill_root:check_theme_song_track.py"
+   ],
+   "gates_by_route": {
+    "r2v": [
+     "r2v_gate_root:csv_to_timeline.py"
+    ]
+   },
+   "notes": "check_fl2v_timeline=fl2v 装配产物导入契约门禁（timelineMode/taskType 前缀/32 倍数/length==frameCount≤144/17n 网格/相对路径无盘符/refs≤1 同源/refAudios-refVideos 恒空/段尾 Audio 行/首帧存在），在装配完成、导入导演台前必须通过；r2v 路线用 gates_by_route.r2v 的 csv_to_timeline.py --check-only 做等价导入契约体检；源端补出 check_r2v_timeline.py 后替换该条 2026-12-09 第三轮 A 档：新增 check_theme_song_track.py（R3 主题曲轨排他：非登记集出现主题曲轨 ERROR、登记集缺标识 WARN、无登记 SKIP、--strict 升 ERROR）+ 10 层「音乐专属时刻」登记条文。 2026-12-09 第三轮条文全量：W3 兵器音色词签名、S3 机器音景三类+平稳度=威胁等级。",
+   "cinema_elements": [
+    "技术执行"
+   ],
+   "desc": "按确认的提示词跑图/视频/配音",
+   "skill": "SKILLS/13-媒体生产/SKILL.md"
+  },
+  {
+   "id": "N11",
+   "name": "剪辑与转场",
+   "layer": "视听剪辑",
+   "phase": "edit",
+   "origin": "drama",
+   "swap": true,
+   "active": "drama-edit",
+   "candidates": {
+    "drama-edit": {
+     "name": "drama edit",
+     "source": "SKILLS/14-剪辑成片/SKILL.md",
+     "note": "入出点、镜序、字幕、响度、交付规格"
+    },
+    "director-edit": {
+     "name": "导演 C-to-C 剪辑",
+     "source": "vendor/依赖/候选实现/director-storyboard-SKILL.md",
+     "note": "7 项 C-to-C 检查 + 7 种合法剪接动机"
+    }
+   },
+   "inputs": [
+    "媒体素材/"
+   ],
+   "outputs": [
+    "剪辑单.md",
+    "成片/"
+   ],
+   "gates": [
+    "gate_root:check_delivery_media.py",
+    "skill_root:check_asr_subtitles.py",
+    "skill_root:check_beat_grid.py"
+   ],
+   "notes": "N11A 成品精修终验用 vendor/引用/交付工具/delivery_qc.py（10 项+验收报告，不在 gate_root 解析范围内故不入 gates；两门禁互补：check_delivery_media=媒体规格，delivery_qc=内容终验） check_beat_grid=音乐卡点/剪辑率 opt-in 门（2026-12-09 吸收 cut-on-the-one）：6 项算术 ERROR（OFF_GRID/SHORT_READ/GAP_OR_OVERLAP/SFX_LATE/PAST_SONG/ENDS_MID_PHRASE）+ 6 项阈值 WARN（--strict 升 ERROR），无网格声明 SKIP 老项目豁免；解析失败 FAIL-closed。方法论来源 cut-on-the-one(MIT,77767e1)，自有实现不 import vendor。 2026-12-09 第三轮 A 档：check_beat_grid 加豁免词（蒙太奇段→W8/W11、调度长镜→W11、音乐主导段→W10/W8，ERROR 项永不豁免）；14 层配套蒙太奇段登记/剪辑驱动双模式/音乐主导段与声音三态条文。 2026-12-09 第三轮条文全量：E1 宣告式转场（划像/分屏/时间压缩）+H1 声音宣告与声画错位声明。",
+   "cinema_elements": [
+    "剪辑第二度创作",
+    "转场",
+    "节奏呼吸"
+   ],
+   "desc": "剪辑成片，转场与节奏在此兑现",
+   "skill": "SKILLS/14-剪辑成片/SKILL.md"
+  },
+  {
+   "id": "N12",
+   "name": "声音设计",
+   "layer": "声音",
+   "phase": "edit",
+   "origin": "new",
+   "swap": true,
+   "active": "sound-basic",
+   "candidates": {
+    "sound-basic": {
+     "name": "基础声音设计（内置）",
+     "source": "SKILLS/10-声音设计/SKILL.md",
+     "note": "对白/环境/拟音/音乐四层 + J-cut/L-cut；卢卡斯'声音占一半体验'"
+    }
+   },
+   "inputs": [
+    "剧本.md（声音分层清单，03 层产物）",
+    "分镜.md（L0–L3 已完成）"
+   ],
+   "optional_read": [
+    "剪辑单.md（仅当已存在；N12 在 N11 之前，非必读）"
+   ],
+   "outputs": [
+    "分镜.md（L4 声音字段）"
+   ],
+   "gates": [
+    "skill_root:check_sound_layers.py"
+   ],
+   "cinema_elements": [
+    "声音设计",
+    "配乐",
+    "J-cut/L-cut"
+   ],
+   "desc": "补电影分析发现的高权重缺口：声音是被忽视的一半体验（电影分析新增）",
+   "skill": "SKILLS/10-声音设计/SKILL.md",
+   "notes": " 2026-12-09 A1 档：check_prompt_redline 新增直视镜头词 WARN（7 词大小写不敏感，豁免=理由：声明/<!-- 允许 -->），12 正文新增视线任务化条文（与 06 视点唯一性正交）；A1#7 自研。 2026-12-09 A2+B：焦点转移与锚点回收句式（A2#10，伪深度感最便宜来源，锚点物须 06 账本登记过）。 2026-12-09 第三轮 A 档：check_prompt_redline 加 GLOW_EXEMPT_RE（眼神光+理由声明豁免，与直视镜头豁免同构）+ 12 层叙事必需光豁免条文（S6）。 2026-12-09 第三轮条文全量：R2 三件套合并句式、W2 速度情绪选型查表（含抽帧）、S2a 科技日常化词块。"
+  },
+  {
+   "id": "N13",
+   "name": "审片与要素验收",
+   "layer": "元层",
+   "phase": "review",
+   "origin": "drama",
+   "swap": true,
+   "active": "drama-review",
+   "candidates": {
+    "drama-review": {
+     "name": "drama review",
+     "source": "SKILLS/15-审片验收/SKILL.md",
+     "note": "审各阶段产物、模板感、生产观察校准"
+    }
+   },
+   "inputs": [
+    "成片/",
+    "全部阶段产物"
+   ],
+   "outputs": [
+    "审片报告.md"
+   ],
+   "gates": [
+    "gate_root:check_review_report.py",
+    "skill_root:check_aesthetic.py"
+   ],
+   "cinema_elements": [
+    "情绪传递",
+    "审美门禁"
+   ],
+   "desc": "成片后按电影要素矩阵验收，防'全绿但像 PPT'",
+   "skill": "SKILLS/15-审片验收/SKILL.md"
+  },
+  {
+   "id": "N14",
+   "name": "质量门禁链",
+   "layer": "元层",
+   "phase": "meta",
+   "origin": "project",
+   "swap": true,
+   "active": "h3-quality-chain",
+   "candidates": {
+    "h3-quality-chain": {
+     "name": "H3 现役质量链（fl2v）",
+     "source": "vendor/门禁/fl2v/run_quality_chain.py",
+     "note": "n2/csv/frames/assemble/delivery 五阶段，横切所有节点"
+    },
+    "r2v-quality-chain": {
+     "name": "H3 质量链（r2v）",
+     "source": "vendor/门禁/r2v/run_quality_chain.py",
+     "note": "n2/csv/delivery 三阶段；官方 Ref2VA 符合性 + 景别阶梯 + check_blocking --route r2v；无 frames/assemble 阶段，这两项由 N05 静帧门与 N10 csv_to_timeline --check-only 承担"
+    }
+   },
+   "inputs": [
+    "全部阶段产物"
+   ],
+   "outputs": [
+    "门禁报告"
+   ],
+   "gates": [
+    "skill_root:check_asr_subtitles.py"
+   ],
+   "notes": "质量链横切门；ASR/字幕对齐门在此复跑一次，防止剪辑端漏跑。与 N11 同门不同时点：N11 在烧字幕后，N14 在交付终验前。切换实现 --use N14 r2v-quality-chain 后质量链走 r2v 三阶段（n2/csv/delivery），frames/assemble 由 N05 静帧门与 N10 装配体检承担 2026-12-09 A2+B：片头片尾执行 CUT-00/99 模板与合规字卡（B#22）+A/B 线交叉决策行（B#30）+集间回顾剪入（B#24）+字幕样式登记（B#23）+静帧运镜审美纪律（B#31，references 自有增补）。 2026-12-09 第三轮 A 档：14 层混音记录扩主题曲轨标识行（R3 格式）。 2026-12-09 第三轮条文全量：N2 蓄力交叉剪辑危险源回访行。",
+   "cinema_elements": [
+    "合规门禁"
+   ],
+   "desc": "横切节点：合规门禁 ≠ 审美门禁，两者都要跑"
+  },
+  {
+   "id": "N15",
+   "name": "光影与构图",
+   "layer": "镜头语言",
+   "phase": "create",
+   "origin": "new",
+   "swap": true,
+   "active": "lighting-composition",
+   "skill": "SKILLS/09-光影构图/SKILL.md",
+   "candidates": {
+    "lighting-composition": {
+     "name": "合并光影构图",
+     "source": "SKILLS/09-光影构图/SKILL.md",
+     "note": "并入 director-storyboard 色彩方案/情绪映射 + professional 透视 + 导演运镜 11 工具/竖屏"
+    }
+   },
+   "inputs": [
+    "分镜.md",
+    "视觉设定.md",
+    "节奏审计.md"
+   ],
+   "outputs": [
+    "分镜.md（L3 光线/构图/色彩情绪）"
+   ],
+   "gates": [
+    "skill_root:check_lighting.py"
+   ],
+   "cinema_elements": [
+    "光影",
+    "构图",
+    "色彩情绪",
+    "视觉基调"
+   ],
+   "desc": "补 L3 三字段；无独立门禁，由 N13 审片层审美验收",
+   "notes": " 2026-12-09 A1 档：check_lighting 新增 --require-light-source opt-in（L3 光线行无光源实体词 WARN，豁免=无源声明/<!-- 允许 -->），09:18 文档失实同步修复。 2026-12-09 A2+B：AI 味 9 特征终审勾选清单（B#26 新建自有 references）+系列视觉签名抽 3 帧对账（B#27）。 2026-12-09 第三轮 A 档：ai-taste-checklist 加第 10 项「空壳未来感」（S2b，银翼杀手 2049 日常化参照）。 2026-12-09 第三轮条文全量：S5 终审 UI 抽帧核对。"
+  },
+  {
+   "id": "N16",
+   "name": "转场与连续性",
+   "layer": "视听剪辑",
+   "phase": "create",
+   "origin": "new",
+   "swap": true,
+   "active": "transition-continuity",
+   "skill": "SKILLS/11-转场连续性/SKILL.md",
+   "candidates": {
+    "transition-continuity": {
+     "name": "合并转场连续性",
+     "source": "SKILLS/11-转场连续性/SKILL.md",
+     "note": "并入 director-storyboard C-to-C/S-to-S + tudou 四边界 + 导演运镜朝向写法"
+    }
+   },
+   "inputs": [
+    "分镜.md"
+   ],
+   "outputs": [
+    "分镜.md（L5 转场 + 全场诊断）"
+   ],
+   "gates": [
+    "gate_root:check_n2_film_fields.py",
+    "skill_root:check_frame_pairing.py",
+    "skill_root:check_continuity_selfcheck.py"
+   ],
+   "gates_by_route": {
+    "r2v": [
+     "r2v_gate_root:check_n2_film_fields.py"
+    ]
+   },
+   "cinema_elements": [
+    "转场",
+    "剪辑连续性",
+    "轴线",
+    "情绪能量"
+   ],
+   "desc": "补 L5 转场字段与全场情绪曲线诊断，逐层补最后一环",
+   "notes": "check_frame_pairing=首尾帧/边界衔接门禁（边界台账 N-1/四策略/出入画右出左入/头尾余量，与 N09 check_axis_continuity 镜间方向检查互补，2026-12-06 吸收自网络参考后自有实现） 2026-12-09 第三轮 A 档：CHANGE_DECL 加豁免词「结构重复」（E3 库布里克同构图 2-3 次），06 层结构重复镜条文配套。 2026-12-09 第三轮条文全量：W6 动作四问、H4 拉片三问+手册挂参考件索引、S7 比例镜量化复用。"
+  },
+  {
+   "id": "N17",
+   "name": "对标拆解",
+   "layer": "元层",
+   "phase": "optional",
+   "origin": "drama",
+   "swap": false,
+   "active": "drama-breakdown",
+   "skill": "SKILLS/16-对标拆解/SKILL.md",
+   "candidates": {
+    "drama-breakdown": {
+     "name": "drama short-drama-breakdown",
+     "source": "SKILLS/16-对标拆解/SKILL.md",
+     "note": "对标成片测量/视频反推剧本/同尺差距对照;旁支不阻塞主干,原流水线唯一完全未吸收技能,本轮补建"
+    }
+   },
+   "inputs": [
+    "对标视频",
+    "字幕转写稿"
+   ],
+   "outputs": [
+    "对标拆解.md",
+    "可借鉴手法清单",
+    "同尺差距表"
+   ],
+   "gates": [],
+   "cinema_elements": [
+    "节奏实测",
+    "对标学习"
+   ],
+   "desc": "旁支节点:拆解对标成片或反推自家成片,实测数据交 N02 拟节奏方案,手法清单供各创作层参考"
+  }
+ ],
+ "note": "SKILLS/ 下 16 个要素 skill：06 分镜骨架建主干，07/08/09/10/11 在同一份分镜.md 上逐层补字段（见 SKILLS/字段契约.md）"
 }
