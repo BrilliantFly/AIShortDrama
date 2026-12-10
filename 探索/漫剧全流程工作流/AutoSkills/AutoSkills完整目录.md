@@ -298,6 +298,8 @@ AutoSkills/
 │   ├─ check_action_budget.py
 │   ├─ check_aesthetic.py
 │   ├─ check_asr_subtitles.py
+│   ├─ check_asset_plates.py（2026-12-10 补：资产板出图后机器自检门，C0，先于 C10 人工审核）
+│   ├─ asset_plates_tests.py（2026-12-10 补：9 项）
 │   ├─ check_axis_continuity.py
 │   ├─ check_continuity_selfcheck.py（2026-12-08 补：C-to-C/S-to-S 可机检项+人工清单）
 │   ├─ check_outline_contract.py（2026-12-09 补：细纲契约写前硬门 intent 三字段）

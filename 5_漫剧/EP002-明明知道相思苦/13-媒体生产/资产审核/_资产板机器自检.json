@@ -1,0 +1,175 @@
+{
+  "tool": "check_asset_plates",
+  "root": ".",
+  "input_root": "D:\\AIShortDrama\\5_漫剧",
+  "csv_files": [
+    "shotlist_EP001.csv",
+    "shotlist_EP002.csv"
+  ],
+  "refs_total": 19,
+  "csv_missing_ref_fields": [],
+  "machine": {
+    "pass": 19,
+    "fail": 0,
+    "rows": [
+      {
+        "file": "D:\\AIShortDrama\\5_漫剧\\EP002-明明知道相思苦\\chars\\IMG-CAST-SHEET.png",
+        "csv": "shotlist_EP002.csv",
+        "field": "ref_role_sheet",
+        "status": "PASS",
+        "reason": "-",
+        "size": "1024x1024"
+      },
+      {
+        "file": "D:\\AIShortDrama\\5_漫剧\\EP002-明明知道相思苦\\props\\IMG-COSTUME-PAIR.png",
+        "csv": "shotlist_EP002.csv",
+        "field": "ref_costume_pair",
+        "status": "PASS",
+        "reason": "-",
+        "size": "1024x1024"
+      },
+      {
+        "file": "D:\\AIShortDrama\\5_漫剧\\EP002-明明知道相思苦\\scenes\\IMG-EP1-CANTEEN-PLATE.png",
+        "csv": "shotlist_EP001.csv",
+        "field": "ref_scene_plate",
+        "status": "PASS",
+        "reason": "-",
+        "size": "1344x768"
+      },
+      {
+        "file": "D:\\AIShortDrama\\5_漫剧\\EP002-明明知道相思苦\\scenes\\IMG-EP1-CLASSROOM-PLATE.png",
+        "csv": "shotlist_EP001.csv",
+        "field": "ref_scene_plate",
+        "status": "PASS",
+        "reason": "-",
+        "size": "1344x768"
+      },
+      {
+        "file": "D:\\AIShortDrama\\5_漫剧\\EP002-明明知道相思苦\\scenes\\IMG-EP1-CROWD-PLATE.png",
+        "csv": "shotlist_EP001.csv",
+        "field": "ref_scene_plate",
+        "status": "PASS",
+        "reason": "-",
+        "size": "1344x768"
+      },
+      {
+        "file": "D:\\AIShortDrama\\5_漫剧\\EP002-明明知道相思苦\\scenes\\IMG-EP1-DORM-PLATE.png",
+        "csv": "shotlist_EP001.csv",
+        "field": "ref_scene_plate",
+        "status": "PASS",
+        "reason": "-",
+        "size": "1344x768"
+      },
+      {
+        "file": "D:\\AIShortDrama\\5_漫剧\\EP002-明明知道相思苦\\scenes\\IMG-EP1-GATE-PLATE.png",
+        "csv": "shotlist_EP001.csv",
+        "field": "ref_scene_plate",
+        "status": "PASS",
+        "reason": "-",
+        "size": "1344x768"
+      },
+      {
+        "file": "D:\\AIShortDrama\\5_漫剧\\EP002-明明知道相思苦\\scenes\\IMG-EP1-PHOTO-PLATE.png",
+        "csv": "shotlist_EP001.csv",
+        "field": "ref_scene_plate",
+        "status": "PASS",
+        "reason": "-",
+        "size": "1344x768"
+      },
+      {
+        "file": "D:\\AIShortDrama\\5_漫剧\\EP002-明明知道相思苦\\scenes\\IMG-EP1-PLATFORM-PLATE.png",
+        "csv": "shotlist_EP001.csv",
+        "field": "ref_scene_plate",
+        "status": "PASS",
+        "reason": "-",
+        "size": "1344x768"
+      },
+      {
+        "file": "D:\\AIShortDrama\\5_漫剧\\EP002-明明知道相思苦\\scenes\\IMG-EP1-RAINPATH-PLATE.png",
+        "csv": "shotlist_EP001.csv",
+        "field": "ref_scene_plate",
+        "status": "PASS",
+        "reason": "-",
+        "size": "1344x768"
+      },
+      {
+        "file": "D:\\AIShortDrama\\5_漫剧\\EP002-明明知道相思苦\\scenes\\IMG-EP1-ROOFTOP-PLATE.png",
+        "csv": "shotlist_EP001.csv",
+        "field": "ref_scene_plate",
+        "status": "PASS",
+        "reason": "-",
+        "size": "1344x768"
+      },
+      {
+        "file": "D:\\AIShortDrama\\5_漫剧\\EP002-明明知道相思苦\\scenes\\IMG-EP1-STATION-PLATE.png",
+        "csv": "shotlist_EP001.csv",
+        "field": "ref_scene_plate",
+        "status": "PASS",
+        "reason": "-",
+        "size": "1344x768"
+      },
+      {
+        "file": "D:\\AIShortDrama\\5_漫剧\\EP002-明明知道相思苦\\scenes\\IMG-EP1-WALKDESK-PLATE.png",
+        "csv": "shotlist_EP001.csv",
+        "field": "ref_scene_plate",
+        "status": "PASS",
+        "reason": "-",
+        "size": "1344x768"
+      },
+      {
+        "file": "D:\\AIShortDrama\\5_漫剧\\EP002-明明知道相思苦\\scenes\\IMG-EP2-ALLEY-PLATE.png",
+        "csv": "shotlist_EP002.csv",
+        "field": "ref_scene_plate",
+        "status": "PASS",
+        "reason": "-",
+        "size": "1344x768"
+      },
+      {
+        "file": "D:\\AIShortDrama\\5_漫剧\\EP002-明明知道相思苦\\scenes\\IMG-EP2-APT-PLATE.png",
+        "csv": "shotlist_EP002.csv",
+        "field": "ref_scene_plate",
+        "status": "PASS",
+        "reason": "-",
+        "size": "1344x768"
+      },
+      {
+        "file": "D:\\AIShortDrama\\5_漫剧\\EP002-明明知道相思苦\\scenes\\IMG-EP2-DINING-PLATE.png",
+        "csv": "shotlist_EP002.csv",
+        "field": "ref_scene_plate",
+        "status": "PASS",
+        "reason": "-",
+        "size": "1344x768"
+      },
+      {
+        "file": "D:\\AIShortDrama\\5_漫剧\\EP002-明明知道相思苦\\scenes\\IMG-EP2-LAMP-PLATE.png",
+        "csv": "shotlist_EP002.csv",
+        "field": "ref_scene_plate",
+        "status": "PASS",
+        "reason": "-",
+        "size": "1344x768"
+      },
+      {
+        "file": "D:\\AIShortDrama\\5_漫剧\\EP002-明明知道相思苦\\scenes\\IMG-EP2-SILHOUETTE-PLATE.png",
+        "csv": "shotlist_EP002.csv",
+        "field": "ref_scene_plate",
+        "status": "PASS",
+        "reason": "-",
+        "size": "1344x768"
+      },
+      {
+        "file": "D:\\AIShortDrama\\5_漫剧\\EP002-明明知道相思苦\\scenes\\IMG-EP2-SNOWGATE-PLATE.png",
+        "csv": "shotlist_EP002.csv",
+        "field": "ref_scene_plate",
+        "status": "PASS",
+        "reason": "-",
+        "size": "1344x768"
+      }
+    ]
+  },
+  "manual_report": {
+    "status": "FAIL",
+    "reason": "显式审核放行结论：不放行",
+    "verdict": "不放行"
+  },
+  "status": "FAIL"
+}

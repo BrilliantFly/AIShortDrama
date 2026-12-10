@@ -218,11 +218,12 @@
       ],
       "gates": [
         "gate_root:check_castset_slot.py",
+        "skill_root:check_asset_plates.py",
         "skill_root:check_storyboard_frames.py",
         "skill_root:check_blocking_prompts.py",
         "skill_root:check_staging_coarse.py"
       ],
-      "notes": "check_storyboard_frames=N5 静帧硬门禁：静帧存在/尺寸/资产污染 + 人工《静帧审核报告_vN.md》存在且无 FAIL，缺报告即 FAIL-closed；--props 逐镜核关键道具，清单见 节点契约/首帧内容审查清单.md；路线无关，fl2v/r2v 都跑；2026-12-06 补图片路线站位缺口：check_blocking_prompts=出图提示词站位文本门禁（站位段/frame/facing 硬维/互换禁令/空间词，单人镜不豁免），check_staging_coarse=C10-b 站位粗图门脚本化（总览+人工记录 FAIL-closed+镜号覆盖）。 2026-12-09 A2+B：人格指纹跨段盖章（A2#12）+人物识别色三栏锁死（A2#13）+造型弧线映射行（B#15）+系列视觉签名三件套（B#27）。 2026-12-09 第三轮条文全量：W3 兵器性格化、W7 招式视觉锚主登记、S4 母题物件承载规则、S5 UI 资产条目、R5 情感服装语汇、H3 群像/空间色彩分区、S3 机器音景声效锚点示例。",
+      "notes": "check_asset_plates=资产板出图后机器自检门（2026-12-10 补）：CSV 三类引用覆盖/文件存在/尺寸(chars,props 1024²,scenes 1344×768)/目录污染/人工审核报告 FAIL-closed，先于 C10 人工总览，补 C10 缺的自检前半段，与 check_storyboard_frames(逐镜帧) 正交；check_storyboard_frames=N5 静帧硬门禁：静帧存在/尺寸/资产污染 + 人工《静帧审核报告_vN.md》存在且无 FAIL，缺报告即 FAIL-closed；--props 逐镜核关键道具，清单见 节点契约/首帧内容审查清单.md；路线无关，fl2v/r2v 都跑；2026-12-06 补图片路线站位缺口：check_blocking_prompts=出图提示词站位文本门禁（站位段/frame/facing 硬维/互换禁令/空间词，单人镜不豁免），check_staging_coarse=C10-b 站位粗图门脚本化（总览+人工记录 FAIL-closed+镜号覆盖）。 2026-12-09 A2+B：人格指纹跨段盖章（A2#12）+人物识别色三栏锁死（A2#13）+造型弧线映射行（B#15）+系列视觉签名三件套（B#27）。 2026-12-09 第三轮条文全量：W3 兵器性格化、W7 招式视觉锚主登记、S4 母题物件承载规则、S5 UI 资产条目、R5 情感服装语汇、H3 群像/空间色彩分区、S3 机器音景声效锚点示例。",
       "cinema_elements": [
         "美术服化道",
         "身份资产",
