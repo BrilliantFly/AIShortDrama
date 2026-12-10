@@ -1,0 +1,64 @@
+{
+  "S027": {
+    "ep": "EP001",
+    "pid": "ba6ca9a5-ab55-407b-955f-a816f0a91319",
+    "steps": [
+      {
+        "face": "CAST-LYX-EP01.png",
+        "gender": "no",
+        "index": "0",
+        "role": "LINXIANGYANG"
+      }
+    ],
+    "prefix": "相思苦/swap/EP001/SHOT-S027",
+    "done": true
+  },
+  "S003": {
+    "ep": "EP001",
+    "pid": "f3cde3aa-37aa-42ed-abdb-1866f16e6bc2",
+    "steps": [
+      {
+        "face": "CAST-LYX-EP01.png",
+        "gender": "no",
+        "index": "0",
+        "role": "LINXIANGYANG"
+      }
+    ],
+    "prefix": "相思苦/swap/EP001/SHOT-S003",
+    "done": true
+  },
+  "S005": {
+    "ep": "EP001",
+    "pid": "9b13d997-fe4c-4bd3-bc1a-bc1f330e93b9",
+    "steps": [
+      {
+        "face": "CAST-LYX-EP01.png",
+        "gender": "no",
+        "index": "0",
+        "role": "LINXIANGYANG"
+      }
+    ],
+    "prefix": "相思苦/swap/EP001/SHOT-S005",
+    "done": true
+  },
+  "S006": {
+    "ep": "EP001",
+    "pid": "f1c95ddd-6f22-48db-ba2a-df4093a2b4fc",
+    "steps": [
+      {
+        "face": "CAST-SWQ-EP01.png",
+        "gender": "female",
+        "index": "0",
+        "role": "SUWANQING"
+      },
+      {
+        "face": "CAST-LYX-EP01.png",
+        "gender": "male",
+        "index": "0",
+        "role": "LINXIANGYANG"
+      }
+    ],
+    "prefix": "相思苦/swap/EP001/SHOT-S006",
+    "done": true
+  }
+}
