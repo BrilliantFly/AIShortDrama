@@ -1,0 +1,226 @@
+{
+  "CAST-LYX-EP01": {
+    "name": "林向阳·毕业季版",
+    "seed": 42001,
+    "pid": "2757a44b-4280-43f3-9a46-cdf0a7a3b4ee",
+    "prefix": "相思苦/CAST-LYX-EP01",
+    "done": true
+  },
+  "CAST-LYX-EP02": {
+    "name": "林向阳·五年后版",
+    "seed": 42002,
+    "pid": "88b96331-8ad3-4062-b7ed-cdafc70b89e1",
+    "prefix": "相思苦/CAST-LYX-EP02",
+    "done": true
+  },
+  "CAST-SWQ-EP01": {
+    "name": "苏晚晴·毕业季版",
+    "seed": 42003,
+    "pid": "a8dd3706-e081-492b-b9e8-cf7121a582e1",
+    "prefix": "相思苦/CAST-SWQ-EP01",
+    "done": true
+  },
+  "CAST-SWQ-EP02": {
+    "name": "苏晚晴·五年后版",
+    "seed": 42004,
+    "pid": "676824da-4dab-4962-aa17-f77d479befe8",
+    "prefix": "相思苦/CAST-SWQ-EP02",
+    "done": true
+  },
+  "CAST-DAFEI": {
+    "name": "大飞·配角",
+    "seed": 42005,
+    "pid": "dee0c0c9-b565-406e-9198-5dbfd4c8b7d0",
+    "prefix": "相思苦/CAST-DAFEI",
+    "done": true
+  },
+  "CAST-QIAOQIAO": {
+    "name": "乔乔·配角",
+    "seed": 42006,
+    "pid": "2c96fe3f-ab75-45b8-b9cb-1cc0ebb9e687",
+    "prefix": "相思苦/CAST-QIAOQIAO",
+    "done": true
+  },
+  "SCENE-CLASSROOM": {
+    "name": "大学教室·2016",
+    "seed": 42101,
+    "pid": "0a1948da-ec51-498b-a7cb-7043d70e8f7b",
+    "prefix": "相思苦/SCENE-CLASSROOM",
+    "done": true
+  },
+  "SCENE-ROOFTOP": {
+    "name": "教学楼天台·毕业夜",
+    "seed": 42102,
+    "pid": "42ea9c62-37d9-4eaa-a914-0882a688717a",
+    "prefix": "相思苦/SCENE-ROOFTOP",
+    "done": true
+  },
+  "SCENE-STATION": {
+    "name": "高铁站广场·正午",
+    "seed": 42103,
+    "pid": "189fc0e0-0528-4795-8ecc-11550895bb4d",
+    "prefix": "相思苦/SCENE-STATION",
+    "done": true
+  },
+  "SCENE-GATE": {
+    "name": "母校校门口·初雪",
+    "seed": 42104,
+    "pid": "097e154b-9369-4d83-a674-9d5b7561a270",
+    "prefix": "相思苦/SCENE-GATE",
+    "done": true
+  },
+  "PROP-TICKET": {
+    "name": "站台票·母题",
+    "seed": 42211,
+    "pid": "04846f31-c239-4aaa-bd85-3556d8e5e222",
+    "prefix": "相思苦/PROP-TICKET",
+    "done": true
+  },
+  "PROP-ENVELOPE": {
+    "name": "信封·母题",
+    "seed": 42202,
+    "pid": "2129f10d-7589-4a89-a738-15d98ef6f532",
+    "prefix": "相思苦/PROP-ENVELOPE",
+    "done": true
+  },
+  "PROP-UMBRELLA": {
+    "name": "深蓝折叠伞·母题",
+    "seed": 42203,
+    "pid": "6f6b4fa3-4791-41c0-8b1a-346e8eda94c3",
+    "prefix": "相思苦/PROP-UMBRELLA",
+    "done": true
+  },
+  "STYLE-SUMMER": {
+    "name": "风格帧·毕业夏",
+    "seed": 42301,
+    "pid": "a922c18e-e7c5-4bae-82c3-d9f05215d082",
+    "prefix": "相思苦/STYLE-SUMMER",
+    "done": true
+  },
+  "STYLE-WINTER": {
+    "name": "风格帧·重逢冬",
+    "seed": 42302,
+    "pid": "bf6468a5-86f8-4797-a3e0-3bfc7c38a5ba",
+    "prefix": "相思苦/STYLE-WINTER",
+    "done": true
+  },
+  "SCENE-EP1-CANTEEN": {
+    "name": "EP1 食堂·散伙饭",
+    "seed": 42401,
+    "pid": "ebcd1f14-9d41-47f3-ba2b-22a335104873",
+    "prefix": "相思苦/SCENE-EP1-CANTEEN",
+    "done": true
+  },
+  "SCENE-EP1-WALKDESK": {
+    "name": "EP1 图书馆长桌",
+    "seed": 42402,
+    "pid": "5085c8f4-fd7c-49f9-925b-b1d656d00214",
+    "prefix": "相思苦/SCENE-EP1-WALKDESK",
+    "done": true
+  },
+  "SCENE-EP1-RAINPATH": {
+    "name": "EP1 雨中通道",
+    "seed": 42403,
+    "pid": "659e24f1-8c4b-4f32-a5bc-7223b09b7b78",
+    "prefix": "相思苦/SCENE-EP1-RAINPATH",
+    "done": true
+  },
+  "SCENE-EP1-PHOTO": {
+    "name": "EP1 毕业合影位",
+    "seed": 42404,
+    "pid": "6a6cf64c-25d4-4b07-bd35-f655e7d56d83",
+    "prefix": "相思苦/SCENE-EP1-PHOTO",
+    "done": true
+  },
+  "SCENE-EP1-STATION": {
+    "name": "EP1 车站人流",
+    "seed": 42405,
+    "pid": "b8b8062b-97af-426e-b161-7001cb6b3567",
+    "prefix": "相思苦/SCENE-EP1-STATION",
+    "done": true
+  },
+  "SCENE-EP1-GATE": {
+    "name": "EP1 检票口",
+    "seed": 42406,
+    "pid": "8521baff-56fa-4aad-89aa-85ad59944dd2",
+    "prefix": "相思苦/SCENE-EP1-GATE",
+    "done": true
+  },
+  "SCENE-EP1-PLATFORM": {
+    "name": "EP1 站台",
+    "seed": 42407,
+    "pid": "a28b5528-be73-42ce-9060-ac52ee210f90",
+    "prefix": "相思苦/SCENE-EP1-PLATFORM",
+    "done": true
+  },
+  "SCENE-EP1-CROWD": {
+    "name": "EP1 人群大远景",
+    "seed": 42408,
+    "pid": "b8cf6ffd-765d-465f-b803-d55fa3d4b539",
+    "prefix": "相思苦/SCENE-EP1-CROWD",
+    "done": true
+  },
+  "SCENE-EP1-DORM": {
+    "name": "EP1 宿舍夜",
+    "seed": 42409,
+    "pid": "693a0ffa-3c57-46b9-9ce1-23f1115a29a7",
+    "prefix": "相思苦/SCENE-EP1-DORM",
+    "done": true
+  },
+  "SCENE-EP2-APT": {
+    "name": "EP2 车内/公寓夜",
+    "seed": 42410,
+    "pid": "971e6b8c-d196-4637-a043-12045d75de4d",
+    "prefix": "相思苦/SCENE-EP2-APT",
+    "done": true
+  },
+  "SCENE-EP2-DINING": {
+    "name": "EP2 同学聚餐包间",
+    "seed": 42411,
+    "pid": "b07b50b6-ac16-4f9f-aaa9-964c562a3e8d",
+    "prefix": "相思苦/SCENE-EP2-DINING",
+    "done": true
+  },
+  "SCENE-EP2-ALLEY": {
+    "name": "EP2 夜间走廊",
+    "seed": 42412,
+    "pid": "4589f658-29e3-4b0d-8cd7-16a42fbb77fd",
+    "prefix": "相思苦/SCENE-EP2-ALLEY",
+    "done": true
+  },
+  "SCENE-EP2-SILHOUETTE": {
+    "name": "EP2 走廊剪影",
+    "seed": 42413,
+    "pid": "a3c8d30c-c49e-4bbd-a72d-3d9ad3e182ab",
+    "prefix": "相思苦/SCENE-EP2-SILHOUETTE",
+    "done": true
+  },
+  "SCENE-EP2-SNOWGATE": {
+    "name": "EP2 雪夜校门",
+    "seed": 42414,
+    "pid": "2f860453-56b6-486b-af3d-f97ae9321058",
+    "prefix": "相思苦/SCENE-EP2-SNOWGATE",
+    "done": true
+  },
+  "SCENE-EP2-LAMP": {
+    "name": "EP2 路灯下同构图",
+    "seed": 42415,
+    "pid": "81df3521-a2bd-423f-8db6-eff5c1ce8fbe",
+    "prefix": "相思苦/SCENE-EP2-LAMP",
+    "done": true
+  },
+  "CAST-SHEET": {
+    "name": "四人角色总板",
+    "seed": 42501,
+    "pid": "a9a6ba4e-7781-466f-976f-28cb662a4014",
+    "prefix": "相思苦/CAST-SHEET",
+    "done": true
+  },
+  "COSTUME-PAIR": {
+    "name": "服装配对板",
+    "seed": 42502,
+    "pid": "33e1be17-9077-4ac2-b397-ad0ab5b48f4d",
+    "prefix": "相思苦/COSTUME-PAIR",
+    "done": true
+  }
+}
