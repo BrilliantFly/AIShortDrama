@@ -179,6 +179,10 @@ def main() -> int:
     pending = set()
     for r in sel:
         sid, ep = r["shot_id"], r["_ep"]
+        # 已完成镜不重复烧卡（试跑4镜全批时跳过）
+        if entries.get(sid, {}).get("done") and not args.only:
+            print(f"跳过已完成 {sid}")
+            continue
         steps = plan(r)
         if not steps:
             entries[sid] = {"ep": ep, "skip": True, "done": True, "reason": "empty shot"}
