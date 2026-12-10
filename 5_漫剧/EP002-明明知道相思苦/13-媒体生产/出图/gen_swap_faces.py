@@ -105,8 +105,26 @@ def stage_file(src: Path) -> str:
 
 
 def build_workflow(shot_file: str, steps: list[dict], prefix: str) -> dict:
-    """起始帧 -> 串联 N 个 ReActorFaceSwap（每个锁不同脸）-> SaveImage。"""
+    """起始帧 -> 串联 N 个 ReActorFaceSwap -> SaveImage。
+
+    画质修复（2026-12-10 诊断后加）：
+      - face_restore_model 仍保持 none（守 C4 铁律二验证期约束，不用 GFPGAN 制造假象）；
+      - 另接 ReActorFaceBoost(GPEN-BFR-512 + Lanczos) 补回 128² 放大丢失的细节。
+      A/B/C 实跑验证：GPEN+Lanczos 恢复清晰度 11~34%，GFPGAN 几乎无效。
+    """
     wf: dict = {"1": {"class_type": "LoadImage", "inputs": {"image": shot_file}}}
+    # 单一 boost 节点，所有 ReActor 共用（face_boost 是可复用的修复配置）
+    wf["boost"] = {
+        "class_type": "ReActorFaceBoost",
+        "inputs": {
+            "enabled": True,
+            "boost_model": "GPEN-BFR-512.onnx",
+            "interpolation": "Lanczos",
+            "visibility": 0.8,
+            "codeformer_weight": 0.5,
+            "restore_with_main_after": False,
+        },
+    }
     prev = "1"
     for i, st in enumerate(steps, start=1):
         face_file = st["_staged"]
@@ -126,6 +144,7 @@ def build_workflow(shot_file: str, steps: list[dict], prefix: str) -> dict:
                 "detect_gender_source": "no",
                 "input_faces_index": st["index"],
                 "source_faces_index": "0",
+                "face_boost": ["boost", 0],      # 画质修复：GPEN+Lanczos
                 "console_log_level": 1,
             },
         }
@@ -154,6 +173,7 @@ def main() -> int:
     ap.add_argument("--only", default="")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--status", action="store_true")
+    ap.add_argument("--force", action="store_true", help="强制重跑已完成镜（画质修复重跑用）")
     args = ap.parse_args()
 
     shots = load_shots()
@@ -179,8 +199,8 @@ def main() -> int:
     pending = set()
     for r in sel:
         sid, ep = r["shot_id"], r["_ep"]
-        # 已完成镜不重复烧卡（试跑4镜全批时跳过）
-        if entries.get(sid, {}).get("done") and not args.only:
+        # 已完成镜不重复烧卡（试跑4镜全批时跳过）；--force 时强制重跑
+        if entries.get(sid, {}).get("done") and not args.only and not args.force:
             print(f"跳过已完成 {sid}")
             continue
         steps = plan(r)
