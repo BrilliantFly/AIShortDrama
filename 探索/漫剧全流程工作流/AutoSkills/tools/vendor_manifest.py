@@ -27,13 +27,21 @@ SOURCE_MAP = VENDOR / "SOURCE_MAP.json"
 CATEGORY_ROOTS = {
     "门禁": "两路线 h3_lint 与质量链原件副本",
     "引用": "方案文档 / 实跑脚本 / 交付工具原件副本",
-    "参考SKILLS": "参考 skill 原件副本",
+    "参考SKILLS": "外部参考（可选，不纳入巡检；依赖已内化至 vendor/依赖）",
 }
+
+
+# v2（2026-12-10）：参考SKILLS 降级为「可选外部参考」——所需内容已内化到
+# vendor/依赖/（候选实现 + storyboard_lint 三件套 + 审计底稿）。
+# 外部参考目录可以整体移走/删除而不再产生巡检警告；不纳入指纹登记与漂移检查。
+OPTIONAL_EXTERNAL = ("参考SKILLS",)
 
 
 def iter_vendor_files():
     for p in sorted(VENDOR.rglob("*")):
         if not p.is_file() or "__pycache__" in p.parts or p == MANIFEST:
+            continue
+        if any(part in OPTIONAL_EXTERNAL for part in p.relative_to(VENDOR).parts):
             continue
         yield p
 

@@ -3,7 +3,7 @@
 """check_continuity_selfcheck.py — C-to-C / S-to-S 连续性自检机检门（N16）。
 
 方法论来源：director-storyboard《导演分镜表》C-to-C 七项 + S-to-S 六项
-（vendor/参考SKILLS 只作阅读参考；本脚本为自有独立实现，2026-12-08 吸收）。
+（vendor/依赖 只作内化留档；本脚本为自有独立实现，2026-12-08 吸收）。
 
 与既有门禁分工（不重复）：
   check_axis_continuity  —— 视线/运动方向跨镜反转（facing LEFT↔RIGHT）

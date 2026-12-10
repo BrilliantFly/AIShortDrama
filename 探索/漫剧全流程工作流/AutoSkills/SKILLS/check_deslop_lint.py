@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """check_deslop_lint.py — 去 AI 味表达层门禁（机械套话强制清零 / 语义项只提示）。
 
-方法论来源：vendor/参考SKILLS/oh-story-claudecode/story-deslop/scripts/check-ai-patterns.js
+方法论来源：已内化入本门禁（原 oh-story-claudecode/story-deslop，副本留档 vendor/依赖）
 的「review_required(mechanical，强制清零或附理由) vs advisory(semantic，回语境判断)」
 + `.deslop-whitelist` 逐句字面片段豁免 + `<!-- 去味:跳过 -->` 显式豁免思想。
 只取思想，不搬 JS 脚本；本脚本为自有独立实现，2026-12-09 吸收，

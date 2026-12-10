@@ -5,7 +5,7 @@
 方法论来源：super-director《25_剪辑衔接与首尾帧圣经》（成对帧四段逐字一致/尾帧复用
 四检/出入画方向）与 tudou-shotlist-builder《MINIMAX_H3_CROSS_CLIP_EDIT_CONTINUITY》
 （SCENE_SHOT_LADDER + 边界台账 N-1 条 + 四种合法边界策略 + 头尾余量）。
-vendor/参考SKILLS 只作阅读参考，本脚本是自有独立实现，不 import 任何 vendor
+vendor/依赖 只作内化留档，本脚本是自有独立实现，不 import 任何 vendor
 参考件（2026-12-06 吸收）。
 
 分工：check_axis_continuity（N09）管镜间方向连续性；本脚本（N16）管**片段边界**——

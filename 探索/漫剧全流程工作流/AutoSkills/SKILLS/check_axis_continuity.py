@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """check_axis_continuity.py — 轴线连续性门禁（视线/运动方向跨镜反转检查）。
 
-方法论来源：seedance-director《分镜构图与轴线设计》（vendor/参考SKILLS 只作阅读参考，
+方法论来源：seedance-director《分镜构图与轴线设计》（vendor/依赖 只作内化留档，
 本脚本是自有独立实现，不 import 任何 vendor 参考件；2026-12-06 吸收）。
 
 与 vendor `check_blocking.py` 的分工（不重复）：

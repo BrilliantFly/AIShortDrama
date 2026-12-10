@@ -47,7 +47,7 @@ def resolve_gate(gate, reg, root):
 
     skill_root 指向工作流自带的门禁目录（SKILLS/），gate_root / r2v_gate_root 指向
     AutoSkills 内自包含的门禁副本（vendor/门禁/fl2v、vendor/门禁/r2v），drama_root 指向 AutoSkills
-    内参考源副本（vendor/参考SKILLS/...）。**全部相对 AutoSkills 根（FLOW）解析**。
+    内化依赖副本（vendor/依赖/drama-skills）。**全部相对 AutoSkills 根（FLOW）解析**。
     """
     if ":" in gate:
         key, rel = gate.split(":", 1)

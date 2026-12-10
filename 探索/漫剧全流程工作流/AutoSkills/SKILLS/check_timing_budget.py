@@ -5,7 +5,7 @@
 方法论来源：tudou-shotlist-builder《MINIMAX_H3_TIMING_ENGINEERING》（估时公式/切分
 优先级）与《MINIMAX_H3_LONG_SCRIPT_UNITS》（10/12/15 三档字数 + 40 硬顶 + 降额），
 以及 super-director《声音系统》（中文语速 3.5–4 字/秒、单镜台词 12 字不切镜即崩）。
-vendor/参考SKILLS 只作阅读参考，本脚本是自有独立实现，不 import 任何 vendor
+vendor/依赖 只作内化留档，本脚本是自有独立实现，不 import 任何 vendor
 参考件（2026-12-06 吸收）。
 
 输入：分镜.md 或 shotlist.csv。逐镜解析：

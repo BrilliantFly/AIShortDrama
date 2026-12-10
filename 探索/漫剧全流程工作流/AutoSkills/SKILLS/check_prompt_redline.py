@@ -4,7 +4,7 @@
 
 方法论来源：tudou-shotlist-builder《MINIMAX_H3_DIRECTORIAL_NATURAL_LANGUAGE》（工作台
 语言防线 + 特异性测试）与 seedance-2.5-scene-director《风格与画面的硬约束》（特效光
-误读防护）、super-director 铁律「人物不发光」。vendor/参考SKILLS 只作阅读参考，
+误读防护）、super-director 铁律「人物不发光」。vendor/依赖 只作内化留档，
 本脚本是自有独立实现，不 import 任何 vendor 参考件（2026-12-06 吸收）。
 
 检查三类（对分镜.md 的提示词字段行）：

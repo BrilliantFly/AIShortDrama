@@ -14,7 +14,7 @@
   "gate_root": "vendor/门禁/fl2v",
   "r2v_gate_root": "vendor/门禁/r2v",
   "skill_root": "SKILLS",
-  "drama_root": "vendor/参考SKILLS/drama-skills-main/drama-skills-main/skills",
+  "drama_root": "vendor/依赖/drama-skills",
   "layers": [
     "叙事根基",
     "表演动作",
@@ -102,7 +102,7 @@
         },
         "chinese-novelist": {
           "name": "中文小说创作 skill",
-          "source": "vendor/参考SKILLS/chinese-novelist-skill-master/SKILL.md",
+          "source": "vendor/依赖/候选实现/chinese-novelist-SKILL.md",
           "note": "伏笔账本更强，适合长线叙事；无分集地图"
         }
       },
@@ -247,12 +247,12 @@
         },
         "director-storyboard": {
           "name": "导演分镜表 14 列",
-          "source": "vendor/参考SKILLS/director-storyboard/SKILL.md",
+          "source": "vendor/依赖/候选实现/director-storyboard-SKILL.md",
           "note": "14 列标准表 + C-to-C 连续性自检，连续性强但无 H3 字段"
         },
         "universal-storyboard": {
           "name": "通用影视分镜",
-          "source": "vendor/参考SKILLS/universal-film-storyboarding/SKILL.md",
+          "source": "vendor/依赖/候选实现/universal-film-storyboarding-SKILL.md",
           "note": "180°/动作匹配/视线匹配规则清晰，偏教学"
         }
       },
@@ -302,13 +302,13 @@
         },
         "drama-camera": {
           "name": "drama 原版运镜",
-          "source": "vendor/参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-storyboard/SKILL.md",
+          "source": "vendor/依赖/候选实现/short-drama-storyboard-SKILL.md",
           "note": "含在 storyboard 内，散落无独立门禁",
           "impl": "implementations/camera/drama-camera"
         },
         "universal-camera": {
           "name": "通用影视镜头语言",
-          "source": "vendor/参考SKILLS/universal-film-storyboarding/SKILL.md",
+          "source": "vendor/依赖/候选实现/universal-film-storyboarding-SKILL.md",
           "note": "12 种运动定义清晰，无情绪映射",
           "impl": "implementations/camera/universal-camera"
         }
@@ -489,7 +489,7 @@
         },
         "director-edit": {
           "name": "导演 C-to-C 剪辑",
-          "source": "vendor/参考SKILLS/director-storyboard/SKILL.md",
+          "source": "vendor/依赖/候选实现/director-storyboard-SKILL.md",
           "note": "7 项 C-to-C 检查 + 7 种合法剪接动机"
         }
       },
