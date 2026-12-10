@@ -39,7 +39,15 @@ import re
 import sys
 
 MOTION_RE = re.compile(r"^##\s+MOTION-(?P<id>[\w-]+)\s*·\s*(?P<title>.+?)\s*$", re.MULTILINE)
-DURATION_RE = re.compile(r"^-\s*时长：\s*(?P<n>\d+(?:\.\d+)?)\s*s\s*$", re.MULTILINE)
+# 兼容两种时长行（2026-12-10 F50）：
+#   旧式 `- 时长：5s` / `- 时长：4.25s`
+#   N12 实战产物 `- 时长：3.0 秒（生成档 73 帧 / 3.042s，网格对齐）`
+# 单位 s/秒 均可，行尾允许括号尾注；权威帧数由 FRAMES_RE 单独取。
+DURATION_RE = re.compile(
+    r"^-\s*时长：\s*(?P<n>\d+(?:\.\d+)?)\s*(?:s|秒)(?=$|[（(])(?P<tail>.*)$", re.MULTILINE)
+# 「生成档 N 帧」是 fl2v grid权威值（N%17==5）；开头展示秒数只是取整，
+# 反推帧数会误报越界（3.0s→72 帧非 17k+5，而实际 73 帧合法）。优先取此值。
+FRAMES_RE = re.compile(r"生成档\s*(?P<f>\d+)\s*帧")
 SHOT_RE = re.compile(r"^-\s*分镜：\s*(\S+?)\s*$", re.MULTILINE)
 MODE_RE = re.compile(r"^-\s*生成方式：\s*(.+?)\s*$", re.MULTILINE)
 REFS_LINE_RE = re.compile(r"^-\s*输入参考图：\s*(.+?)\s*$", re.MULTILINE)
@@ -71,6 +79,7 @@ def split_motions(md: str) -> list[dict]:
     for i, m in enumerate(marks):
         seg = md[m.end(): marks[i + 1].start() if i + 1 < len(marks) else len(md)]
         dur = DURATION_RE.search(seg)
+        frm = FRAMES_RE.search(seg) if dur else None
         shot = SHOT_RE.search(seg)
         mode = MODE_RE.search(seg)
         refs_line = REFS_LINE_RE.search(seg)
@@ -84,7 +93,8 @@ def split_motions(md: str) -> list[dict]:
             "id": "MOTION-" + m.group("id"),
             "title": m.group("title"),
             "shot": shot.group(1) if shot else "",
-            "duration": float(dur.group("n")) if dur else None,
+            # 权威帧数优先：有「生成档 N 帧」用 N/24，否则退回展示秒数（F50）
+            "duration": (int(frm.group("f")) / 24 if frm else float(dur.group("n"))) if dur else None,
             "mode": mode.group(1).strip() if mode else "",
             "refs_line": refs_line.group(1).strip() if refs_line else "",
             "audio_line": audio_line.group(1).strip() if audio_line else "",

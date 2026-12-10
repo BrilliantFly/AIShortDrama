@@ -45,10 +45,48 @@ FIXTURE = """# EP001 视频提示词
 > overall_soundscape: her voice close and clear.
 """
 
+# N12 实战产物格式：中文「秒」+括号尾注，且「生成档 N 帧」为网格权威值（F50）
+FIXTURE_N12 = """# EP001 视频提示词
+
+## MOTION-S001 · 空教室定场
+
+- 分镜：SHOT-S001
+- 时长：3.0 秒（生成档 73 帧 / 3.042s，网格对齐）
+- 生成方式：图生视频（fl2v，首帧像素锁）
+- 输入参考图：PLAN-SHOT-START（顺序：1）· 起始帧《EP001/frames/SHOT-S001.png》。
+
+### 可复制提示词
+> subject_definitions: <Picture 1> is the opening frame anchor.
+> summary: Dust motes drift through hot light.
+
+## MOTION-S002 · 黑板死线
+
+- 分镜：SHOT-S002
+- 时长：2.5 秒（生成档 56 帧 / 2.333s，网格对齐）
+- 生成方式：图生视频（fl2v，首帧像素锁）
+- 输入参考图：PLAN-SHOT-START（顺序：1）· 起始帧《EP001/frames/SHOT-S002.png》。
+
+### 可复制提示词
+> subject_definitions: <Picture 1> is the blackboard.
+> summary: Chalk words sharp.
+"""
+
 PASSED = []
 
 
+def run_cli_on(text: str, route: str, extra: list[str]) -> tuple[int, dict, str]:
+    with tempfile.TemporaryDirectory() as td:
+        md = pathlib.Path(td) / "视频提示词.md"
+        md.write_text(text, encoding="utf-8")
+        out = pathlib.Path(td) / "timeline.json"
+        cmd = [sys.executable, str(SCRIPT), str(md), "--route", route, "-o", str(out)] + extra
+        r = subprocess.run(cmd, text=True, capture_output=True, encoding="utf-8")
+        doc = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
+        return r.returncode, doc, (r.stdout or "") + (r.stderr or "")
+
+
 def run_cli(route: str, extra: list[str]) -> tuple[int, dict, str]:
+    return run_cli_on(FIXTURE, route, extra)
     with tempfile.TemporaryDirectory() as td:
         md = pathlib.Path(td) / "视频提示词.md"
         md.write_text(FIXTURE, encoding="utf-8")
@@ -121,6 +159,19 @@ def main() -> int:
         r = subprocess.run([sys.executable, str(SCRIPT), str(md), "--route", "fl2v",
                             "-o", str(out)], text=True, capture_output=True, encoding="utf-8")
         test("机械门: 「」超 1 对报错", "每段 ≤1 对" in (r.stdout or ""), r.stdout or "")
+
+    # ---- F50: N12 实战产物时长格式（中文秒 + 括号尾注 + 生成档帧数优先）----
+    rc5, doc5, log5 = run_cli_on(FIXTURE_N12, "fl2v", [])
+    shots5 = doc5.get("timeline_data", {}).get("shots", [])
+    test("F50: N12 中文秒+括号尾注格式解析出 2 镜", len(shots5) == 2, str(len(shots5)))
+    test("F50: 无「缺时长」gate（旧正则会 2 镜全 FAIL）", "缺「时长」" not in log5, log5[:200])
+    test("F50: 生成档帧数优先反推时长 73/24≈3.042 而非展示 3.0",
+         shots5 and abs(shots5[0]["durationSec"] - 73 / 24) < 1e-9,
+         str(shots5[0]["durationSec"]) if shots5 else "")
+    test("F50: 73/56 帧合法 17k+5 网格零误报",
+         "不在 17k+5 网格" not in log5, log5[:200])
+    test("F50: 旧式 5s/4.25s 格式仍兼容（回归）", len(shots) == 2 and 4.25 in
+         [s["durationSec"] for s in shots], str([s["durationSec"] for s in shots]))
 
     failed = [p for p in PASSED if not p[1]]
     print(f"\n{len(PASSED) - len(failed)}/{len(PASSED)} passed")
