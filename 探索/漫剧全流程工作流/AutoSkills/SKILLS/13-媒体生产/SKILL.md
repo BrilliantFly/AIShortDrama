@@ -26,6 +26,17 @@ cinema_element: 技术执行
 
 **逐镜帧类批量出图另受 C10-b 逐镜站位粗图门约束**（规则源：`05-视觉资产/SKILL.md`，2026-12-06 补）：锚定帧过审后先出站位粗图批 → 拼粗审总览（只审站位/景别/构图/结构元素）→ 人工通过后才转正进换脸/放大；turbo 快路线粗图=正式候选同批转正，不重跑两次。站位粗审未过，视频生产链不放批。
 
+### C12 视频 prompt 契约门（2026-12-10 补，明明知道相思苦）
+
+**规则：视频提交导演台前，必须先跑 prompt 契约机器自检；不过不放批、不提交。** 把创作者试跑抓到的两处问题前置成机器门（与 C0/C11「先自检后审核」同构）。
+
+1. **自检脚本**：`SKILLS/check_video_prompt_contract.py`（fl2v/r2v 通用，接 N10 gates），回归 `SKILLS/video_prompt_contract_tests.py`（16 项）。
+2. **机器判据（FAIL-closed）**：①N12 六段式元描述标记残留（`<Picture N>`/`<Subject N>`/`subject_definitions:`/`retention_analysis:`/`cast reference sheet`/`identity locked per panel`/`fully_preserved`/其余段名）；②中文台词烧字指令（`台词逐字为`/`口型与台词`）；③缺禁烧字尾句（`No text`/`no watermark`/`subtitles burned`/`added in post`）。`detailed_description:` 段名残留、`「」`台词缺 Spoken dialogue 表述只 WARN。
+3. **视频层适配不算违反**：N12 六段式源 prompt 经 `video_prompt()` 只取 `detailed_description` 动作段、台词转 `Spoken dialogue`、追加禁烧字尾句后——这是正确的视频层适配（身后撑伞验证做法），不改 N12 已 PASS 源文档。门拦的是「没做适配直接喂源 prompt」。
+4. **不可机检、留人工**：模型自由生成的画面内文字（如 S101 手机弹窗的韩文 UI——H3 文字弱点，剧情需要屏幕内容，后期 UI 覆层解决，不锁黑屏）。脚本只拦源 prompt 里可机械判定的元描述/烧字指令，不冒充画面理解。
+5. **为什么补**：相思苦视频试跑中，S006 首跑把整张 CAST 四角色表画进画面（F73），二跑把中文台词「没的事。」烧进画面（F74），均因 N12 六段式元描述/台词指令被导演台当画面内容渲染。当时靠人工抽帧发现，本门把这两条契约锁进 FAIL-closed，防下个项目整批烧卡后才发现。权威根因见 `7_经验库/视频层prompt契约与文字弱点_20261210.md`。
+6. **用法**：`check_video_prompt_contract.py --timeline <timeline_*.json 或 api_*.json，可多传/传目录>` 或 `--shot-file <prompt.txt>`；报告落 `_视频prompt契约机器自检.json`。
+
 来源选择器：job 的 `source` 必须指向拥有该提示词的当前 Markdown，`source_entry` 只认
 `IMG-*`（图片）/`MOTION-*`（视频）/`SHOT-*`（分镜首帧正文取 `### 冻结关键帧提示词`）。
 尾帧须先由图片提示词阶段建成独立 `IMG-*` 状态图条目。带参考图但无 role 绑定（first_frame/last_frame/reference_image/video/audio）的 job 直接失败，不猜测。

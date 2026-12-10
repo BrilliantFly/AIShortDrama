@@ -1,7 +1,7 @@
 {
  "schema": "1.0",
  "name": "漫剧全流程工作流",
- "version": "0.4.7",
+ "version": "0.4.8",
  "updated": "2026-12-10",
  "principle": "槽位固定，实现可换；要素逐层补，换实现只改 active 一个字段，门禁自动验",
  "workspace": {
@@ -461,6 +461,7 @@
    ],
    "gates": [
     "gate_root:check_fl2v_timeline.py",
+    "skill_root:check_video_prompt_contract.py",
     "skill_root:check_theme_song_track.py"
    ],
    "gates_by_route": {
@@ -468,7 +469,7 @@
      "r2v_gate_root:csv_to_timeline.py"
     ]
    },
-   "notes": "check_fl2v_timeline=fl2v 装配产物导入契约门禁（timelineMode/taskType 前缀/32 倍数/length==frameCount≤144/17n 网格/相对路径无盘符/refs≤1 同源/refAudios-refVideos 恒空/段尾 Audio 行/首帧存在），在装配完成、导入导演台前必须通过；r2v 路线用 gates_by_route.r2v 的 csv_to_timeline.py --check-only 做等价导入契约体检；源端补出 check_r2v_timeline.py 后替换该条 2026-12-09 第三轮 A 档：新增 check_theme_song_track.py（R3 主题曲轨排他：非登记集出现主题曲轨 ERROR、登记集缺标识 WARN、无登记 SKIP、--strict 升 ERROR）+ 10 层「音乐专属时刻」登记条文。 2026-12-09 第三轮条文全量：W3 兵器音色词签名、S3 机器音景三类+平稳度=威胁等级。",
+   "notes": "check_fl2v_timeline=fl2v 装配产物导入契约门禁（timelineMode/taskType 前缀/32 倍数/length==frameCount≤144/17n 网格/相对路径无盘符/refs≤1 同源/refAudios-refVideos 恒空/段尾 Audio 行/首帧存在），在装配完成、导入导演台前必须通过；r2v 路线用 gates_by_route.r2v 的 csv_to_timeline.py --check-only 做等价导入契约体检；源端补出 check_r2v_timeline.py 后替换该条 2026-12-09 第三轮 A 档：新增 check_theme_song_track.py（R3 主题曲轨排他：非登记集出现主题曲轨 ERROR、登记集缺标识 WARN、无登记 SKIP、--strict 升 ERROR）+ 10 层「音乐专属时刻」登记条文。 2026-12-09 第三轮条文全量：W3 兵器音色词签名、S3 机器音景三类+平稳度=威胁等级。 2026-12-10 C12：新增 check_video_prompt_contract.py（视频 prompt 契约门，接 N10——拦 F73 六段式元描述被渲染成 CAST 表 / F74 中文台词元指令烧字 / 缺禁烧字尾句，读 timeline 或 api JSON 的 global_prompt 与 segment.prompt，FAIL-closed；只取 detailed_description 段+台词转 Spoken dialogue+禁烧字尾句的视频层适配不算违反）。",
    "cinema_elements": [
     "技术执行"
    ],
