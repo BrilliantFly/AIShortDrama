@@ -167,9 +167,9 @@
     ]
   },
   "manual_report": {
-    "status": "FAIL",
-    "reason": "显式审核放行结论：不放行",
-    "verdict": "不放行"
+    "status": "PASS",
+    "reason": "显式审核放行结论：放行",
+    "verdict": "放行"
   },
-  "status": "FAIL"
+  "status": "PASS"
 }
