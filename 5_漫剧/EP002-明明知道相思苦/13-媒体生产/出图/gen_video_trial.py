@@ -78,17 +78,19 @@ def video_prompt(full_prompt):
             import re
             # 去掉 "[Shot N] " 前缀（元信息，非画面内容）
             desc = re.sub(r"^\[Shot \d+\]\s*", "", desc)
-            # F74：中文台词元指令「台词逐字为：「X」口型与台词逐字精准对齐…」
-            # 被导演台当成"要显示在画面上的文字"渲染（S006 修复版第28帧烧入台词）。
-            # 身后撑伞验证做法：台词写成 Spoken dialogue，字幕后期加，禁生成式烧字。
+            # F74：中文台词元指令「台词逐字为：「X」…」被当成"要显示的文字"烧入画面。
+            # F80（全批烧字复盘升级）：即使转成 Spoken dialogue + verbatim 文本，
+            # H3 训练分布里 dialogue→硬字幕仍是常态先验——全批 29 对白镜约 27 镜烧入
+            # 字幕且大量错字。修法：完全不喂台词文本，只写"说中文"的动作描述，
+            # 口型为泛化说话动作，台词内容靠后期配音对齐（本片字幕/真声均后期加）。
             desc = re.sub(
-                r"台词逐字为：「([^」]*)」口型与台词逐字精准对齐，吐字清晰、对白突出。",
-                lambda m: f"Spoken dialogue, spoken verbatim in Mandarin Chinese: 「{m.group(1)}」 with accurate lip sync.",
+                r"台词逐字为：「[^」]*」口型与台词逐字精准对齐，吐字清晰、对白突出。",
+                "The character speaks in Mandarin Chinese with natural conversational lip movement; dialogue audio is added in post.",
                 desc,
             )
             desc = re.sub(
-                r"台词逐字为：「([^」]*)」",
-                lambda m: f"Spoken dialogue in Mandarin: 「{m.group(1)}」",
+                r"台词逐字为：「[^」]*」",
+                "The character speaks in Mandarin Chinese (dialogue audio added in post).",
                 desc,
             )
             # 旁白（off-screen / inner voice-over）也转英文表述，避免烧字

@@ -97,10 +97,14 @@ def plan(row: dict) -> list[dict]:
 
 
 def stage_file(src: Path) -> str:
-    """只读拷贝进 ComfyUI input，返回文件名。"""
+    """只读拷贝进 ComfyUI input，返回文件名。
+
+    F80 链条教训：旧版 `if not dst.exists()` 跳过拷贝——源帧更新后 input 里
+    的旧同名文件永远不被覆盖，换脸/视频读到旧画面（重跑输出 md5 与旧版
+    字节相同才暴露）。同名即覆盖，拷贝开销几 MB 忽略不计。
+    """
     dst = CINPUT / src.name
-    if not dst.exists():
-        shutil.copy2(src, dst)
+    shutil.copy2(src, dst)
     return src.name
 
 

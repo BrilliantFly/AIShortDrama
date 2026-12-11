@@ -98,8 +98,29 @@ ROLE_RE = re.compile(r"\b(LINXIANGYANG|SUWANQING|QIAOQIAO|DAFEI)\b")
 
 
 def clean_desc(desc: str) -> str:
-    """去掉 [Shot N] 前缀，保留纯画面描述。"""
-    return re.sub(r"^\[Shot \d+\]\s*", "", desc.strip())
+    """去掉 [Shot N] 前缀 + 剥台词（F80 根因修复）。
+
+    F80：detailed_description 里的「台词逐字为：“X”口型与台词逐字精准对齐…」
+    被 Z-Image Turbo 渲染进起始帧（S004 烧“都别动——你俩到底谁先表白？DAFEI”、
+    S005 烧“喝你的。”），fl2v 首帧像素锁把起始帧上的字动画到全片——
+    这才是全批烧字的根因（视频层 prompt 剥台词只治标，两次重跑字幕一字不差）。
+    cfg=1.0 下正向"无字形"尾句压不住显式台词内容，必须从 prompt 里剥掉台词文本。
+    修法与 gen_video_trial.video_prompt 的 F80 修复对齐：台词→"说中文"动作描述。
+    """
+    desc = re.sub(r"^\[Shot \d+\]\s*", "", desc.strip())
+    desc = re.sub(
+        r"台词逐字为：「[^」]*」口型与台词逐字精准对齐，吐字清晰、对白突出。",
+        "The character speaks in Mandarin Chinese with natural conversational lip movement.",
+        desc,
+    )
+    desc = re.sub(
+        r"台词逐字为：「[^」]*」",
+        "The character speaks in Mandarin Chinese.",
+        desc,
+    )
+    # 旁白兜底（无引号的"台词逐字为："残留）
+    desc = desc.replace("台词逐字为：", "The character speaks in Mandarin Chinese.")
+    return desc
 
 
 def parse_blocking(blocking: str) -> str:

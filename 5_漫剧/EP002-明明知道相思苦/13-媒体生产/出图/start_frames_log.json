@@ -35,7 +35,7 @@
     "ep": "EP002",
     "seed": 60105,
     "people": 2,
-    "pid": "513376a3-d8e5-427c-96fd-96c7df54079a",
+    "pid": "eff4e6b9-599e-48f5-a677-6264cfc09b19",
     "prefix": "相思苦/frames/EP002/SHOT-S105",
     "done": true
   },
@@ -43,7 +43,7 @@
     "ep": "EP002",
     "seed": 60106,
     "people": 2,
-    "pid": "329ef85b-5cc7-4a6a-802b-36d806426c42",
+    "pid": "cb08c2ba-41a6-44a5-a1db-dee71bfbce5a",
     "prefix": "相思苦/frames/EP002/SHOT-S106",
     "done": true
   },
@@ -59,7 +59,7 @@
     "ep": "EP002",
     "seed": 60108,
     "people": 2,
-    "pid": "b82d30f7-f8af-4c72-a5bb-bcc676d47728",
+    "pid": "f149ae8e-a8e8-4db1-a8d8-4201ec553b61",
     "prefix": "相思苦/frames/EP002/SHOT-S108",
     "done": true
   },
@@ -67,7 +67,7 @@
     "ep": "EP002",
     "seed": 60109,
     "people": 2,
-    "pid": "92235a41-255b-4076-907a-7470324fd7f8",
+    "pid": "fcaa7754-4ec6-4915-8901-f99f74163bc7",
     "prefix": "相思苦/frames/EP002/SHOT-S109",
     "done": true
   },
@@ -75,7 +75,7 @@
     "ep": "EP002",
     "seed": 60110,
     "people": 1,
-    "pid": "ed47bcfa-574d-4f97-8982-d00631e90cb6",
+    "pid": "1ee25d92-77e9-458c-965c-2413f05f86d5",
     "prefix": "相思苦/frames/EP002/SHOT-S110",
     "done": true
   },
@@ -107,7 +107,7 @@
     "ep": "EP002",
     "seed": 60114,
     "people": 2,
-    "pid": "c4fe6c92-b00f-4175-87de-ef537ed7e05a",
+    "pid": "e2e204cd-d6dc-4eb4-b484-7854e1744f34",
     "prefix": "相思苦/frames/EP002/SHOT-S114",
     "done": true
   },
@@ -115,7 +115,7 @@
     "ep": "EP002",
     "seed": 60115,
     "people": 2,
-    "pid": "cdf9e8a4-9b40-46af-a9a2-ca702c8c22e1",
+    "pid": "d3df3af6-3042-4d3c-9866-5a28f18d4bd1",
     "prefix": "相思苦/frames/EP002/SHOT-S115",
     "done": true
   },
@@ -131,7 +131,7 @@
     "ep": "EP002",
     "seed": 60117,
     "people": 2,
-    "pid": "1ce0c9f1-097b-4b8e-8b97-fef97c51f83a",
+    "pid": "c3dbbb35-9c59-4a65-9733-a920c65af236",
     "prefix": "相思苦/frames/EP002/SHOT-S117",
     "done": true
   },
@@ -139,7 +139,7 @@
     "ep": "EP002",
     "seed": 60118,
     "people": 2,
-    "pid": "cff89f56-5b2e-4569-91a3-5d5237915f6f",
+    "pid": "bcd0799c-f6ea-4031-addc-c46989669782",
     "prefix": "相思苦/frames/EP002/SHOT-S118",
     "done": true
   },
@@ -147,7 +147,7 @@
     "ep": "EP002",
     "seed": 60119,
     "people": 2,
-    "pid": "96ce22bd-6b26-40b1-a65f-9c4634cbcc93",
+    "pid": "972812fa-8693-45f5-9ac8-e161d25876e5",
     "prefix": "相思苦/frames/EP002/SHOT-S119",
     "done": true
   },
@@ -155,7 +155,7 @@
     "ep": "EP002",
     "seed": 60120,
     "people": 2,
-    "pid": "5fedcd71-6b5f-475b-9a44-f3ee1d984a7f",
+    "pid": "661b17d1-5d3c-4697-9df0-b460e2dc9c85",
     "prefix": "相思苦/frames/EP002/SHOT-S120",
     "done": true
   },
@@ -195,7 +195,7 @@
     "ep": "EP002",
     "seed": 60125,
     "people": 2,
-    "pid": "b78dd90b-8101-48d0-8a98-39a7cb2c3385",
+    "pid": "da0e6372-901b-4582-8ba3-c8f7b5c71d17",
     "prefix": "相思苦/frames/EP002/SHOT-S125",
     "done": true
   },
@@ -211,7 +211,7 @@
     "ep": "EP002",
     "seed": 60127,
     "people": 2,
-    "pid": "d7d3c197-c607-41d1-a50e-6a8247ffd77b",
+    "pid": "d4ebd9a3-b09d-40a8-b1a9-862107a956ee",
     "prefix": "相思苦/frames/EP002/SHOT-S127",
     "done": true
   },
@@ -267,7 +267,7 @@
     "ep": "EP002",
     "seed": 60134,
     "people": 2,
-    "pid": "8fb74a97-d203-4199-afd9-b1599015e982",
+    "pid": "94e6303c-3157-4642-a671-04e335f54b06",
     "prefix": "相思苦/frames/EP002/SHOT-S134",
     "done": true
   },
@@ -277,6 +277,118 @@
     "people": 2,
     "pid": "c8a57f62-e31e-47a1-b54e-eff306db1b2d",
     "prefix": "相思苦/frames/EP002/SHOT-S135",
+    "done": true
+  },
+  "S004": {
+    "ep": "EP001",
+    "seed": 50004,
+    "people": 1,
+    "pid": "3a074e3a-bc9e-4f8b-8298-8f7fa75c89cc",
+    "prefix": "相思苦/frames/EP001/SHOT-S004",
+    "done": true
+  },
+  "S005": {
+    "ep": "EP001",
+    "seed": 50005,
+    "people": 2,
+    "pid": "b4cd6adc-d9ea-41d5-a27c-fb8e31342ff4",
+    "prefix": "相思苦/frames/EP001/SHOT-S005",
+    "done": true
+  },
+  "S006": {
+    "ep": "EP001",
+    "seed": 50006,
+    "people": 2,
+    "pid": "0193c2dc-5794-4f6d-8c4d-bc6a48226511",
+    "prefix": "相思苦/frames/EP001/SHOT-S006",
+    "done": true
+  },
+  "S007": {
+    "ep": "EP001",
+    "seed": 50007,
+    "people": 2,
+    "pid": "1af45eab-6460-433a-b179-2cd732c3560a",
+    "prefix": "相思苦/frames/EP001/SHOT-S007",
+    "done": true
+  },
+  "S009": {
+    "ep": "EP001",
+    "seed": 50009,
+    "people": 2,
+    "pid": "9b0e7808-2ead-4ee4-8cf2-719a07d17b1d",
+    "prefix": "相思苦/frames/EP001/SHOT-S009",
+    "done": true
+  },
+  "S012": {
+    "ep": "EP001",
+    "seed": 50012,
+    "people": 1,
+    "pid": "07ef0061-bdba-4c39-97cf-ceec5b61fe2a",
+    "prefix": "相思苦/frames/EP001/SHOT-S012",
+    "done": true
+  },
+  "S018": {
+    "ep": "EP001",
+    "seed": 50018,
+    "people": 2,
+    "pid": "dce1f137-bc8e-4b1b-a498-86355c1fa490",
+    "prefix": "相思苦/frames/EP001/SHOT-S018",
+    "done": true
+  },
+  "S019": {
+    "ep": "EP001",
+    "seed": 50019,
+    "people": 2,
+    "pid": "497bf517-64fa-474d-9557-9da380fa847f",
+    "prefix": "相思苦/frames/EP001/SHOT-S019",
+    "done": true
+  },
+  "S020": {
+    "ep": "EP001",
+    "seed": 50020,
+    "people": 2,
+    "pid": "e6014cbf-4c9b-410f-a76b-7c20f11245cb",
+    "prefix": "相思苦/frames/EP001/SHOT-S020",
+    "done": true
+  },
+  "S021": {
+    "ep": "EP001",
+    "seed": 50021,
+    "people": 2,
+    "pid": "5fe3e46c-ab19-47b6-9fc7-68468dbf7dc9",
+    "prefix": "相思苦/frames/EP001/SHOT-S021",
+    "done": true
+  },
+  "S022": {
+    "ep": "EP001",
+    "seed": 50022,
+    "people": 1,
+    "pid": "740a5b07-059f-4a9e-a7c0-e8b4704ac59a",
+    "prefix": "相思苦/frames/EP001/SHOT-S022",
+    "done": true
+  },
+  "S023": {
+    "ep": "EP001",
+    "seed": 50023,
+    "people": 1,
+    "pid": "d0fe6935-1027-493d-818a-1af4c4de0308",
+    "prefix": "相思苦/frames/EP001/SHOT-S023",
+    "done": true
+  },
+  "S025": {
+    "ep": "EP001",
+    "seed": 50025,
+    "people": 2,
+    "pid": "df211309-8fe2-453b-b5ac-ba5a2eba4071",
+    "prefix": "相思苦/frames/EP001/SHOT-S025",
+    "done": true
+  },
+  "S033": {
+    "ep": "EP001",
+    "seed": 50033,
+    "people": 1,
+    "pid": "1e74349a-8d5a-42d3-9bc6-49669d78b8ae",
+    "prefix": "相思苦/frames/EP001/SHOT-S033",
     "done": true
   }
 }

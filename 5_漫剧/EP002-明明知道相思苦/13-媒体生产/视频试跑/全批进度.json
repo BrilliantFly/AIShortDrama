@@ -1,496 +1,209 @@
 {
   "done": {
-    "S001": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "9387ecf8-1296-4566-bb4d-e43e7c8903c2",
-      "frames": 73,
-      "output_exists": true
-    },
-    "S002": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "7cb64317-3f6e-4b8d-9d59-b570a0a1b682",
-      "frames": 56,
-      "output_exists": true
-    },
-    "S003": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "9d03006f-8e95-49c3-880d-33db3b6bf2a3",
-      "frames": 39,
-      "output_exists": true
-    },
     "S004": {
       "ep": "EP001",
       "status": "done",
-      "prompt_id": "afb91dbb-7f6e-4fd0-8783-39690afa9c04",
+      "prompt_id": "b2c75fcc-323d-4416-823e-9b439ad50bac",
       "frames": 107,
       "output_exists": true
     },
     "S005": {
       "ep": "EP001",
       "status": "done",
-      "prompt_id": "ac81499d-3ed8-45d4-9264-d96f50c8d215",
+      "prompt_id": "01208a30-efa4-4891-a566-b8906453527b",
       "frames": 56,
       "output_exists": true
     },
     "S006": {
       "ep": "EP001",
       "status": "done",
-      "prompt_id": "0f1681d2-3f8b-4541-a506-4dc1c720af73",
+      "prompt_id": "b0829c06-0b34-4d74-b09e-b2e7f8a44db5",
       "frames": 56,
       "output_exists": true
     },
     "S007": {
       "ep": "EP001",
       "status": "done",
-      "prompt_id": "0cf7ef62-6ce2-4251-8ecb-bdab963e919a",
+      "prompt_id": "42efe263-ae4d-455c-9fac-dec305e3976b",
       "frames": 90,
-      "output_exists": true
-    },
-    "S008": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "22eb3939-7f10-4d3f-927c-3fd7831b63d8",
-      "frames": 39,
       "output_exists": true
     },
     "S009": {
       "ep": "EP001",
       "status": "done",
-      "prompt_id": "5abd6e52-c52f-4237-adeb-cf2068822d0c",
+      "prompt_id": "532ca4c7-f19e-42c5-9856-034797cda08d",
       "frames": 73,
-      "output_exists": true
-    },
-    "S010": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "abba62fd-8017-4445-ac97-249ffd9e3e73",
-      "frames": 39,
-      "output_exists": true
-    },
-    "S011": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "7c66f56b-6c23-43a9-997d-5ed081546959",
-      "frames": 56,
       "output_exists": true
     },
     "S012": {
       "ep": "EP001",
       "status": "done",
-      "prompt_id": "ed640db5-b952-449e-aa25-5cad2d29b4ca",
+      "prompt_id": "ffd0b9b5-e285-49ca-9322-f91b01a9dc22",
       "frames": 73,
-      "output_exists": true
-    },
-    "S013": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "a2e4b1aa-d166-4775-998b-6cc929f586a7",
-      "frames": 22,
-      "output_exists": true
-    },
-    "S014": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "175bb4f0-2e23-4080-9c78-ba05428e6323",
-      "frames": 56,
-      "output_exists": true
-    },
-    "S015": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "03c8c0f2-c7b0-46aa-b2bb-c96593d0e776",
-      "frames": 39,
-      "output_exists": true
-    },
-    "S016": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "fa688dc2-0227-480e-8b2d-89f7c8882908",
-      "frames": 90,
-      "output_exists": true
-    },
-    "S017": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "0b8543ed-97b2-4110-90ef-6d103fec67d9",
-      "frames": 39,
       "output_exists": true
     },
     "S018": {
       "ep": "EP001",
       "status": "done",
-      "prompt_id": "857a014d-d992-459d-b51c-0e2248528159",
+      "prompt_id": "c979f9a7-aa81-4717-b2b0-3a2b3a63a213",
       "frames": 90,
       "output_exists": true
     },
     "S019": {
       "ep": "EP001",
       "status": "done",
-      "prompt_id": "40824954-6d3c-4f4e-bdea-18fc9e7f858a",
+      "prompt_id": "227ae8c3-4541-45ca-a7b5-2fdee2d07c59",
       "frames": 73,
       "output_exists": true
     },
     "S020": {
       "ep": "EP001",
       "status": "done",
-      "prompt_id": "178be5ac-a660-447e-b6dd-79bf6cb5c542",
+      "prompt_id": "1d036e89-7d80-43fc-bbde-8b4e74f03b50",
       "frames": 56,
       "output_exists": true
     },
     "S021": {
       "ep": "EP001",
       "status": "done",
-      "prompt_id": "9a31366b-332f-4196-b1db-05fba496075a",
+      "prompt_id": "841fc699-2c7f-4c79-8c88-f7010f37281c",
       "frames": 56,
       "output_exists": true
     },
     "S022": {
       "ep": "EP001",
       "status": "done",
-      "prompt_id": "59befcd4-ab6a-4fac-8c34-f0737d1211e8",
+      "prompt_id": "5fda08c1-3593-4a4d-9b7c-4ca5f7d714fc",
       "frames": 39,
       "output_exists": true
     },
     "S023": {
       "ep": "EP001",
       "status": "done",
-      "prompt_id": "39c05777-2d52-4a89-a0fc-f552e1a9318f",
-      "frames": 39,
-      "output_exists": true
-    },
-    "S024": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "3ca7f99f-b621-4f09-bc6e-fa277d5c2d2a",
+      "prompt_id": "75e20619-7dee-426f-84ec-f4e15405dd49",
       "frames": 39,
       "output_exists": true
     },
     "S025": {
       "ep": "EP001",
       "status": "done",
-      "prompt_id": "df46deb1-b2d4-47c4-93b3-11121d1a95e2",
+      "prompt_id": "7f0caf5f-c67e-4c28-b231-694238bd1fe6",
       "frames": 73,
-      "output_exists": true
-    },
-    "S026": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "ae0f007b-068a-499c-9181-e3f65180c35b",
-      "frames": 39,
-      "output_exists": true
-    },
-    "S027": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "ffe7f209-da28-45ac-9c1f-8e4c623498c4",
-      "frames": 56,
-      "output_exists": true
-    },
-    "S028": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "474bc31b-3a95-4e52-a079-3a34f0356beb",
-      "frames": 56,
-      "output_exists": true
-    },
-    "S029": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "73949478-c312-41a0-9a1a-67c425bd637a",
-      "frames": 56,
-      "output_exists": true
-    },
-    "S030": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "ad851979-4854-4978-8f34-a9088dc9bc0e",
-      "frames": 39,
-      "output_exists": true
-    },
-    "S031": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "48a9d3d0-d573-4139-b750-cca1f4b5649b",
-      "frames": 56,
-      "output_exists": true
-    },
-    "S032": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "4044bcc5-5b30-4bca-9d04-195613206c55",
-      "frames": 56,
       "output_exists": true
     },
     "S033": {
       "ep": "EP001",
       "status": "done",
-      "prompt_id": "33c061fe-5312-4e18-85f2-e85189c1b71c",
+      "prompt_id": "30bf178d-cdf3-4be5-bdb6-f5d6fd56d3b2",
       "frames": 73,
-      "output_exists": true
-    },
-    "S034": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "c7d31de7-0814-44c6-8f88-5c6d968c2fa7",
-      "frames": 56,
-      "output_exists": true
-    },
-    "S035": {
-      "ep": "EP001",
-      "status": "done",
-      "prompt_id": "184243f6-c910-4047-8b35-a50a9ad43f50",
-      "frames": 56,
-      "output_exists": true
-    },
-    "S101": {
-      "ep": "EP002",
-      "status": "done",
-      "prompt_id": "0bc887ac-5495-47df-a31c-cc8f61016931",
-      "frames": 90,
-      "output_exists": true
-    },
-    "S102": {
-      "ep": "EP002",
-      "status": "done",
-      "prompt_id": "bd650628-8023-48e8-b3fd-2035b66ac8fb",
-      "frames": 56,
-      "output_exists": true
-    },
-    "S103": {
-      "ep": "EP002",
-      "status": "done",
-      "prompt_id": "e2b9536b-2d65-4007-b8fd-e99f9ee03ddc",
-      "frames": 56,
       "output_exists": true
     },
     "S104": {
       "ep": "EP002",
       "status": "done",
-      "prompt_id": "ab8e48ea-a02d-4919-9290-a7d766284fb3",
+      "prompt_id": "e4a77272-4386-436a-a010-02a4e75fd8fd",
       "frames": 39,
       "output_exists": true
     },
     "S105": {
       "ep": "EP002",
       "status": "done",
-      "prompt_id": "45855abd-6a05-4c9b-894d-36d26936d51e",
+      "prompt_id": "9699e075-465d-4e22-845a-0bedcdfc016b",
       "frames": 73,
       "output_exists": true
     },
     "S106": {
       "ep": "EP002",
       "status": "done",
-      "prompt_id": "2009ae61-aa91-4dbb-9e69-98dc5cd4c7d4",
-      "frames": 39,
-      "output_exists": true
-    },
-    "S107": {
-      "ep": "EP002",
-      "status": "done",
-      "prompt_id": "163f6be7-ada1-4f0d-a48e-159f3134b171",
+      "prompt_id": "79020953-2b07-4921-9a4e-06e2e4a255d7",
       "frames": 39,
       "output_exists": true
     },
     "S108": {
       "ep": "EP002",
       "status": "done",
-      "prompt_id": "ac8fac17-f977-4a0b-8bff-f5c981ace1f9",
+      "prompt_id": "c4f2cfb4-475f-4849-8dee-d58115e80428",
       "frames": 56,
       "output_exists": true
     },
     "S109": {
       "ep": "EP002",
       "status": "done",
-      "prompt_id": "56d1ef39-97af-4eb0-88e5-1d4eb77c586e",
+      "prompt_id": "30a22fb3-c1e9-4fa9-9079-d45b0b089f0e",
       "frames": 73,
       "output_exists": true
     },
     "S110": {
       "ep": "EP002",
       "status": "done",
-      "prompt_id": "01a5488f-dcc8-4b68-868b-4785fdc4220b",
+      "prompt_id": "f2aedc29-d392-4bc1-965d-9914427ea6b8",
       "frames": 56,
-      "output_exists": true
-    },
-    "S111": {
-      "ep": "EP002",
-      "status": "done",
-      "prompt_id": "495f174c-92aa-4be0-a96a-73475bb16547",
-      "frames": 39,
-      "output_exists": true
-    },
-    "S112": {
-      "ep": "EP002",
-      "status": "done",
-      "prompt_id": "0b552a9a-6584-4ace-b4e7-41777811cba6",
-      "frames": 56,
-      "output_exists": true
-    },
-    "S113": {
-      "ep": "EP002",
-      "status": "done",
-      "prompt_id": "8c6dd0c6-6230-4732-8188-2defdbc629a7",
-      "frames": 39,
       "output_exists": true
     },
     "S114": {
       "ep": "EP002",
       "status": "done",
-      "prompt_id": "62a72aaf-5397-4199-a1d5-11370c62fbcd",
+      "prompt_id": "413baca5-c806-4d69-9a9e-6fb734e71e80",
       "frames": 73,
       "output_exists": true
     },
     "S115": {
       "ep": "EP002",
       "status": "done",
-      "prompt_id": "6ac1eaa2-c9cc-4063-beff-c61bab3fb8f8",
-      "frames": 56,
-      "output_exists": true
-    },
-    "S116": {
-      "ep": "EP002",
-      "status": "done",
-      "prompt_id": "544ac6a7-c25b-4fae-8ebe-91c04dfb181d",
+      "prompt_id": "392f8d1c-dd89-4612-a87a-efea2445fb3e",
       "frames": 56,
       "output_exists": true
     },
     "S117": {
       "ep": "EP002",
       "status": "done",
-      "prompt_id": "97ae077c-4843-4ebd-92b4-6282a00740e1",
+      "prompt_id": "2302da0c-8696-49fa-9f1d-bb1cd3902177",
       "frames": 90,
       "output_exists": true
     },
     "S118": {
       "ep": "EP002",
       "status": "done",
-      "prompt_id": "9af45793-1e7b-4771-9043-f20ce9af8857",
+      "prompt_id": "6380d027-c2c2-48c4-aa08-a0de6e1dd987",
       "frames": 73,
       "output_exists": true
     },
     "S119": {
       "ep": "EP002",
       "status": "done",
-      "prompt_id": "bdf72f13-c0da-4343-8a7f-d7fb3970225b",
+      "prompt_id": "ffd840d3-8289-4257-b87f-bb2645ba14da",
       "frames": 73,
       "output_exists": true
     },
     "S120": {
       "ep": "EP002",
       "status": "done",
-      "prompt_id": "5d66d728-72f0-4a85-a43a-997f7551b452",
+      "prompt_id": "1c7484f6-f4ec-4461-bc96-54aba7cc15f4",
       "frames": 107,
-      "output_exists": true
-    },
-    "S121": {
-      "ep": "EP002",
-      "status": "done",
-      "prompt_id": "55b644b8-1076-45c0-b28d-02dff3028c7c",
-      "frames": 73,
-      "output_exists": true
-    },
-    "S122": {
-      "ep": "EP002",
-      "status": "done",
-      "prompt_id": "8892d540-7668-4890-97fb-58cee9694aa8",
-      "frames": 39,
-      "output_exists": true
-    },
-    "S123": {
-      "ep": "EP002",
-      "status": "done",
-      "prompt_id": "c371170d-e47e-4107-add3-ee34cd940bd2",
-      "frames": 56,
-      "output_exists": true
-    },
-    "S124": {
-      "ep": "EP002",
-      "status": "done",
-      "prompt_id": "a8143a06-0d3e-45a6-8b43-b3038c7fb675",
-      "frames": 39,
       "output_exists": true
     },
     "S125": {
       "ep": "EP002",
       "status": "done",
-      "prompt_id": "e89a079f-8852-4626-8d00-e98123e26cf5",
+      "prompt_id": "bd90a537-c15d-43b6-8d4d-9da8a0d1a94d",
       "frames": 90,
-      "output_exists": true
-    },
-    "S126": {
-      "ep": "EP002",
-      "status": "done",
-      "prompt_id": "96d806f1-5e1d-49ce-8035-10ff324d1286",
-      "frames": 56,
       "output_exists": true
     },
     "S127": {
       "ep": "EP002",
       "status": "done",
-      "prompt_id": "f341a948-2348-4544-ad19-e4764b55226c",
+      "prompt_id": "7a5afa89-a844-4790-bc19-31318d0d8212",
       "frames": 107,
-      "output_exists": true
-    },
-    "S128": {
-      "ep": "EP002",
-      "status": "done",
-      "prompt_id": "3bdd9922-c7ac-47cb-b7a5-a6462311aab1",
-      "frames": 56,
-      "output_exists": true
-    },
-    "S129": {
-      "ep": "EP002",
-      "status": "done",
-      "prompt_id": "03ee32dd-196d-406d-a92e-ac3f1714cd3f",
-      "frames": 73,
-      "output_exists": true
-    },
-    "S130": {
-      "ep": "EP002",
-      "status": "done",
-      "prompt_id": "33704eb7-bc3b-490f-b1de-1df2f5135786",
-      "frames": 56,
-      "output_exists": true
-    },
-    "S131": {
-      "ep": "EP002",
-      "status": "done",
-      "prompt_id": "050f698d-771b-4a22-836a-2b30d8eb42e6",
-      "frames": 73,
-      "output_exists": true
-    },
-    "S132": {
-      "ep": "EP002",
-      "status": "done",
-      "prompt_id": "8e0eb566-d383-4e56-84bf-e71e3a08391d",
-      "frames": 56,
-      "output_exists": true
-    },
-    "S133": {
-      "ep": "EP002",
-      "status": "done",
-      "prompt_id": "7ad43eca-b28e-4617-9e16-ee5325a64ef6",
-      "frames": 39,
       "output_exists": true
     },
     "S134": {
       "ep": "EP002",
       "status": "done",
-      "prompt_id": "f1c0e553-b304-4605-831e-20b9d2650528",
-      "frames": 90,
-      "output_exists": true
-    },
-    "S135": {
-      "ep": "EP002",
-      "status": "done",
-      "prompt_id": "e099188b-bfa8-47e9-a0e3-e75a652da9ed",
+      "prompt_id": "2d82fc22-1167-4f58-963b-83c5853417b7",
       "frames": 90,
       "output_exists": true
     }
   },
-  "started_at": "2026-12-10 22:47:19",
-  "updated_at": "2026-12-11 00:08:59"
+  "started_at": "2026-12-11 08:49:04",
+  "updated_at": "2026-12-11 09:29:09"
 }
