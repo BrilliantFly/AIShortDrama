@@ -1,8 +1,8 @@
 {
  "schema": "1.0",
  "name": "漫剧全流程工作流",
- "version": "0.4.8",
- "updated": "2026-12-10",
+ "version": "0.4.9",
+ "updated": "2026-12-11",
  "principle": "槽位固定，实现可换；要素逐层补，换实现只改 active 一个字段，门禁自动验",
  "workspace": {
   "root": "_工作流产物",
@@ -271,14 +271,15 @@
     "skill_root:check_storyboard_frames.py",
     "skill_root:check_blocking_plan.py",
     "skill_root:check_timing_budget.py",
-    "skill_root:check_vfx_plan.py"
+    "skill_root:check_vfx_plan.py",
+    "skill_root:check_pacing_rhythm.py"
    ],
    "gates_by_route": {
     "r2v": [
      "r2v_gate_root:check_shot_size_ladder.py"
     ]
    },
-   "notes": "景别阶梯机械门为 r2v 路线专属（r2v 节奏靠景别阶梯做、不靠运镜做）；fl2v 路线等价门禁是 N07 的 check_camera_craft，勿跨路线套用；check_blocking_plan=调度图硬门禁（先画图后拆镜：区块存在/站位机位灯位行/动机源括号/机位镜号引用/简版越权，2026-12-06 吸收自网络参考后自有实现）；check_timing_budget=台词估时/字数预算门禁（语速公式+三档字数+40硬顶，2026-12-06 吸收自网络参考后自有实现）；2026-12-07 补特效归属门：check_vfx_plan=画面级动态效果镜必建特效归属表（生成内/后期/不做三选一、七字段、一镜一主特效、四级层级、终点收束），吸收自 seedance-vfx 后自有实现 2026-12-09 A1 档：check_blocking_plan 新增 --require-location-ref opt-in（场景框未引用《视觉设定》地点条目 WARN，首场豁免）+ 站位人数计数 WARN（简版区块实际 3+ 主体，位置词保守判定）。 2026-12-09 A2+B：弧线转折位绑定（B#15）+三人切点轮转 L0（B#16）+建立镜编排（B#20）+陈设变化入账本（B#21）+片头片尾镜编排（B#22 06 侧）+特效动机第 8 列（B#25）；references/blocking-playbooks.md 自有增补四人对峙两阵营跨轴规则（B#19）。 2026-12-09 第三轮条文全量：N3 视线接力 L0、S7 比例镜、S4 承载规则联动；playbooks 加长镜接力段（H2）与初雪/天台+雨中告白六镜桥段（R6）。 2026-12-09 暂缓项激活：V1 垂直调度权力语义（playbooks 自有增补）、V3 留白镜句式（06 信息覆盖账本）。",
+   "notes": "景别阶梯机械门为 r2v 路线专属（r2v 节奏靠景别阶梯做、不靠运镜做）；fl2v 路线等价门禁是 N07 的 check_camera_craft，勿跨路线套用；check_blocking_plan=调度图硬门禁（先画图后拆镜：区块存在/站位机位灯位行/动机源括号/机位镜号引用/简版越权，2026-12-06 吸收自网络参考后自有实现）；check_timing_budget=台词估时/字数预算门禁（语速公式+三档字数+40硬顶，2026-12-06 吸收自网络参考后自有实现）；2026-12-07 补特效归属门：check_vfx_plan=画面级动态效果镜必建特效归属表（生成内/后期/不做三选一、七字段、一镜一主特效、四级层级、终点收束），吸收自 seedance-vfx 后自有实现 2026-12-09 A1 档：check_blocking_plan 新增 --require-location-ref opt-in（场景框未引用《视觉设定》地点条目 WARN，首场豁免）+ 站位人数计数 WARN（简版区块实际 3+ 主体，位置词保守判定）。 2026-12-09 A2+B：弧线转折位绑定（B#15）+三人切点轮转 L0（B#16）+建立镜编排（B#20）+陈设变化入账本（B#21）+片头片尾镜编排（B#22 06 侧）+特效动机第 8 列（B#25）；references/blocking-playbooks.md 自有增补四人对峙两阵营跨轴规则（B#19）。 2026-12-09 第三轮条文全量：N3 视线接力 L0、S7 比例镜、S4 承载规则联动；playbooks 加长镜接力段（H2）与初雪/天台+雨中告白六镜桥段（R6）。 2026-12-09 暂缓项激活：V1 垂直调度权力语义（playbooks 自有增补）、V3 留白镜句式（06 信息覆盖账本）。 check_pacing_rhythm=叙事节奏/呼吸门（2026-12-11 吸收自 EP002 成片叙事感缺失复盘，经验库《叙事感缺失根因与四层预防》F84；镜均时长/镜数预算/短镜簇/硬切率四项，默认 WARN、--strict 升 ERROR、蒙太奇段豁免 W1/W3、FAIL-closed；阈值是参考值非固定比例；与 check_beat_grid 卡点门正交，门只算时长算术不判叙事感）。",
    "cinema_elements": [
     "景别阶梯",
     "剪辑连续性",
@@ -506,9 +507,10 @@
    "gates": [
     "gate_root:check_delivery_media.py",
     "skill_root:check_asr_subtitles.py",
-    "skill_root:check_beat_grid.py"
+    "skill_root:check_beat_grid.py",
+    "skill_root:check_pacing_rhythm.py"
    ],
-   "notes": "N11A 成品精修终验用 vendor/引用/交付工具/delivery_qc.py（10 项+验收报告，不在 gate_root 解析范围内故不入 gates；两门禁互补：check_delivery_media=媒体规格，delivery_qc=内容终验） check_beat_grid=音乐卡点/剪辑率 opt-in 门（2026-12-09 吸收 cut-on-the-one）：6 项算术 ERROR（OFF_GRID/SHORT_READ/GAP_OR_OVERLAP/SFX_LATE/PAST_SONG/ENDS_MID_PHRASE）+ 6 项阈值 WARN（--strict 升 ERROR），无网格声明 SKIP 老项目豁免；解析失败 FAIL-closed。方法论来源 cut-on-the-one(MIT,77767e1)，自有实现不 import vendor。 2026-12-09 第三轮 A 档：check_beat_grid 加豁免词（蒙太奇段→W8/W11、调度长镜→W11、音乐主导段→W10/W8，ERROR 项永不豁免）；14 层配套蒙太奇段登记/剪辑驱动双模式/音乐主导段与声音三态条文。 2026-12-09 第三轮条文全量：E1 宣告式转场（划像/分屏/时间压缩）+H1 声音宣告与声画错位声明。",
+   "notes": "N11A 成品精修终验用 vendor/引用/交付工具/delivery_qc.py（10 项+验收报告，不在 gate_root 解析范围内故不入 gates；两门禁互补：check_delivery_media=媒体规格，delivery_qc=内容终验） check_beat_grid=音乐卡点/剪辑率 opt-in 门（2026-12-09 吸收 cut-on-the-one）：6 项算术 ERROR（OFF_GRID/SHORT_READ/GAP_OR_OVERLAP/SFX_LATE/PAST_SONG/ENDS_MID_PHRASE）+ 6 项阈值 WARN（--strict 升 ERROR），无网格声明 SKIP 老项目豁免；解析失败 FAIL-closed。方法论来源 cut-on-the-one(MIT,77767e1)，自有实现不 import vendor。 2026-12-09 第三轮 A 档：check_beat_grid 加豁免词（蒙太奇段→W8/W11、调度长镜→W11、音乐主导段→W10/W8，ERROR 项永不豁免）；14 层配套蒙太奇段登记/剪辑驱动双模式/音乐主导段与声音三态条文。 2026-12-09 第三轮条文全量：E1 宣告式转场（划像/分屏/时间压缩）+H1 声音宣告与声画错位声明。 check_pacing_rhythm=叙事节奏/呼吸门（2026-12-11 吸收自 EP002 成片叙事感缺失复盘，经验库《叙事感缺失根因与四层预防》F84；镜均时长/镜数预算/短镜簇/硬切率四项，默认 WARN、--strict 升 ERROR、蒙太奇段豁免 W1/W3、FAIL-closed；阈值是参考值非固定比例；与 check_beat_grid 卡点门正交，门只算时长算术不判叙事感）。",
    "cinema_elements": [
     "剪辑第二度创作",
     "转场",
@@ -732,5 +734,5 @@
    "desc": "旁支节点:拆解对标成片或反推自家成片,实测数据交 N02 拟节奏方案,手法清单供各创作层参考"
   }
  ],
- "note": "SKILLS/ 下 16 个要素 skill：06 分镜骨架建主干，07/08/09/10/11 在同一份分镜.md 上逐层补字段（见 SKILLS/字段契约.md）"
+ "note": "SKILLS/ 下 16 个要素 skill：06 分镜骨架建主干，07/08/09/10/11 在同一份分镜.md 上逐层补字段（见 SKILLS/字段契约.md） 2026-12-11 v0.4.9：N06/N11 加 check_pacing_rhythm 叙事节奏/呼吸门（四项 WARN/strict、蒙太奇豁免、与卡点门正交）。"
 }

@@ -74,6 +74,32 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(rc, 1, out)
         self.assertIn("烧字", out)
 
+    def test_c12b_verbatim_with_strong_tail_passes(self):
+        """C12-b：verbatim 台词 + 强禁字尾句三锚齐全 = 合法（普通话对白/画面无字）。"""
+        p = write_txt(self.root,
+            "她说话。台词逐字为：「没的事。」口型与台词逐字精准对齐。 "
+            "No on-screen text, no captions, no subtitles, no burned-in words of any language; "
+            "the dialogue is spoken aloud in Mandarin Chinese only, all subtitles are added in post-production.")
+        rc, out = run("--shot-file", str(p), "--out", str(self.root))
+        self.assertEqual(rc, 0, out)
+        self.assertIn("C12-b 豁免生效", out)
+
+    def test_c12b_verbatim_weak_tail_still_fails(self):
+        """C12-b：verbatim 台词只配普通弱尾句不足以豁免，仍 FAIL 防烧字。"""
+        p = write_txt(self.root, "她说话。台词逐字为：「没的事。」口型与台词逐字精准对齐。" + GOOD)
+        rc, out = run("--shot-file", str(p))
+        self.assertEqual(rc, 1, out)
+        self.assertIn("烧字", out)
+
+    def test_c12b_strong_tail_missing_mandarin_fails(self):
+        """C12-b：强尾句缺 Mandarin 语言锚 → 不豁免，FAIL。"""
+        p = write_txt(self.root,
+            "台词逐字为：「没的事。」No on-screen text, no captions; "
+            "the dialogue is spoken aloud, all subtitles are added in post-production.")
+        rc, out = run("--shot-file", str(p))
+        self.assertEqual(rc, 1, out)
+        self.assertIn("烧字", out)
+
     def test_missing_no_burn_tail_fails(self):
         p = write_txt(self.root, "medium close-up. She answers with a smile. Spoken dialogue in Mandarin: 「好」.")
         rc, out = run("--shot-file", str(p))

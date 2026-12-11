@@ -55,6 +55,15 @@ BURN_MARKERS = (
 NO_BURN_TOKENS = re.compile(
     r"no\s+text[,.]?\s*no\s+watermark|no\s+text|no\s+watermark|subtitles?\s+(?:are\s+)?(?:added\s+in\s+post|burned)",
     re.I)
+# C12-b 强禁字尾句（2026-12-11）：verbatim 台词豁免条件——必须同时满足三锚，缺一不豁免
+# ① spoken aloud（明确"说出来"而非"显示在画面"）② in Mandarin（语言锚）③ no on-screen text/captions（禁屏显）
+# 注意：普通 NO_BURN_TOKENS（含 "no text"/"subtitles burned"）不足以豁免裸奔 verbatim，
+# 否则旧的 F74 反例会被误放行——C12-b 要求的是更强的明示组合。
+STRONG_NO_BURN = (
+    re.compile(r"spoken\s+aloud", re.I),
+    re.compile(r"in\s+mandarin", re.I),
+    re.compile(r"no\s+on[- ]?screen\s+text|no\s+captions|no\s+burned[- ]in\s+words", re.I),
+)
 # Spoken dialogue 英文表述（F74 修复做法）
 SPOKEN_TOKEN = re.compile(r"Spoken\s+dialogue", re.I)
 # detailed_description 段名残留（只取段内容但段名没剥）
@@ -108,12 +117,17 @@ def check_prompt(text):
         m = pat.search(text)
         if m:
             fails.append(f"六段式元描述残留：{m.group(0)[:40]}")
+    # C12-b：verbatim 台词（台词逐字为/口型与台词）+ 强禁字尾句三锚齐全 = 合法豁免。
+    # 裸奔 verbatim（无强尾句）仍 FAIL——防 F74 烧字复发。
+    strong_ok = all(p.search(text) for p in STRONG_NO_BURN)
     for pat in BURN_MARKERS:
         m = pat.search(text)
-        if m:
-            fails.append(f"台词烧字元指令残留：{m.group(0)[:30]}")
+        if m and not strong_ok:
+            fails.append(f"台词烧字元指令残留：{m.group(0)[:30]}（需 C12-b 强禁字尾句豁免）")
     if not NO_BURN_TOKENS.search(text):
         fails.append("缺禁烧字尾句（No text / no watermark / subtitles burned / added in post）")
+    if strong_ok and any(p.search(text) for p in BURN_MARKERS):
+        warns.append("C12-b 豁免生效：verbatim 台词 + 强禁字尾句，生成后必须 ASR 验普通话 + 逐帧复扫验无烧字")
     if SEGNAME_TOKEN.search(text):
         warns.append("detailed_description: 段名残留（应只取段内容）")
     if CN_QUOTE.search(text) and not SPOKEN_TOKEN.search(text):
@@ -174,6 +188,7 @@ def main():
             "meta_markers_FAIL": "N12 六段式元描述（<Picture>/<Subject>/subject_definitions/retention_analysis/cast reference sheet 等）",
             "burn_markers_FAIL": "中文台词烧字指令（台词逐字为/口型与台词）",
             "no_burn_tail_FAIL": "缺禁烧字尾句（No text/no watermark/subtitles burned/added in post）",
+            "c12b_exemption": "verbatim 台词 + 强禁字尾句三锚（spoken aloud + in Mandarin + no on-screen text/captions）= 合法；生成后 ASR+逐帧复扫人工确认",
             "segname_WARN": "detailed_description: 段名残留",
             "spoken_WARN": "含「」台词但缺 Spoken dialogue 表述",
         },
