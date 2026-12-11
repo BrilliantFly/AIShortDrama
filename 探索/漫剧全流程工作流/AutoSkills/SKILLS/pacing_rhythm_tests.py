@@ -118,7 +118,36 @@ check("JSON 输入 PASS", code == 0 and "镜数=5" in out, out)
 code, out = run("check_pacing_rhythm.py", "--plan", CLEAN, "--csv", CSVP)
 check("互斥输入报错", code != 0, out)
 
+# 15 产线 CSV 字段 duration_sec（本仓库 shotlist 实际字段）
+CSVP2 = with_text("shot_id,duration_sec\nS101,4\nS102,4\nS103,4\n", ".csv")
+code, out = run("check_pacing_rhythm.py", "--csv", CSVP2)
+check("CSV duration_sec 字段 PASS", code == 0 and "镜数=3" in out and "总时长=12.0" in out, out)
+
+# 16 产线 CSV 兜底 length_frames÷fps（只有帧数、默认 24fps：96+96+96=12s）
+CSVP3 = with_text("shot_id,length_frames\nS101,96\nS102,96\nS103,96\n", ".csv")
+code, out = run("check_pacing_rhythm.py", "--csv", CSVP3)
+check("CSV length_frames÷fps 兜底 PASS", code == 0 and "镜数=3" in out and "总时长=12.0" in out, out)
+
+# 17 动作匹配/视线匹配/声桥是合法非硬切手法，不误报 W4（F84 复盘实测硬切率虚高）
+SOFT = with_text(plan([4, 4, 4, 4], soft=True))
+code, out = run("check_pacing_rhythm.py", "--plan", SOFT)
+check("dissolve 软切不计硬切", code == 0 and "W4" not in out, out)
+MATCH = with_text(
+    "## CUT-01\n- 时长：4s\n- 转场：动作匹配（交出：A → 接住：B）\n"
+    "## CUT-02\n- 时长：4s\n- 转场：视线匹配（交出：A → 接住：B）\n"
+    "## CUT-03\n- 时长：4s\n- 转场：J-cut 声桥（画外先行）\n"
+    "## CUT-04\n- 时长：4s\n- 转场：硬切\n")
+code, out = run("check_pacing_rhythm.py", "--plan", MATCH)
+check("动作匹配/视线匹配/声桥非硬切（硬切率75%≤90%）", code == 0 and "W4" not in out, out)
+
+# 18 md 分镜转场字段被读取（此前 md 输入永远 W4 SKIP）
+MDMD = with_text(
+    "## SHOT-S101\n- 时长：4s\n- 转场：动作匹配\n"
+    "## SHOT-S102\n- 时长：4s\n- 转场：硬切\n", ".md")
+code, out = run("check_pacing_rhythm.py", "--md", MDMD)
+check("md 分镜读转场字段（算出硬切率）", code == 0 and "硬切率=50%" in out, out)
+
 if FAILED:
     print(f"\n结果：{len(FAILED)} 项 FAILED → {FAILED}")
     sys.exit(1)
-print("\n结果：全绿 PASS（14 项）")
+print("\n结果：全绿 PASS（19 项）")

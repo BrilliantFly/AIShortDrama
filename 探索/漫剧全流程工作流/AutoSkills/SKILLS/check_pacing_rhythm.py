@@ -3,7 +3,7 @@
 """check_pacing_rhythm.py — 叙事节奏/呼吸门（镜均时长·镜数预算·短镜簇·硬切率）。
 
 缘起：EP002 成片「每个分镜都很匆忙，感觉不到故事叙事感」复盘（经验库
-`7_经验库/叙事感缺失根因与四层预防_20261211.md` F84）。根因在下游执行层
+`7_经验库/工作流优化经验库.md` §83 F84）。根因在下游执行层
 （70 镜/176.8s=2.53s/镜 + 全硬切），不在剧本。本门把可机械判定的叙事密度项前置，
 与 `check_beat_grid`（音乐卡点对齐）正交：本门管「叙事呼吸」，那门管「踩拍」。
 
@@ -15,8 +15,8 @@
 输入（四选一）：
   --plan 剪辑单.md   `## CUT-NN` 段内 `- 时长：Xs` / `- 入点:` `- 出点:` / `- 转场：`
   --md   分镜.md     `- 时长：Xs`（镜边界：`- 镜号` / `SHOT-` / `## SHOT` / `N.`）
-  --csv  shotlist.csv duration/时长/秒数 列（无转场字段 → 硬切率 SKIP）
-  --json timeline.json segments[].duration / shots[].duration / 时长 / duration 字段
+  --csv  shotlist.csv duration/duration_sec/duration_s/时长/秒数 列，或 length_frames 列（按 --fps 换算，兜底）（无转场字段 → 硬切率 SKIP）
+  --json timeline.json segments[].duration / shots[].duration / duration_sec / 时长 字段
 
 检查项：
   E0 FAIL-closed：文件缺失 / 无有效镜 / 格式无法识别 → ERROR
@@ -54,9 +54,13 @@ DUR_RE = re.compile(r"([\d.]+)\s*(?:s|秒|S)?")
 IN_RE = re.compile(r"入点\s*[:：]\s*([\d.]+)")
 OUT_RE = re.compile(r"出点\s*[:：]\s*([\d.]+)")
 TRANS_RE = re.compile(r"转场")
-# 非硬切手法（出现即视为「有转场」，不计入硬切）
+# 非硬切手法（出现即视为「有转场」，不计入硬切）。
+# 2026-12-11 补：动作匹配/视线匹配/J-cut 声桥是剪辑连续性的合法非硬切手法，
+# 只认 dissolve 会把本仓库分镜的 match cut/声桥误判成硬切（F84 复盘时实测硬切率虚高到 0.97）。
 SOFT_CUT_RE = re.compile(
-    r"dissolve|xfade|叠化|划像|wipe|匹配剪辑|match\s*cut|淡入|淡出|fade|遮罩|whip\s*pan",
+    r"dissolve|xfade|叠化|划像|wipe|匹配剪辑|match\s*cut|淡入|淡出|fade|遮罩|whip\s*pan"
+    r"|动作匹配|视线匹配|视线揭示|声桥|J[- ]?cut|L[- ]?cut|声音宣告|声音蒙太奇"
+    r"|cut[- ]?on[- ]?action|动作接动作",
     re.IGNORECASE)
 
 EXEMPT_WORD = "蒙太奇段"
@@ -132,21 +136,38 @@ def parse_md(lines: list[str]) -> list[dict]:
         if EXEMPT_WORD in line:
             cur["exempt"] = True
         m = FIELD_RE.match(line)
-        if m and re.match(r"^时长$", m.group(1).strip()) and cur["duration"] is None:
-            cur["duration"] = _duration_from(m.group(2))
+        if not m:
+            continue
+        label, value = m.group(1).strip(), m.group(2).strip()
+        if re.match(r"^时长$", label) and cur["duration"] is None:
+            cur["duration"] = _duration_from(value)
+        elif TRANS_RE.search(label) and cur["transition"] is None:
+            cur["transition"] = value
     return shots
 
 
-def parse_csv(path: Path) -> list[dict]:
+def parse_csv(path: Path, fps: float = 24.0) -> list[dict]:
+    """产线 shotlist 兼容：duration_sec（H3/本仓库实际字段）/length_frames（帧数兜底）。
+
+    优先级：显式秒数字段 > length_frames÷fps。字段缺失不臆造时长，留给 E0 FAIL-closed。
+    """
     shots = []
     with path.open(encoding="utf-8-sig", newline="") as f:
         for i, row in enumerate(csv.DictReader(f), 2):
             dur = None
-            for key in ("duration", "时长", "duration_s", "秒数"):
+            for key in ("duration", "duration_sec", "duration_s", "时长", "秒数"):
                 if (row.get(key) or "").strip():
                     dur = _duration_from(row[key])
                     if dur is not None:
                         break
+            # 兜底：产线 shotlist 只有 length_frames 时按 fps 换算
+            if dur is None and (row.get("length_frames") or "").strip():
+                try:
+                    frames = float(str(row["length_frames"]).strip())
+                    if frames > 0 and fps > 0:
+                        dur = round(frames / fps, 3)
+                except ValueError:
+                    pass
             blob = " ".join(str(v) for v in row.values())
             trans = next((str(v) for k, v in row.items()
                           if k and re.search(r"转场|transition", k, re.I) and str(v).strip()), None)
@@ -254,6 +275,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cluster-n", type=int, default=5, help="短镜簇连续个数（默认 5）")
     ap.add_argument("--short", type=float, default=2.0, help="短镜阈值秒数（默认 2.0）")
     ap.add_argument("--max-hardcut", type=float, default=0.9, help="硬切率上限（默认 0.9）")
+    ap.add_argument("--fps", type=float, default=24.0, help="length_frames 兜底换算帧率（默认 24）")
     ap.add_argument("--strict", action="store_true", help="W1–W4 升 ERROR")
     args = ap.parse_args(argv)
 
@@ -269,7 +291,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.md:
             shots = parse_md(Path(args.md).read_text(encoding="utf-8").splitlines())
         elif args.csv:
-            shots = parse_csv(Path(args.csv))
+            shots = parse_csv(Path(args.csv), args.fps)
         else:
             shots = parse_json(args.json)
     except (OSError, ParseError) as e:

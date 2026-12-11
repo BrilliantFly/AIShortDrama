@@ -1,0 +1,298 @@
+{
+  "tool": "check_video_prompt_contract",
+  "checked": 35,
+  "pass": 35,
+  "warn": 0,
+  "fail": 0,
+  "rules": {
+    "meta_markers_FAIL": "N12 六段式元描述（<Picture>/<Subject>/subject_definitions/retention_analysis/cast reference sheet 等）",
+    "burn_markers_FAIL": "中文台词烧字指令（台词逐字为/口型与台词）",
+    "no_burn_tail_FAIL": "缺禁烧字尾句（No text/no watermark/subtitles burned/added in post）",
+    "c12b_exemption": "verbatim 台词 + 强禁字尾句三锚（spoken aloud + in Mandarin + no on-screen text/captions）= 合法；生成后 ASR+逐帧复扫人工确认",
+    "segname_WARN": "detailed_description: 段名残留",
+    "spoken_WARN": "含「」台词但缺 Spoken dialogue 表述"
+  },
+  "rows": [
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 529,
+      "id": "导演台prompt清单-v2.json[0].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 455,
+      "id": "导演台prompt清单-v2.json[1].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 590,
+      "id": "导演台prompt清单-v2.json[2].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 521,
+      "id": "导演台prompt清单-v2.json[3].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 594,
+      "id": "导演台prompt清单-v2.json[4].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 583,
+      "id": "导演台prompt清单-v2.json[5].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 529,
+      "id": "导演台prompt清单-v2.json[6].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 588,
+      "id": "导演台prompt清单-v2.json[7].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 663,
+      "id": "导演台prompt清单-v2.json[8].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 586,
+      "id": "导演台prompt清单-v2.json[9].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 601,
+      "id": "导演台prompt清单-v2.json[10].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 570,
+      "id": "导演台prompt清单-v2.json[11].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 626,
+      "id": "导演台prompt清单-v2.json[12].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 575,
+      "id": "导演台prompt清单-v2.json[13].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 594,
+      "id": "导演台prompt清单-v2.json[14].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 526,
+      "id": "导演台prompt清单-v2.json[15].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 611,
+      "id": "导演台prompt清单-v2.json[16].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 618,
+      "id": "导演台prompt清单-v2.json[17].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 600,
+      "id": "导演台prompt清单-v2.json[18].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 683,
+      "id": "导演台prompt清单-v2.json[19].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 597,
+      "id": "导演台prompt清单-v2.json[20].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 524,
+      "id": "导演台prompt清单-v2.json[21].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 510,
+      "id": "导演台prompt清单-v2.json[22].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 559,
+      "id": "导演台prompt清单-v2.json[23].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 664,
+      "id": "导演台prompt清单-v2.json[24].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 594,
+      "id": "导演台prompt清单-v2.json[25].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 638,
+      "id": "导演台prompt清单-v2.json[26].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 582,
+      "id": "导演台prompt清单-v2.json[27].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 668,
+      "id": "导演台prompt清单-v2.json[28].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 706,
+      "id": "导演台prompt清单-v2.json[29].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 601,
+      "id": "导演台prompt清单-v2.json[30].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 608,
+      "id": "导演台prompt清单-v2.json[31].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 560,
+      "id": "导演台prompt清单-v2.json[32].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 680,
+      "id": "导演台prompt清单-v2.json[33].prompt"
+    },
+    {
+      "status": "PASS",
+      "reasons": [],
+      "fails": [],
+      "warns": [],
+      "prompt_len": 607,
+      "id": "导演台prompt清单-v2.json[34].prompt"
+    }
+  ],
+  "status": "PASS"
+}

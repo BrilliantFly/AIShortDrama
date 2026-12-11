@@ -23,10 +23,10 @@
       "end_on_peak": true,
       "reprise_previous_last_beat": true,
       "vo_share_max": 0.3,
-      "target_avg_shot_seconds": 2.5,
+      "target_avg_shot_seconds": 3.0,
       "close_shot_share_min": 0.45,
-      "source": "02:108 默认档（真人 2.5），00-项目路由 set-authority 口径",
-      "set_by": "auto（用户方向问卷选推荐项，2026-12-09）"
+      "source": "02:108 默认档→2026-12-11 慢节奏源头重排（F84，镜均 2.5→3.0）",
+      "set_by": "auto（2026-12-11 EP002 慢节奏重排，用户裁决保镜号改时长分配）"
     }
   },
   "format": {
@@ -40,7 +40,7 @@
     "target_seconds_per_episode": {
       "EP001": 75,
       "EP002": 90,
-      "band": "60-90s 档（人工目标，参考非门禁）"
+      "band": "60-120s 档（2026-12-11 慢节奏重排后放宽，镜均≥3.0 优先；人工目标参考非门禁）"
     }
   }
 }
