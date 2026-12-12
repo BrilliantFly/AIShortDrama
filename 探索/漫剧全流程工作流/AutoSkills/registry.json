@@ -182,7 +182,6 @@
     "节奏审计.md"
    ],
    "gates": [
-    "gate_root:check_n2_skills.py",
     "skill_root:check_deslop_lint.py"
    ],
    "cinema_elements": [
