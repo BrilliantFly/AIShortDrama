@@ -253,3 +253,10 @@ r2v 成熟装配器（`vendor/引用/实跑脚本/r2v/csv_to_timeline.py`）多�
 ### G4 渲染前环境体检
 
 渲染前跑：磁盘空间 + Windows commit + pagefile 配置前置体检（渲染 16 段约 30 分钟，中途崩一次排查成本远高于清理成本）；测试产物定期清理。
+
+
+### 装配器引号台词门口径订正（2026-12-12，非发布样本 N10 实跑）
+
+**背景**：`export_h3_timeline.py` 的 `check_dialogue_budget` 旧实现裸数整段六段式 prompt 的「」字符，`count>2`（>1 对）即 FAIL。但六段式模板**合法地**在 `detailed_description`（画面口型直引）与 `overall_soundscape`（声音轨）各写一次同一句台词，再叠加地点标记 `「IMG-LOC-xxx」` 与拆镜子镜绰号短引号，非发布样本 73 镜中 53 块被误杀——这是**门禁口径与六段式结构矛盾**，非产物缺陷。
+
+**新口径（已落地 + 测试锁住）**：只数 `detailed_description:` 行内的台词直引，排除全大写标识符（`IMG-`/`PLAN-`/`REF-`），同一句在两字段复写或含绰号子串只算一次；detailed 为空时回退 `overall_soundscape`、再回退 `summary`（兼容旧 fixture）。**防吞字原意不变**——detailed 内塞两句不同台词仍 FAIL。回归：`export_h3_timeline_tests.py` 26/26（新增 2 例：双写+地点标记不报错、两句不同台词仍报错）；非发布样本装配 53 处 GATE-FAIL → 0。

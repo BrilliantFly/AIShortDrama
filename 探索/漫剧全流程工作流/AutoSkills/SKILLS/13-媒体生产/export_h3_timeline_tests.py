@@ -160,6 +160,44 @@ def main() -> int:
                             "-o", str(out)], text=True, capture_output=True, encoding="utf-8")
         test("机械门: 「」超 1 对报错", "每段 ≤1 对" in (r.stdout or ""), r.stdout or "")
 
+    # ---- 2026-12-12 引号口径订正：同一句台词在 detailed+soundscape 双写 + 地点标记不算多句 ----
+    DUP_FIXTURE = """# EP001 视频提示词
+
+## MOTION-S001 · 双写台词
+
+- 分镜：SHOT-S001
+- 时长：4.25s
+- 生成方式：图生视频
+- 输入参考图：PLAN-SHOT-START（顺序：1）· 起始帧《SHOT-S001.png》。
+
+### 可复制提示词
+> subject_definitions: <Picture 1> is the opening frame.
+> summary: 问候.
+> detailed_description: 地点「IMG-LOC-CLASSROOM」; 「好久不见」 said on screen, lip-sync exact.
+> overall_soundscape: 台词：「好久不见」.
+"""
+    with tempfile.TemporaryDirectory() as td:
+        md = pathlib.Path(td) / "dup.md"
+        md.write_text(DUP_FIXTURE, encoding="utf-8")
+        out = pathlib.Path(td) / "dup.json"
+        r = subprocess.run([sys.executable, str(SCRIPT), str(md), "--route", "fl2v",
+                            "-o", str(out)], text=True, capture_output=True, encoding="utf-8")
+        test("引号口径: 同一句双写+地点标记不算多句（无 FAIL）",
+             "GATE-FAIL" not in (r.stdout or "") and "每段 ≤1 对" not in (r.stdout or ""),
+             r.stdout or "")
+    # 多句不同台词仍必须报错（新口径下 detailed_description 里放两句）
+    MULTI_FIXTURE = DUP_FIXTURE.replace(
+        "「好久不见」 said on screen, lip-sync exact.",
+        "「好久不见」 and 「你来了」 both said on screen.")
+    with tempfile.TemporaryDirectory() as td:
+        md = pathlib.Path(td) / "multi.md"
+        md.write_text(MULTI_FIXTURE, encoding="utf-8")
+        out = pathlib.Path(td) / "multi.json"
+        r = subprocess.run([sys.executable, str(SCRIPT), str(md), "--route", "fl2v",
+                            "-o", str(out)], text=True, capture_output=True, encoding="utf-8")
+        test("引号口径: 两句不同台词仍报错（防吞字原意保留）",
+             "每段 ≤1 对" in (r.stdout or ""), r.stdout or "")
+
     # ---- F50: N12 实战产物时长格式（中文秒 + 括号尾注 + 生成档帧数优先）----
     rc5, doc5, log5 = run_cli_on(FIXTURE_N12, "fl2v", [])
     shots5 = doc5.get("timeline_data", {}).get("shots", [])

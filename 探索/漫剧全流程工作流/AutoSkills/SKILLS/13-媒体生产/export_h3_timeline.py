@@ -19,7 +19,9 @@
   · length = round(时长*24)，必须为 17 的倍数（ctx=22），否则报错并给最近合法值。
 
 机械门（两条路线共用）：
-  Σ r2v length == totalFrames；「」每段 ≤1 次且须来自剧本（导出器只计数）；
+  Σ r2v length == totalFrames；每段 ≤1 句台词（2026-12-12 口径订正：只数 detailed_description
+    台词直引，豁免整体大写标识符「IMG-LOC-xxx」及 detailed/soundscape 同一句双写；
+    仍拦 detailed 内塞多句不同台词，防 H3 吞字）；
   refAudios 一镜 ≤1 条；音频/图片文件在 --input-root 下真实存在（给了才查）；
   出现 <d> 标签即告警（本机导演台 Qwen3-VL 不认 API 方言）。
   --strict 时任何 gate error 以非零码退出。
@@ -151,10 +153,46 @@ def parse_audios(line: str) -> list[dict]:
     return audios
 
 
+ID_TOKEN_RE = re.compile(r"^[A-Z][A-Z0-9_-]+$")
+
+
+def _dialogue_lines(text: str) -> list[str]:
+    """从一段 prompt 文本里抽出真正的台词直引，排除标识符与子串重复。"""
+    out: list[str] = []
+    for q in re.findall(r"「([^」]*)」", text):
+        s = q.strip()
+        if not s or ID_TOKEN_RE.match(s):
+            continue  # 「IMG-LOC-xxx」「PLAN-xxx」等标识符不是台词
+        if any(s in kept or kept in s for kept in out):
+            continue  # 同一句在画面/声音两处复写，或被绰号包含 → 只算一句
+        out.append(s)
+    return out
+
+
 def check_dialogue_budget(prompt: str, errors: list[str], uid: str) -> None:
-    n = prompt.count(CURLY_QUOTE)
-    if n > 2:
-        errors.append(f"{uid}: 「」出现 {n} 次，机械门要求每段 ≤1 对（≤2 个字符）")
+    """一段 = 一句台词。按字段语义计数，豁免合法的复写与标识符（2026-12-12 口径订正）。
+
+    旧实现裸数整段「」字符（count>2 即 FAIL），但六段式模板合法地在
+    detailed_description（画面口型）与 overall_soundscape（声音轨）各写一次同一句台词，
+    再叠加地点标记「IMG-LOC-xxx」与绰号短引号，必然误杀。新口径只看台词真值字段：
+    优先 detailed_description 的「」，其为空时回退 overall_soundscape / summary；
+    排除全大写标识符；对同一句/子串去重。原意（防一段塞多句台词）不变。
+    """
+    det = ""
+    snd = ""
+    summ = ""
+    for line in prompt.splitlines():
+        if line.startswith("detailed_description:"):
+            det += line.split(":", 1)[1]
+        elif line.startswith("overall_soundscape:"):
+            snd += line.split(":", 1)[1]
+        elif line.startswith("summary:"):
+            summ += line.split(":", 1)[1]
+    # 台词真值取 detailed_description；空则回退声音轨，再空回退 summary（兼容旧 fixture）
+    lines = _dialogue_lines(det) or _dialogue_lines(snd) or _dialogue_lines(summ)
+    if len(lines) > 1:
+        errors.append(f"{uid}: 一段含 {len(lines)} 句不同台词（{lines[:3]}），"
+                      f"机械门要求每段 ≤1 对（≤2 个字符）——多台词须回分镜拆镜")
 
 
 def check_dialect(prompt: str, warnings: list[str], uid: str) -> None:
