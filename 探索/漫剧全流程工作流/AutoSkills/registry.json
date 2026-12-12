@@ -216,7 +216,6 @@
     "图片提示词.md"
    ],
    "gates": [
-    "gate_root:check_castset_slot.py",
     "skill_root:check_asset_plates.py",
     "skill_root:check_storyboard_frames.py",
     "skill_root:check_blocking_prompts.py",

@@ -15,7 +15,7 @@ cinema_element: 美术服化道 / 身份资产 / 场景锚
 
 - 读：`剧本.md`
 - 写：`视觉设定.md`、`图片提示词.md`
-- 门禁：`check_castset_slot.py`（身份资产）
+- 门禁：文本阶段无可用硬门（`check_blocking_prompts.py` 需 SHOT 镜号，IMG 板提示词会报"未解析到镜"；`check_castset_slot.py` 实为 N09 视频提示词门，查 CAST+SET 四槽，2026-12-12 从 N05 移除）；本层出图后依次过 C0 `check_asset_plates.py` → C9 `check_storyboard_frames.py` → C10-b `check_staging_coarse.py` → C11 `check_swap_quality.py`
 
 ## 核心（drama 原版）
 

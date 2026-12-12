@@ -37,7 +37,7 @@
 | `02-开发分集` | develop | 主题/节奏/伏笔 | 故事设定/分集地图 | — |
 | `03-剧本创作` | write | 剧本结构/人物弧光/对白 | 剧本.md | check_prompt_content |
 | `04-节奏审计` | rhythm-audit | 叙事节奏/情绪曲线/留白 | 节奏审计.md | check_n2_skills |
-| `05-视觉资产` | assets | 美术服化道/身份锚/场景锚 | 视觉设定/图片提示词 | check_castset_slot |
+| `05-视觉资产` | assets | 美术服化道/身份锚/场景锚 | 视觉设定/图片提示词 | 出图后门 C0/C9/C10-b/C11（文本阶段无硬门；castset_slot 属 N09） |
 | `06-分镜骨架` | storyboard-skeleton | 景别/连续性/轴线/镜头功能 | 分镜.md L0 | check_n2_film_fields + storyboard_lint |
 | `07-运镜设计` | camera-design | 运镜语法/机位六维 | 分镜.md L1 | check_camera_craft + check_camera_landing |
 | `08-表演动作` | performance-design | 表演/动作预警/动作预算 | 分镜.md L2 | check_action_budget |
