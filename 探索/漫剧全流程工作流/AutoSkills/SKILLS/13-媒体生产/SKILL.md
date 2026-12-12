@@ -273,3 +273,24 @@ r2v 成熟装配器（`vendor/引用/实跑脚本/r2v/csv_to_timeline.py`）多�
 | `check_theme_song_track.py` | N11 剪辑单.md（含 `## 混音记录`）+ 主题曲登记 | N10 阶段无剪辑单 → 预期 SKIP，非失败 |
 
 **真实生产链**：视频提示词.md（六段式原文）→ `export_h3_timeline.py`（装配轻量 timeline，六段式原文）→ 视频层适配 `video_prompt()` + `fl2v正式出片-构造与提交.py`（包 ComfyUI 工作流）→ 导演台。装配器产出六段式原文是**设计如此的中间产物**，不是缺陷。
+
+
+## 出片驱动固化脚本（SKILLS/ 公共层，2026-12-13 固化，任意剧本直接调用）
+
+生产驱动不再每项目复制改脚本：以下固化脚本全部参数化，项目专属内容走**计划 JSON**（填计划，不改脚本）。
+
+| 脚本 | 用途 | 项目专属输入 |
+|---|---|---|
+| `comfy_api.py` | 公共客户端：排队/轮询/就绪等待/free/GUI卡转API/Z-Image工作流构造/批量跟踪 | — |
+| `gen_plates_api.py` | 资产板出图（角色/场景/道具） | `--plan` 资产计划 JSON + `--out-prefix` |
+| `gen_start_frames_api.py` | 首帧出图（剥台词F80/人数锁/无字形F54 内置） | `--csv` shotlist + `--plan` 锚计划 JSON |
+| `swap_faces_driver.py` | ReActor 换脸（性别过滤双 pass 链式） | `--plan` 换脸计划 JSON |
+| `h3_render_driver.py` | H3 导演台渲染（分批 chunk/断点续跑/ffmpeg 合并） | `--workflow` 导演台 GUI JSON + `--chunks` |
+| `verify_all_videos.py` | 全批成片自检（画幅/17k+5 帧档/抽帧接触表） | `--manifest` 或 `--template` |
+| `asr_one.py` | 单段对白 ASR 转写（faster-whisper） | wav 路径 |
+| `detect_burned_subtitles.py` | 全画面烧字检测（白色横条判据） | `--video` 或 `--video-dir`+`--shots` |
+| `burn_subtitles_safe.py` | 安全烧字幕（av 逐帧+ffmpeg mux 音轨） | `--video/--srt/--out` |
+
+验收锚点：h3_render_driver 对晚风 chunk1 拆分与原版逐字段一致（987帧/7段/seed42002）；gen_start_frames_api 对第二样本 25 镜提示词与原版逐字一致（含 S009/S021/S022 人数覆盖）。台账 JSON 与 build_asset_overview/check_asset_review 消费格式同构，出图→总览→审核防漏门一条链。
+
+经验锚点：clear_vram_between_segments 默认 False（量化权重卸载 access violation）；17k+5 帧档仅单段镜，chunk 合并片加 --skip-frame-grid；/tmp 路径给 Windows Python 会炸，计划文件一律用 D:/ 绝对路径。
