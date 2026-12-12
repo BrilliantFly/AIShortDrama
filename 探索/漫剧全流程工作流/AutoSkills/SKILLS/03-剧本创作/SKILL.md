@@ -171,6 +171,7 @@ N03 门禁（H8 防线）：`python SKILLS/check_dialogue_voice_plan.py --script
 | screenwriting-skills·sw-character-conflict / sw-dialogue / sw-story-structure / sw-premise-theme / sw-scene-craft（2026-12-09 吸收） | 本层 B 档增量：配角弧线进支点场、冲突四型与过渡阶梯（sw-character-conflict）、对白节拍工作单主层挂接（sw-dialogue）；sw-story-structure / sw-premise-theme / sw-scene-craft 的对应条文落 02/04。全部人工清单 + 证据引文，不机检 |
 | 第二轮审计 B#17（2026-12-09 吸收） | 多人场逐句标发言轮次（说话/被打断/插话/沉默），沉默者须有可拍反应；人工清单不机检 |
 | 本地 txt 对照（2026-12-12） | 沉默节拍标记 `[沉默]`、叙述者层 `narration` 与角色 OS 二分、短信归画内文字、原著口语保真边界、信息差承接；只取改编纪律不抄原文（参考 txt 为商业作品，仅作格式/技法样本，不入产物） |
+**实跑订正（2026-12-12，N03 机械门 `screenplay_index.py`）**：上列 5 项增量中，`[沉默]` / `narration` / `OS·角色` 三种写法**不是机械门生产标签白名单**（白名单仅 `VO` `OS` `SFX` `画面文字` `连续性` `转场`），实跑计数 88→0 issue 的过程确认：①`[沉默]`/`【沉默】` 须写成**动作段落内的沉默反应描述**，不加标签、不计 VO；②叙述者层与角色层在 `[OS] 说话者：台词` 中用**说话者字段区分**（叙述者写「叙述者」，不单造 `narration` 标签），说话者清单由 `--speaker` 逐名声明；③画内文字必须写半角 `[画面文字]`，`【】` 括号原文须转换后再发布；④集标题 `# EP001 ...`、场景标题 `## EP001-SC001 ...` 必须与脚本正则一致，正文文字契约的"第1集/S01"会被判无效；⑤验证/说明性文字不得放在场景标题之前（`content_outside_scene`）。**条文与机械门不一致时以机械门为准**，Skill 正文的标签描述须同步此订正。
 
 ## references 细节资产
 
