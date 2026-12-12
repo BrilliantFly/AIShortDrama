@@ -260,3 +260,16 @@ r2v 成熟装配器（`vendor/引用/实跑脚本/r2v/csv_to_timeline.py`）多�
 **背景**：`export_h3_timeline.py` 的 `check_dialogue_budget` 旧实现裸数整段六段式 prompt 的「」字符，`count>2`（>1 对）即 FAIL。但六段式模板**合法地**在 `detailed_description`（画面口型直引）与 `overall_soundscape`（声音轨）各写一次同一句台词，再叠加地点标记 `「IMG-LOC-xxx」` 与拆镜子镜绰号短引号，非发布样本 73 镜中 53 块被误杀——这是**门禁口径与六段式结构矛盾**，非产物缺陷。
 
 **新口径（已落地 + 测试锁住）**：只数 `detailed_description:` 行内的台词直引，排除全大写标识符（`IMG-`/`PLAN-`/`REF-`），同一句在两字段复写或含绰号子串只算一次；detailed 为空时回退 `overall_soundscape`、再回退 `summary`（兼容旧 fixture）。**防吞字原意不变**——detailed 内塞两句不同台词仍 FAIL。回归：`export_h3_timeline_tests.py` 26/26（新增 2 例：双写+地点标记不报错、两句不同台词仍报错）；非发布样本装配 53 处 GATE-FAIL → 0。
+
+
+### 三门禁输入形态对照（2026-12-12 非发布样本体检，防假 FAIL）
+
+对装配产物跑 N10 三门禁前，**必须先对齐每道门吃的输入形态**——三种形态互不相同，拿错必然假 FAIL：
+
+| 门禁 | 正确输入形态 | 拿到错误形态时的假 FAIL |
+|---|---|---|
+| `check_fl2v_timeline.py` | **ComfyUI 完整工作流 JSON**（顶层 `nodes[]`，`MiniMaxH3Director.widgets_values[]` 内嵌 timeline_data，用 `segments[]`）；由 `fl2v正式出片-构造与提交.py` 把轻量 timeline 包成。参考 `2_工作流/03-项目经验/身后撑伞/` 主件（11 nodes） | 喂 `export_h3_timeline.py` 产出的轻量 `{timeline_data:{shots[]}}` → 报"未找到含 segments 的 MiniMaxH3Director"，是输入用错非装配缺陷 |
+| `check_video_prompt_contract.py` | **视频层适配后的 prompt**（`gen_video_trial.py::video_prompt()`：只取 detailed_description 动作段、剥 `<Picture N>` 元描述、按 F80 不喂台词文本/追加禁烧字尾句）；身后撑伞已用此适配成功出片 | 喂未适配的六段式原文 timeline → 73 条元描述/烧字 FAIL，这是门的设计行为（commit 34f9416"适配后 PASS/原始 FAIL 正反验证"），不是装配器缺适配层 |
+| `check_theme_song_track.py` | N11 剪辑单.md（含 `## 混音记录`）+ 主题曲登记 | N10 阶段无剪辑单 → 预期 SKIP，非失败 |
+
+**真实生产链**：视频提示词.md（六段式原文）→ `export_h3_timeline.py`（装配轻量 timeline，六段式原文）→ 视频层适配 `video_prompt()` + `fl2v正式出片-构造与提交.py`（包 ComfyUI 工作流）→ 导演台。装配器产出六段式原文是**设计如此的中间产物**，不是缺陷。
