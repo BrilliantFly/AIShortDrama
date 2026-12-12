@@ -18,6 +18,8 @@ cinema_element: 提示词落地 / 站位契约 / 段长控制
 - 写：`视频提示词.md`、`shotlist.csv`
 - 门禁：`check_prompt_content.py` + `check_segment_length.py` + `check_blocking.py` + `--gate csv`
 
+**实跑订正（2026-12-12，N09 实跑 × registry 9 门）**：①上方门禁行只列 3 门，registry N09 实挂 9 门（+md_to_h3_lint/h3_prompt_lint/h3_unit_lint/check_dialogue_voice_plan/check_axis_continuity/check_prompt_redline），以 registry 为准。②`check_prompt_content.py` 含 `from blocking import extract_dialogue`，而 blocking.py 在 `vendor/引用/实跑脚本/fl2v/`，脚本自身 sys.path 未含该目录 → 直接跑必 `ModuleNotFoundError: blocking`；正确调用须把该目录加入 PYTHONPATH（或在脚本 sys.path 注入），非产物问题。③现役 fl2v 路线必须 `check_prompt_content.py shotlist.csv --route fl2v`（默认 r2v 口径会误杀合法 fl2v 首帧锚）；check_blocking 同理 `--route fl2v`。④正确参数：`check_axis_continuity.py --csv shotlist.csv`、`check_prompt_redline.py --csv shotlist.csv --all`（位置参数会报 unrecognized）、`check_dialogue_voice_plan.py --prompts 视频提示词.md --plan voice_map.json`（缺 voice_map.json 会 FileNotFoundError，属输入未提供非产物缺陷）。⑤本层产物两份：`视频提示词.md`（每镜 `## MOTION-<id> · 标题` + 六段式 `> subject_definitions:` 等）与 `shotlist.csv`（20 列，含 blocking / length_frames / duration_sec）。
+
 ## 六层骨架（节点契约 06）
 
 主体（服装锚）→ 动作（预警→动作→落点，来自 L2）→ 环境（场景锚，来自 L0）→ 机位（五维站位+景别+运镜，来自 L0/L1）→ 光线（来自 L3）→ 风格（来自 N00）。
