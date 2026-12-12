@@ -139,6 +139,15 @@ GATES = [
          build=lambda c: [sys.executable, str(HERE / "check_blocking.py"), str(c["frames_prompt"]),
                           "--mode", "prompt"]),
 
+    dict(stage="frames", key="check_asset_review", label="出图 资产审核防漏总闸（C0+C10+C10-b）",
+         needed=["asset_audit_dir"],
+         build=lambda c: [sys.executable, str(SKILLS / "check_asset_review.py"),
+                          "--audit-dir", str(c["asset_audit_dir"])]
+                         + (["--assets-json", str(c["assets_json"])] if c.get("assets_json") else [])
+                         + (["--frames-json", str(c["frames_json"])] if c.get("frames_json") else [])
+                         + (["--expect-shots", str(c["expect_shots"])] if c.get("expect_shots") else [])
+                         + (["--skip-swap"] if c.get("asset_skip_swap") else [])
+                         + (["--no-c0"] if c.get("asset_no_c0") else [])),
     dict(stage="assemble", key="check_fl2v_timeline",
          label="装配① fl2v 导入契约(timeline/taskType/首帧/帧网格/尺寸)",
          needed=["workflow"],
@@ -212,6 +221,11 @@ def main() -> int:
     ap.add_argument("--input-root", help="ComfyUI input 根（csv --check-only / fl2v 首帧存在性用）")
     ap.add_argument("--workflow", help="装配后的工作流 JSON（assemble 阶段 fl2v 导入契约门禁用）")
     ap.add_argument("--frames-prompt", help="出图 prompt 产物（frames 阶段站位段门禁用）")
+    ap.add_argument("--asset-audit-dir", help="资产审核总览产物目录（如 分镜/资产）；给了才跑 frames 阶段防漏总闸")
+    ap.add_argument("--assets-json", help="资产板出图台账 JSON")
+    ap.add_argument("--frames-json", help="首帧出图台账 JSON")
+    ap.add_argument("--asset-skip-swap", action="store_true", help="跳过换脸层放行检查（验证样本）")
+    ap.add_argument("--asset-no-c0", action="store_true", help="跳过 C0 机器自检报告检查（调试）")
     ap.add_argument("--out-dir", help="校验视图输出目录")
     ap.add_argument("--seg", action="append", default=[], help="分段 mp4，可重复或含通配符")
     ap.add_argument("--archive", help="归档整片 mp4（用于尾段误交检查）")
@@ -247,6 +261,10 @@ def main() -> int:
         ctx["film_fields"] = True
     if args.film_quality:
         ctx["film_quality"] = True
+    if args.asset_skip_swap:
+        ctx["asset_skip_swap"] = True
+    if args.asset_no_c0:
+        ctx["asset_no_c0"] = True
     resolve_project(ctx)
     # 展开分段通配符
     if "seg" in ctx:

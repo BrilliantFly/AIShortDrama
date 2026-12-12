@@ -228,6 +228,18 @@ AST-05 落地为三段序可勾选清单：结构核对 → 语义判断 → 创
 4. **不可机检、留人工**：假面感/塑料感、侧脸几何拉伸、逐镜身份一致——在前后对比总览页人工核对，脚本只做机械指标，不冒充图像理解。
 5. **为什么补**：换脸全批曾因 `face_restore=none`（验证期约束）误用生产期 + 未接 face_boost，128² 裸放大致 66/67 镜脸区变糊（F71），机器自检当时只查「换了没/面积/背景」没查「清晰度」，被人工审核抓到才返工。本门把清晰度/面积/背景三指标锁进 FAIL-closed 门，防再犯。权威根因与 A/B/C 验证见 `7_经验库/换脸画质问题诊断与自检规则_20261210.md`。
 
+### C12 资产审核防漏总闸（2026-12-13 补，通用出图引擎）
+
+**规则：出完资产板/首帧后，必须先生成四类总览 + 人工审核放行，再进视频生成；未生成总览或未放行，FAIL-closed。** 补根因：C0/C10/C10-b 门写在规则层（N05 gates），但 run_quality_chain.py 的 GATES 没有它们——走质量链也拦不住漏出总览，靠人记必漏（第二样本实证）。
+
+1. **通用总览脚本（消除复制改清单）**：`SKILLS/build_asset_overview.py` 从出图台账 JSON 自动读清单、按 ID 前缀分人物/场景/道具/逐镜四层，不硬编码资产 ID。任意剧本调同一脚本、只换路径参数：
+   `python build_asset_overview.py --root <项目根> --assets-json <出图台账> --frames-json <首帧台账> --src <ComfyUI output源目录> --csv <shotlist.csv> --title <片名> --out-dir <分镜/资产>`
+   产出四类总览 HTML（缩略图 base64 内嵌，可独立打开）+《静帧审核报告_vN.md》模板（放行结论默认「待审」）。
+2. **防漏总闸**：`SKILLS/check_asset_review.py` 聚合查：四类总览存在且非空且含 base64 + 逐镜覆盖镜数 + 审核记录显式「放行结论：放行」行 + 重 roll 清单清空 + C0 自检报告存在。缺任一项 FAIL。放行判据只看结论行、不全文扫 FAIL 词（避免说明文字误伤 F58/F66）。
+   `python check_asset_review.py --audit-dir <分镜/资产> --assets-json <台账> --frames-json <台账> --expect-shots N [--skip-swap] [--no-c0]`
+3. **挂执行层**：已入 registry N05 gates，并挂 fl2v 质量链 frames 阶段（`--asset-audit-dir` 给了才跑，老项目自动 SKIP 保兼容）。r2v 无 frames 阶段，走 N05 gates 手工调用。
+4. **顺序不可跳**：出图 → C0 机器自检 → build_asset_overview 出总览 → 人工逐张审核改「放行」→ check_asset_review PASS → 才进视频生成。
+
 ## 边界
 
 不写图片提示词以外的媒体提示词，不生成图片。改写造型/道具状态后路由 `06-分镜骨架`、`10-声音设计` 核引用一致。

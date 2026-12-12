@@ -47,6 +47,12 @@ agent_created: true
 6. `Skill(H3跨层一致性锁)` → 五道锁判定；回写只改提示词字段
 7. 脚本：`run_quality_chain.py --stage csv`（镜号/拆段/装配体检）
 
+### 阶段 B2 · 出图后资产审核（防漏总闸）
+7a. 出完资产板/首帧图后：`SKILLS/build_asset_overview.py` 从台账自动出四类总览 HTML + 审核报告模板
+7b. 人工逐张审核总览，把审核报告「放行结论：待审」改成「放行」（有未清项列重 roll 清单）
+7c. 脚本：`run_quality_chain.py --stage frames --asset-audit-dir <分镜/资产> --assets-json <台账> --frames-json <台账> --expect-shots N`
+    （check_asset_review 防漏门：缺总览/未放行即 FAIL，从机制上杜绝跳过审核；无换脸层加 --asset-skip-swap）
+
 ### 阶段 C · 出片后
 8. N10 预览出片 → `Skill(H3成片质量审片)`（4step 档：只判构图/动作/画风）
 9. N12 正式出片 → `Skill(H3成片质量审片)`（25step 档：六维全判）
