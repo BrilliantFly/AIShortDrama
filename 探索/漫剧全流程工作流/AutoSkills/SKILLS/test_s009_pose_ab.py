@@ -5,8 +5,11 @@ A 组 = 现有产物 SHOT-EP001-009_00005_（seed 43509，纯提示词）。
 B 组 = 同 prompt 同 seed + ZImageFunControlnet(pose, strength 可调)。
 
 用法：
-  python test_s009_pose_ab.py --strength 0.7
-产物落 output/第二样本/ab_test/，便于并排对比。
+  python test_s009_pose_ab.py --project-root "<验证样本项目根，含 小说/ 与 分镜/>" --strength 0.7
+例如：
+  python test_s009_pose_ab.py --project-root "<第二样本项目根绝对路径>" --strength 0.7
+产物落 ComfyUI output/第二样本/ab_test/，便于并排对比。
+路径纪律：`--project-root` 必传（F10.8 禁硬编码盘符）；SK 由 __file__ 反推。
 """
 import argparse
 import csv
@@ -14,8 +17,7 @@ import json
 import pathlib
 import sys
 
-SK = pathlib.Path(r"D:/AIShortDrama/探索/漫剧全流程工作流/AutoSkills/SKILLS")
-PROJ = pathlib.Path(r"D:/剧本及分镜/_AutoSkills流程验证_非发布/第二样本_原创同人")
+SK = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(SK))
 
 from comfy_api import ZIMAGE_DEFAULTS, submit_and_track, DEFAULT_HOST  # noqa
@@ -24,15 +26,17 @@ from gen_start_frames_api import Anchors, build_prompt  # noqa
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--project-root", required=True, help="验证样本项目根（含 小说/shotlist.csv 与 分镜/出图/start_frames_plan.json）")
     ap.add_argument("--strength", type=float, default=0.7)
     ap.add_argument("--seed", type=int, default=43509)
     ap.add_argument("--host", default=DEFAULT_HOST)
     ap.add_argument("--append", default="")
     args = ap.parse_args()
 
-    plan = json.loads((PROJ / "分镜/出图/start_frames_plan.json").read_text(encoding="utf-8"))
+    proj = pathlib.Path(args.project_root)
+    plan = json.loads((proj / "分镜/出图/start_frames_plan.json").read_text(encoding="utf-8"))
     anchors = Anchors(plan)
-    rows = list(csv.DictReader(open(PROJ / "小说/shotlist.csv", encoding="utf-8-sig")))
+    rows = list(csv.DictReader(open(proj / "小说/shotlist.csv", encoding="utf-8-sig")))
     row = next(r for r in rows if r["shot_id"] == "S009")
     prompt, n_people = build_prompt(anchors, row)
     if args.append:
