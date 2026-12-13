@@ -109,10 +109,11 @@ def make_side_duo(w=768, h=1344, lw=10):
     return img
 
 
-def draw_seated_back(canvas, cx, cy, s, lw, head_turn=0.0):
+def draw_seated_back(canvas, cx, cy, s, lw, head_turn=0.0, nudge=None):
     """背面坐姿骨架（F145 机位方案配套）：对称双肩+后脑勺+对称垂臂+坐姿腿。
     head_turn>0 时头圈向右偏移（F147：背影语境下侧头必须画进骨架——纯提示词
-    侧头执行不稳定，骨架明确偏头后模型不再放大成转身）。"""
+    侧头执行不稳定，骨架明确偏头后模型不再放大成转身）。
+    nudge='right' 时右臂侧伸、肘部捅向右侧同伴（F148：上课提醒不转头，用胳膊肘捅）。"""
     from PIL import ImageDraw
     d = ImageDraw.Draw(canvas)
     head, neck, sh = POSE_COLORS[0], POSE_COLORS[1], POSE_COLORS[2]
@@ -127,7 +128,15 @@ def draw_seated_back(canvas, cx, cy, s, lw, head_turn=0.0):
     hip_y = sy + r * 3.0
     d.line([sx, sy, sx, hip_y], fill=torso, width=lw)
     d.line([sx - r * 1.3, sy + r * 0.3, sx - r * 0.7, hip_y - r * 0.2], fill=arm_l, width=lw)
-    d.line([sx + r * 1.3, sy + r * 0.3, sx + r * 0.7, hip_y - r * 0.2], fill=arm_r, width=lw)
+    if nudge == "right":
+        # F148 捅肘臂：肩→肘水平外伸，肘→前臂斜向下捅向同伴手臂区
+        ex, ey = sx + r * 2.6, sy + r * 0.4                       # 肘尖
+        d.line([sx + r * 1.3, sy + r * 0.3, ex, ey], fill=arm_r, width=lw)   # 上臂外伸
+        d.line([ex, ey, ex - r * 0.9, ey + r * 1.5], fill=arm_r, width=lw)   # 前臂下捅
+        d.ellipse([ex - r * 0.35, ey - r * 0.35, ex + r * 0.35, ey + r * 0.35],
+                  fill=arm_r)                                     # 肘点强化
+    else:
+        d.line([sx + r * 1.3, sy + r * 0.3, sx + r * 0.7, hip_y - r * 0.2], fill=arm_r, width=lw)
     d.line([sx - r * 0.9, hip_y, sx + r * 0.9, hip_y], fill=hip, width=lw)
     ky = hip_y + r * 2.6
     d.line([sx - r * 0.6, hip_y, sx - r * 0.6, ky], fill=knee, width=lw)
@@ -136,15 +145,18 @@ def draw_seated_back(canvas, cx, cy, s, lw, head_turn=0.0):
     d.line([sx + r * 0.2, ky, sx + r * 1.0, ky], fill=knee, width=lw)
 
 
-def make_back_duo(w=768, h=1344, lw=10):
+def make_back_duo(w=768, h=1344, lw=10, nudge=False):
     """背面双人坐姿骨架（F145：S005/S012/S013 过肩背影机位专用）。
-    两女生并排各坐各桌（相邻单桌间距），均背面朝教室前方。"""
+    两女生并排各坐各桌（相邻单桌间距），均背面朝教室前方。
+    nudge=True（F148）：头全部朝前，左者（同桌）右臂侧伸捅肘——上课提醒的
+    真实课堂动作，替代侧头（上课转头违和，用户 12-13 订正）。"""
     from PIL import Image
     img = Image.new("RGB", (w, h), (0, 0, 0))
     s = 40
     cy = int(h * 0.44)
-    draw_seated_back(img, int(w * 0.34), cy, s, lw, head_turn=0.55)  # 左：同桌（头向右偏朝同伴，F147）
-    draw_seated_back(img, int(w * 0.66), cy, s, lw)   # 右：女主
+    draw_seated_back(img, int(w * 0.34), cy, s, lw,
+                     nudge="right" if nudge else None)            # 左：同桌（捅肘）
+    draw_seated_back(img, int(w * 0.66), cy, s, lw)               # 右：女主
     return img
 
 
@@ -156,13 +168,15 @@ def main():
     ap.add_argument("--rows", type=int, default=4)
     ap.add_argument("--cols", default="5,5,5,5")
     ap.add_argument("--mode", default="classroom",
-                    choices=["classroom", "side-duo", "back-duo"],
-                    help="classroom=后排机位成排背面坐姿；side-duo=侧面双人同向坐+一人回头；back-duo=背面双人并排坐")
+                    choices=["classroom", "side-duo", "back-duo", "back-duo-nudge"],
+                    help="classroom=后排机位成排背面坐姿；side-duo=侧面双人同向坐+一人回头；back-duo=背面双人并排坐；back-duo-nudge=背面双人+捅肘提醒（F148）")
     args = ap.parse_args()
     if args.mode == "side-duo":
         img = make_side_duo(args.w, args.h)
     elif args.mode == "back-duo":
         img = make_back_duo(args.w, args.h)
+    elif args.mode == "back-duo-nudge":
+        img = make_back_duo(args.w, args.h, nudge=True)
     else:
         cols = tuple(int(x) for x in args.cols.split(","))
         img = make_classroom(args.w, args.h, args.rows, cols)
