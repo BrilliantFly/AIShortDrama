@@ -9,8 +9,8 @@
   },
   "files": {
     "vendor/SOURCE_MAP.json": {
-      "sha256": "d9f2c1c6a4f635bb2dac67abbd6a1d0925885c0b3f119d417a412e18c0c87b74",
-      "bytes": 6848,
+      "sha256": "b2f4587f536fb54a179d12145952b5910a3f650eab6f3fbfaf6268e9997a3b42",
+      "bytes": 6940,
       "category": "SOURCE_MAP.json",
       "route": null
     },
@@ -63,8 +63,8 @@
       "route": null
     },
     "vendor/依赖/网络下载来源说明.md": {
-      "sha256": "847b44614b5159a4e00be7f25826fe041480ba6a70ab7965ae29b761d85a174f",
-      "bytes": 12148,
+      "sha256": "6548e868ec8ae4170bb44ba3c853c07029732d442c80b4cd296e98208ed4d5bb",
+      "bytes": 12855,
       "category": "依赖",
       "route": null
     },
