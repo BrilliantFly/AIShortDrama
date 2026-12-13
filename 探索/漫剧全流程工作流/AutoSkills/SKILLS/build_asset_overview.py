@@ -88,12 +88,8 @@ def thumb_b64(path: Path, max_w: int = 480, quality: int = 82) -> str:
 
 
 def resolve_image(src: Path, prefix: str, explicit: str = "") -> Path | None:
-    """从 SaveImage prefix 反推落盘图；返回首个存在的候选。
-
-    prefix 可能含 SaveImage 的输出根与子目录（如 '第二样本/frames/SHOT-EP001-001'），
-    而 src 通常已指向该输出根，因此同时尝试：完整 prefix 相对 src、prefix 末段相对 src、
-    以及 explicit 给定的相对/绝对路径。逐镜帧也兼容直接给 src/frames/<文件名>。
-    """
+    """从 SaveImage prefix 反推落盘图；返回 mtime 最新的命中（F129 变体：重跑计数器 +1，
+    _00002_/_00003_ 可能比 _00001_ 新，写死 _00001_ 会拿到旧图）。"""
     cands: list[Path] = []
     if explicit:
         p = Path(explicit)
@@ -101,19 +97,20 @@ def resolve_image(src: Path, prefix: str, explicit: str = "") -> Path | None:
     stem = prefix.strip("/\\").replace("\\", "/")
     leaf = stem.rsplit("/", 1)[-1]
     for base_stem in (stem, leaf):
-        for n in (1, 2, 3):
+        for n in (1, 2, 3, 4, 5):
             cands.append(src / f"{base_stem}_{n:05d}_.png")
             cands.append(src / "frames" / f"{base_stem}_{n:05d}_.png")
         cands.append(src / f"{base_stem}.png")
         cands.append(src / "frames" / f"{base_stem}.png")
     seen = set()
+    hits = []
     for p in cands:
         if p in seen:
             continue
         seen.add(p)
         if p.exists():
-            return p
-    return None
+            hits.append(p)
+    return max(hits, key=lambda p: p.stat().st_mtime) if hits else None
 
 
 def esc(s: str) -> str:

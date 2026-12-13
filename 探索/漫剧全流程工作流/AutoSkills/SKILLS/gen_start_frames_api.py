@@ -66,16 +66,24 @@ class Anchors:
         self.plan = plan
         self.role_re = re.compile("<(" + plan["role_re"] + ")>") if plan.get("role_re") else None
 
-    def scene(self, sid):
-        sb = self.plan.get("scene_by_shot", {})
-        if sid in sb:
-            return sb[sid]
-        for k, v in sb.items():
+    def _range_lookup(self, table: dict, sid: str):
+        """单镜键直查；区间键（如 S001-S015）按数字段命中。"""
+        if sid in table:
+            return table[sid]
+        n = int(re.sub(r"\D", "", sid) or 0)
+        for k, v in table.items():
             m = re.match(r"^([A-Z]+)(\d+)-([A-Z]+)(\d+)$", k)
             if m and m.group(1) == m.group(3):
-                if int(m.group(2)) <= int(re.sub(r"\D", "", sid) or 0) <= int(m.group(4)):
+                if int(m.group(2)) <= n <= int(m.group(4)):
                     return v
         return ""
+
+    def scene(self, sid):
+        return self._range_lookup(self.plan.get("scene_by_shot", {}), sid)
+
+    def backdrop(self, sid):
+        """场景人群背景句（F132：教室上课镜每座位有学生 + 统一校服）。"""
+        return self._range_lookup(self.plan.get("backdrop_by_shot", {}), sid)
 
     def roles(self, sid, blocking):
         ov = self.plan.get("override_roles", {})
@@ -130,9 +138,15 @@ def build_prompt(anchors, row):
     ]
     if scene:
         parts.append("Scene: " + scene + ".")
+    bd = anchors.backdrop(sid)   # F132：场景人群背景（满员教室+统一校服）
+    if bd:
+        parts.append("Backdrop: " + bd + ".")
     parts.append(blocking)
     if ids:
         parts.append("Characters: " + ids)
+    boost = anchors.plan.get("style_boost", "")   # F132：全局摄影质感句（补提示词厚度）
+    if boost:
+        parts.append(boost)
     parts.append(NO_FORM_TAIL)   # 黑板/纸面无字形（F54，cfg=1.0 负向弱）
     parts.append(NO_BURN_TAIL)
     return " ".join(parts), len(roles)
