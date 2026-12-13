@@ -92,6 +92,17 @@ class Anchors:
         """场景人群背景句（F132：教室上课镜每座位有学生 + 统一校服）。"""
         return self._range_lookup(self.plan.get("backdrop_by_shot", {}), sid)
 
+    def camera(self, sid):
+        """F142：机位世界坐标锚定句（跨镜朝向投影的统一参照）。"""
+        return self._range_lookup(self.plan.get("camera_by_shot", {}), sid)
+
+    def cast(self, sid):
+        """F142：人物层逐人站位/朝向/动作（锚场景固定物，禁画面方位词）。"""
+        v = self.plan.get("cast_by_shot", {}).get(sid)
+        if isinstance(v, list):
+            return " ".join(str(x).strip() for x in v if str(x).strip())
+        return str(v).strip() if v else ""
+
     def roles(self, sid, blocking):
         ov = self.plan.get("override_roles", {})
         if sid in ov:
@@ -135,6 +146,10 @@ def build_prompt(anchors, row):
         desc = ov[sid]
     blocking, roles = parse_blocking(anchors, row.get("blocking", ""), sid)
     scene = anchors.scene(sid)
+    cam = anchors.camera(sid)    # F142：机位锚定（先于一切人物句，统一朝向参照）
+    cast = anchors.cast(sid)     # F142：cast 命中则 generic blocking 只留人数锁（避免双份站位打架）
+    if cast:
+        blocking = blocking.split("Blocking: ")[0].strip()
     ids = " ".join(
         f"{anchors.plan['identity'][r][0]}, wearing {anchors.plan['identity'][r][1]}."
         for r in roles if r in anchors.plan.get("identity", {}))
@@ -145,6 +160,8 @@ def build_prompt(anchors, row):
     ]
     if scene:
         parts.append("Scene: " + scene + ".")
+    if cam:
+        parts.append("Camera: " + cam + ".")
     bd = anchors.backdrop(sid)   # F132：场景人群背景（满员教室+统一校服）
     if bd:
         parts.append("Backdrop: " + bd + ".")
@@ -157,6 +174,8 @@ def build_prompt(anchors, row):
     parts.append(blocking)
     if ids:
         parts.append("Characters: " + ids)
+    if cast:
+        parts.append("Staging: " + cast + ".")
     boost = anchors.plan.get("style_boost", "")   # F132：全局摄影质感句（补提示词厚度）
     if boost:
         parts.append(boost)
@@ -256,7 +275,11 @@ def main():
         pose_img = plan.get("pose_by_shot", {}).get(sid) or plan.get("pose_by_shot", {}).get(
             _range_key(plan.get("pose_by_shot", {}), sid))
         if pose_img:
-            prompt = prompt + " " + plan.get("pose_tail", "")
+            # F142：护栏句按镜分流（pose_tail_by_shot 优先，回退全局 pose_tail）
+            tail_tbl = plan.get("pose_tail_by_shot", {})
+            tail = (tail_tbl.get(sid) or tail_tbl.get(_range_key(tail_tbl, sid))
+                    or plan.get("pose_tail", ""))
+            prompt = prompt + " " + tail
             wf = build_pose_workflow(prompt, NEG, plan.get("w", 768), plan.get("h", 1344), seed, prefix,
                                      pose_img, plan.get("pose_strength", 0.7), plan.get("pose_patch"))
         else:

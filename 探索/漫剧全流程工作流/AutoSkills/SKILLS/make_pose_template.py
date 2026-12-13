@@ -67,6 +67,46 @@ def make_classroom(w=768, h=1344, rows=4, cols=(5, 5, 5, 5), lw=10):
     return img
 
 
+def draw_seated_profile(canvas, cx, cy, s, lw, head_turn=0.0):
+    """侧面坐姿骨架（面向画面左侧=教室前方）：头+颈+躯干+水平大腿+垂下小腿+垂臂。
+    head_turn>0 时头部向右后方偏转（回头看右侧同伴），cx,cy=头心，s=头半径。"""
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(canvas)
+    head, neck, sh = POSE_COLORS[0], POSE_COLORS[1], POSE_COLORS[2]
+    torso, arm_l, arm_r = POSE_COLORS[3], POSE_COLORS[6], POSE_COLORS[9]
+    hip, knee = POSE_COLORS[12], POSE_COLORS[13]
+    r = s
+    hx = cx + int(r * 1.6 * head_turn)            # 头转：向右后方偏移
+    hy = cy + int(r * 0.5 * head_turn)
+    d.ellipse([hx - r, hy - r, hx + r, hy + r], fill=head)
+    sx, sy = cx + int(r * 0.9), cy + r * 2        # 肩点（侧面窄）
+    d.line([hx, hy + r, sx, sy], fill=neck, width=lw)
+    d.line([sx - r * 0.8, sy, sx + r * 1.4, sy], fill=sh, width=lw)
+    hip_x, hip_y = cx + r * 1.1, sy + r * 3.0
+    d.line([sx + int(r * 0.3), sy, hip_x, hip_y], fill=torso, width=lw)
+    kx, ky = cx - r * 2.6, hip_y                  # 大腿水平向前（画面左）
+    d.line([hip_x, hip_y, kx, ky], fill=hip, width=lw)
+    fy = ky + r * 2.8                             # 小腿垂下
+    d.line([kx, ky, kx, fy], fill=knee, width=lw)
+    d.line([kx - r * 0.9, fy, kx + r * 0.4, fy], fill=knee, width=lw)   # 脚
+    d.line([sx, sy + r * 0.4, sx - r * 1.2, sy + r * 1.8], fill=arm_l, width=lw)  # 臂前伸搭桌
+    d.line([sx + r * 0.5, sy + r * 0.4, sx - r * 0.6, sy + r * 1.8], fill=arm_r, width=lw)
+
+
+def make_side_duo(w=768, h=1344, lw=10):
+    """侧面双人中景骨架（S005 范式）：两女生同向坐（面向画面左=教室前方），
+    左为同桌（头转回看右侧同伴），右为女主（面向前方）。单人单桌间距，全身露脚。"""
+    from PIL import Image
+    img = Image.new("RGB", (w, h), (0, 0, 0))
+    s = 42                                        # 头半径（中景两人半身偏大）
+    cy = int(h * 0.46)                            # 头心高度
+    x_deskmate = int(w * 0.40)                    # 左：同桌（靠教室前方）
+    x_girl = int(w * 0.68)                        # 右：女主
+    draw_seated_profile(img, x_girl, cy, s, lw, head_turn=0.0)      # 女主面向前方
+    draw_seated_profile(img, x_deskmate, cy, s, lw, head_turn=0.9)  # 同桌头转回看
+    return img
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
@@ -74,9 +114,14 @@ def main():
     ap.add_argument("--h", type=int, default=1344)
     ap.add_argument("--rows", type=int, default=4)
     ap.add_argument("--cols", default="5,5,5,5")
+    ap.add_argument("--mode", default="classroom", choices=["classroom", "side-duo"],
+                    help="classroom=后排机位成排背面坐姿；side-duo=侧面双人同向坐+一人回头")
     args = ap.parse_args()
-    cols = tuple(int(x) for x in args.cols.split(","))
-    img = make_classroom(args.w, args.h, args.rows, cols)
+    if args.mode == "side-duo":
+        img = make_side_duo(args.w, args.h)
+    else:
+        cols = tuple(int(x) for x in args.cols.split(","))
+        img = make_classroom(args.w, args.h, args.rows, cols)
     img.save(args.out)
     print("pose 底图 ->", args.out, img.size)
 
