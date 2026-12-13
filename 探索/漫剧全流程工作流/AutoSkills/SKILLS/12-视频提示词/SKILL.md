@@ -389,3 +389,13 @@ EP002 成片「匆忙、无叙事感」根因之一是 H3 2–4s 段吞掉表演
 | `runSelection` | 用不上 |
 | endImage | 尾帧软锚，治本靠拆段 |
 | 负向词 | 默认 `bad video` + 本镜专属 |
+
+## 参考资产入口（2026-12-13 补接线，F172 审计）
+
+写提示词层的速查入口（此前 references 有件但本 SKILL 无导航，属断链已修）：
+
+- **`references/H3提示词原理速查-tudou提炼.md`**：写 H3 提示词**先查此件**（13 节：音频绑定/双提示词契约/时长工程与台词密度安全带 4.0-4.2 字/秒/微表情 M 库/镜头情绪/导演化语言/路由/俯视站位图/九宫格/电影节奏五拍/台词功底/风格块/六大运镜轮换）。与 `references/minimax-h3.md` 分工：速查=原理规则层，minimax-h3=执行端细则。
+- **`references/导演风格手法速查-super-director提炼.md`**：九导演风格引擎（一场戏一个主引擎，引擎问题只做内部决策不进 prompt）。
+- **H3 原件三件**：`references/STYLE_BLOCK.md`（通用风格块+场景灯光变体）、`references/MINIMAX_H3_DUAL_PROMPT_CONTRACT.md`（双提示词契约）、`references/MINIMAX_H3_ROUTING.md`（模式路由）。
+- **`references/镜头词汇检索表-awesome-prompts摘录.md`**：景别/运镜/光影词汇速查。
+- 站位图与九宫格原件在 `../06-分镜骨架/references/`（SPATIAL_BLOCKING / STORYBOARD_NINE_GRID）；台词功底原件在 `../08-表演动作/references/MINIMAX_H3_ACTOR_DIALOGUE_CRAFT.md`；动作物理层查 `../13-媒体生产/references/动作库-动作到物理事实映射表.md`（先查五十六节索引）。
