@@ -102,6 +102,11 @@ def resolve_image(src: Path, prefix: str, explicit: str = "") -> Path | None:
             cands.append(src / "frames" / f"{base_stem}_{n:05d}_.png")
         cands.append(src / f"{base_stem}.png")
         cands.append(src / "frames" / f"{base_stem}.png")
+    # F143: 追加全量编号扫描（glob）——多轮重跑后计数器可涨到 _00012_+，
+    # 固定 1~5 会把旧编号图当最新展示（"改回去"假象的根因）。
+    for base_stem in (stem, leaf):
+        for d in (src, src / "frames"):
+            cands.extend(d.glob(f"{base_stem}_*.png"))
     seen = set()
     hits = []
     for p in cands:
