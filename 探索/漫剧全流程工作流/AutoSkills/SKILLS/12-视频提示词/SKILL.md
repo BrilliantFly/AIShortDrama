@@ -398,4 +398,7 @@ EP002 成片「匆忙、无叙事感」根因之一是 H3 2–4s 段吞掉表演
 - **`references/导演风格手法速查-super-director提炼.md`**：九导演风格引擎（一场戏一个主引擎，引擎问题只做内部决策不进 prompt）。
 - **H3 原件三件**：`references/STYLE_BLOCK.md`（通用风格块+场景灯光变体）、`references/MINIMAX_H3_DUAL_PROMPT_CONTRACT.md`（双提示词契约）、`references/MINIMAX_H3_ROUTING.md`（模式路由）。
 - **`references/镜头词汇检索表-awesome-prompts摘录.md`**：景别/运镜/光影词汇速查。
+- **`references/Seedance提示词主规则-seedance-director提炼.md`**：写 Seedance 提示词先查此件（参考图双轨/口播强制保留/800-5000 字边界与分配/篇幅竞争四级裁减/跑偏修正九原则/长镜-多分镜-蒙太奇三模式/动作戏两型/理论→可视化转换纪律）。Seedance 专属，与 H3 速查平行。
+- **`references/影视内容设计指导.md`**（seedance-director 原件）：角色塑造分层（造型识别度优先/机器人怪物广告角色分型写法/最低完成度）+场景构建六层信息+复合氛围+风格对标（强对标>多弱对标/点明引用维度）。
+- **`references/cinema-director/`**：cinema-director 完整导演体系 20 章+README 索引（导演原则/媒介模式短剧/声音系统无BGM/高动态运镜/光影圣经/渲染域三域/动漫美学赛璐璐/3DCG/剪辑衔接首尾帧/调度图/叙事节奏引擎等；与自有体系重叠章节保留供体系内聚，见 README 裁决）。
 - 站位图与九宫格原件在 `../06-分镜骨架/references/`（SPATIAL_BLOCKING / STORYBOARD_NINE_GRID）；台词功底原件在 `../08-表演动作/references/MINIMAX_H3_ACTOR_DIALOGUE_CRAFT.md`；动作物理层查 `../13-媒体生产/references/动作库-动作到物理事实映射表.md`（先查五十六节索引）。
