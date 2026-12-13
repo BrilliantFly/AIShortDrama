@@ -109,18 +109,20 @@ def make_side_duo(w=768, h=1344, lw=10):
     return img
 
 
-def draw_seated_back(canvas, cx, cy, s, lw):
-    """背面坐姿骨架（F145 机位方案配套）：对称双肩+后脑勺+对称垂臂+坐姿腿，
-    无 head_turn（头偏转交给提示词表达，背影下头轮廓偏移由模型自行演绎）。"""
+def draw_seated_back(canvas, cx, cy, s, lw, head_turn=0.0):
+    """背面坐姿骨架（F145 机位方案配套）：对称双肩+后脑勺+对称垂臂+坐姿腿。
+    head_turn>0 时头圈向右偏移（F147：背影语境下侧头必须画进骨架——纯提示词
+    侧头执行不稳定，骨架明确偏头后模型不再放大成转身）。"""
     from PIL import ImageDraw
     d = ImageDraw.Draw(canvas)
     head, neck, sh = POSE_COLORS[0], POSE_COLORS[1], POSE_COLORS[2]
     torso, arm_l, arm_r = POSE_COLORS[3], POSE_COLORS[6], POSE_COLORS[9]
     hip, knee = POSE_COLORS[12], POSE_COLORS[13]
     r = s
-    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=head)          # 后脑勺
+    hx = cx + int(r * 0.6 * head_turn)                              # F147: 头圈侧偏
+    d.ellipse([hx - r, cy - r, hx + r, cy + r], fill=head)          # 后脑勺
     sx, sy = cx, cy + r * 2
-    d.line([cx, cy + r, sx, sy], fill=neck, width=lw)
+    d.line([hx, cy + r, sx, sy], fill=neck, width=lw)
     d.line([sx - r * 1.3, sy, sx + r * 1.3, sy], fill=sh, width=lw)  # 对称宽肩
     hip_y = sy + r * 3.0
     d.line([sx, sy, sx, hip_y], fill=torso, width=lw)
@@ -141,7 +143,7 @@ def make_back_duo(w=768, h=1344, lw=10):
     img = Image.new("RGB", (w, h), (0, 0, 0))
     s = 40
     cy = int(h * 0.44)
-    draw_seated_back(img, int(w * 0.34), cy, s, lw)   # 左：同桌
+    draw_seated_back(img, int(w * 0.34), cy, s, lw, head_turn=0.55)  # 左：同桌（头向右偏朝同伴，F147）
     draw_seated_back(img, int(w * 0.66), cy, s, lw)   # 右：女主
     return img
 
