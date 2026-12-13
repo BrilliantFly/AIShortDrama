@@ -233,6 +233,37 @@ def build_pose_workflow(prompt, neg, w, h, seed, prefix, pose_image, strength=0.
     }
 
 
+def auto_retry_failed(jobs, entries, host, log_path, retries=2, log=print):
+    """失败镜自动重试（awesome-prompts 工具层「失败自动重试+基准工作流」约定内化，
+    2026-12-13 补 F150 缺口）。
+
+    首轮 submit_and_track 结束后，对本轮未完成（error/timeout/中断）的镜按**基准
+    工作流**（同一 wf 原样）重新提交，seed 偏移 +1000×轮次 换新种子避免原样复现，
+    最多 retries 轮；全败才交人工。只重试本轮 jobs 的键（台账里的历史条目不计）。
+    返回 (entries, done, total)。
+    """
+    run_keys = set(jobs.keys())
+    for attempt in range(1, retries + 1):
+        failed = [k for k in run_keys if not entries.get(k, {}).get("done")]
+        if not failed:
+            break
+        log(f"自动重试第 {attempt}/{retries} 轮：{len(failed)} 镜未完成 -> {', '.join(sorted(failed))}")
+        retry_jobs = {}
+        for k in failed:
+            job = dict(jobs[k])
+            wf = json.loads(json.dumps(job["wf"]))  # 深拷贝，改 KSampler seed
+            for node in wf.values():
+                if isinstance(node, dict) and node.get("class_type") == "KSampler":
+                    node["inputs"]["seed"] = job["seed"] + 1000 * attempt
+            job["wf"] = wf
+            job["retry_attempt"] = attempt
+            retry_jobs[k] = job
+        new_entries, _, _ = submit_and_track(retry_jobs, host=host, log_path=log_path, log=log)
+        entries.update(new_entries)  # 只合并重试键，未重试镜状态保留
+    done = sum(1 for k in run_keys if entries.get(k, {}).get("done"))
+    return entries, done, len(run_keys)
+
+
 def main():
     ap = argparse.ArgumentParser(description="首帧出图驱动（shotlist + 锚计划 JSON，Z-Image Turbo）")
     ap.add_argument("--csv", required=True, help="shotlist.csv（shot_id/detailed_description/blocking/frame_key）")
@@ -242,6 +273,8 @@ def main():
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--auto-retry", type=int, default=2,
+                    help="失败镜自动重试轮数（默认 2，按基准工作流 seed+1000×轮次；0 关闭）")
     ap.add_argument("--host", default=DEFAULT_HOST)
     ap.add_argument("--log", default=None, help="台账路径（缺省 <plan 目录>/start_frames_log.json）")
     args = ap.parse_args()
@@ -291,7 +324,12 @@ def main():
     if args.dry_run:
         return 0
     entries, done_n, total = submit_and_track(jobs, host=args.host, log_path=str(log_path))
-    print(f"结束：{done_n}/{total} 完成，台账 -> {log_path}")
+    # 失败自动重试兜底（默认 2 轮，--auto-retry 0 关闭）：全败才交人工，不再手工空跑
+    if args.auto_retry > 0:
+        entries, done_n, total = auto_retry_failed(
+            jobs, entries, host=args.host, log_path=str(log_path),
+            retries=args.auto_retry)
+    print(f"结束：{done_n}/{total} 完成（含自动重试 {args.auto_retry} 轮内），台账 -> {log_path}")
     return 0 if done_n == total and total else 1
 
 

@@ -16,6 +16,9 @@
   W 类 WARN（提示修，不阻断）：
     3. 特效光误读禁词——眼神光/红晕/气场/光晕 等不可见物理描述（改写为可见的
        肌肉收缩、皮肤反光点变化、布料位移）；人物不发光。
+  W 类 WARN（出图链危险词根，F145/F132/F134 机检，2026-12-13）：
+    6. lean 词根（起身弯腰语义源）/ 强先验否定句（cfg=1.0 下=概念注入）/
+       「blank X with no characters」对冲式——改删概念或大写状态句。
   W 类 WARN（A1#7 看镜头防护，2026-12-09 吸收；默认不阻断，--strict 升 ERROR）：
     4. 直视镜头词——直视镜头/看向镜头/看着镜头/望向镜头/直接看镜头/
        look at camera/looking at camera（大小写不敏感）；同行或邻行含
@@ -81,6 +84,22 @@ LOOK_CAMERA_RE = re.compile(
     re.IGNORECASE)
 LOOK_EXEMPT_RE = re.compile(r"理由：|理由:|<!--\s*允许\s*-->")
 
+# W: Z-Image 出图链危险词根（F145/F132/F134/F149 教训机检，2026-12-13）。
+#  ① lean 词根=起身弯腰语义源（F145 实测：S005/S012/S013 站立弯腰即其直接产物）；
+#  ② 强先验否定句在 Z-Image cfg=1.0 下=概念注入（F134 实测：no adult/no teacher/
+#     no blackboard 全部无效 6/6 出老师；正解=删概念或大写状态句，非否定）；
+#  ③ 「blank X with no characters」式对冲无效（F132③：横幅乱码字先验太强）。
+# 视频/出图提示词行都扫（WARN 不阻断）；装配器自动注入的尾句（no readable
+# letters 等窄词表）不在命中范围。
+DANGEROUS_ROOTS = (
+    (re.compile(r"\blean(?:s|ed|ing)?\b", re.IGNORECASE),
+     "lean 词根=起身弯腰语义源（F145）；改 stays seated upright, only her head turned slightly"),
+    (re.compile(r"\b(?:no|without)\s+(?:adult|teacher|blackboard|standing|leaning)\b", re.IGNORECASE),
+     "强先验否定句 cfg=1.0 下=概念注入（F132/F134 实测无效）；改删概念（plain empty white wall）或大写状态句（podium COMPLETELY EMPTY）。注：banner 不在黑名单——「plain empty white wall: no banner」是 F132③ 验证过的删概念正解"),
+    (re.compile(r"blank\s+(?:banner|board|paper)\s+with\s+no", re.IGNORECASE),
+     "「blank X with no characters」对冲无效（F132③）；直接删概念（plain empty white wall: no banner, no slogan）"),
+)
+
 # W: 特效光禁词豁免（S6 第三轮，2026-12-09 吸收）：叙事必需的身份线索光
 # （仿生人瞳孔微光=身份识别、状态灯）须①登记进 05 特效清单七字段②写成可见
 # 物理③带「理由：」声明，三条齐备才豁免；脚本只查「理由：」声明存在性，
@@ -118,6 +137,11 @@ def check_text(lines: list[str], field_re: re.Pattern | None) -> tuple[list, lis
         m = RISK_WORDS_RE.search(text)
         if m:
             warns.append((lineno, "W 风险词原始直写（按美学转译表降档）", m.group(0), text))
+        # Z-Image 出图链危险词根（F145/F132/F134 机检，2026-12-13）：WARN 不阻断
+        for pat, label in DANGEROUS_ROOTS:
+            m = pat.search(text)
+            if m:
+                warns.append((lineno, f"W 出图链危险词根：{label}", m.group(0), text))
         # A1#7 看镜头防护：直视镜头须带叙事理由，同行/邻行豁免则跳过
         m = LOOK_CAMERA_RE.search(text)
         if m and not any(

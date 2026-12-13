@@ -163,5 +163,44 @@ with tempfile.TemporaryDirectory() as td:
     rc, out = run_with_output(["--plan", str(p), "--strict"])
     ok("S6 strict 无理由仍 ERROR", rc == 1 and "[strict]" in out and "特效光" in out, f"rc={rc} out={out}")
 
+# ============ 出图链危险词根（F145/F132/F134 机检，2026-12-13） ============
+
+# D1 lean 词根 → WARN（F145 起身弯腰语义源）
+errs, warns = check_text_of(plan("She leans over from the adjacent desk to whisper."))
+ok("D1 lean 词根 WARN", not errs and len(warns) == 1 and "lean 词根" in warns[0][1],
+   f"errs={errs} warns={warns}")
+
+# D1b lean 过去式/进行式同样命中（单行 search 只报首个，与既有检查口径一致）
+errs, warns = check_text_of(plan("He leaned forward; she is leaning back."))
+ok("D1b lean 变体命中", not errs and len(warns) == 1 and warns[0][2] == "leaned", f"warns={warns}")
+
+# D2 强先验否定句 → WARN（cfg=1.0 概念注入，F134）
+errs, warns = check_text_of(plan("Classroom with no teacher and no adult, students seated."))
+ok("D2 强先验否定 WARN", not errs and len(warns) == 1 and "概念注入" in warns[0][1],
+   f"errs={errs} warns={warns}")
+
+# D3 blank X with no characters 对冲式 → WARN（F132③）
+errs, warns = check_text_of(plan("a blank banner with no characters on the wall."))
+ok("D3 blank 对冲 WARN", not errs and len(warns) == 1 and "对冲" in warns[0][1],
+   f"errs={errs} warns={warns}")
+
+# D4 干净稿不报：正向状态句 + 删概念写法 + 装配器尾句窄词表均不命中
+errs, warns = check_text_of(plan(
+    "front podium area is COMPLETELY EMPTY, every single person seated. "
+    "plain empty white wall: no banner, no slogan. "
+    "no readable letters, no words, no numbers."))
+ok("D4 干净稿不报", not errs and not warns, f"errs={errs} warns={warns}")
+
+# D5 负向词字段不受影响：NEG 词表（no shoes/cropped feet 等）不命中
+errs, warns = check_text_of(plan("cropped feet, no shoes, feet out of frame 防线词核查。"))
+ok("D5 NEG 词表不误伤", not errs and not warns, f"errs={errs} warns={warns}")
+
+# D6 --strict 下危险词根升 ERROR
+with tempfile.TemporaryDirectory() as td:
+    p = Path(td) / "d6.md"
+    p.write_text(plan("She leans over the desk."), encoding="utf-8")
+    rc, out = run_with_output(["--plan", str(p), "--strict"])
+    ok("D6 strict 升 ERROR", rc == 1 and "出图链危险词根" in out, f"rc={rc} out={out}")
+
 print(f"\n== 提示词红线门禁测试：{PASS} 通过 / {FAIL} 失败 ==")
 sys.exit(1 if FAIL else 0)
