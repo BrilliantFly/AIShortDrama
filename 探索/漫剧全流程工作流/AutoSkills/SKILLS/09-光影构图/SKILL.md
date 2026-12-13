@@ -215,7 +215,7 @@ cinema_element: 光影 / 构图 / 色彩情绪 / 视觉基调
 | 文件 | 一句话说明 | 本流水线归属 |
 |---|---|---|
 | `ai_cinematography.md` | AI 模型镜头语言/运镜六轴/多镜头一致性 | 已复制到 `11-转场连续性/references/` |
-| `cinematography.md` | 摄影与镜头设计知识库（五个C/镜头设计/场面调度） | 09 本层可回查 |
+| `cinematography.md` | 摄影与镜头设计知识库（五个C/镜头设计/场面调度） | 已复制到 `09-光影构图/references/`（2026-12-13） |
 
 ### 未复制（见vendor/参考SKILLS/导演运镜与机位构图/references/）
 

@@ -1,5 +1,6 @@
-> 复制自: vendor/参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-storyboard/references/long-shot-beats.md
 # 长镜节拍分段（镜内时间轴）
+
+> 复制自: vendor/参考SKILLS/drama-skills-main/drama-skills-main/skills/short-drama-storyboard/references/long-shot-beats.md（2026-12-13 环节遗漏审计补齐；原文不动，规则以原文为准）
 
 > 与「起点 → 唯一动作 → 终点」完全兼容：状态链不变，本手册只解决一件事——
 > 镜长 ≥ 8 秒时，单一状态链在视频模型里容易被压成一团，需要按时间轴拆成节拍。

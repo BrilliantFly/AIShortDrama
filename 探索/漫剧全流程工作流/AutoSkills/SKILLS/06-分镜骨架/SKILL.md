@@ -288,6 +288,8 @@ EP002 成片 70 镜/176.8s=2.53s/镜、全硬切，创作者反馈「每个分�
 | 文件 | 一句话说明 |
 |---|---|
 | `references/index.md` | 分镜→出片参考文档总目录，本源 skill 全部参考文档的唯一导航入口 |
+| `references/SPATIAL_BLOCKING.md` | 俯视站位图铁律：同场景 2+ 人/关键道具/相机几何重要必先画 schema 获批再写 prompt，H3 禁插警告块用自然语言序列化，改站位先重画（2026-12-13 补复制，正文站位三行/调度图五检的空间核实细则源） |
+| `references/STORYBOARD_NINE_GRID.md` | 九宫格可视化分镜：因果推进选画面/画幅硬验收逐格 2%/一格一个动作瞬间（2026-12-13 补复制，storyboard-sheet-recipe 的可视化执行细则源） |
 | `references/voicetrack-renderability.md` | 音轨可渲染性：镜型判定与 DUO 拆镜、消费四列、H3 帧长公式（正文 §5/§9–§11 的细则源） |
 | `references/storyboard-sheet-recipe.md` | 分镜格图配方，定位为创作者视觉预览辅助（正文 §8 九宫格裁决的依据） |
 | `references/shot-craft.md` | 镜头设计方法与规则分级，含 SHT-28 镜长推导与「视觉依据」必写（正文 §5/§13 细则源） |
@@ -310,7 +312,7 @@ EP002 成片 70 镜/176.8s=2.53s/镜、全硬切，创作者反馈「每个分�
 | `fight-craft.md` | 打戏分镜 SHT-31：招式拆合、机位角度与受击反馈 | 已复制到 `08-表演动作/references/` |
 | `fight-shot-budget.md` | 武打镜容量与配额（防扎堆、防整招塞一镜） | 已复制到 `08-表演动作/references/` |
 | `lighting-craft.md` | 光的设计与分工 | 09-光影构图 |
-| `long-shot-beats.md` | 长镜节拍分段（镜内时间轴） | 06 本层可回查 |
+| `references/long-shot-beats.md` | 长镜节拍分段：镜长≥8s 且状态链含 2+ 子动作时按 3-5 拍拆分（每拍 2-5s、边界=中间状态禁私加动作、峰值/声音对位），与「起点→唯一动作→终点」兼容（2026-12-13 补复制；对 H3 10-15s 单元的镜内时序直接适用） |
 | `manual-to-storyboard.md` | 拉片手册→分镜的编译规程 L8 | 16-对标拆解 |
 | `martial-action-library.md` | 武打身体依据库（兵器/拳掌/腾跃可拍签名） | 已复制到 `08-表演动作/references/` |
 | `maxdirector-blocking-faq.md` | 无图层坐标时怎么定位的通用 02 问题点 | 12-视频提示词 |
@@ -318,10 +320,10 @@ EP002 成片 70 镜/176.8s=2.53s/镜、全硬切，创作者反馈「每个分�
 | `ng-storyboard-runbook.md` | 从分镜到成片的 NG 导演台运行手册 | 13-媒体生产 |
 | `pending-ledger.md` | 未决事项单据（背景/验证/验收/成本） | 15-审片验收 |
 | `physical-interaction-craft.md` | 肢体互动手艺：人贴人接触与双人时序 | 已复制到 `08-表演动作/references/` |
-| `production-shot-grammar.md` | 生产分镜工艺：把剧本事实编成可审查镜头 | 06 本层可回查 |
+| `production-shot-grammar.md` | 生产分镜工艺：把剧本事实编成可审查镜头 | 见已装 skill `short-drama-storyboard/references/`（vendor 同件，与本层正文工艺规则重叠故不复制） |
 | `review-and-fixtures.md` | 分镜完成前检查（结构事实核对+镜头内容审查） | 15-审片验收 |
 | `screenplay-to-keyframe-example.md` | 从剧本段到冻结关键帧的合成正例 | 12-视频提示词 |
-| `shot-revision-identity.md` | 镜头修订与稳定身份（SHOT ID 语义） | 06 本层可回查 |
+| `shot-revision-identity.md` | 镜头修订与稳定身份（SHOT ID 语义） | 见已装 skill `short-drama-storyboard/references/`（SHOT ID 语义已被本层 N09 订正的子镜后缀编号/共享母镜号规则覆盖） |
 | `stage-gate-confirmation.md` | 分镜确认停点（转阶段闸口） | 15-审片验收 |
 | `transitions-craft.md` | 转场手艺：跨场衔接与时间省略 | 11-转场连续性 |
 | `voice-layer-craft.md` | 声音字段三层分流与五槽位（M1/M3） | 已复制到 `10-声音设计/references/` |
