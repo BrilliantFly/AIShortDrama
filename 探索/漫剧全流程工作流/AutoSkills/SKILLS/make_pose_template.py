@@ -103,7 +103,46 @@ def make_side_duo(w=768, h=1344, lw=10):
     x_deskmate = int(w * 0.40)                    # 左：同桌（靠教室前方）
     x_girl = int(w * 0.68)                        # 右：女主
     draw_seated_profile(img, x_girl, cy, s, lw, head_turn=0.0)      # 女主面向前方
-    draw_seated_profile(img, x_deskmate, cy, s, lw, head_turn=0.9)  # 同桌头转回看
+    # F144: head_turn 0.9→0.4 —— 0.9 时头心右移约60px+下移19px，模型把"大幅回头"
+    # 诠释成起身/挪凳子凑过去（S005 实测）。微侧头幅度配合 pose_tail 护栏句才稳。
+    draw_seated_profile(img, x_deskmate, cy, s, lw, head_turn=0.4)  # 同桌微侧头看同伴
+    return img
+
+
+def draw_seated_back(canvas, cx, cy, s, lw):
+    """背面坐姿骨架（F145 机位方案配套）：对称双肩+后脑勺+对称垂臂+坐姿腿，
+    无 head_turn（头偏转交给提示词表达，背影下头轮廓偏移由模型自行演绎）。"""
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(canvas)
+    head, neck, sh = POSE_COLORS[0], POSE_COLORS[1], POSE_COLORS[2]
+    torso, arm_l, arm_r = POSE_COLORS[3], POSE_COLORS[6], POSE_COLORS[9]
+    hip, knee = POSE_COLORS[12], POSE_COLORS[13]
+    r = s
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=head)          # 后脑勺
+    sx, sy = cx, cy + r * 2
+    d.line([cx, cy + r, sx, sy], fill=neck, width=lw)
+    d.line([sx - r * 1.3, sy, sx + r * 1.3, sy], fill=sh, width=lw)  # 对称宽肩
+    hip_y = sy + r * 3.0
+    d.line([sx, sy, sx, hip_y], fill=torso, width=lw)
+    d.line([sx - r * 1.3, sy + r * 0.3, sx - r * 0.7, hip_y - r * 0.2], fill=arm_l, width=lw)
+    d.line([sx + r * 1.3, sy + r * 0.3, sx + r * 0.7, hip_y - r * 0.2], fill=arm_r, width=lw)
+    d.line([sx - r * 0.9, hip_y, sx + r * 0.9, hip_y], fill=hip, width=lw)
+    ky = hip_y + r * 2.6
+    d.line([sx - r * 0.6, hip_y, sx - r * 0.6, ky], fill=knee, width=lw)
+    d.line([sx + r * 0.6, hip_y, sx + r * 0.6, ky], fill=knee, width=lw)
+    d.line([sx - r * 1.0, ky, sx - r * 0.2, ky], fill=knee, width=lw)
+    d.line([sx + r * 0.2, ky, sx + r * 1.0, ky], fill=knee, width=lw)
+
+
+def make_back_duo(w=768, h=1344, lw=10):
+    """背面双人坐姿骨架（F145：S005/S012/S013 过肩背影机位专用）。
+    两女生并排各坐各桌（相邻单桌间距），均背面朝教室前方。"""
+    from PIL import Image
+    img = Image.new("RGB", (w, h), (0, 0, 0))
+    s = 40
+    cy = int(h * 0.44)
+    draw_seated_back(img, int(w * 0.34), cy, s, lw)   # 左：同桌
+    draw_seated_back(img, int(w * 0.66), cy, s, lw)   # 右：女主
     return img
 
 
@@ -114,11 +153,14 @@ def main():
     ap.add_argument("--h", type=int, default=1344)
     ap.add_argument("--rows", type=int, default=4)
     ap.add_argument("--cols", default="5,5,5,5")
-    ap.add_argument("--mode", default="classroom", choices=["classroom", "side-duo"],
-                    help="classroom=后排机位成排背面坐姿；side-duo=侧面双人同向坐+一人回头")
+    ap.add_argument("--mode", default="classroom",
+                    choices=["classroom", "side-duo", "back-duo"],
+                    help="classroom=后排机位成排背面坐姿；side-duo=侧面双人同向坐+一人回头；back-duo=背面双人并排坐")
     args = ap.parse_args()
     if args.mode == "side-duo":
         img = make_side_duo(args.w, args.h)
+    elif args.mode == "back-duo":
+        img = make_back_duo(args.w, args.h)
     else:
         cols = tuple(int(x) for x in args.cols.split(","))
         img = make_classroom(args.w, args.h, args.rows, cols)
