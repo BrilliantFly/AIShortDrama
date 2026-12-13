@@ -47,6 +47,11 @@ POSE_PATCH = "Z-Image-Turbo-Fun-Controlnet-Union-2.1-2602-8steps.safetensors"
 NO_FORM_TAIL = ("Leave every blackboard, sign, paper and phone screen completely free of letterforms: "
                 "blank chalk dust haze, faint erased ghost marks and empty placeholder rectangles, "
                 "no readable letters, no words, no numbers, no fake text, no gibberish characters.")
+# F141：无字形尾句按场景分流——教室镜保留 blackboard 词（防黑板烧字），非教室镜禁提
+# blackboard/chalk（cfg=1.0 否定句=概念注入，S021/S022 家玄关被画上黑板即此根因）。
+NO_FORM_TAIL_GENERIC = ("Leave every sign, paper and phone screen completely free of letterforms: "
+                        "no readable letters, no words, no numbers, no fake text, no gibberish characters.")
+_SCENE_BOARD_WORDS = ("classroom", "blackboard", "chalk", "podium", "lecture")
 NO_BURN_TAIL = ("No on-screen text, no captions, no subtitles, no burned-in words, no watermark. "
                 "Single locked-off opening frame, no motion blur streaks.")
 EMPTY_LOCK = ("NO people, no human, nobody anywhere in frame, an empty location — "
@@ -155,7 +160,12 @@ def build_prompt(anchors, row):
     boost = anchors.plan.get("style_boost", "")   # F132：全局摄影质感句（补提示词厚度）
     if boost:
         parts.append(boost)
-    parts.append(NO_FORM_TAIL)   # 黑板/纸面无字形（F54，cfg=1.0 负向弱）
+    # F54+F141：黑板/纸面无字形尾句——场景含教室词用全版，否则用无黑板版（防概念注入）
+    _ctx = (scene or "").lower()
+    if any(w in _ctx for w in _SCENE_BOARD_WORDS):
+        parts.append(NO_FORM_TAIL)
+    else:
+        parts.append(NO_FORM_TAIL_GENERIC)
     parts.append(NO_BURN_TAIL)
     return " ".join(parts), len(roles)
 
