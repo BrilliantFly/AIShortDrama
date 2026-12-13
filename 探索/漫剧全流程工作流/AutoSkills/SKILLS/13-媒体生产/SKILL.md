@@ -205,6 +205,7 @@ fl2v 身份由首帧画面自带，身份不足应改走 r2v（详见 `../12-视
 | references/providers/minimax-speech.md | MiniMax Speech adapter：`tts` 模态，模型与 `voice_id` 显式给出，只从预置音色合成、不做声音克隆。 |
 | references/providers/minimax-h3-video.md | MiniMax H3 视频 adapter：模型 ID/分辨率集合/时长区间显式配置，提示词进 `content` text 项，role 绑定 data URI。 |
 | references/动作库-动作到物理事实映射表.md | **动作库（F130–F149 沉淀，2026-12-13 建）**：动作意图 → 禁用写法 → 物理事实链+机位/骨架三件套的映射表、镜型分档、教室强先验清单；SOP 第①a步三问与第⑥步转层决策的可查表形态。 |
+| actlib_lookup.py | **动作库真查表模块（常驻，2026-12-13 从《哥哥回来了》验证目录抽离）**：表演文本→五十六节索引→节内物理事实句，供 N12 提示词装配层注入 detailed_description。相对 `__file__` 定位 `references/动作库-动作到物理事实映射表.md`；`lookup(perf_text, actlib_text, top=2)` 返回英文物理事实句列表，无命中返回 []。新增/改 _FACTS 事实句必须先改权威库对应节再同步本文件，保两处一致（当前 verified 12/12）。动词锚补丁已废弃不收录。 |
 | references/去AI味分环节接线表.md | **去AI味分环节接线（F158，2026-12-13）**：小说→quAI-novel／剧本通用→de-AI-writing／精修→anti-ai-polish／提示词→redline 门禁／图像→动作库 17.5／视频→动作库十八节；附 Humanizer-zh 31 模式与 lieflat 检测先行方法论摘录（X 级否决清单防误改）。 |
 
 ### 未复制（见参考源）
