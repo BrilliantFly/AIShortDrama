@@ -141,6 +141,12 @@ def build_prompt(anchors, row):
     bd = anchors.backdrop(sid)   # F132：场景人群背景（满员教室+统一校服）
     if bd:
         parts.append("Backdrop: " + bd + ".")
+        # F135：满员场景下解除人数锁的"无其他人"禁令——单人镜锁的是主角焦点位，
+        # 背景同学必须保留（女主单镜不能孤零零一人）；多人镜只禁"第三主角"。
+        blocking = blocking.replace(", no other people, no duplicate, no third person.", ".")
+        blocking = blocking.replace(", no other people.", ".")
+        blocking = blocking.replace("EXACTLY ONE person in frame",
+                                    "EXACTLY ONE focal person in the foreground, other students only as background")
     parts.append(blocking)
     if ids:
         parts.append("Characters: " + ids)
