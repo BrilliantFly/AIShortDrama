@@ -56,14 +56,20 @@ def api_swap(target, ref, gender, out_prefix, idx="0"):
 
 
 def run_shot(sid, passes, input_root, out_prefix, host, root, dry=False):
-    """链式跑一个镜的所有 pass。passes: [(ref_rel, gender, tag)]"""
+    """链式跑一个镜的所有 pass。passes: [(ref_rel, gender, tag)] 或 [(ref_rel, gender, tag, idx)]。
+
+    idx = ReActor input_faces_index（多人镜指定换第几张脸，缺省 "0"；
+    性别过滤已能区分时用 "0" 即可，同性多人镜才需要显式 index）。
+    """
     cur = f"{input_root}/{sid}.png"
-    for ref_rel, gender, tag in passes:
+    for pas in passes:
+        ref_rel, gender, tag = pas[0], pas[1], pas[2]
+        idx = str(pas[3]) if len(pas) > 3 else "0"
         prefix = f"{out_prefix}/{sid}_{tag}"
         if dry:
-            print(f"  [DRY] {sid}/{tag}: {ref_rel} gender={gender}")
+            print(f"  [DRY] {sid}/{tag}: {ref_rel} gender={gender} idx={idx}")
             continue
-        api = api_swap(cur, ref_rel, gender, prefix)
+        api = api_swap(cur, ref_rel, gender, prefix, idx=idx)
         pid = queue_prompt(api, host=host, client_id="autoskills-swap")
         st, hist = wait_history(pid, host=host, poll=3)
         if st != "success":

@@ -11,6 +11,7 @@
   - 资产总览-场景板.html   （IMG-LOC-*, SCENE-*）
   - 资产总览-道具板.html   （IMG-PROP-*, PROP-*）
   - 资产总览-逐镜站位粗审.html（首帧台账 + 可选 shotlist blocking）
+  - 资产总览-锚定帧.html（可选 --anchors-json：挂板流锚定帧层，晚风范式）
   - 静帧审核报告_vN.md 模板（人工勾选通过/重 roll/改提示词）
 
 用法（用 ComfyUI 自带 Python，需 PIL）：
@@ -207,6 +208,42 @@ def build_frames(frames: dict, src: Path, shotlist: dict, title: str) -> tuple[s
     return html, missing
 
 
+def build_anchor_layer(anchors: dict, root: Path, title: str) -> tuple[str, list[str]]:
+    """锚定帧层（挂板流，晚风范式）：每张锚定帧带挂板镜清单 + 核对要点勾选。"""
+    cards, missing = [], []
+    for aid, v in anchors.items():
+        path = Path(v.get("path", ""))
+        if not path.is_absolute():
+            path = root / path
+        b = thumb_b64(path) if path.exists() else None
+        if b is None:
+            missing.append(f"{aid}（{v.get('path')}）")
+            continue
+        checks = "".join(f"<div>☐ {esc(c)}</div>" for c in v.get("checks", []))
+        cards.append(f"""<div class="cell">
+  <div class="hd"><b>{esc(aid)}</b> · {esc(v.get("desc",""))}</div>
+  <img src="data:image/jpeg;base64,{b}" alt="{esc(aid)}"/>
+  <div class="used">挂板镜：{esc(v.get("used_by","—"))}</div>
+  <div class="chk">{checks or "☐ 逐项核对"}</div>
+</div>""")
+    html = f"""<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>{esc(title)}·锚定帧审核</title>
+<style>
+ body{{margin:0;padding:20px;background:#10141c;color:#e8eaf0;font-family:"Microsoft YaHei",system-ui,sans-serif}}
+ h1{{font-size:20px;margin:0 0 4px}} .sub{{font-size:12px;color:#9aa3b5;margin-bottom:14px}}
+ .grid{{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:1700px}}
+ .cell{{background:#1a2130;border:1px solid #2a3245;border-radius:8px;overflow:hidden}}
+ .hd{{font-size:12px;padding:6px 8px;background:#222a3b}}
+ .cell img{{width:100%;object-fit:contain;display:block;background:#0c0f16}}
+ .used{{font-size:11px;color:#9FE1CB;padding:6px 8px}}
+ .chk{{font-size:10px;color:#FAC775;padding:6px 8px;border-top:1px solid #2a3245;line-height:1.5}}
+</style></head><body>
+<h1>{esc(title)} · 锚定帧审核（{len(cards)} 张）</h1>
+<div class="sub">C10 锚定帧层：锚定帧是挂板出帧的构图强先验，逐项核对结构性元素（§59 第六查：母版结构性元素必须齐全）。审核结论写入《静帧审核报告》。</div>
+<div class="grid">{''.join(cards)}</div></body></html>"""
+    return html, missing
+
+
 def load_shotlist(path: str | None) -> dict:
     if not path:
         return {}
@@ -227,6 +264,7 @@ def main() -> int:
     ap.add_argument("--csv", help="shotlist.csv（可选，供逐镜站位期望）")
     ap.add_argument("--title", default="资产审核", help="片名标题")
     ap.add_argument("--ver", default="1", help="审核报告版本号")
+    ap.add_argument("--anchors-json", help="锚定帧计划 JSON（挂板流可选层）：{ID:{desc,path,used_by,checks[]}}")
     a = ap.parse_args()
 
     root = Path(a.root)
@@ -250,6 +288,15 @@ def main() -> int:
             print(f"生成 {p.name}  {p.stat().st_size/1024:.0f} KB")
         all_missing += [f"{layer}/{m}" for m in miss]
 
+    anchors = json.loads(Path(a.anchors_json).read_text(encoding="utf-8")) if a.anchors_json else {}
+    if anchors:
+        html, miss = build_anchor_layer(anchors, root, a.title)
+        p = out_dir / "资产总览-锚定帧.html"
+        p.write_text(html, encoding="utf-8")
+        made.append(p)
+        print(f"生成 {p.name}  {p.stat().st_size/1024:.0f} KB  ({len(anchors)} 张)")
+        all_missing += [f"anchors/{m}" for m in miss]
+
     if frames:
         html, miss = build_frames(frames, src, shotlist, a.title)
         p = out_dir / "资产总览-逐镜站位粗审.html"
@@ -267,6 +314,8 @@ def main() -> int:
             fn = LAYER_FILES[layer]
             if any(p.name == fn for p in made):
                 lines += [f"## {layer}板", "", f"- 总览：`{fn}`", "- 审核结论：☐ 全部通过　☐ 部分重 roll", "- 重 roll 清单：无", ""]
+        if any("锚定帧" in p.name for p in made):
+            lines += ["## 锚定帧", "", "- 总览：`资产总览-锚定帧.html`", "- 审核结论：☐ 全部通过　☐ 部分重 roll", "- 重 roll 清单：无", ""]
         if any("逐镜站位" in p.name for p in made):
             lines += ["## 逐镜站位粗审", "", "- 总览：`资产总览-逐镜站位粗审.html`", "- 审核结论：☐ 全部通过　☐ 部分重 roll", "- 重 roll 清单：无", ""]
         lines += ["## 放行结论", "", "审核放行结论：待审", "", "> 人工逐张核对总览后，把“待审”改成“放行”才放行下一层；有未清项写“不放行”并列返工清单。", ""]

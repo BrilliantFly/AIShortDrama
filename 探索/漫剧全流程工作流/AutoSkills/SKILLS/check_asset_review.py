@@ -42,7 +42,9 @@ OVERVIEW_FILES = {
     "人物": "资产总览-人物板.html",
     "场景": "资产总览-场景板.html",
     "道具": "资产总览-道具板.html",
+    "锚定帧": "资产总览-锚定帧.html",
     "逐镜": "资产总览-逐镜站位粗审.html",
+    "换脸": "资产总览-换脸前后对比.html",
 }
 # prefix 前缀 -> 层（与 build_asset_overview 一致）
 LAYER_PREFIX = {
@@ -79,6 +81,8 @@ def main() -> int:
     ap.add_argument("--no-c0", action="store_true", help="跳过 C0 机器自检报告检查（验证样本/调试）")
     ap.add_argument("--c0-report", help="C0 机器自检报告路径（默认 audit-dir/_资产板机器自检.json）")
     ap.add_argument("--skip-swap", action="store_true", help="跳过换脸层放行检查（验证样本无换脸层）")
+    ap.add_argument("--swap-dir", help="换脸输出目录（给了就必查 换脸 前后对比总览，C11）")
+    ap.add_argument("--anchors-json", help="锚定帧计划 JSON（给了就必查 锚定帧 总览层）")
     a = ap.parse_args()
 
     audit = Path(a.audit_dir)
@@ -89,8 +93,12 @@ def main() -> int:
     need = layers_from_ledger(a.assets_json, a.frames_json)
     if not need:
         need = {"人物", "场景", "道具", "逐镜"}
+    if a.anchors_json:
+        need.add("锚定帧")
+    if a.swap_dir and not a.skip_swap:
+        need.add("换脸")
     made = []
-    for layer in ("人物", "场景", "道具", "逐镜"):
+    for layer in ("人物", "场景", "道具", "锚定帧", "逐镜", "换脸"):
         if layer not in need:
             continue
         f = audit / OVERVIEW_FILES[layer]

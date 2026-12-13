@@ -290,7 +290,10 @@ r2v 成熟装配器（`vendor/引用/实跑脚本/r2v/csv_to_timeline.py`）多�
 | `asr_one.py` | 单段对白 ASR 转写（faster-whisper） | wav 路径 |
 | `detect_burned_subtitles.py` | 全画面烧字检测（白色横条判据） | `--video` 或 `--video-dir`+`--shots` |
 | `burn_subtitles_safe.py` | 安全烧字幕（av 逐帧+ffmpeg mux 音轨） | `--video/--srt/--out` |
+| `build_swap_overview.py` | 换脸前后对比总览（C11 人工审核层） | `--frames-dir/--swap-dir/--log` |
+| `diagnose_swap_quality.py` | 换脸画质诊断（变糊<0.85/外溢>0.15，原版口径） | `--before-dir/--after-dir` |
+| `erase_burned_subtitles.py` | 烧字字幕擦除（inpainting 逐帧，修复模式） | `--plan` {SID:{video,y0,y1}} |
 
-验收锚点：h3_render_driver 对晚风 chunk1 拆分与原版逐字段一致（987帧/7段/seed42002）；gen_start_frames_api 对第二样本 25 镜提示词与原版逐字一致（含 S009/S021/S022 人数覆盖）。台账 JSON 与 build_asset_overview/check_asset_review 消费格式同构，出图→总览→审核防漏门一条链。
+补齐锚点（2026-12-13 二轮）：build_asset_overview 增锚定帧层（--anchors-json，晚风范式 14 张实测）；build_swap_overview EP002 实测 32 镜 0 缺失；diagnose 与原版同刻 import 对拍 32/32 四指标一致；erase 实测 S021 56 帧擦 31 帧；swap_faces_driver 计划支持第 4 元 input_faces_index。验收锚点：h3_render_driver 对晚风 chunk1 拆分与原版逐字段一致（987帧/7段/seed42002）；gen_start_frames_api 对第二样本 25 镜提示词与原版逐字一致（含 S009/S021/S022 人数覆盖）。台账 JSON 与 build_asset_overview/check_asset_review 消费格式同构，出图→总览→审核防漏门一条链。
 
 经验锚点：clear_vram_between_segments 默认 False（量化权重卸载 access violation）；17k+5 帧档仅单段镜，chunk 合并片加 --skip-frame-grid；/tmp 路径给 Windows Python 会炸，计划文件一律用 D:/ 绝对路径。

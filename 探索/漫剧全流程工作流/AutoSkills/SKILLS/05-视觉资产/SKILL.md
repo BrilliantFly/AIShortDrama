@@ -237,7 +237,7 @@ AST-05 落地为三段序可勾选清单：结构核对 → 语义判断 → 创
    产出四类总览 HTML（缩略图 base64 内嵌，可独立打开）+《静帧审核报告_vN.md》模板（放行结论默认「待审」）。
 2. **防漏总闸**：`SKILLS/check_asset_review.py` 聚合查：四类总览存在且非空且含 base64 + 逐镜覆盖镜数 + 审核记录显式「放行结论：放行」行 + 重 roll 清单清空 + C0 自检报告存在。缺任一项 FAIL。放行判据只看结论行、不全文扫 FAIL 词（避免说明文字误伤 F58/F66）。
    `python check_asset_review.py --audit-dir <分镜/资产> --assets-json <台账> --frames-json <台账> --expect-shots N [--skip-swap] [--no-c0]`
-3. **挂执行层**：已入 registry N05 gates，并挂 fl2v 质量链 frames 阶段（`--asset-audit-dir` 给了才跑，老项目自动 SKIP 保兼容）。r2v 无 frames 阶段，走 N05 gates 手工调用。
+3. **挂执行层**：给了 `--anchors-json` 必查锚定帧层、给了 `--swap-dir` 必查换脸对比总览（C11），均缺则 FAIL；无换脸层才可用 `--skip-swap`。3. **挂执行层**：已入 registry N05 gates，并挂 fl2v 质量链 frames 阶段（`--asset-audit-dir` 给了才跑，老项目自动 SKIP 保兼容）。r2v 无 frames 阶段，走 N05 gates 手工调用。
 4. **顺序不可跳**：出图 → C0 机器自检 → build_asset_overview 出总览 → 人工逐张审核改「放行」→ check_asset_review PASS → 才进视频生成。
 
 ## 边界
