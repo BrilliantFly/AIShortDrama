@@ -99,12 +99,39 @@ VAGUE_ONLY_RE = re.compile(
     r"^\s*(?:establishing\s+frame|scene\s+plate|shot\s+setup)\s+for\s+S?\d+\s*[.。；;]?\s*$", re.I
 )
 PLACEHOLDER_RE = re.compile(r"\b(?:TBD|TODO|N/?A|generic)\b", re.I)
+# 动作动词形态表（F178 形态盲区修补）：原形/三单/-ing/-ed 全认。
+# 原表只认 stands/walks 等原形，动作库节内物理事实句常用 -ing 分词
+# (handing/pressing/tilting...) 会触发"未检出动作动词"伪缺失 WARN。
+_ACTION_VERB_STEMS = [
+    "stand","sit","walk","step","pass","turn","glance","look","reach","hand","hold",
+    "pick","place","put","move","lean","face","nod","shake","smile","frown","speak",
+    "say","answer","whisper","pause","stop","follow","swing","crouch","rise","open",
+    "close","touch","grab","drop","point","watch","tap","slam","lower","push","press",
+    "wave","spread","raise","run","cover","count","blink","stare","take","cough",
+    "breathe","chop","freeze","lift","land","return","lock","slip","settle","steady",
+    "flick","twirl","drift","release","bend","narrow","compress","shift","trail",
+    "float","cast","slide","rest","bump","catch","curl","part","tense","set","fix",
+    "tilt","focus","unfocus","grab","seize","steady",
+]
+def _verb_forms(stem):
+    forms = {stem, stem + "s", stem + "ed", stem + "ing"}
+    if stem.endswith("e"):
+        forms |= {stem + "d", stem[:-1] + "ing"}
+    if (len(stem) > 2 and stem[-1] not in "aeiouwxy"
+            and stem[-2] in "aeiou" and stem[-3] not in "aeiou"):
+        forms |= {stem + stem[-1] + "ed", stem + stem[-1] + "ing"}
+    if stem.endswith("y") and len(stem) > 1 and stem[-2] not in "aeiou":
+        forms |= {stem[:-1] + "ies", stem[:-1] + "ied"}
+    return forms
+_VERB_FORMS = set()
+for _stem in _ACTION_VERB_STEMS:
+    _VERB_FORMS |= _verb_forms(_stem)
+# 不规则过去式/过去分词
+_VERB_FORMS |= {"held", "caught", "shut", "bent", "slid", "ran", "said", "took",
+                "got", "brought", "shook", "spoke", "stood", "sat", "made", "saw",
+                "knew", "felt", "fell", "twisted", "bumped", "slipped", "stopped", "timed", "raised", "lowered", "compressed", "fixed", "parted", "curled", "shook", "held"}
 ACTION_VERBS_RE = re.compile(
-    r"\b(?:stands?|sits?|walks?|steps?|passes?|turns?|glances?|looks?|reaches?|hands?|"
-    r"holds?|picks?|places?|puts?|moves?|leans?|faces?|nods?|shakes?|smiles?|frowns?|"
-    r"speaks?|says?|answers?|whispers?|pauses?|stops?|follows?|swings?|crouches?|"
-    r"rises?|opens?|closes?|touches?|grabs?|drops?|points?|watches?)\b",
-    re.I,
+    r"\b(?:" + "|".join(sorted(_VERB_FORMS, key=len, reverse=True)) + r")\b", re.I,
 )
 SHOT_ID_NUM_RE = re.compile(r"(\d+)\s*$")
 # 官方 §4.3 运镜三维度（类型 / 幅度 / 速度）

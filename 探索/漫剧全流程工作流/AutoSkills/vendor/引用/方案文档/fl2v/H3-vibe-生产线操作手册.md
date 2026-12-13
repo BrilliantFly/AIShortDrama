@@ -290,6 +290,7 @@ drama 是 **11 个 skill 组成的套件 + creator-first 五份 Markdown**，不
 | 2 | N2 内 | `导演运镜与机位构图` | Skill | 读 `分镜.md` + 参考 `分镜师强化草案.md` → 回写【诊断段】+情绪曲线 | 步骤 1/1.5/1.6 落盘后、步骤 3 前；只改机位，不改职责/关键帧/时长 |
 | 3 | N2 内 | `short-drama-video-prompts` | Skill | `分镜.md` + 参考 `分镜师强化草案.md` → `视频提示词.md` | 诊断回写完成后；fl2v H3 方言 |
 | 4 | N2 交闸 | `run_quality_chain.py --stage n2 --expect-shots N`（**新项目加 `--film-fields`**） | 脚本 | 上两步产物 → PASS/FAIL | 交 N3 前必跑；FAIL 逐条回写到提示词层。加 `--film-fields` 才跑 N2⑤ 字段门禁；不给则 SKIP（老项目豁免） |
+| 4.5 | N2 交闸 | `check_storyboard_coverage.py 剧本.md 分镜.md`（或 `--stage n2 --script 剧本.md`） | 脚本 | 剧本台词集 ⊆ 分镜台词集 + OS 归属对账 | 补 storyboard_lint 语义盲区：OS 缺失/归属错配 = FAIL，对白缺失 = WARN（`--strict` 升 FAIL）；不给 `--script` 则 SKIP 豁免 |
 | 5 | N7 前 | `H3跨层一致性锁` | Skill | 提示词+CSV → 五道锁判定 | 装配前查四层单一事实源；回写只改提示词字段 |
 | 6 | N8 前 | `run_quality_chain.py --stage csv` | 脚本 | `shotlist.csv` → PASS/FAIL | 装配体检；拦 `[Shot N]` 镜号错/模板/超长段 |
 | 7 | N10 预览 | `H3成片质量审片`（4step 档） | Skill | 预览 mp4 → 审片报告 | 快出预览后；只判构图/动作/画风，不判服装漂移 |

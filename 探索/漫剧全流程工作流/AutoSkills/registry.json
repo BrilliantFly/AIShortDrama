@@ -266,6 +266,7 @@
    ],
    "gates": [
     "gate_root:check_n2_film_fields.py",
+    "skill_root:check_storyboard_coverage.py",
     "drama_root:short-drama-storyboard/scripts/storyboard_lint.py",
     "skill_root:check_storyboard_frames.py",
     "skill_root:check_blocking_plan.py",

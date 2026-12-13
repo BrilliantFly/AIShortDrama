@@ -65,6 +65,10 @@ SKILLS = HERE.parents[2] / "SKILLS"             # AutoSkills/SKILLS
 # needed: 该门禁要求的 ctx 键，缺任一则 SKIP（不判 FAIL）。
 # ---------------------------------------------------------------------------
 GATES = [
+    dict(stage="n2", key="check_storyboard_coverage", label="N2⑥ 跨层台词覆盖：剧本台词集⊆分镜+OS归属对账",
+         needed=["script", "storyboard"],
+         build=lambda c: [sys.executable, str(SKILLS / "check_storyboard_coverage.py"),
+                          str(c["script"]), str(c["storyboard"])]),
     dict(stage="n2", key="storyboard_lint", label="N2① drama storyboard 本体 lint",
          needed=["drama_root", "storyboard"],
          build=lambda c: [sys.executable, str(Path(c["drama_root"]) / "storyboard_lint.py"),
@@ -212,6 +216,7 @@ def main() -> int:
     ap.add_argument("--stage", choices=STAGES + ["all"], default="all")
     ap.add_argument("--list", action="store_true", help="列出全部编排项后退出")
     ap.add_argument("--project-root", help="剧集/项目目录，用于自动定位分镜/提示词/CSV")
+    ap.add_argument("--script", help="剧本.md 路径（跨层台词覆盖门禁用；不给则自动 SKIP）")
     ap.add_argument("--storyboard", help="分镜.md 路径（覆盖自动定位）")
     ap.add_argument("--prompts", "--prompt-md", dest="prompts", help="视频提示词.md 路径（--prompt-md 为门禁脚本同义别名）")
     ap.add_argument("--storyboard-csv", help="分镜.csv 路径（storyboard_lint 可选）")
