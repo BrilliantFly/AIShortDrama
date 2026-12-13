@@ -113,6 +113,11 @@ def parse_blocking(anchors, blocking, sid):
 def build_prompt(anchors, row):
     sid = row["shot_id"]
     desc = clean_desc(row.get("detailed_description", ""))
+    # F131：歧义/错误的镜头描述在计划层整段覆盖（plan.prompt_overrides[sid]），
+    # 不动作者层 shotlist.csv；与 override_roles 搭配使用（跳过 generic blocking 句）。
+    ov = anchors.plan.get("prompt_overrides", {})
+    if sid in ov:
+        desc = ov[sid]
     blocking, roles = parse_blocking(anchors, row.get("blocking", ""), sid)
     scene = anchors.scene(sid)
     ids = " ".join(
