@@ -1,13 +1,13 @@
 # AutoSkills 完整目录
 
- > 生成：2026-12-05；计数更新：2026-12-09（本轮新增三套参考件 + check_beat_grid，按实际文件数刷新） ｜ 根：`探索/漫剧全流程工作流/AutoSkills/` ｜ 一切引用相对本包根（规则见 `节点契约/00-契约规范.md`「引用与路径纪律」及 `工作流总手册.md` 第十五节）
+ > 生成：2026-12-05；计数更新：2026-12-13（新增 awesome-prompts 参考件 + 词汇检索表/动作库/工具链评估三份自有文档，按实际文件数刷新） ｜ 根：`探索/漫剧全流程工作流/AutoSkills/` ｜ 一切引用相对本包根（规则见 `节点契约/00-契约规范.md`「引用与路径纪律」及 `工作流总手册.md` 第十五节）
 
 | 一级目录 | 文件 | 子目录 | 职责 |
 |---|---:|---:|---|
-| `SKILLS/` | 262 | 39 | 实现层：17 节点 SKILL + references + 门禁脚本（含 ASR/字幕门、真实转写回放、静帧硬门、H7/H8 防线、调度图门、轴线连续性门、台词估时门、提示词红线门、首尾帧边界门、特效归属门、细纲契约门、去AI味表达层门） |
+| `SKILLS/` | 297 | 42 | 实现层：17 节点 SKILL + references + 门禁脚本（含 ASR/字幕门、真实转写回放、静帧硬门、H7/H8 防线、调度图门、轴线连续性门、台词估时门、提示词红线门、首尾帧边界门、特效归属门、细纲契约门、去AI味表达层门） |
 | `implementations/` | 3 | 4 | 扩展层：可热切换运镜实现三套 |
 | `tools/` | 2 | 0 | 调度层：orchestrator.py + vendor_manifest.py（副本指纹） |
-| `vendor/` | 1581 | 240 | 外部副本收纳层：门禁/引用/参考SKILLS 三类原件副本 + MANIFEST.json + SOURCE_MAP.json + 网络下载参考 SKILL 18 项 |
+| `vendor/` | 1594 | 402 | 外部副本收纳层：门禁/引用/参考SKILLS 三类原件副本 + MANIFEST.json + SOURCE_MAP.json + 网络下载参考 SKILL 19 项 |
 | `节点契约/` | 6 | 0 | 规范层：契约、派生源与首帧内容审查清单 |
 | （根目录文件） | 4 | — | SKILL.md / registry.json / 工作流总手册.md / AutoSkills完整目录.md |
 
@@ -15,7 +15,7 @@
 
 | 子目录 | 文件 | 内容 |
 |---|---:|---|
-| `vendor/参考SKILLS/` | 1434 | 见该目录 README 或上级说明 |
+| `vendor/参考SKILLS/` | 1437 | 见该目录 README 或上级说明 |
 | `vendor/引用/` | 76 | 见该目录 README 或上级说明 |
 | `vendor/门禁/` | 69 | 见该目录 README 或上级说明 |
 
@@ -136,6 +136,7 @@ AutoSkills/
 │   │   │   ├─ continuity-and-locks.md
 │   │   │   ├─ continuity-delta.md
 │   │   │   ├─ continuity-lock.md
+│   │   │   ├─ ComfyUI工具链适配性评估_20261213.md
 │   │   │   ├─ era-anchors.md
 │   │   │   ├─ identity-vs-variant.md
 │   │   │   ├─ location-and-view.md
@@ -240,7 +241,8 @@ AutoSkills/
 │   │   │   ├─ seedance-2.0.md
 │   │   │   ├─ stage-contract.md
 │   │   │   ├─ target-model-profile.md
-│   │   │   └─ wan-3.0.md
+│   │   │   ├─ wan-3.0.md
+│   │   │   └─ 镜头词汇检索表-awesome-prompts摘录.md
 │   │   └─ SKILL.md
 │   ├─ 13-媒体生产/
 │   │   ├─ references/
@@ -251,7 +253,8 @@ AutoSkills/
 │   │   │   │   ├─ minimax-speech.md
 │   │   │   │   └─ seedance.md
 │   │   │   ├─ adapter-contract.md
-│   │   │   └─ builtin-providers.md
+│   │   │   ├─ builtin-providers.md
+│   │   │   └─ 动作库-动作到物理事实映射表.md
 │   │   ├─ SKILL.md
 │   │   ├─ export_h3_timeline.py
 │   │   └─ export_h3_timeline_tests.py
@@ -347,6 +350,10 @@ AutoSkills/
 │   │   ├─ ai-drama-director/
 │   │   │   ├─ SKILL.md
 │   │   │   └─ _skillhub_meta.json
+│   │   ├─ awesome-prompts/
+│   │   │   ├─ Cinematography_Prompt_Engineer.txt
+│   │   │   ├─ LICENSE
+│   │   │   └─ video_gen_prompting.txt
 │   │   ├─ chinese-novelist-skill-master/
 │   │   │   ├─ .claude/
 │   │   │   │   └─ settings.local.json

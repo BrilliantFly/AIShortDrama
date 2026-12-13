@@ -1,6 +1,6 @@
 {
   "schema": "1.0",
-  "generated": "2026-12-10",
+  "generated": "2026-12-13",
   "note": "vendor 为原版快照；清单只记指纹，不改副本。副本合法更新后须重跑 --refresh。",
   "category_roots": {
     "门禁": "两路线 h3_lint 与质量链原件副本",
@@ -9,8 +9,8 @@
   },
   "files": {
     "vendor/SOURCE_MAP.json": {
-      "sha256": "bf703ddbf3b59809ff03ff2bb2b4311b767374210fe7e967df1b3f02355cfa56",
-      "bytes": 6803,
+      "sha256": "d9f2c1c6a4f635bb2dac67abbd6a1d0925885c0b3f119d417a412e18c0c87b74",
+      "bytes": 6848,
       "category": "SOURCE_MAP.json",
       "route": null
     },
@@ -63,8 +63,8 @@
       "route": null
     },
     "vendor/依赖/网络下载来源说明.md": {
-      "sha256": "ee4e5047c3272d76c5422b4551c547d1c89808bea41e10eb0d5513ebf2bb535a",
-      "bytes": 11262,
+      "sha256": "847b44614b5159a4e00be7f25826fe041480ba6a70ab7965ae29b761d85a174f",
+      "bytes": 12148,
       "category": "依赖",
       "route": null
     },
@@ -75,14 +75,14 @@
       "route": null
     },
     "vendor/引用/交付工具/delivery_qc.py": {
-      "sha256": "85654a1edd6d8f05255c5ce0999d2bc9547d7ef3d1a1ee2031ba39bca54555fd",
-      "bytes": 25124,
+      "sha256": "c1ea1db1c0e1a853d5e0045219d7265dbc3bd4d3925c4a57ea39fba71b09a8bb",
+      "bytes": 24633,
       "category": "引用",
       "route": null
     },
     "vendor/引用/交付工具/mix_background.py": {
-      "sha256": "8ba77e56c599116683e8d493b9510c0990a88e265b65728f7e83cff64c5e52ab",
-      "bytes": 20602,
+      "sha256": "4b565f38cb26f2aeefb6d3cf55e35b93c5d1b12e6e11d8d310b73b8ce8e34e6e",
+      "bytes": 20175,
       "category": "引用",
       "route": null
     },
@@ -111,8 +111,8 @@
       "route": "fl2v"
     },
     "vendor/引用/实跑脚本/fl2v/check_storyboard_frames.py": {
-      "sha256": "755bb2ff415854d4c8104d8b4cf0644b55c39ae4f703475d2cfe132b5d50f7e7",
-      "bytes": 2686,
+      "sha256": "cbcb92ef21955af38593d50c8f0b69377c4835505748132cbe6bbac343965a67",
+      "bytes": 2623,
       "category": "引用",
       "route": "fl2v"
     },
@@ -165,8 +165,8 @@
       "route": "fl2v"
     },
     "vendor/引用/实跑脚本/fl2v/连续出图器/分镜师强化草案_办公室.md": {
-      "sha256": "16f2d8598eb28ad69852395481e5b93046254c8be7f58d2a735dd498444228d0",
-      "bytes": 11511,
+      "sha256": "9b42d337b9eac62c102c77880ef90bd8c1e0bf4e39e1428ee87b92bccddde196",
+      "bytes": 11380,
       "category": "引用",
       "route": "fl2v"
     },
@@ -542,6 +542,12 @@
       "category": "门禁",
       "route": "fl2v"
     },
+    "vendor/门禁/fl2v/blocking.py": {
+      "sha256": "8fd36f97260b5291af7c5a5b77dd14d3b5b4e09b8e936888d17d83a5711d16e8",
+      "bytes": 48229,
+      "category": "门禁",
+      "route": "fl2v"
+    },
     "vendor/门禁/fl2v/camera_craft_tests.py": {
       "sha256": "d5ee2aa62fd763261ecbe82811e168d81f955a7d42f4e09d31e824951b205020",
       "bytes": 12026,
@@ -657,8 +663,8 @@
       "route": "fl2v"
     },
     "vendor/门禁/fl2v/md_to_h3_lint.py": {
-      "sha256": "d1d60cc3d173dec52d6a2e82b03d22a2d7de254000e560f01537a1ba33e6427b",
-      "bytes": 14752,
+      "sha256": "5fa9b63963abeaa5deb764b10c6f5bb7259ac47d502f4cf180f4697ffccfa93c",
+      "bytes": 14453,
       "category": "门禁",
       "route": "fl2v"
     },
@@ -669,8 +675,8 @@
       "route": "fl2v"
     },
     "vendor/门禁/fl2v/run_quality_chain.py": {
-      "sha256": "9e92faf57f8764e2101195c7de1e161d19d846757ee1cac1cf56502e341249f3",
-      "bytes": 17360,
+      "sha256": "06ab2c8af8f2e89890baf696727cd8c967fd221e7398c7f134edb6b32dfd9f66",
+      "bytes": 18779,
       "category": "门禁",
       "route": "fl2v"
     },

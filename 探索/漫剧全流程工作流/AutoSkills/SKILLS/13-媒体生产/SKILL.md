@@ -204,10 +204,11 @@ fl2v 身份由首帧画面自带，身份不足应改走 r2v（详见 `../12-视
 | references/providers/minimax-music.md | MiniMax Music adapter：`music-3.0` 与 hex 结果，区分主题曲/纯配乐，不伪造时长请求字段。 |
 | references/providers/minimax-speech.md | MiniMax Speech adapter：`tts` 模态，模型与 `voice_id` 显式给出，只从预置音色合成、不做声音克隆。 |
 | references/providers/minimax-h3-video.md | MiniMax H3 视频 adapter：模型 ID/分辨率集合/时长区间显式配置，提示词进 `content` text 项，role 绑定 data URI。 |
+| references/动作库-动作到物理事实映射表.md | **动作库（F130–F149 沉淀，2026-12-13 建）**：动作意图 → 禁用写法 → 物理事实链+机位/骨架三件套的映射表、镜型分档、教室强先验清单；SOP 第①a步三问与第⑥步转层决策的可查表形态。 |
 
 ### 未复制（见参考源）
 
-（无——produce 全部 7 个 references 均已复制；`scripts/`（fixture_adapter.py、production_tool.py、provider_adapters.py、selftest.py）与 `agents/` 不复制，见参考源与 README"四、保留不动"。ComfyUI 踩坑六条、脚本序列与对白转写分流**已逐条收录进本 SKILL 正文**（见"本机 ComfyUI 导演台直连"节，2026-12-04 补齐）；H3 侧执行端细则另见 `../12-视频提示词/references/minimax-h3.md`。）
+（无——produce 全部 7 个 references 均已复制（另加自有动作库 1 份）；`scripts/`（fixture_adapter.py、production_tool.py、provider_adapters.py、selftest.py）与 `agents/` 不复制，见参考源与 README"四、保留不动"。ComfyUI 踩坑六条、脚本序列与对白转写分流**已逐条收录进本 SKILL 正文**（见"本机 ComfyUI 导演台直连"节，2026-12-04 补齐）；H3 侧执行端细则另见 `../12-视频提示词/references/minimax-h3.md`；写词层景别/运镜/光影词汇另见 `../12-视频提示词/references/镜头词汇检索表-awesome-prompts摘录.md`。）
 
 ---
 
@@ -303,7 +304,7 @@ r2v 成熟装配器（`vendor/引用/实跑脚本/r2v/csv_to_timeline.py`）多�
 逐镜首帧/资产出图一律按此序执行，**提示词不单扛所有约束**：
 
 1. **填计划 JSON**（内容层）：歧义描述 `prompt_overrides` 整段覆盖；人数/身份锚 `override_roles`；教室规则集 `backdrop_by_shot` + 质感 `style_boost` 已固化全局，不用重复填。
-   **①a 现实场景自检三问（F149，写 prompt 前必答）**：这个动作在真实场景里长什么样（上课提醒=捅肘/传纸条，不是转身说话）？机位在哪、物理上谁能看到什么（后排机位看到的全是背影）？这个镜触发哪些强先验（教室→黑板+老师/讲台→站人/学生→露脸）——触发的直接用已验证对策，不裸跑。
+   **①a 现实场景自检三问（F149，写 prompt 前必答）**：这个动作在真实场景里长什么样（上课提醒=捅肘/传纸条，不是转身说话）？机位在哪、物理上谁能看到什么（后排机位看到的全是背影）？这个镜触发哪些强先验（教室→黑板+老师/讲台→站人/学生→露脸）——触发的直接用已验证对策，不裸跑。**动作先查 `references/动作库-动作到物理事实映射表.md`：命中已验证动作直接抄"物理事实链+机位/骨架"三件套，未命中推演验证后回填。**
 2. **判镜型**：单人/双人对话镜走原链；多人群像、布局历史翻车镜**必挂 `pose_by_shot`**。判据：几何关系（谁坐哪/朝哪/几排几列）"说清楚也压不住"的，归骨架管。
    **方向类约束（F149）**：凡"面对黑板/面向前"，一律机位贴人物身后+`seen fully from behind` 双写（背影=最稳构图先验，1 次命中），禁止"正面拍+提示词压露脸"。
 3. **挂骨架必配护栏句**：`pose_tail` 朝向句与骨架图成对出现（OpenPose 正背对称锁不住朝向——骨架管布局、提示词管朝向，缺一必翻车）；`pose_strength` 0.65–0.8。
