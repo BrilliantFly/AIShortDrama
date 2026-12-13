@@ -198,6 +198,7 @@ cinema_element: 光影 / 构图 / 色彩情绪 / 视觉基调
 | `references/lighting.md` | 电影布光技法（Landau《电影布光》：三点布光、光比、光色；§四 5 类场景布光） |
 | `references/lighting-craft.md` | 剧情节点→光态投影：权力反转/真相揭晓/关系疏离/内心动摇的照明写法（本轮补齐，正文路由表引用） |
 | `references/composition.md` | 画面构图知识（五个C 构图章 + 开放/封闭式构图） |
+| `references/cinematography.md` | 摄影与镜头设计系统参考（《五个C》+Katz《电影镜头设计》：景别情感距离表、Master/Cut-in/Cut-away 调度关系、角度高低/水平双分类、Mascelli 45° 建议；2026-12-13 覆盖审计终检补复制，与 composition.md 同源互补） |
 | `references/color_emotion.md` | 色彩心理学与电影调色（含 Teal & Orange） |
 | `references/emotion_shot_mapping.md` | 10 情绪×完整镜头方案速查表（正文"情绪→布光/构图映射"细则源） |
 | `references/02-剧情功能与镜头方案.md` | 剧本/剧情→镜头表的流程（供本层从叙事功能推构图） |
