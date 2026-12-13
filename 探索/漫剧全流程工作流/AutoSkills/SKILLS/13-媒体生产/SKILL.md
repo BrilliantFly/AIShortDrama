@@ -297,3 +297,15 @@ r2v 成熟装配器（`vendor/引用/实跑脚本/r2v/csv_to_timeline.py`）多�
 补齐锚点（2026-12-13 二轮）：build_asset_overview 增锚定帧层（--anchors-json，晚风范式 14 张实测）；build_swap_overview EP002 实测 32 镜 0 缺失；diagnose 与原版同刻 import 对拍 32/32 四指标一致；erase 实测 S021 56 帧擦 31 帧；swap_faces_driver 计划支持第 4 元 input_faces_index。验收锚点：h3_render_driver 对晚风 chunk1 拆分与原版逐字段一致（987帧/7段/seed42002）；gen_start_frames_api 对第二样本 25 镜提示词与原版逐字一致（含 S009/S021/S022 人数覆盖）。台账 JSON 与 build_asset_overview/check_asset_review 消费格式同构，出图→总览→审核防漏门一条链。
 
 经验锚点：clear_vram_between_segments 默认 False（量化权重卸载 access violation）；17k+5 帧档仅单段镜，chunk 合并片加 --skip-frame-grid；/tmp 路径给 Windows Python 会炸，计划文件一律用 D:/ 绝对路径。
+
+## 生图标准七步 SOP（F139，2026-12-13 固化；条文详见经验库 §92.11）
+
+逐镜首帧/资产出图一律按此序执行，**提示词不单扛所有约束**：
+
+1. **填计划 JSON**（内容层）：歧义描述 `prompt_overrides` 整段覆盖；人数/身份锚 `override_roles`；教室规则集 `backdrop_by_shot` + 质感 `style_boost` 已固化全局，不用重复填。
+2. **判镜型**：单人/双人对话镜走原链；多人群像、布局历史翻车镜**必挂 `pose_by_shot`**。判据：几何关系（谁坐哪/朝哪/几排几列）"说清楚也压不住"的，归骨架管。
+3. **挂骨架必配护栏句**：`pose_tail` 朝向句与骨架图成对出现（OpenPose 正背对称锁不住朝向——骨架管布局、提示词管朝向，缺一必翻车）；`pose_strength` 0.65–0.8。
+4. **出图**：`gen_start_frames_api.py --all`（配 pose 的镜自动走 ControlNet 链，未配的走原链）。
+5. **自查**：`build_asset_overview.py` 刷逐镜总览（带镜号徽标），按清单查朝向/满员/校服/人数/无乱码/构图；取图必须 mtime 最新（F133）。
+6. **返工止损**：提示词返工**上限 2 轮**，措辞=把"不要什么"改写"是什么"（EXACTLY ONE / podium COMPLETELY EMPTY / plain empty white wall）；2 轮压不住按类型转层——内容类先验→`qwen_edit_erase_api.py` 擦除，布局类→挂骨架，不再卷提示词。
+7. **放行**：自查达标→人工复看总览→审核报告改「放行」→`check_asset_review.py` PASS→进视频生产。
