@@ -34,13 +34,15 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from comfy_api import DEFAULT_HOST, build_zimage_workflow, submit_and_track
+from comfy_api import DEFAULT_HOST, ZIMAGE_DEFAULTS, build_zimage_workflow, submit_and_track
 
 NEG = ("anime, cartoon, illustration, 2d, 3d render, cgi, digital painting, sketch, "
        "concept art, stylized, doll-like, plastic skin, deformed, bad anatomy, bad proportions, "
        "extra limbs, extra fingers, blurry, low quality, watermark, signature, text, subtitles, "
        "logo, cropped feet, cut off feet, feet out of frame, no shoes, duplicate, cloned person, "
        "third person, overexposed, cluttered")
+
+POSE_PATCH = "Z-Image-Turbo-Fun-Controlnet-Union-2.1-2602-8steps.safetensors"
 
 NO_FORM_TAIL = ("Leave every blackboard, sign, paper and phone screen completely free of letterforms: "
                 "blank chalk dust haze, faint erased ghost marks and empty placeholder rectangles, "
@@ -158,8 +160,48 @@ def build_prompt(anchors, row):
     return " ".join(parts), len(roles)
 
 
+def _range_key(table, sid):
+    """pose_by_shot 支持 "S001-S015" 区间键（同 scene_by_shot 解析）。"""
+    import re as _re
+    num = _re.sub(r"\D", "", sid)
+    for k in table:
+        m = _re.match(r"^([A-Z]+)(\d+)-([A-Z]+)(\d+)$", k)
+        if m and m.group(1) == m.group(3):
+            if int(m.group(2)) <= int(num or 0) <= int(m.group(4)):
+                return k
+    return None
+
+
 def expand_shots(rows, sid):
     return [r for r in rows if r["shot_id"] == sid] if sid else rows
+
+
+def build_pose_workflow(prompt, neg, w, h, seed, prefix, pose_image, strength=0.7, patch=None):
+    """F138：Pose 控制版 Z-Image Turbo 工作流（ZImageFunControlnet 原生节点）。
+
+    pose_image 为 ComfyUI input 相对路径；骨架管布局/站位/体态，
+    朝向语义仍由提示词管（F138 实测：纯骨架锁不住面部朝向，双层分工）。
+    """
+    d = dict(ZIMAGE_DEFAULTS)
+    return {
+        "1": {"class_type": "UNETLoader", "inputs": {"unet_name": d["unet"], "weight_dtype": "default"}},
+        "2": {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": ["1", 0], "shift": d["shift"]}},
+        "3": {"class_type": "CLIPLoader", "inputs": {"clip_name": d["clip"], "type": "lumina2", "device": "default"}},
+        "4": {"class_type": "VAELoader", "inputs": {"vae_name": d["vae"]}},
+        "5": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["3", 0], "text": prompt}},
+        "6": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["3", 0], "text": neg}},
+        "7": {"class_type": "EmptySD3LatentImage", "inputs": {"width": w, "height": h, "batch_size": 1}},
+        "11": {"class_type": "ModelPatchLoader", "inputs": {"name": patch or POSE_PATCH}},
+        "12": {"class_type": "LoadImage", "inputs": {"image": pose_image}},
+        "13": {"class_type": "ZImageFunControlnet", "inputs": {"model": ["2", 0], "model_patch": ["11", 0],
+                                                               "vae": ["4", 0], "strength": strength,
+                                                               "image": ["12", 0]}},
+        "8": {"class_type": "KSampler", "inputs": {"model": ["13", 0], "seed": seed, "steps": d["steps"], "cfg": d["cfg"],
+                                                   "sampler_name": d["sampler"], "scheduler": d["scheduler"], "denoise": 1.0,
+                                                   "positive": ["5", 0], "negative": ["6", 0], "latent_image": ["7", 0]}},
+        "9": {"class_type": "VAEDecode", "inputs": {"samples": ["8", 0], "vae": ["4", 0]}},
+        "10": {"class_type": "SaveImage", "inputs": {"images": ["9", 0], "filename_prefix": prefix}},
+    }
 
 
 def main():
@@ -200,7 +242,15 @@ def main():
         seed = seed_base + int(re.sub(r"\D", "", sid) or 0)
         fn = r.get("frame_key", f"{sid}.png").split("/")[-1]
         prefix = f"{args.out_prefix}/{fn[:-4]}" if fn.endswith(".png") else f"{args.out_prefix}/{fn}"
-        wf = build_zimage_workflow(prompt, NEG, plan.get("w", 768), plan.get("h", 1344), seed, prefix)
+        # F138：pose_by_shot 命中则走 ControlNet 布局锁定（骨架管几何，提示词管朝向）
+        pose_img = plan.get("pose_by_shot", {}).get(sid) or plan.get("pose_by_shot", {}).get(
+            _range_key(plan.get("pose_by_shot", {}), sid))
+        if pose_img:
+            prompt = prompt + " " + plan.get("pose_tail", "")
+            wf = build_pose_workflow(prompt, NEG, plan.get("w", 768), plan.get("h", 1344), seed, prefix,
+                                     pose_img, plan.get("pose_strength", 0.7), plan.get("pose_patch"))
+        else:
+            wf = build_zimage_workflow(prompt, NEG, plan.get("w", 768), plan.get("h", 1344), seed, prefix)
         if args.dry_run:
             print(f"[DRY] {sid} -> {fn} seed={seed} people={n} prompt={len(prompt)}ch")
             continue
