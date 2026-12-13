@@ -170,6 +170,29 @@ def build_asset_layer(layer: str, assets: dict, src: Path, title: str) -> tuple[
     return html, missing
 
 
+def shot_number(sid: str, fn: str = "") -> str:
+    """从 shot_id 或帧文件名提取镜号（如 S005 / SHOT-EP001-005.png -> 5）。"""
+    m = re.search(r"(\d+)$", sid) or re.search(r"(\d+)\.\w*$", fn)
+    return str(int(m.group(1))) if m else "?"
+
+
+def shot_annotation(sid: str, fn: str, row: dict) -> tuple[str, str, str]:
+    """从 shotlist 行提取人类可读标注：(镜号, 内容摘要, 景别与镜头内容)。
+
+    规则（F130）：逐镜预览每张必须标注"出的哪一镜"——镜号徽标 + summary 内容摘要
+    + detailed_description 的 Camera 段景别内容，供人工核实，不能只给内部 ID。
+    """
+    num = shot_number(sid, fn)
+    summary = (row.get("summary") or "").strip()
+    title = re.sub(r"^\[Shot\s*\d+\]\s*", "", summary).rstrip("．.。") or "（无摘要）"
+    det = (row.get("detailed_description") or "").strip()
+    camera = ""
+    m = re.search(r"Camera:\s*(.+)", det)
+    if m:
+        camera = m.group(1).split(" facing")[0].split("．")[0].split(". ")[0].strip()
+    return num, title, camera
+
+
 def build_frames(frames: dict, src: Path, shotlist: dict, title: str) -> tuple[str, list[str]]:
     cells, missing = [], []
     for sid, v in frames.items():
@@ -182,11 +205,15 @@ def build_frames(frames: dict, src: Path, shotlist: dict, title: str) -> tuple[s
             missing.append(sid)
             continue
         b64 = thumb_b64(p, max_w=300, quality=78)
-        blk = esc(shotlist.get(sid, {}).get("blocking", "") or "（空镜/无人物）")
+        row = shotlist.get(sid, {})
+        num, title_txt, camera = shot_annotation(sid, fn, row)
+        blk = esc(row.get("blocking", "") or "（空镜/无人物）")
         people = v.get("people", "?")
         cells.append(f"""<div class="cell">
-  <div class="hd"><b>{esc(sid)} · {esc(fn)}</b> <span class="ppl">人数锁 {people}</span></div>
+  <div class="hd"><span class="num">第 {esc(num)} 镜</span> <b>{esc(sid)} · {esc(fn)}</b> <span class="ppl">人数锁 {people}</span></div>
   <img src="data:image/jpeg;base64,{b64}" alt="{esc(sid)}"/>
+  <div class="title"><b>内容：{esc(title_txt)}</b></div>
+  <div class="cam">景别/镜头：{esc(camera or "（shotlist 无 Camera 段）")}</div>
   <div class="blk"><b>站位期望：</b>{blk}</div>
   <div class="chk">☐站位合格　☐景别构图　☐场景元素　☐服装道具　☐无烧字　☐重roll</div>
 </div>""")
@@ -198,6 +225,8 @@ def build_frames(frames: dict, src: Path, shotlist: dict, title: str) -> tuple[s
  .grid{{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:1700px}}
  .cell{{background:#1a2130;border:1px solid #2a3245;border-radius:8px;overflow:hidden}}
  .hd{{font-size:12px;padding:6px 8px;background:#222a3b}} .ppl{{color:#9FE1CB;font-size:10px}}
+ .num{{display:inline-block;background:#F0997B;color:#10141c;font-weight:bold;font-size:12px;padding:1px 8px;border-radius:10px;margin-right:4px}}
+ .title{{font-size:12px;color:#e8eaf0;padding:6px 8px 0}} .cam{{font-size:11px;color:#9FE1CB;padding:2px 8px 0}}
  .cell img{{width:100%;max-height:300px;object-fit:contain;display:block;background:#0c0f16}}
  .blk{{font-size:10px;color:#c3c9d6;padding:6px 8px;word-break:break-all;line-height:1.4}}
  .chk{{font-size:10px;color:#FAC775;padding:6px 8px;border-top:1px solid #2a3245;line-height:1.5}}
