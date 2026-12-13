@@ -51,6 +51,8 @@
 ### 摆位与调度
 
 - [调度手册](blocking-playbooks.md)——站位先写锚点与关系、闯入与打断、围攻与轮次、多线战场、场级节奏
+- [俯视站位图铁律](SPATIAL_BLOCKING.md)——2+ 人/关键道具/相机几何必先画俯视 schema 获批再写 prompt；图上必画视线箭头/米数/FL-FR-BL-BR/主轴/机位；H3 用自然语言序列化禁警告块
+- [九宫格可视化分镜](STORYBOARD_NINE_GRID.md)——三列三行按动作因果推进；一个来源三种表达禁分创；画幅硬验收误差 2%
 - [打斗镜编排](../../08-表演动作/references/action-choreography.md)——双主语对招、面对面站位、四种机位
 - [肢体接触](../../08-表演动作/references/physical-interaction-craft.md)、[打斗镜预算](../../08-表演动作/references/fight-shot-budget.md)、[长镜头节拍](long-shot-beats.md)、[武术动作库](../../08-表演动作/references/martial-action-library.md)
 

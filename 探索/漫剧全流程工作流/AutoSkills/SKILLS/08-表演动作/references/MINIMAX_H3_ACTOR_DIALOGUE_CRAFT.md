@@ -1,5 +1,7 @@
 # MiniMax H3 Actor and Dialogue Craft
 
+> 复制自: vendor/参考SKILLS/tudou-shotlist-builder/reference/MINIMAX_H3_ACTOR_DIALOGUE_CRAFT.md（2026-12-13 vendor 功能覆盖审计补齐；原文不动，规则以原文为准）
+
 Use this reference together with `MINIMAX_H3_EMOTION_PERFORMANCE.md` for every MiniMax H3 unit containing dialogue, voice-over, lyrics, cries, laughter, or other human vocal performance. Inherit the stable speaker identity from the project `VOICE_BIBLE`; direct only the current playable action and pressure-state change. Its job is to turn correct script analysis into concise, playable actor direction that H3 can prioritize. The target is not “more emotional adjectives”; it is a visibly and audibly different take without voice drift between independently generated units.
 
 ## 1. Protect the performance hierarchy
