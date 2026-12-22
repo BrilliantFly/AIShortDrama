@@ -20,6 +20,11 @@
 - `H3-通用00-...12step-960x544.json.bak-before-dialog-20261129` —— 加入对白/口型支持**之前**的版本
 - `H3-通用00-...8step-960x544.json.bak-v1-LoRA失败` —— 8 步版，LoRA 路线实测失败
 
+**2026-12-22 变更**：
+- 四张卡模型链统一加入 **SageAttention patch**（`PathchSageAttentionKJ` disabled 占位 + `MiniMaxH3MemoryEfficientSageAttentionPatch` 生效，与 r2v 卡同构），官方口径约 2x 提速、质量损失小。改造前原件在 `_备份/文件备份/*.bak-20261222-sage补丁前`。
+- **fl2va 换底模（2026-12-23 完成）**：三张无 LoRA 卡（12step 预览 / 高清主线 25step / 二采精修）UNET 已换 **fl2va**（`minimax_h3_fl2va_pruned_int8_convrot`，19.53GB，Comfy-Org 官方 fl2v 正确配对，ModelScope 下载、safetensors 头校验通过 932 tensors）。12step 卡已挂 `minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16` **旁路节点**（启用方法：解除 Bypass + 步数改 8 / cfg 1.0，负向无效可清空）。PikaTurbo 4step 卡**保持 ref2va 配对不动**（v39 验证过的链路）。换底模前原件在 `_备份/文件备份/*.bak-20261222-fl2va换底模`。
+- **注意**：PikaTurbo 卡引用的 `pika_h3_flex_turbo_4step_ref2va_lite_r32.safetensors` 在磁盘上已不存在（2026-12-22 全盘核查），该卡当前无法运行；如不再需要 Pika 预览路线可整卡废弃。
+
 ### 通用01 二采精修的边界（**与 r2v 通用03 不同 · 2026-11-30**）
 
 | 项 | fl2v 通用01（本卡） | r2v 通用03 |

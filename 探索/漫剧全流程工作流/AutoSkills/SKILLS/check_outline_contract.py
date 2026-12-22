@@ -88,7 +88,10 @@ FIVE_MOVES = ("第一幕", "第二幕", "第三幕", "第四幕", "第五幕")
 DEFAULT_OUTLINE = "001-大纲.md"
 HEADER_LINES = 60
 ACCEPTED_RE = re.compile(
-    r"^\s*(?:[-*+]\s*)?(?:\*\*)?status(?:\*\*)?\s*[：:]\s*accepted\b",
+    # F196/fix-20261222: 允许 Markdown 引用块前缀（> / >>），因官方规范
+    # 02-开发分集 SKILL.md L33 要求把 status: accepted 写在引用块里；
+    # 原正则只认裸行/列表项，合规的引用块写法反被判 E3 FAIL。
+    r"^\s*(?:>\s*)*(?:[-*+]\s*)?(?:\*\*)?status(?:\*\*)?\s*[：:]\s*accepted\b",
     re.IGNORECASE | re.MULTILINE,
 )
 

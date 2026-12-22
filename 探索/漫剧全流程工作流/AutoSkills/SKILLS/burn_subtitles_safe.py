@@ -6,14 +6,26 @@ av 逐帧画字→无声 mp4，再用 ffmpeg mux 原音轨。绕开 add_stream_f
 
 用法：
   python burn_subtitles_safe.py --video <in.mp4> --srt <字幕.srt> --out <无声.mp4>
-      [--size 30] [--margin 48] [--stroke 3] [--font C:/Windows/Fonts/msyh.ttc]
+      [--size 30] [--margin 48] [--stroke 3] [--font <字体路径或省略用系统默认>]
 烧完接音轨（ffmpeg -i 无声.mp4 -i 原音轨.mp4 -c copy -map 0:v -map 1:a out.mp4），
 由后期链 audio_tighten/concat_xfade 统一处理，本脚本只管画面层。
 """
 import argparse
+import os
 import re
 import sys
 from fractions import Fraction
+from pathlib import Path
+
+
+def default_font():
+    """系统中文字体：WINDIR 环境变量拼 Fonts/msyh.ttc，跨机不写盘符字面量。"""
+    windir = os.environ.get("WINDIR") or os.environ.get("SystemRoot")
+    if windir:
+        candidate = Path(windir) / "Fonts" / "msyh.ttc"
+        if candidate.is_file():
+            return str(candidate)
+    return "msyh.ttc"  # PIL 按字体名在系统字体目录查找
 
 
 def parse_srt(path):
@@ -35,7 +47,8 @@ def parse_srt(path):
 
 
 def burn(video, srt, out_silent, size=30, margin=48, stroke=3,
-         font_path='C:/Windows/Fonts/msyh.ttc'):
+         font_path=None):
+    font_path = font_path or default_font()
     import av
     from PIL import Image, ImageDraw, ImageFont
     cues = parse_srt(srt)
@@ -87,7 +100,7 @@ def main():
     ap.add_argument("--size", type=int, default=30)
     ap.add_argument("--margin", type=int, default=48)
     ap.add_argument("--stroke", type=int, default=3)
-    ap.add_argument("--font", default='C:/Windows/Fonts/msyh.ttc')
+    ap.add_argument("--font", default=None, help="字体路径；缺省用系统 WINDIR/Fonts/msyh.ttc")
     a = ap.parse_args()
     burn(a.video, a.srt, a.out, a.size, a.margin, a.stroke, a.font)
 

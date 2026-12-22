@@ -1,0 +1,296 @@
+{
+ "id": null,
+ "revision": 0,
+ "last_node_id": 36,
+ "last_link_id": 17,
+ "nodes": [
+  {
+   "id": 10,
+   "type": "LoadImage",
+   "pos": [40, 40],
+   "size": [340, 420],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {"name": "image", "type": "COMBO", "widget": {"name": "image"}, "link": null}
+   ],
+   "outputs": [
+    {"name": "IMAGE", "type": "IMAGE", "links": [3, 15]},
+    {"name": "MASK", "type": "MASK", "links": null}
+   ],
+   "properties": {"Node name for S&R": "LoadImage"},
+   "widgets_values": ["余温/scenes/MASTER-A.png", "image"],
+   "title": "★图片1：底图（每镜编辑目标，image_1 永远是被编辑目标）"
+  },
+  {
+   "id": 11,
+   "type": "LoadImage",
+   "pos": [40, 520],
+   "size": [340, 420],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {"name": "image", "type": "COMBO", "widget": {"name": "image"}, "link": null}
+   ],
+   "outputs": [
+    {"name": "IMAGE", "type": "IMAGE", "links": [4]},
+    {"name": "MASK", "type": "MASK", "links": null}
+   ],
+   "properties": {"Node name for S&R": "LoadImage"},
+   "widgets_values": ["余温/chars/IMG-SHEN-LIN-SHEET.png", "image"],
+   "title": "★图片2：人物板 IMG-*-SHEET（统一身份来源）"
+  },
+  {
+   "id": 12,
+   "type": "LoadImage",
+   "pos": [40, 1000],
+   "size": [340, 420],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {"name": "image", "type": "COMBO", "widget": {"name": "image"}, "link": null}
+   ],
+   "outputs": [
+    {"name": "IMAGE", "type": "IMAGE", "links": [5]},
+    {"name": "MASK", "type": "MASK", "links": null}
+   ],
+   "properties": {"Node name for S&R": "LoadImage"},
+   "widgets_values": ["余温/scenes/IMG-办公室-PLATE.png", "image"],
+   "title": "★图片3：场景板 IMG-*-PLATE（空间锚：位置/次序/朝向/款式）"
+  },
+  {
+   "id": 20,
+   "type": "CLIPLoader",
+   "pos": [430, 700],
+   "size": [340, 170],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {"name": "clip_name", "type": "COMBO", "widget": {"name": "clip_name"}, "link": null},
+    {"name": "type", "type": "COMBO", "widget": {"name": "type"}, "link": null},
+    {"name": "device", "type": "COMBO", "widget": {"name": "device"}, "link": null}
+   ],
+   "outputs": [
+    {"name": "CLIP", "type": "CLIP", "links": [1, 6]}
+   ],
+   "properties": {"Node name for S&R": "CLIPLoader"},
+   "widgets_values": ["qwen_2.5_vl_7b_fp8_scaled.safetensors", "qwen_image", "default"],
+   "title": "CLIP (type必须是 qwen_image)"
+  },
+  {
+   "id": 21,
+   "type": "VAELoader",
+   "pos": [430, 920],
+   "size": [340, 90],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {"name": "vae_name", "type": "COMBO", "widget": {"name": "vae_name"}, "link": null}
+   ],
+   "outputs": [
+    {"name": "VAE", "type": "VAE", "links": [2, 7, 14, 16]}
+   ],
+   "properties": {"Node name for S&R": "VAELoader"},
+   "widgets_values": ["qwen_image_vae.safetensors"],
+   "title": "VAE (qwen_image)"
+  },
+  {
+   "id": 22,
+   "type": "UNETLoader",
+   "pos": [430, 1060],
+   "size": [340, 110],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {"name": "unet_name", "type": "COMBO", "widget": {"name": "unet_name"}, "link": null},
+    {"name": "weight_dtype", "type": "COMBO", "widget": {"name": "weight_dtype"}, "link": null}
+   ],
+   "outputs": [
+    {"name": "MODEL", "type": "MODEL", "links": [8]}
+   ],
+   "properties": {"Node name for S&R": "UNETLoader"},
+   "widgets_values": ["qwen_image_edit_2511_fp8mixed.safetensors", "default"],
+   "title": "Qwen-Image-Edit 2511（三图编辑，W1挂板核心）"
+  },
+  {
+   "id": 23,
+   "type": "ModelSamplingAuraFlow",
+   "pos": [820, 1060],
+   "size": [320, 80],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {"name": "model", "type": "MODEL", "link": 8},
+    {"name": "shift", "type": "FLOAT", "widget": {"name": "shift"}, "link": null}
+   ],
+   "outputs": [
+    {"name": "MODEL", "type": "MODEL", "links": [9]}
+   ],
+   "properties": {"Node name for S&R": "ModelSamplingAuraFlow"},
+   "widgets_values": [3.0]
+  },
+  {
+   "id": 30,
+   "type": "TextEncodeQwenImageEditPlus",
+   "pos": [820, 40],
+   "size": [480, 380],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {"name": "clip", "type": "CLIP", "link": 1},
+    {"name": "prompt", "type": "STRING", "widget": {"name": "prompt"}, "link": null},
+    {"name": "vae", "type": "VAE", "link": 2},
+    {"name": "image1", "type": "IMAGE", "link": 3},
+    {"name": "image2", "type": "IMAGE", "link": 4},
+    {"name": "image3", "type": "IMAGE", "link": 5}
+   ],
+   "outputs": [
+    {"name": "CONDITIONING", "type": "CONDITIONING", "links": [10]}
+   ],
+   "properties": {"Node name for S&R": "TextEncodeQwenImageEditPlus"},
+   "widgets_values": [
+    "参考图1是本镜底图（编辑目标：构图、机位、人物站位以它为基准）。参考图2是角色人物板：所有人物的统一身份来源，脸、发型、服装以它为准。参考图3是场景板：本镜场景的空间锚，家具的位置、相对次序、朝向、款式必须与参考图3完全一致。\n请保持参考图1的整体构图与机位不变，把每个人物的脸与服装对齐参考图2，把场景家具（桌、门、沙发、窗、茶水台等）的位置、朝向与款式对齐参考图3。\n桌子长边保持左右横向、宽面正对镜头，不画成纵深斜向；门在画面最左边缘，沙发紧挨门右侧。\n人物全身入镜，露出鞋子和地面。光线与色调与参考图3一致。\n写实照片，真人实拍，高清细节。"
+   ],
+   "title": "挂板正向（本镜正文改写在这里，保留三图锚语义）"
+  },
+  {
+   "id": 31,
+   "type": "TextEncodeQwenImageEdit",
+   "pos": [820, 470],
+   "size": [480, 160],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {"name": "clip", "type": "CLIP", "link": 6},
+    {"name": "prompt", "type": "STRING", "widget": {"name": "prompt"}, "link": null},
+    {"name": "vae", "type": "VAE", "link": 7},
+    {"name": "image", "type": "IMAGE", "link": null}
+   ],
+   "outputs": [
+    {"name": "CONDITIONING", "type": "CONDITIONING", "links": [11]}
+   ],
+   "properties": {"Node name for S&R": "TextEncodeQwenImageEdit"},
+   "widgets_values": [
+    "different face, changed face, extra person, extra furniture, mirrored layout, diagonal desk, deformed, blurry, text, watermark"
+   ],
+   "title": "负向（保持10词左右，含镜像/斜桌禁项）"
+  },
+  {
+   "id": 36,
+   "type": "VAEEncode",
+   "pos": [1350, 620],
+   "size": [300, 90],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {"name": "pixels", "type": "IMAGE", "link": 15},
+    {"name": "vae", "type": "VAE", "link": 16}
+   ],
+   "outputs": [
+    {"name": "LATENT", "type": "LATENT", "links": [12]}
+   ],
+   "properties": {"Node name for S&R": "VAEEncode"},
+   "widgets_values": [],
+   "title": "底图编码（编辑模式：denoise 0.5 保构图）"
+  },
+  {
+   "id": 33,
+   "type": "KSampler",
+   "pos": [1350, 40],
+   "size": [340, 340],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {"name": "model", "type": "MODEL", "link": 9},
+    {"name": "positive", "type": "CONDITIONING", "link": 10},
+    {"name": "negative", "type": "CONDITIONING", "link": 11},
+    {"name": "latent_image", "type": "LATENT", "link": 12},
+    {"name": "seed", "type": "INT", "widget": {"name": "seed"}, "link": null},
+    {"name": "steps", "type": "INT", "widget": {"name": "steps"}, "link": null},
+    {"name": "cfg", "type": "FLOAT", "widget": {"name": "cfg"}, "link": null},
+    {"name": "sampler_name", "type": "COMBO", "widget": {"name": "sampler_name"}, "link": null},
+    {"name": "scheduler", "type": "COMBO", "widget": {"name": "scheduler"}, "link": null},
+    {"name": "denoise", "type": "FLOAT", "widget": {"name": "denoise"}, "link": null}
+   ],
+   "outputs": [
+    {"name": "LATENT", "type": "LATENT", "links": [13]}
+   ],
+   "properties": {"Node name for S&R": "KSampler"},
+   "widgets_values": [44, "fixed", 20, 4.0, "euler", "simple", 0.5],
+   "title": "挂板采样（20/4.0/euler/simple/shift3/denoise0.5）"
+  },
+  {
+   "id": 34,
+   "type": "VAEDecode",
+   "pos": [1740, 40],
+   "size": [240, 60],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {"name": "samples", "type": "LATENT", "link": 13},
+    {"name": "vae", "type": "VAE", "link": 14}
+   ],
+   "outputs": [
+    {"name": "IMAGE", "type": "IMAGE", "links": [17]}
+   ],
+   "properties": {"Node name for S&R": "VAEDecode"},
+   "widgets_values": []
+  },
+  {
+   "id": 35,
+   "type": "SaveImage",
+   "pos": [2030, 40],
+   "size": [340, 420],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {"name": "images", "type": "IMAGE", "link": 17},
+    {"name": "filename_prefix", "type": "STRING", "widget": {"name": "filename_prefix"}, "link": null}
+   ],
+   "outputs": [
+    {"name": "images", "type": "IMAGE", "links": null}
+   ],
+   "properties": {"Node name for S&R": "SaveImage"},
+   "widgets_values": ["N5挂板出帧"],
+   "title": "产物：本镜挂板首帧"
+  }
+ ],
+ "links": [
+  [1, 20, 0, 30, 0, "CLIP"],
+  [2, 21, 0, 30, 2, "VAE"],
+  [3, 10, 0, 30, 3, "IMAGE"],
+  [4, 11, 0, 30, 4, "IMAGE"],
+  [5, 12, 0, 30, 5, "IMAGE"],
+  [6, 20, 0, 31, 0, "CLIP"],
+  [7, 21, 0, 31, 2, "VAE"],
+  [8, 22, 0, 23, 0, "MODEL"],
+  [9, 23, 0, 33, 0, "MODEL"],
+  [10, 30, 0, 33, 1, "CONDITIONING"],
+  [11, 31, 0, 33, 2, "CONDITIONING"],
+  [12, 36, 0, 33, 3, "LATENT"],
+  [13, 33, 0, 34, 0, "LATENT"],
+  [14, 21, 0, 34, 1, "VAE"],
+  [15, 10, 0, 36, 0, "IMAGE"],
+  [16, 21, 0, 36, 1, "VAE"],
+  [17, 34, 0, 35, 0, "IMAGE"]
+ ],
+ "groups": [],
+ "config": {},
+ "extra": {
+  "ds": {"scale": 0.6, "offset": [100, 60]}
+ },
+ "version": 0.4
+}

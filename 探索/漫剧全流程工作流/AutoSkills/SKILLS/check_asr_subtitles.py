@@ -21,6 +21,12 @@ asr_segments.json 支持：
 --asr-txt 支持 AudioTranscribe 真实输出（段数与 SRT 不必一一对应）：
   [0:5.150,0:7.900,0]  你这个位置10年前也占着。
 对合并/拆分句按「文本相似度 + 时间窗」对齐，部分匹配记 WARN 不静默 PASS。
+
+2026-12-22 补（F196 语言签核强制化）：
+  --expect-language zh 启用「非目标语言字符占比」门——ASR 文本中若韩文/假名/
+  西里尔/阿拉伯等目标语言外字符占比超阈值，判 FAIL（H3 audioMode=generate
+  对无台词段吐韩语碎词的实测坑，经验库 §6.5）。原脚本只判字幕对齐、不判语言，
+  导致语言签核规则无执行落点；本次更新脚本本身而非绕过另造。
 """
 import argparse
 import array
@@ -70,6 +76,37 @@ def similarity(a, b):
     if not a or not b:
         return 0.0
     return difflib.SequenceMatcher(None, a, b).ratio()
+
+
+# 非目标语言字符判定（F196 / 经验库 §6.5）：H3 对无台词段吐韩语碎词。
+# 按 Unicode 区段识别，避开中文/拉丁/数字/标点。
+FOREIGN_SCRIPTS = {
+    "hangul": (0xAC00, 0xD7A3),        # 韩文音节
+    "hangul_jamo": (0x1100, 0x11FF),   # 韩文字母
+    "hiragana": (0x3040, 0x309F),      # 日文平假名
+    "katakana": (0x30A0, 0x30FF),      # 日文片假名
+    "cyrillic": (0x0400, 0x052F),      # 西里尔
+    "arabic": (0x0600, 0x06FF),        # 阿拉伯
+    "thai": (0x0E00, 0x0E7F),          # 泰文
+}
+
+
+def foreign_char_ratio(text: str, expect: str = "zh") -> tuple[float, dict]:
+    """返回 (非目标语言字符占比, {语种: 字符数})。expect 目前支持 zh。"""
+    if expect.lower() != "zh":
+        return 0.0, {}
+    chars = [c for c in (text or "")
+             if not unicodedata.category(c).startswith(("P", "Z", "C"))]
+    if not chars:
+        return 0.0, {}
+    hits: dict = {}
+    for c in chars:
+        cp = ord(c)
+        for name, (lo, hi) in FOREIGN_SCRIPTS.items():
+            if lo <= cp <= hi:
+                hits[name] = hits.get(name, 0) + 1
+                break
+    return sum(hits.values()) / len(chars), hits
 
 
 def read_wav_mono(path):
@@ -225,7 +262,9 @@ def run(args):
 
     report = {"tool": "check_asr_subtitles",
               "thresholds": {"max_drift_s": args.max_drift,
-                             "min_similarity": args.min_similarity},
+                             "min_similarity": args.min_similarity,
+                             "expect_language": args.expect_language,
+                             "max_foreign_ratio": args.max_foreign_ratio},
               "inputs": {"srt": str(args.srt), "script": args.script,
                          "asr_json": args.asr_json, "asr_txt": args.asr_txt,
                          "audio": str(wav_path) if wav_path else None},
@@ -285,6 +324,19 @@ def run(args):
         elif item["status"] == "PASS":
             item["status"] = "TODO"
             item["reason"].append("未提供 ASR 起点/音频片段，时间未验")
+
+        # 语言门（F196）：ASR 文本非目标语言字符占比超阈值即 FAIL。
+        # 只在有真实 ASR 文本时判；无 ASR 文本不臆断语言。
+        if args.expect_language.lower() != "none" and seg.get("text"):
+            ratio, langs = foreign_char_ratio(seg["text"], args.expect_language)
+            item["foreign_ratio"] = round(ratio, 3)
+            if langs:
+                item["foreign_scripts"] = langs
+            if ratio > args.max_foreign_ratio:
+                item["status"] = "FAIL"
+                item["reason"].append(
+                    f"非目标语言字符占比 {ratio:.0%} > {args.max_foreign_ratio:.0%}"
+                    f"（{','.join(langs)}）——疑似韩语/日语碎词，非{args.expect_language}")
         report["lines"].append(item)
 
     # ASR 有段但 SRT 无对应条目 = 台词漏烧字幕，必须显式列出，不能静默通过。
@@ -321,6 +373,10 @@ def main():
     ap.add_argument("--report", default="asr_gate.json", help="门禁报告落点")
     ap.add_argument("--max-drift", type=float, default=0.35, help="字幕偏移硬阈值（秒）")
     ap.add_argument("--min-similarity", type=float, default=0.92, help="逐字比对相似度阈值")
+    ap.add_argument("--expect-language", default="zh",
+                    help="目标语言（zh=判非中文碎词；none=关闭语言门）；默认 zh（F196 强制语言签核）")
+    ap.add_argument("--max-foreign-ratio", type=float, default=0.15,
+                    help="非目标语言字符占比硬阈值，默认 0.15（15%%）")
     return run(ap.parse_args())
 
 

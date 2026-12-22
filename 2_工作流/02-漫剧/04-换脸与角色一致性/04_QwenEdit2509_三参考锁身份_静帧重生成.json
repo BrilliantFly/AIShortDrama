@@ -1,8 +1,8 @@
 {
  "id": "a2f0-qwenedit-sifcan-identity-lock",
  "revision": 1,
- "last_node_id": 90,
- "last_link_id": 18,
+ "last_node_id": 44,
+ "last_link_id": 23,
  "nodes": [
   {
    "id": 10,
@@ -293,7 +293,7 @@
     "Node name for S&R": "UNETLoader"
    },
    "widgets_values": [
-    "qwen_image_edit_2509_fp8mixed.safetensors",
+    "qwen_image_edit_2511_fp8mixed.safetensors",
     "default"
    ],
    "title": "Qwen-Image-Edit 2509"
@@ -316,7 +316,7 @@
     {
      "name": "model",
      "type": "MODEL",
-     "link": 8
+     "link": 20
     },
     {
      "name": "shift",
@@ -340,7 +340,7 @@
     "Node name for S&R": "ModelSamplingAuraFlow"
    },
    "widgets_values": [
-    3.0
+    3.1
    ]
   },
   {
@@ -411,7 +411,7 @@
   },
   {
    "id": 31,
-   "type": "TextEncodeQwenImageEdit",
+   "type": "TextEncodeQwenImageEditPlus",
    "pos": [
     820,
     470
@@ -443,9 +443,12 @@
      "link": 7
     },
     {
-     "name": "image",
+     "name": "image1",
      "type": "IMAGE",
-     "link": null
+     "link": 19,
+     "widget": {
+      "name": "image1"
+     }
     }
    ],
    "outputs": [
@@ -463,7 +466,7 @@
    "widgets_values": [
     "sunlight, hard light, different face, changed face, duplicate, extra person, third person, text, watermark, collage, reference sheet, split panels"
    ],
-   "title": "负向（保持约10词）"
+   "title": "负向（保持约10词，挂底图）"
   },
   {
    "id": 32,
@@ -540,17 +543,17 @@
     {
      "name": "model",
      "type": "MODEL",
-     "link": 9
+     "link": 21
     },
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 10
+     "link": 22
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 11
+     "link": 23
     },
     {
      "name": "latent_image",
@@ -771,9 +774,136 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# 三参考锁身份 · 静帧重生成（原分镜流程标准）\n\n**用途**：分镜/关键帧身份修正——保住底图构图站位，把人物换成资产库角色。\n\n**原流程参考图顺序（严格照此）**\n1. 图片1 = 构图底图（本镜分镜帧，Z-Image Turbo 出）\n2. 图片2 = 男角三视图 IMG-SHENYU-SHEET（沈屿）\n3. 图片3 = 女角三视图 IMG-LINWAN-SHEET（林晚）\n   ——用三视图（不是身份板单张），与原始 frames_v2 一致。\n4. 改正向节点：身份锚点写三视图里的真实形象（林晚=深棕高马尾+空气刘海+米白针织背心+白衬衫棕领带；沈屿=黑中分长发+银耳线+深蓝西装），姿势表情逐字锁。\n\n**★ 最大的坑：禁止回喂**\nQwenEdit 的输出写回 input/frames 后，如果再拿它当底图跑，会产生霓虹色彩伪影（确定性、非硬件问题）。\n每次重生成前必须先用 Z-Image Turbo 重出干净底图，再跑本卡。\n\n**denoise 规则**：锁身份=1.0（<1.0 换不动脸，姿势靠正向逐字锁兜住）；轻编辑=0.5~0.66。\n**参数族**：Qwen-Image-Edit 2509 —— 20步 / cfg 3.0 / euler+simple / shift 3.0，负向约 10 词且不要放颜色词。\n**latent**：VAEEncode(底图) 保构图（区别于 A2 的 EmptyLatent 整图重生成）。"
+    "# 三参考锁身份 · 静帧重生成（原分镜流程标准）\n\n**用途**：分镜/关键帧身份修正——保住底图构图站位，把人物换成资产库角色。\n\n**原流程参考图顺序（严格照此）**\n1. 图片1 = 构图底图（本镜分镜帧，Z-Image Turbo 出）\n2. 图片2 = 男角三视图 IMG-SHENYU-SHEET（沈屿）\n3. 图片3 = 女角三视图 IMG-LINWAN-SHEET（林晚）\n   ——用三视图（不是身份板单张），与原始 frames_v2 一致。\n4. 改正向节点：身份锚点写三视图里的真实形象（林晚=深棕高马尾+空气刘海+米白针织背心+白衬衫棕领带；沈屿=黑中分长发+银耳线+深蓝西装），姿势表情逐字锁。\n\n**★ 最大的坑：禁止回喂**\nQwenEdit 的输出写回 input/frames 后，如果再拿它当底图跑，会产生霓虹色彩伪影（确定性、非硬件问题）。\n每次重生成前必须先用 Z-Image Turbo 重出干净底图，再跑本卡。\n\n**denoise 规则**：锁身份=1.0（<1.0 换不动脸，姿势靠正向逐字锁兜住）；轻编辑=0.5~0.66。\n**参数族**：Qwen-Image-Edit 2509 —— 20步 / cfg 3.0 / euler+simple / shift 3.0，负向约 10 词且不要放颜色词。\n**latent**：VAEEncode(底图) 保构图（区别于 A2 的 EmptyLatent 整图重生成）。\n\n---\n**2026-12-22 官方2511对齐**：模型链改为 `UNET(2511 fp8mixed)→Lightning LoRA(旁路)→AuraFlow(shift 3.1)→CFGNorm→KSampler`；正负两路 conditioning 均经 `FluxKontextMultiReferenceLatentMethod(index_timestep_zero)` 注入参考latent；负向编码节点升级为 `TextEncodeQwenImageEditPlus` 并挂底图。采样参数不变（20步/cfg3.0/denoise 1.0）。改造前原件在 `_备份/文件备份/`。"
    ],
    "title": "用法与参数族（读我再跑）"
+  },
+  {
+   "id": 41,
+   "type": "LoraLoaderModelOnly",
+   "title": "Lightning 8步LoRA（旁路·下载后启用并改8步/cfg1）",
+   "pos": [
+    560,
+    970
+   ],
+   "properties": {
+    "Node name for S&R": "LoraLoaderModelOnly"
+   },
+   "mode": 4,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      20
+     ]
+    }
+   ],
+   "widgets_values": [
+    "Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors",
+    1.0
+   ]
+  },
+  {
+   "id": 42,
+   "type": "CFGNorm",
+   "title": "CFGNorm（官方2511模板）",
+   "pos": [
+    1060,
+    1060
+   ],
+   "properties": {
+    "Node name for S&R": "CFGNorm"
+   },
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 9
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      21
+     ]
+    }
+   ],
+   "widgets_values": [
+    1.0,
+    false
+   ]
+  },
+  {
+   "id": 43,
+   "type": "FluxKontextMultiReferenceLatentMethod",
+   "title": "参考latent注入·正向",
+   "pos": [
+    1020,
+    -110
+   ],
+   "properties": {
+    "Node name for S&R": "FluxKontextMultiReferenceLatentMethod"
+   },
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      22
+     ]
+    }
+   ],
+   "widgets_values": [
+    "index_timestep_zero"
+   ]
+  },
+  {
+   "id": 44,
+   "type": "FluxKontextMultiReferenceLatentMethod",
+   "title": "参考latent注入·负向",
+   "pos": [
+    1020,
+    320
+   ],
+   "properties": {
+    "Node name for S&R": "FluxKontextMultiReferenceLatentMethod"
+   },
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 11
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      23
+     ]
+    }
+   ],
+   "widgets_values": [
+    "index_timestep_zero"
+   ]
   }
  ],
  "links": [
@@ -837,7 +967,7 @@
    8,
    22,
    0,
-   23,
+   41,
    0,
    "MODEL"
   ],
@@ -845,7 +975,7 @@
    9,
    23,
    0,
-   33,
+   42,
    0,
    "MODEL"
   ],
@@ -853,16 +983,16 @@
    10,
    30,
    0,
-   33,
-   1,
+   43,
+   0,
    "CONDITIONING"
   ],
   [
    11,
    31,
    0,
-   33,
-   2,
+   44,
+   0,
    "CONDITIONING"
   ],
   [
@@ -914,12 +1044,44 @@
    "VAE"
   ],
   [
-   18,
-   40,
+   19,
+   10,
+   0,
+   31,
+   3,
+   "IMAGE"
+  ],
+  [
+   20,
+   41,
+   0,
+   23,
+   0,
+   "MODEL"
+  ],
+  [
+   21,
+   42,
    0,
    33,
-   3,
-   "LATENT"
+   0,
+   "MODEL"
+  ],
+  [
+   22,
+   43,
+   0,
+   33,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   23,
+   44,
+   0,
+   33,
+   2,
+   "CONDITIONING"
   ]
  ],
  "groups": [],

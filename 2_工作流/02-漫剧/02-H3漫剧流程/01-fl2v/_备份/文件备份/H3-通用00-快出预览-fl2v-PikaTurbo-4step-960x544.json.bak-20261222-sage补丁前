@@ -1,0 +1,943 @@
+{
+ "id": "7c3e9a41-52d8-4b6f-9e02-8f1a04c6bd37",
+ "revision": 0,
+ "last_node_id": 12,
+ "last_link_id": 13,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "UNETLoader",
+   "pos": [
+    -720,
+    80
+   ],
+   "size": [
+    360,
+    82
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "unet_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "unet_name"
+     },
+     "link": null
+    },
+    {
+     "name": "weight_dtype",
+     "type": "COMBO",
+     "widget": {
+      "name": "weight_dtype"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      12
+     ]
+    }
+   ],
+   "title": "MiniMax H3 UNET",
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "models": [
+     {
+      "name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+    "default"
+   ]
+  },
+  {
+   "id": 2,
+   "type": "CLIPLoader",
+   "pos": [
+    -720,
+    220
+   ],
+   "size": [
+    360,
+    106
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "clip_name"
+     },
+     "link": null
+    },
+    {
+     "name": "type",
+     "type": "COMBO",
+     "widget": {
+      "name": "type"
+     },
+     "link": null
+    },
+    {
+     "name": "device",
+     "type": "COMBO",
+     "widget": {
+      "name": "device"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "title": "CLIP (minimax / Qwen3-VL)",
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "models": [
+     {
+      "name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+    "minimax",
+    "default"
+   ]
+  },
+  {
+   "id": 3,
+   "type": "VAELoader",
+   "pos": [
+    -720,
+    380
+   ],
+   "size": [
+    360,
+    58
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "vae_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "vae_name"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      3
+     ]
+    }
+   ],
+   "title": "Video VAE",
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "models": [
+     {
+      "name": "minimax_h3_video_vae_fp16.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "minimax_h3_video_vae_fp16.safetensors"
+   ]
+  },
+  {
+   "id": 4,
+   "type": "VAELoader",
+   "pos": [
+    -720,
+    500
+   ],
+   "size": [
+    360,
+    58
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "vae_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "vae_name"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "title": "Audio VAE",
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "models": [
+     {
+      "name": "minimax_h3_audio_vae_fp32.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "minimax_h3_audio_vae_fp32.safetensors"
+   ]
+  },
+  {
+   "id": 12,
+   "type": "LoraLoaderModelOnly",
+   "pos": [
+    -720,
+    620
+   ],
+   "size": [
+    360,
+    82
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 12
+    },
+    {
+     "name": "lora_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "lora_name"
+     },
+     "link": null
+    },
+    {
+     "name": "strength_model",
+     "type": "FLOAT",
+     "widget": {
+      "name": "strength_model"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      13
+     ]
+    }
+   ],
+   "title": "Pika H3 Flex Turbo LoRA（4step / ref2va / lite_r32）",
+   "properties": {
+    "Node name for S&R": "LoraLoaderModelOnly",
+    "models": [
+     {
+      "name": "pika_h3_flex_turbo_4step_ref2va_lite_r32.safetensors",
+      "directory": "loras"
+     }
+    ]
+   },
+   "widgets_values": [
+    "pika_h3_flex_turbo_4step_ref2va_lite_r32.safetensors",
+    1.0
+   ]
+  },
+  {
+   "id": 5,
+   "type": "MiniMaxH3Director",
+   "pos": [
+    -280,
+    80
+   ],
+   "size": [
+    1050,
+    900
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 13
+    },
+    {
+     "name": "video_vae",
+     "type": "VAE",
+     "link": 3
+    },
+    {
+     "name": "audio_vae",
+     "type": "VAE",
+     "link": 4
+    },
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 2
+    },
+    {
+     "name": "task_type",
+     "type": "COMBO",
+     "widget": {
+      "name": "task_type"
+     },
+     "link": null
+    },
+    {
+     "name": "global_prompt",
+     "type": "STRING",
+     "widget": {
+      "name": "global_prompt"
+     },
+     "link": null
+    },
+    {
+     "name": "bd_grp_sample",
+     "type": "BDGROUP",
+     "widget": {
+      "name": "bd_grp_sample"
+     },
+     "link": null
+    },
+    {
+     "name": "cfg",
+     "type": "FLOAT",
+     "widget": {
+      "name": "cfg"
+     },
+     "link": null
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": null
+    },
+    {
+     "name": "frame_rate",
+     "type": "FLOAT",
+     "widget": {
+      "name": "frame_rate"
+     },
+     "link": null
+    },
+    {
+     "name": "width",
+     "type": "INT",
+     "widget": {
+      "name": "width"
+     },
+     "link": null
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "widget": {
+      "name": "height"
+     },
+     "link": null
+    },
+    {
+     "name": "ref_max_size",
+     "type": "INT",
+     "widget": {
+      "name": "ref_max_size"
+     },
+     "link": null
+    },
+    {
+     "name": "total_frames",
+     "type": "INT",
+     "widget": {
+      "name": "total_frames"
+     },
+     "link": null
+    },
+    {
+     "name": "timeline_data",
+     "type": "STRING",
+     "widget": {
+      "name": "timeline_data"
+     },
+     "link": null
+    },
+    {
+     "name": "bd_grp_advanced",
+     "type": "BDGROUP",
+     "widget": {
+      "name": "bd_grp_advanced"
+     },
+     "link": null
+    },
+    {
+     "name": "steps",
+     "type": "INT",
+     "widget": {
+      "name": "steps"
+     },
+     "link": null
+    },
+    {
+     "name": "sampler",
+     "type": "COMBO",
+     "widget": {
+      "name": "sampler"
+     },
+     "link": null
+    },
+    {
+     "name": "scheduler",
+     "type": "COMBO",
+     "widget": {
+      "name": "scheduler"
+     },
+     "link": null
+    },
+    {
+     "name": "shift_video",
+     "type": "FLOAT",
+     "widget": {
+      "name": "shift_video"
+     },
+     "link": null
+    },
+    {
+     "name": "shift_audio",
+     "type": "FLOAT",
+     "widget": {
+      "name": "shift_audio"
+     },
+     "link": null
+    },
+    {
+     "name": "bd_grp_perf",
+     "type": "BDGROUP",
+     "widget": {
+      "name": "bd_grp_perf"
+     },
+     "link": null
+    },
+    {
+     "name": "clear_vram_between_segments",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "clear_vram_between_segments"
+     },
+     "link": null
+    },
+    {
+     "name": "export_source_images",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "export_source_images"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      5
+     ],
+     "shape": 6
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "links": [
+      6
+     ],
+     "shape": 6
+    },
+    {
+     "name": "fps",
+     "type": "FLOAT",
+     "links": [
+      7,
+      10
+     ]
+    },
+    {
+     "name": "frame_count",
+     "type": "INT",
+     "links": [
+      11
+     ]
+    },
+    {
+     "name": "source_images",
+     "type": "IMAGE",
+     "links": null,
+     "shape": 6
+    },
+    {
+     "name": "report",
+     "type": "STRING",
+     "links": [
+      8
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MiniMaxH3Director"
+   },
+   "widgets_values": [
+    "fl2v — 首尾帧生视频(First-Last Frame)",
+    "The provided first frame is the exact pixel starting point — preserve every face, hairstyle, costume, position and camera framing from it; animate forward naturally from this still. Fixed camera, no re-render of identity. No text, no watermark.",
+    "采样设置",
+    1.0,
+    42,
+    "fixed",
+    24.0,
+    960,
+    544,
+    960,
+    124,
+    "{\"version\": 4, \"editMode\": \"global\", \"timelineMode\": \"fl2v\", \"totalFrames\": 124, \"frameRate\": 24.0, \"width\": 960, \"height\": 544, \"refMaxSize\": 960, \"output\": {\"mode\": \"fixed\", \"longEdge\": 960, \"width\": 960, \"height\": 544, \"maxExportFrames\": 0, \"exportMode\": \"all\", \"continuityEnabled\": true, \"continuityOverlapFrames\": 9, \"audioMode\": \"generate\"}, \"videoClips\": [], \"video\": {\"fileName\": \"\", \"videoFile\": \"\", \"subfolder\": \"\", \"type\": \"input\", \"frames\": [], \"frameMap\": []}, \"global\": {\"taskType\": \"fl2v — 首尾帧生视频(First-Last Frame)\", \"prompt\": \"The provided first frame is the exact pixel starting point — preserve every face, hairstyle, costume, position and camera framing from it; animate forward naturally from this still. Fixed camera, no re-render of identity. No text, no watermark.\", \"refs\": [], \"referenceVideo\": {}, \"continuousReference\": false, \"genImage\": {\"imageFile\": \"\"}, \"refAudios\": [], \"sourceWidth\": 960, \"sourceHeight\": 544}, \"segments\": [{\"id\": \"s0\", \"start\": 0, \"length\": 124, \"frameCount\": 124, \"durationSec\": 5, \"prompt\": \"\", \"taskType\": \"fl2v — 首尾帧生视频(First-Last Frame)\", \"refs\": [], \"referenceVideo\": {}, \"genImage\": {\"imageFile\": \"\", \"fileName\": \"\", \"type\": \"input\", \"subfolder\": \"\"}, \"negativePrompt\": \"文字, 字幕, 水印, 拼图, 分屏, 多宫格, 海报排版, 多余人物, duplicate person, cloned person, third person, extra hands, 变形手指, 换脸, 换性别, 镜头切换\", \"refAudios\": [], \"refVideos\": []}], \"gen\": {\"defaultFrameCount\": 124}, \"runSelectEnabled\": false, \"runSelection\": []}",
+    "高级采样 Advanced",
+    4,
+    "res_multistep",
+    "simple",
+    12.0,
+    3.0,
+    "性能 Performance",
+    true,
+    false
+   ],
+   "title": "MiniMax H3 Director · fl2v Pika 预览（4step/960x544/PikaTurbo LoRA）"
+  },
+  {
+   "id": 6,
+   "type": "CreateVideo",
+   "pos": [
+    900,
+    200
+   ],
+   "size": [
+    280,
+    120
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 5
+    },
+    {
+     "name": "fps",
+     "type": "FLOAT",
+     "widget": {
+      "name": "fps"
+     },
+     "link": 7
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": 6
+    },
+    {
+     "name": "bit_depth",
+     "type": "INT",
+     "widget": {
+      "name": "bit_depth"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      9
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CreateVideo"
+   },
+   "widgets_values": [
+    24.0,
+    8
+   ]
+  },
+  {
+   "id": 7,
+   "type": "SaveVideo",
+   "pos": [
+    1240,
+    200
+   ],
+   "size": [
+    320,
+    120
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 9
+    },
+    {
+     "name": "filename_prefix",
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": null
+    },
+    {
+     "name": "format",
+     "type": "COMBO",
+     "widget": {
+      "name": "format"
+     },
+     "link": null
+    },
+    {
+     "name": "codec",
+     "type": "COMBO",
+     "widget": {
+      "name": "codec"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "SaveVideo"
+   },
+   "widgets_values": [
+    "video/通用_快出Pika_fl2v",
+    "auto",
+    "auto"
+   ]
+  },
+  {
+   "id": 8,
+   "type": "PreviewAny",
+   "pos": [
+    900,
+    400
+   ],
+   "size": [
+    640,
+    200
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "source",
+     "type": "*",
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "title": "Director 运行报告",
+   "properties": {
+    "Node name for S&R": "PreviewAny"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 9,
+   "type": "PreviewAny",
+   "pos": [
+    900,
+    640
+   ],
+   "size": [
+    210,
+    100
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "source",
+     "type": "*",
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "title": "fps",
+   "properties": {
+    "Node name for S&R": "PreviewAny"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 10,
+   "type": "PreviewAny",
+   "pos": [
+    1140,
+    640
+   ],
+   "size": [
+    210,
+    100
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "source",
+     "type": "*",
+     "link": 11
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "title": "frame_count",
+   "properties": {
+    "Node name for S&R": "PreviewAny"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 11,
+   "type": "MarkdownNote",
+   "pos": [
+    -720,
+    760
+   ],
+   "size": [
+    360,
+    420
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "title": "Pika Turbo 预览版说明",
+   "properties": {},
+   "widgets_values": [
+    "# 通用-00P Pika 加速预览（fl2v / 4 步 / Pika Turbo LoRA）\n\n**定位**：无台词镜的构图/运镜快速试错。由 12 步无 LoRA 版复制而来，**原版未改动**。\n\n## 与原版的差异\n- 步数 12 → 4（必须与 LoRA 文件严格对应：2/4/8 档）\n- 新增 LoraLoaderModelOnly（强度 1.0），挂在 UNET 与 Director 之间\n- res_multistep+simple / cfg 1.0 / shift 12.0+3.0 不变（Ref2VA 配置视频 shift 就是 12）\n\n## LoRA 文件（手动下载，放 ComfyUI/models/loras/）\n- 当前挂载：`pika_h3_flex_turbo_4step_ref2va_lite_r32.safetensors`（小秩省显存版）\n- 备选：`pika_h3_flex_turbo_4step_ref2va.safetensors`（完整版，显存够再换）\n- 仓库：huggingface.co/Pika-Labs/Pika-H3-Flex-Turbo-LoRA\n- 换文件时同步改 LoRA 节点文件名；若换 fl2va 系文件，需同时换 fl2va UNET 并把 shift_video 改 6.0\n\n## 显存红线（历史教训）\n本机 8step turbo LoRA + ref2va 曾触发 VRAM Allocation failed。先用 lite_r32 + 单段 124 帧试跑；失败立即回退原版 12 步无 LoRA。\n\n## 继承原版的规则\n- 首帧 = `segments[i].refs[0]`，refs 只放首帧一张，不带身份板/场景板\n- `EXACTLY-N` 按首帧真实人数逐镜写\n- **有台词/口型的镜不要用本版**（<6 步音频明显退化），台词镜走原版 12 步"
+   ],
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   12,
+   1,
+   0,
+   12,
+   0,
+   "MODEL"
+  ],
+  [
+   13,
+   12,
+   0,
+   5,
+   0,
+   "MODEL"
+  ],
+  [
+   2,
+   2,
+   0,
+   5,
+   3,
+   "CLIP"
+  ],
+  [
+   3,
+   3,
+   0,
+   5,
+   1,
+   "VAE"
+  ],
+  [
+   4,
+   4,
+   0,
+   5,
+   2,
+   "VAE"
+  ],
+  [
+   5,
+   5,
+   0,
+   6,
+   0,
+   "IMAGE"
+  ],
+  [
+   6,
+   5,
+   1,
+   6,
+   2,
+   "AUDIO"
+  ],
+  [
+   7,
+   5,
+   2,
+   6,
+   1,
+   "FLOAT"
+  ],
+  [
+   8,
+   5,
+   5,
+   8,
+   0,
+   "*"
+  ],
+  [
+   9,
+   6,
+   0,
+   7,
+   0,
+   "VIDEO"
+  ],
+  [
+   10,
+   5,
+   2,
+   9,
+   0,
+   "*"
+  ],
+  [
+   11,
+   5,
+   3,
+   10,
+   0,
+   "*"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "模型加载 (MiniMax H3 + Pika Turbo LoRA)",
+   "bounding": [
+    -760,
+    40,
+    440,
+    780
+   ],
+   "color": "#3f789e",
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "MiniMax H3 Director",
+   "bounding": [
+    -320,
+    40,
+    1120,
+    960
+   ],
+   "color": "#8A8",
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "输出",
+   "bounding": [
+    860,
+    40,
+    760,
+    760
+   ],
+   "color": "#b58",
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "frontendVersion": "1.23.0",
+  "note": "fl2v Pika 加速预览: 4step / 960x544 / ref2va UNET / Pika-H3-Flex-Turbo-LoRA (lite_r32) / 首帧锁身份。台词镜勿用。",
+  "ds": {
+   "scale": 0.85,
+   "offset": [
+    780,
+    40
+   ]
+  }
+ },
+ "version": 0.4
+}

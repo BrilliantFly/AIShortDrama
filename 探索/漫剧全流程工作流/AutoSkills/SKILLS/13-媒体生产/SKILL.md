@@ -59,10 +59,10 @@ cinema_element: 技术执行
    - ① `video_prompt()` **保留 verbatim 中文台词**（TTS 朗读稿 → 普通话语音），但**必须剥掉台词后的元指令尾巴**「口型与台词逐字精准对齐，吐字清晰、对白突出」——F82：H3 TTS 会把这段元指令连同台词一起念进音轨（实测 S006 念出"可与台词逐字精准对出"），只留「X」台词本体；
    - ② `video_prompt()` **强制追加禁烧字尾句**：`No on-screen text, no captions, no subtitles, no burned-in words of any language; the dialogue is spoken aloud in Mandarin Chinese only, all subtitles are added in post-production.`；
    - ③ 起始帧 `clean_desc()` **剥台词**（防 Z-Image 把台词烧进首帧泄漏，F80 三层根因）。
-3. **生成后 FAIL-closed 自检（不可省，机器不能代替签核）**：
-   - 语音：ASR 转写抽验（faster-whisper），非普通话 → FAIL；
-   - 画面：逐帧复扫烧字（人工大图 + 网格定位），发现烧字 → FAIL，进擦除/覆盖工单，不得直接交付；
-   - 语言与画面文字理解机器门判不了，两项必须人工确认，脚本"通过"不等于签核。
+3. **生成后 FAIL-closed 自检（强制关口，不得省、不得事后补审；2026-12-22 F196）**：
+   - **语音**：`SKILLS/check_asr_subtitles.py --asr-txt <转写> --srt <台词字幕> [--expect-language zh]`——脚本已支持 ASR 逐字/时间对齐，2026-12-22 补「非目标语言字符占比」判据（韩文/假名/西里尔等），非普通话 → FAIL；无台词段若吐碎词，静音化处理（§6.5）后复验。无 ASR 文本时脚本报 TODO，**TODO 不视为通过**，必须补抽验。
+   - **画面**：`SKILLS/detect_burned_subtitles.py --video-dir <分段目录> [--template ...] --shots ... --json <报告>`——机器网格检测烧字，命中 → FAIL，进擦除/覆盖工单；机器门只做机械筛查，最终逐镜大图人工复看仍必须做，结论写入审片报告「烧字放行结论：放行/不放行」行。
+   - **两门都挂 delivery 阶段强制**：给了 `--review-dir` / 分段目录即跑，缺报告或 FAIL 阻断交付。**注意**：语言与画面文字的完整语义理解机器判不了，脚本"通过"不等于签核——审片报告必须落人工结论行；执行脚本是「必须走的程序」，不是「可跳过的参考」。
 4. **路线归并**：C12-a 路线 V（verbatim + 擦除工单）与路线 P（去 verbatim + 后期配音）合并为本规则单一路线——verbatim + 禁字尾句 + 自检兜底。路线 P 仅在创作者明确要求"生成时外语、后期配音"时启用。
 
 来源选择器：job 的 `source` 必须指向拥有该提示词的当前 Markdown，`source_entry` 只认
@@ -271,7 +271,7 @@ r2v 成熟装配器（`vendor/引用/实跑脚本/r2v/csv_to_timeline.py`）多�
 
 | 门禁 | 正确输入形态 | 拿到错误形态时的假 FAIL |
 |---|---|---|
-| `check_fl2v_timeline.py` | **ComfyUI 完整工作流 JSON**（顶层 `nodes[]`，`MiniMaxH3Director.widgets_values[]` 内嵌 timeline_data，用 `segments[]`）；由 `fl2v正式出片-构造与提交.py` 把轻量 timeline 包成。参考 `2_工作流/03-项目经验/身后撑伞/` 主件（11 nodes） | 喂 `export_h3_timeline.py` 产出的轻量 `{timeline_data:{shots[]}}` → 报"未找到含 segments 的 MiniMaxH3Director"，是输入用错非装配缺陷 |
+| `check_fl2v_timeline.py` | **ComfyUI 完整工作流 JSON**（顶层 `nodes[]`，`MiniMaxH3Director.widgets_values[]` 内嵌 timeline_data，用 `segments[]`）；由 `fl2v正式出片-构造与提交.py` 把轻量 timeline 包成。参考 `$AISD_ROOT` 源端经验样本《身后撑伞》主件（11 nodes，路径见 `vendor/SOURCE_MAP.json`） | 喂 `export_h3_timeline.py` 产出的轻量 `{timeline_data:{shots[]}}` → 报"未找到含 segments 的 MiniMaxH3Director"，是输入用错非装配缺陷 |
 | `check_video_prompt_contract.py` | **视频层适配后的 prompt**（`gen_video_trial.py::video_prompt()`：只取 detailed_description 动作段、剥 `<Picture N>` 元描述、按 F80 不喂台词文本/追加禁烧字尾句）；身后撑伞已用此适配成功出片 | 喂未适配的六段式原文 timeline → 73 条元描述/烧字 FAIL，这是门的设计行为（commit 34f9416"适配后 PASS/原始 FAIL 正反验证"），不是装配器缺适配层 |
 | `check_theme_song_track.py` | N11 剪辑单.md（含 `## 混音记录`）+ 主题曲登记 | N10 阶段无剪辑单 → 预期 SKIP，非失败 |
 
@@ -299,7 +299,7 @@ r2v 成熟装配器（`vendor/引用/实跑脚本/r2v/csv_to_timeline.py`）多�
 
 补齐锚点（2026-12-13 二轮）：build_asset_overview 增锚定帧层（--anchors-json，晚风范式 14 张实测）；build_swap_overview EP002 实测 32 镜 0 缺失；diagnose 与原版同刻 import 对拍 32/32 四指标一致；erase 实测 S021 56 帧擦 31 帧；swap_faces_driver 计划支持第 4 元 input_faces_index。验收锚点：h3_render_driver 对晚风 chunk1 拆分与原版逐字段一致（987帧/7段/seed42002）；gen_start_frames_api 对第二样本 25 镜提示词与原版逐字一致（含 S009/S021/S022 人数覆盖）。台账 JSON 与 build_asset_overview/check_asset_review 消费格式同构，出图→总览→审核防漏门一条链。
 
-经验锚点：clear_vram_between_segments 默认 False（量化权重卸载 access violation）；17k+5 帧档仅单段镜，chunk 合并片加 --skip-frame-grid；/tmp 路径给 Windows Python 会炸，计划文件一律用 D:/ 绝对路径。
+经验锚点：clear_vram_between_segments 默认 False（量化权重卸载 access violation）；17k+5 帧档仅单段镜，chunk 合并片加 --skip-frame-grid；/tmp 路径给 Windows Python 会炸，计划文件一律用 `$PROJECT_ROOT` 锚定的绝对路径（跨机可设环境变量，禁止写死盘符）。
 
 ## 生图标准七步 SOP（F139 固化，F149 修订加入现实自检与多候选；条文详见经验库 §92.11/§92.18）
 

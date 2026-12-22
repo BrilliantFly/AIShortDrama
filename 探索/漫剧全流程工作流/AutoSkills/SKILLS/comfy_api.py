@@ -8,12 +8,56 @@
     from comfy_api import wait_ready, gui_to_api, queue_prompt, wait_history, free_models, find_output
 """
 import json
+import os
 import pathlib
 import time
 import urllib.request
+from functools import lru_cache
 
 DEFAULT_HOST = "http://127.0.0.1:8188"
-DEFAULT_ROOT = pathlib.Path("D:/ComfyUI-aki-v3.2/ComfyUI")
+
+
+@lru_cache(maxsize=1)
+def resolve_comfy_root():
+    """ComfyUI 安装根：环境变量 COMFYUI_ROOT > 各盘符/常见位置探测 > 相对回退。
+
+    路径纪律（SKILL.md 纪律 12）：源码不写盘符字面量，外部目录一律用变量锚点或探测。
+    探测逻辑与本包 vendor/引用/实跑脚本/r2v/paths.py 同口径（环境变量优先、逐个现存目录命中即用）。
+    """
+    env = os.environ.get("COMFYUI_ROOT")
+    if env and pathlib.Path(env).is_dir():
+        return pathlib.Path(env)
+    names = ("ComfyUI", "ComfyUI-aki-v3.2/ComfyUI", "ComfyUI_windows_portable/ComfyUI")
+    bases = []
+    if os.name == "nt":
+        import string
+        bases += [pathlib.Path(f"{c}:/") for c in string.ascii_uppercase]
+    bases += [pathlib.Path.home(), pathlib.Path("/opt"), pathlib.Path("/mnt")]
+    for base in bases:
+        for name in names:
+            cand = base / name
+            if cand.is_dir() and (cand / "input").is_dir():
+                return cand
+    return pathlib.Path("ComfyUI")  # 相对回退：跨机未配置时提示设 COMFYUI_ROOT
+
+
+def default_input_root():
+    """ComfyUI input 目录：COMFYUI_INPUT > COMFYUI_ROOT/input > 探测。"""
+    env = os.environ.get("COMFYUI_INPUT")
+    if env and pathlib.Path(env).is_dir():
+        return pathlib.Path(env)
+    return resolve_comfy_root() / "input"
+
+
+def default_output_root():
+    """ComfyUI output 目录：COMFYUI_OUTPUT > COMFYUI_ROOT/output > 探测。"""
+    env = os.environ.get("COMFYUI_OUTPUT")
+    if env and pathlib.Path(env).is_dir():
+        return pathlib.Path(env)
+    return resolve_comfy_root() / "output"
+
+
+DEFAULT_ROOT = resolve_comfy_root()
 
 # gui_to_api 不认识的节点在这里登记；出现未知节点会打印提示而非静默丢弃
 _GUI_SKIP_TYPES = {"MarkdownNote", "Note", "Reroute", "PrimitiveNode"}

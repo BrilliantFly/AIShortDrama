@@ -101,9 +101,10 @@ def split_timeline(workflow_path, n_chunks, out_dir, seed_base=42001, prefix="vi
 
 
 def find_ffmpeg():
-    """优先 imageio_ffmpeg 自带二进制，其次 PATH。"""
+    """优先 imageio_ffmpeg 自带二进制（在 ComfyUI 同级 python 环境下），其次 PATH。"""
     import glob
-    hits = sorted(glob.glob("D:/ComfyUI-aki-v3.2/python/Lib/site-packages/imageio_ffmpeg/binaries/ffmpeg-*.exe"))
+    py_dir = DEFAULT_ROOT.parent / "python" / "Lib" / "site-packages" / "imageio_ffmpeg" / "binaries"
+    hits = sorted(glob.glob(str(py_dir / "ffmpeg-*.exe")))
     if hits:
         return hits[0]
     return "ffmpeg"

@@ -1,8 +1,8 @@
 {
  "id": "7c3e9a41-52d8-4b6f-9e02-8f1a04c6bd37",
  "revision": 0,
- "last_node_id": 12,
- "last_link_id": 13,
+ "last_node_id": 14,
+ "last_link_id": 15,
  "nodes": [
   {
    "id": 1,
@@ -298,7 +298,7 @@
     {
      "name": "model",
      "type": "MODEL",
-     "link": 13
+     "link": 15
     },
     {
      "name": "video_vae",
@@ -785,29 +785,100 @@
    "title": "Pika Turbo 预览版说明",
    "properties": {},
    "widgets_values": [
-    "# 通用-00P Pika 加速预览（fl2v / 4 步 / Pika Turbo LoRA）\n\n**定位**：无台词镜的构图/运镜快速试错。由 12 步无 LoRA 版复制而来，**原版未改动**。\n\n## 与原版的差异\n- 步数 12 → 4（必须与 LoRA 文件严格对应：2/4/8 档）\n- 新增 LoraLoaderModelOnly（强度 1.0），挂在 UNET 与 Director 之间\n- res_multistep+simple / cfg 1.0 / shift 12.0+3.0 不变（Ref2VA 配置视频 shift 就是 12）\n\n## LoRA 文件（手动下载，放 ComfyUI/models/loras/）\n- 当前挂载：`pika_h3_flex_turbo_4step_ref2va_lite_r32.safetensors`（小秩省显存版）\n- 备选：`pika_h3_flex_turbo_4step_ref2va.safetensors`（完整版，显存够再换）\n- 仓库：huggingface.co/Pika-Labs/Pika-H3-Flex-Turbo-LoRA\n- 换文件时同步改 LoRA 节点文件名；若换 fl2va 系文件，需同时换 fl2va UNET 并把 shift_video 改 6.0\n\n## 显存红线（历史教训）\n本机 8step turbo LoRA + ref2va 曾触发 VRAM Allocation failed。先用 lite_r32 + 单段 124 帧试跑；失败立即回退原版 12 步无 LoRA。\n\n## 继承原版的规则\n- 首帧 = `segments[i].refs[0]`，refs 只放首帧一张，不带身份板/场景板\n- `EXACTLY-N` 按首帧真实人数逐镜写\n- **有台词/口型的镜不要用本版**（<6 步音频明显退化），台词镜走原版 12 步"
+    "# 通用-00P Pika 加速预览（fl2v / 4 步 / Pika Turbo LoRA）\n\n**定位**：无台词镜的构图/运镜快速试错。由 12 步无 LoRA 版复制而来，**原版未改动**。\n\n## 与原版的差异\n- 步数 12 → 4（必须与 LoRA 文件严格对应：2/4/8 档）\n- 新增 LoraLoaderModelOnly（强度 1.0），挂在 UNET 与 Director 之间\n- res_multistep+simple / cfg 1.0 / shift 12.0+3.0 不变（Ref2VA 配置视频 shift 就是 12）\n\n## LoRA 文件（手动下载，放 ComfyUI/models/loras/）\n- 当前挂载：`pika_h3_flex_turbo_4step_ref2va_lite_r32.safetensors`（小秩省显存版）\n- 备选：`pika_h3_flex_turbo_4step_ref2va.safetensors`（完整版，显存够再换）\n- 仓库：huggingface.co/Pika-Labs/Pika-H3-Flex-Turbo-LoRA\n- 换文件时同步改 LoRA 节点文件名；若换 fl2va 系文件，需同时换 fl2va UNET 并把 shift_video 改 6.0\n\n## 显存红线（历史教训）\n本机 8step turbo LoRA + ref2va 曾触发 VRAM Allocation failed。先用 lite_r32 + 单段 124 帧试跑；失败立即回退原版 12 步无 LoRA。\n\n## 继承原版的规则\n- 首帧 = `segments[i].refs[0]`，refs 只放首帧一张，不带身份板/场景板\n- `EXACTLY-N` 按首帧真实人数逐镜写\n- **有台词/口型的镜不要用本版**（<6 步音频明显退化），台词镜走原版 12 步\n\n---\n**2026-12-22**：模型链加入 SageAttention patch（对齐 r2v 卡；KJ 节点 disabled 仅占位，MemoryEfficientSageAttentionPatch 生效，官方口径约 2x 提速、质量损失小）。"
    ],
    "color": "#432",
    "bgcolor": "#653"
+  },
+  {
+   "id": 13,
+   "type": "PathchSageAttentionKJ",
+   "title": "SageAttention KJ（disabled 占位）",
+   "pos": [
+    -980,
+    -120
+   ],
+   "size": [
+    270,
+    82
+   ],
+   "flags": {},
+   "properties": {
+    "Node name for S&R": "PathchSageAttentionKJ"
+   },
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 13
+    },
+    {
+     "name": "sage_attention",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "sage_attention"
+     }
+    },
+    {
+     "name": "allow_compile",
+     "type": "BOOLEAN",
+     "link": null,
+     "widget": {
+      "name": "allow_compile"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      14
+     ]
+    }
+   ],
+   "widgets_values": [
+    "disabled",
+    false
+   ]
+  },
+  {
+   "id": 14,
+   "type": "MiniMaxH3MemoryEfficientSageAttentionPatch",
+   "title": "SageAttention 显存优化（官方口径约2x提速）",
+   "pos": [
+    -710,
+    -90
+   ],
+   "size": [
+    320,
+    26
+   ],
+   "flags": {},
+   "properties": {
+    "Node name for S&R": "MiniMaxH3MemoryEfficientSageAttentionPatch"
+   },
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 14
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      15
+     ]
+    }
+   ],
+   "widgets_values": []
   }
  ],
  "links": [
-  [
-   12,
-   1,
-   0,
-   12,
-   0,
-   "MODEL"
-  ],
-  [
-   13,
-   12,
-   0,
-   5,
-   0,
-   "MODEL"
-  ],
   [
    2,
    2,
@@ -887,6 +958,38 @@
    10,
    0,
    "*"
+  ],
+  [
+   12,
+   1,
+   0,
+   12,
+   0,
+   "MODEL"
+  ],
+  [
+   13,
+   12,
+   0,
+   13,
+   0,
+   "MODEL"
+  ],
+  [
+   14,
+   13,
+   0,
+   14,
+   0,
+   "MODEL"
+  ],
+  [
+   15,
+   14,
+   0,
+   5,
+   0,
+   "MODEL"
   ]
  ],
  "groups": [

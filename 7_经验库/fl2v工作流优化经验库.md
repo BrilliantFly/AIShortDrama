@@ -28,6 +28,7 @@
 | 20 | **fl2v 侧补「缺特写落点」**（跨方案补维度先查词表 / 焦点转移替代不了景别落点 / 零覆盖工具比没工具危险 / 降级测试须隔离其他维度） | 本库归纳（2026-11-30） |
 | 21–25 | fl2v 补二采 / 高清证据链失效 / 画面动态效果（雨）/ 运镜词触发人物运动歧义 / 路线选型裁决 | 本库归纳（2026-11-30 ~ 12-08） |
 | 26 | **导演台 / 出片脚本 / 投递实例三层分层 + 手动运行不拆段**（build_one 拆在哪层 / 三处硬证据 / 两条路径对照） | 本库归纳（2026-12-08，《身后撑伞》归档复盘） |
+| 27 | **小说→fl2v 全链装配与实跑出片**（双门禁口径冲突解法 / 首帧场景锚真值映射 / md 提示词与出图器两套契约 / h3_render_driver 分段与 dry-run / output→input 桥接与双光源割裂 / 中文台词烧字换 seed 无效与逐段投递契约） | 本库归纳（2026-12-21～22，《只只与桃花眼》EP001） |
 
 ---
 
@@ -3571,3 +3572,135 @@ fl2v 镜头设计里，**机位运动词与人物运动不得同镜混写**：�
 - **状态**：`[已验证]` — 源码级 + 归档 JSON 实读 + 经验库交叉印证。
 - **验证方式**：`python` 解析归档 JSON 节点 5 的 `widgets_values[11]` 看 `segments` 长度与选段开关；`grep runSelectEnabled` 定位 `director/plan.py`；对照 `fl2v正式出片-构造与提交.py` 第 294–370 行。
 - **r2v 侧对照**：见 r2v 库 §5.28——r2v 同样能用 `build()` 逐段拆跑、手动点运行也不拆；但拆段根因是 global.prompt 独占（配置约束）而非首帧像素锁（物理约束），多段同跑额外踩 §5.20 串台与 §28.9 SaveVideo 只出末段两个坑，故比 fl2v 更依赖拆段。
+
+---
+
+## 27. 小说→fl2v 全链装配与出片预案（2026-12-21，《只只与桃花眼》EP001）
+
+> 触发：从小说正文（48 镜）一路装配到 fl2v 导演台工作流、出图输入包与分段渲染预案，环境和脚本契约上踩到 4 个可复用结论。均以**源码 + 门禁实测**为准，未实际出图/出片（ComfyUI 离线，权重与工作流由用户手动掌控）。
+
+### 27.1 双门禁口径冲突：fl2v 台词三件套的唯一交集写法
+
+- **【问题】**：`check_fl2v_timeline.py` 要独立 `Audio:` 行、不接受 `On-screen dialogue`；`check_video_prompt_contract.py` 要 `Spoken dialogue` + 禁烧字尾句。照抄六段式原文或现网工作流均过不了两道门（现网《身后撑伞》实跑配置亦有 14 项 FAIL）。
+- **【根因】**：两门目标不同——结构门查导演台字段契约，契约门查 F74/F80 烧字红线（出处：`AutoSkills/SKILLS/13-媒体生产/SKILL.md` 三门禁对照表与 §35.4；文字弱点权威根因见 `7_经验库/视频层prompt契约与文字弱点_20261210.md`）。fl2v 参考音色是伪能力（§35.2），`refAudios` 全剥离，台词只能靠文本驱动。
+- **【方案】**：有台词镜统一 `Spoken dialogue, spoken verbatim in Mandarin Chinese: 「逐字台词」` + 独立 `Audio: none` + C12-b 强禁字尾句（spoken aloud / in Mandarin / no on-screen text 三锚）；无台词镜 `Audio: none` + 禁字尾句。帧长 snap 到 ≤144 的 17n 或 5+17n 网格（73/85/90/107/119/141）；场景锁前置进每段 prompt（fl2v 下 `global.prompt` 只是 fallback，不进模型，见 §四）。与 §35.4 三条铁律互补：§35.4 管生成写法，本节管双门验证交集。
+- **【状态】**：✅ 已验证（48 段全量）。
+- **【验证方式】**：`check_fl2v_timeline.py` PASS 48 段；`check_video_prompt_contract.py` PASS 48/48、WARN 0、FAIL 0；轻量↔完整工作流逐镜 id/prompt/首帧一致 48/48。
+
+### 27.2 首帧场景锚根因修：`scene_by_shot` 必须取分镜章节真值，不得用提示词关键词猜
+
+- **【问题】**：锚计划 `scene_by_shot` 初版用首帧提示词关键词反推 LOC，48 镜里 30 个家里镜被误标成卧室（LOC001=41、LOC002=0），出图时背景会整体画错。
+- **【根因】**：fl2v 首帧像素锁——首帧画错即整段身份/场景锁死错误，视频 prompt 无法补救（§1.1 / §28.11）；而 `bedroom`/`room` 等词在跨场景镜中高频混现，关键词反推天然不可靠。
+- **【方案】**：按 `007-分镜.md` 十节场景标题（S1–S10）逐镜映射 LOC 真值；再按 008/009 画面真值对个别跨话题镜做单镜覆盖（如 S039–S041 屏保话题延续实为书店、007 误归客厅节），锚计划留 `_scene_source` 注记，**不改分镜真值文档**；顺带补 `style_boost` 全局质感句。
+- **【状态】**：✅ 已验证（修正后 LOC001 房间 13 / LOC002 家 30 / LOC005 书店 8）。
+- **【验证方式】**：`gen_start_frames_api.py --list` 48/48 仍全解析，prompt 加厚到 900–2183 字符；逐镜场景归属与分镜十节对拍一致。
+
+### 27.3 Markdown 完整首帧提示词 ≠ 出图器输入契约（两套体系）
+
+- **【问题】**：把 008 扩成 48 张逐镜首帧英文提示词后，仍无法直接喂 `gen_start_frames_api.py`。
+- **【根因】**：出图器吃 `shotlist.csv`（4 列：`shot_id`/`detailed_description`/`blocking`/`frame_key`）+ `锚计划 JSON`（`w`/`h`/`seed_base`/`role_re`/`identity`/`scene_by_shot`/`override_roles`/`style_boost`），提示词由脚本内部拼装并内置**剥台词 F80 / 人数正写锁 / 无字形尾句 F54 / 全身不裁脚**（出处：`AutoSkills/SKILLS/13-媒体生产/SKILL.md` 七步 SOP 与门禁对照表）。与 md 里"直接喂文生图的完整提示词"不是同一层。
+- **【方案】**：`detailed_description` 填 008 英文画面 + 009 逐字台词「」（`clean_desc()` 会自动剥掉台词，防烧进首帧）；`blocking` 用 `<角色> frame … anchor …` 占位符触发 identity 注入；空镜用 `override_roles: {sid: []}` 走 EMPTY_LOCK；角色识别用**瞳色硬互斥锚**（浅棕桃花眼=段嘉衍 / 深黑瞳+白短袖T=桑延），避免 `young man` 泛词误判。另配 `scene_bible.md` 把母题道具绑定「地点+位置+镜号+逐字取词」四元组供出图后人工核对。
+- **【状态】**：✅ 已验证（原版脚本未改一行）。
+- **【验证方式】**：`--list` 48 镜全解析、人数锁正确（空镜 7 / 双人 2 / 其余单人）；`--dry-run` 构建成功 seed 43501→43548；抽查 S004 生成 prompt「台词已剥 / EXACTLY / Characters / 无字形尾句」四项全中；`check_prompt_redline.py --csv … --columns detailed_description blocking` 扫描 89 行 ERROR 0 / WARN 0（默认只扫 `video_prompt`/`提示词` 列，须用 `--columns` 指定）。
+
+### 27.4 `h3_render_driver.py` 分段渲染契约与 dry-run 预案
+
+- **【问题】**：交接说明把 `--chunks` 误写成"计划.json"文件路径；且 chunk 合并片直接过 `verify_all_videos.py` 会误报 17k+5 帧档 FAIL。
+- **【根因】**：`split_timeline()` 的 `--chunks` 是**整数**（均分块数），按 `step=ceil(total/n)` 切段，逐块重排 `start` 从 0 连续累加、更新 `totalFrames`、`seed=seed_base+cidx`、`SaveVideo filename_prefix=prefix+cN`；chunk 成片是多段拼合，总帧不在单段合法帧档。
+- **【方案】**：48 镜分 6 块（8 镜/块，710–841 帧 / 29.6–35.0s，seed 52002–52007），先用 `--dry-run` 只拆 6 个 `_chunkN.json`（**不提交渲染、不耗 GPU**，属内容层可交付物）；成片 >1MB 自动跳过实现断点续跑；段间**不加 `--clear-vram`、不加 `--free-between-chunks`**（量化权重卸载有 access violation 崩溃路径，出处：脚本头注释与 `13-媒体生产/SKILL.md` 经验锚）；自检加 `--skip-frame-grid`，manifest 格式 `{SHOT: 文件名}`，chunk 模式 7 项（c1–c6 + merged）。
+- **【状态】**：✅ 已验证 dry-run 与 manifest 契约；真实渲染未执行（ComfyUI 离线）。
+- **【验证方式】**：6 chunk 首帧唯一连续 `SHOT-S001～S048`、逐块 start 从 0 连续、全片总帧 4480 与合并工作流一致；`verify_all_videos.py` 读 manifest 正确解析 7 项（成片未生成故报缺失，属预期，证明格式契约对）。
+
+### 27.5 出图器 output→input 桥接 + 双光源混写致画面割裂（2026-12-22 实跑补遗）
+
+- **【问题】**：`gen_start_frames_api.py --all` 报 48/48 完成，但导演台仍取不到首帧；另 S030 首跑画面上下割裂成「客厅 + 冰箱汽水」两幅。
+- **【根因】**：
+  1. 出图器 `SaveImage` 的 `filename_prefix` 不带 `input/`，实际落在 `ComfyUI/output/<out_prefix>/SHOT-Sxxx_00001_.png`（自动带 `_00001_` 序号，重出递增 `_00002_`）；而 fl2v 导演台段 `genImage` 是 `{type:'input', subfolder:'只只与桃花眼/frames', fileName:'SHOT-Sxxx.png'}`，从 **input 目录**读图，两者不在同一目录且文件名不同。
+  2. S030 提示词同时写 `cool refrigerator light with warm kitchen ambient`，两个空间/光源词被 Z-Image 拆成上下两幅画面。
+- **【方案】**：
+  1. 出图后做一次桥接：`cp "output/<prefix>/SHOT-Sxxx_00001_.png" "input/<prefix>/SHOT-Sxxx.png"`（重出时须取最新递增编号，勿覆盖成旧图）；桥接后带 `--input-root <ComfyUI/input> --strict-assets` 复跑 `check_fl2v_timeline.py` 验真实存在性。
+  2. 首帧提示词避免在同一句内混写两个空间/光源（尤其「冰箱内冷光 + 厨房环境光」这类内外对照），改为单一主光源；发现割裂时在**出图输入层**（CSV `detailed_description`）单镜校准后重出，不改真值 008 文档。
+  3. 批量出图后生成 48 张接触表（6×8 缩略网格）一次视觉筛查，比逐张点开高效；单镜重出须先把 `start_frames_log.json` 该镜 `done` 置 `false`，否则 `--only` 会跳过。
+- **【状态】**：✅ 已验证（ComfyUI 实跑 48/48 + 单镜重出 + 门禁复验）。
+- **【验证方式】**：48 张 input 首帧尺寸统一 768×1344、台账 48 done；接触表复筛仅 S030 异常，校准重出后消失；`check_fl2v_timeline.py --input-root ... --strict-assets` PASS。
+
+### 27.6 48 段实跑出片：中文台词烧字换 seed 无效 + 逐段投递契约（2026-12-22，《只只与桃花眼》EP001 实跑）
+
+- **【问题】**：48 段逐段渲染完毕并 concat 出片后，9/48 段（S015/S019/S023/S025/S026/S029/S035/S036/S046）画面底部烧入白色中文字幕，违反 F74 禁烧字（出处：`AutoSkills/SKILLS/13-媒体生产/SKILL.md` 三门禁对照表）；此外多段连续提交曾触发显存累积崩溃，`find_output` 验收反复误报成片缺失。
+- **【根因】**：
+  1. 禁用字尾句（`No on-screen text, no captions, no subtitles, no burned-in words of any language; ... all subtitles are added in post-production.`）与双门禁均已 PASS，但 H3 模型仍把中文 `Spoken dialogue` 结构化渲染为字幕；`seed+1000` 重渲 S015 后同一句「你进房间看见他了？」依然烧入且出现更早——属模型层结构性倾向，非 seed 随机抖动。
+  2. 多段同 timeline 一次提交会累积动态 VRAM 权重与 latent，salva 路径崩溃；`comfy_api.find_output` 在 `output/video/` 下按**文件名前缀** glob，传入带 `video/` 目录段的前缀永远匹配不到。
+  3. H3 fl2v 首尾帧模式下，19/48 段导出帧数比 timeline `length` 多 5（85→90、119→124），故合并总帧 4575 ≠ 4480（总时长 190.66s vs 186.67s），属节点导出行为而非装配错误。
+- **【方案】**：
+  1. 逐段独立投递（每段 `segments=[seg]`、`start=0`、`totalFrames=seg.length`、`seed=52000+i`），每段独立 mp4，已存在则跳过实现断点续跑；`build_h3_api()` 漏连的 4 条模型/VAE 连线在调度脚本内补 `api["5"]["inputs"]` 的 `model/clip/video_vae/audio_vae`，不改原版驱动。
+  2. 调度脚本维护两套前缀：`PREFIX="video/只只-fl2v-S"` 给 `SaveVideo filename_prefix`（决定落盘目录），`FILE_PREFIX="只只-fl2v-S"` 给 `find_output` 验收与 concat 查找。
+  3. 中文台词烧字不从 prompt 侧硬扛：优先后期统一字幕条覆盖底部烧字区（把缺陷转为可控字幕设计），或 9 段底部局部 inpaint/裁切；若需根除则须把逐字台词移出视频 prompt 改后期配音对轨（但会破 F80 契约，需重审 009）。
+- **【状态】**：✅ 已验证（48/48 段落盘、21.81MB 合并成片、S015 换 seed 对照）；烧字修复路径待用户选定。
+- **【验证方式】**：`output/video/只只-fl2v-SS001～SS048` 48/48 存在；合并片 H.264 960×544 24fps + AAC 3:10.66；4 张首中尾联系表 + 48 段底部 24% 放大条定位烧字清单；`S015fix` 换 seed 对照证实烧字复现。
+
+### 27.7 出片后复审补丁：无台词段乱语 + 审核层漏跑（2026-12-22）
+
+- **【问题】**：48 段出片后用户复审指出两点——①"说话不是普通话"；②"AutoSkills 分镜审核步骤没体现"。
+- **【根因】**：
+  1. ASR 逐段定位：30 个有台词段中文正确，18 个无台词段吐乱码碎词（"谢安酱缠在呀""走关项链，枪王三项链"）。经验库 §6.5 早写明：H3 `audioMode=generate` 强制吐音频，无台词文本锚定即冒乱语。本项目 §27.1 的双门禁只查"台词三件套写法"，没查"无台词段是否静音"，漏网。
+  2. 内容层跑了 check_fl2v_timeline / check_video_prompt_contract / check_prompt_redline，但**没跑 N06 `storyboard_lint.py` 与 N15 审片层**（`check_review_report.py` + `check_aesthetic.py`），审核报告未落盘。
+- **【方案】**：
+  1. 乱语修复复用 §6.5：保留画面，18 个无台词段音轨换 AAC 静音，原样复制有台词段，重新 concat。ASR 复验乱语全消失。
+  2. 审核层补跑：`storyboard_lint.py --audio-mode generate --min-frames 0` 需要 `## SHOT-Sxxx` 格式 + 字段拆分（把 `镜型：SOLO｜时长：3.5s｜景别：MCU` 拆三行）+ 对白复写到声音字段（Skill §06 实跑订正）；`check_storyboard_frames.py` 需人工审核报告路径否则 FAIL-closed；`check_aesthetic.py` 要审美四问实质回答；`check_review_report.py` 要 preview/final 两档报告文件。
+  3. 审核报告落盘到 `分镜\最终出产\审核报告\`，不代替 owner 改来源文件。
+- **【状态】**：✅ 乱语已修、静帧/审片门禁已 PASS；分镜 lint FAIL 10 项（10 句台词超 15 字硬上限）如实记录，须拆子镜重出，未伪称通过。
+- **【验证方式】**：静音修复版 ASR 18 段乱语全消失；check_storyboard_frames PASS 48/48；check_aesthetic PASS 4/4；check_review_report PASS 2 档；storyboard_lint 格式适配后 42→10 FAIL（真实超字）。
+
+
+### 27.8 出图审核门时序倒置 → 首帧放行硬闸固化（2026-12-22，F193–F194）
+
+- **【问题】**：用户第三次追问同类问题——"出分镜图片，先自动审核，再出总览人工审核，这个规则为什么没执行"。规则原文确在 05-视觉资产/SKILL.md C2/C9 与经验库「出图后自动分析清单」（口诀"先分析，后总览；不通过，不下一步"），但本项目没执行。
+- **【根因 · 时序证据】**：文件 mtime 铁证——出图完成 06:51、渲染预案 06:52、首段渲染 07:18、全片合并 09:48，而审核报告+总览图 11:45 才生成（用户指出后补跑），晚成片近 2 小时。属**事后补审**，失去前置拦截意义。出图后逐镜自检打分表.md 48 行判定全未勾——生成模板当成审过。
+  - **F193（规则层的门不进执行链 = 反复漏）**：这是 §91 F124 的第二次重犯——上次是第二样本漏 C0/C10/C10-b，这次是本项目漏 C2/C9。规则写在 SKILL.md/registry 不会自动跑；本项目出图走 gen_start_frames_api.py、渲染走自写 _render_persegment.py，两脚本均无"先过审核门"前置闸，靠人记必漏。固化判据：**新增门禁必须同时落 SKILL.md 声明 + 实际执行脚本调用点，缺一形同虚设。**
+- **【方案 · 首帧放行硬闸】**：新增 SKILLS/check_frames_release_gate.py，两模式 --audit（出图后：机器自检+生成总览+校验人工结论行+写凭据）/ --verify（渲染前：只校验凭据，不写）。
+  - **F194（审核闸必须锁时序 + 锁帧签名，否则事后补审照样过）**：两道防漏锁——①**时序锁**：人工报告 mtime 必须 >= 全部首帧 mtime，否则判"事前空模板或事后补审"FAIL（专治本次 mtime 倒置）；②**帧签名锁**：凭据存帧数+各文件名/size/mtime_ns 的 sha256，放行后改帧（如 S030 重出）→ verify FAIL，必须重审。判据沿用 F126 **只读「放行结论：放行」行、不全文扫 FAIL 词**，待审/不放行/缺行/返工清单非空 全 FAIL-closed。
+  - 三处挂接：①公共层 gate 脚本；②项目 _render_persegment.py main 开头 gate_check()，无凭据 return 1 直接拒渲（不留绕过口）；③run_quality_chain.py frames 阶段新增 check_frames_release_gate（--frames-release-dir + --frames-release-frames 给了才跑，老项目 SKIP 保兼容）。
+- **【状态】**：三态验证（缺报告/待审/放行 rc=1/1/0）+ 时序锁 + 签名锁全通过；当前项目补录凭据（签名 c4bf3f65e150，48 帧）并在 002 报告如实标注"事后补审"。
+- **【验证方式】**：check_frames_release_gate.py --audit/--verify 三态 + 两锁；渲染入口空跑无凭据 rc=1、有凭据 rc=0；run_quality_chain.py --list 见新门、带参数跑 PASS 1/FAIL 0。
+- **【待办】**：分镜 lint 10 句超字（S007/S010/S012/S016/S018/S028/S039/S041/S043/S044）仍未拆子镜重出；9 段烧字未处理。
+
+
+### 27.9 AutoSkills 人工复核规则全量审计：4 个确认关口无脚本门 + 质量链被绕过（2026-12-22，F195）
+
+- **【问题】**：用户第四次追问同类问题——"检查 auto skills 是否还有其他类似的、人工复核不执行的；auto skills 也有执行脚本，另外检查是不是没有走 auto skills 脚本"。
+- **【盘点结论】**：规则源 `00-项目路由/SKILL.md` L111-L121 定义 5 个人工关口，审计发现 **4 个前置关口无脚本门禁**：
+  - ①方向问卷 accepted：`registry` N02 gates = `[]`，无门。
+  - ②大纲 `status: accepted`：有 `check_outline_contract.py`（默认路径核头部 accepted，L91/L296），但**落在 N03 而非 N02**；本项目 `001-大纲.md` 无该行，实跑该门直接 FAIL（E3），证明根本没走。
+  - ③剧本确认锁定唯一真值：无门，本项目 `004-剧本.md` 无确认痕迹。
+  - ④资产条目 accepted：无门（`check_asset_review.py` 只查总览/放行结论/C0）。
+  - ⑤成片审片：有 `check_review_report.py` + `check_aesthetic.py`，挂 quality chain delivery 阶段——本项目事后补跑 PASS。
+  - 另有弱门：`13-媒体生产` L62-L65 要求"ASR 非普通话 FAIL + 逐帧复扫烧字 + 人工签核"，但 `check_asr_subtitles.py` **只判字幕对齐不判语言、且未挂 delivery 阶段**；`detect_burned_subtitles.py` 无强制门；`14-剪辑成片` L239 要求 WARN/TODO/SKIP 逐项写人工复核备注，无门。
+- **【执行链审计】**：AutoSkills 确有一套执行脚本——`tools/orchestrator.py`（list/plan/validate/gate）、`vendor/门禁/fl2v/run_quality_chain.py`（n2/csv/frames/assemble/delivery 五阶段 17 门）、28 个 `SKILLS/check_*.py`。本项目**主体走的是 AutoSkills 自带脚本**（gen_start_frames_api / export_h3_timeline / h3_render_driver / 4 个 check），"完全没走"不成立；但**没走 orchestrator 统一入口**（项目内零痕迹），质量链 n2/csv 两阶段整段空、delivery 只补跑 2 门、check_outline_contract 与 check_asr_subtitles 未跑。
+- **【F195（人工关口必须有机器可读的落盘凭据 + 挂进统一执行入口）】**：规则写"人工确认"而不要求写结论行、不挂 `orchestrator --gate`/质量链，等同没写。判据：①每个关口要有显式「XX放行结论：放行」行 + 确认日期；②凭据必须锁时序（mtime >= 上游产物）与上游签名（沿用 F194）；③必须挂进统一执行入口，缺一即视为未执行。4 个前置关口当前全不满足。
+- **【本次修复】**：`registry.json` N05 gates 补登记 `skill_root:check_frames_release_gate.py`（上一轮新增门只挂执行层、漏声明层，属 F193 自身重复），备份 `registry.json.bak-20261222`；`orchestrator.py --validate` 18 节点校验通过，11 项路径纪律错误为既存。审计结论落盘 `分镜\最终出产\审核报告\004-AutoSkills执行链审计报告.md`。
+- **【待办】**：是否把 4 个前置关口 + 语言/烧字签核做成硬门并挂统一入口，需用户裁决；本项目历史遗留 10 句超字、9 段烧字仍未处理。
+
+
+### 27.10 人工复核强制化：规则进执行链 + 已有脚本优先（2026-12-22，F196）
+
+- **【问题】**：用户第四次复审后裁定——「调整 auto skills 规则及相关内容，人工复核必须执行，已有脚本执行已有脚本（除非脚本有问题，可以先提示更新脚本内容）」。前四次都是同一根因：规则写在 SKILL.md 但执行链没强制，人工复核靠人记必漏。
+- **【规则层】**：
+  - `00-项目路由/SKILL.md`「节点流转机制」改写：人工关口从 5 个扩到 **6 个**（新增⑥首帧放行），每个关口标注**执行脚本**（已有优先），并新增「人工复核强制执行纪律」5 条：①必须执行不得事后补审（报告 mtime 晚于产物、产物变更凭据失效）②已有脚本优先不得另造平行脚本 ③脚本有问题先提示用户再更新脚本本身（保留 .bak + 跑回归）④质量链给项目根即强制缺凭据 FAIL ⑤默认 SKIP 仅限创作决策项。
+  - 根 `SKILL.md` 加纪律 18（F196）；`registry.json` principle/note 写入强制声明（v0.5.0）。
+- **【执行层 · 复用已有脚本，零新增重复轮子】**：`run_quality_chain.py` 给 6 个人工 gate 加 `manual=True`；`run_gate()` 里若 gate manual 且 ctx 有 `--project-root` 或 `--strict-manual`，缺产物从 SKIP 升 **FAIL**（老项目无项目根仍 SKIP 保兼容）。新增两个 delivery gate（复用已有脚本，**未造新脚本**）：`check_asr_language` → `check_asr_subtitles.py`、`check_burned_subtitles` → `detect_burned_subtitles.py`。
+- **【脚本更新 · 先提示后改】**：`check_asr_subtitles.py` 原有缺陷=只判字幕对齐/不判语言，导致 `13-媒体生产` L64「ASR 非普通话 FAIL」无执行落点。先向用户提示，再更新脚本本身：加 `foreign_char_ratio()`（韩文/假名/西里尔/阿拉伯/泰文 Unicode 区段）+ `--expect-language zh` + `--max-foreign-ratio 0.15`，语言门 FAIL 直接置该行 FAIL。改前备份 `.bak-20261222`。`13-媒体生产/SKILL.md` 生成后自检段改写为强制两门。
+- **【F196（人工复核强制 + 已有脚本优先 + 脚本问题先提示再更新）】**：规则条文必须同时含三层才可交付——①关口必须执行且有机器可读凭据；②每关口指定已有脚本、禁止另造平行实现；③脚本缺陷先提示用户、经确认后更新脚本本身（备份+回归）+ 同步规则文档。缺任一层即退回「写在文档里不会跑」。
+- **【验证】**：合成 ASR 韩语碎词→FAIL（19%>15%，hangul）、纯中文→PASS、`--expect-language none` 关闭语言门；三个脚本 py_compile OK；质量链三态——项目模式缺产物 6 关口全 FAIL(rc=1)、无项目根 SKIP 17 项兼容、给产物 language gate PASS；`orchestrator --validate` 18 节点、11 错误均为既存路径纪律（非本次引入）。
+- **【状态】**：✅ 规则/执行/脚本三层全部落地，全部复用已有脚本，唯一更新的脚本已先提示。当前项目凭据仍有效（签名 c4bf3f65e150）。
+- **【待办】**：分镜 lint 10 句超字、9 段烧字仍未处理（与本次机制改造无关，另行裁决）。
+
+
+### 27.11 盘符路径纪律修复：validate 11 错误→0（2026-12-22，F197）
+
+- **【问题】**：用户指出上一轮"如实说明"里遗留的 `orchestrator --validate` 11 项路径纪律错误，要求改成相对路径。
+- **【根因 · 分类】**：11 项错误里只有 2 项在 `13-媒体生产/SKILL.md`（文档说明），另 9 项在脚本里——其中 6 项是**运行时真在用的路径**（`comfy_api.py` DEFAULT_ROOT、`h3_render_driver.py` ffmpeg、`qwen_edit_erase_api.py` input/output、`burn_subtitles_safe.py` 字体），3 项是 docstring 示例。关键判断：**运行时路径不能简单换成相对字符串**，否则脚本找不到 ComfyUI/字体，出图出片链断掉。
+- **【F197（路径纪律修复必须区分文档路径与运行时路径）】**：文档示例路径直接用 `$COMFYUI_ROOT`/`$PROJECT_ROOT`/`$AISD_ROOT` 变量锚点替换（纪律 12 标准写法）；运行时路径**必须复用已有解析模式改成"环境变量→探测→回退"**，保持本机行为不变。判据：改完必须同时满足 validate 归零 + 路径解析实测与改前一致 + 脚本 `--help`/py_compile 通过，缺一即不算修复。
+- **【方案 · 复用已有脚本】**：包内已有 `vendor/引用/实跑脚本/r2v/paths.py`（`comfy_root()`/`default_input_root()`/`default_output_root()`，环境变量→各盘符探测→历史回退，本机探测已验证正确）。把这个模式固化进核心公共模块 `comfy_api.py`（被 7 个出片脚本 import）：新增 `resolve_comfy_root()`（lru_cache）+ `default_input_root()`/`default_output_root()`，`DEFAULT_ROOT` 由函数解析而非写死盘符。下游脚本全部改为 import 这些函数：`h3_render_driver.py` 的 ffmpeg 用 `DEFAULT_ROOT.parent/python/...` 推导；`qwen_edit_erase_api.py` 用 `default_input_root/output_root()`；`burn_subtitles_safe.py` 字体用 `WINDIR`/`SystemRoot` 环境变量拼 `Fonts/msyh.ttc`。文档类（`13-媒体生产/SKILL.md` L274/L302、`build_asset_overview.py`/`burn_subtitles_safe.py`/`erase_burned_subtitles.py` docstring）改变量锚点。
+- **【状态】**：✅ `orchestrator --validate` 错误 11→0（18 节点）；22 警告均为既存 vendor 指纹漂移，非本次引入。7 个改动文件全部备份 `.bak-path-20261222`。
+- **【验证】**：6 脚本 py_compile OK；路径解析实测 `DEFAULT_ROOT=D:\ComfyUI-aki-v3.2\ComfyUI`、input/output 正确、坏环境变量被跳过回退真实探测；字体=`C:\Windows\Fonts\msyh.ttc`；ffmpeg 正确定位到 imageio_ffmpeg 二进制；5 脚本 `--help` 全 OK。
+- **【待办】**：分镜 lint 10 句超字、9 段烧字仍未处理。

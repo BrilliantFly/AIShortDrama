@@ -1,8 +1,8 @@
 {
  "id": null,
  "revision": 0,
- "last_node_id": 71,
- "last_link_id": 9,
+ "last_node_id": 72,
+ "last_link_id": 17,
  "nodes": [
   {
    "id": 62,
@@ -49,8 +49,7 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      1,
-      2
+      1
      ]
     }
    ],
@@ -189,7 +188,8 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      4
+      4,
+      16
      ]
     }
    ],
@@ -203,31 +203,23 @@
   },
   {
    "id": 71,
-   "type": "CLIPTextEncode",
+   "type": "ConditioningZeroOut",
    "pos": [
     430,
     390
    ],
    "size": [
     460,
-    240
+    90
    ],
    "flags": {},
    "order": 0,
    "mode": 0,
    "inputs": [
     {
-     "name": "clip",
-     "type": "CLIP",
-     "link": 2
-    },
-    {
-     "name": "text",
-     "type": "STRING",
-     "widget": {
-      "name": "text"
-     },
-     "link": null
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 16
     }
    ],
    "outputs": [
@@ -240,12 +232,10 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "CLIPTextEncode"
+    "Node name for S&R": "ConditioningZeroOut"
    },
-   "widgets_values": [
-    "anime, cartoon, illustration, 2d, 3d render, cgi, digital painting, drawing, sketch, concept art, character sheet, turnaround sheet, OC, cel shading, flat shading, stylized, doll-like, plastic skin, airbrushed skin, deformed, bad anatomy, bad proportions, extra limbs, extra fingers, blurry, low quality, worst quality, watermark, signature, text, logo, cropped feet, cut off feet, feet out of frame, no shoes, cropped legs, barefoot, duplicate, inconsistent character, different face across panels, mismatched outfit, overexposed, cluttered background, messy layout, extra views, short legs, stubby legs, distorted legs"
-   ],
-   "title": "负向"
+   "widgets_values": [],
+   "title": "负向 = 清零（cfg1.0 下负向词不参与计算，官方模板做法）"
   },
   {
    "id": 68,
@@ -323,7 +313,7 @@
     {
      "name": "model",
      "type": "MODEL",
-     "link": 3
+     "link": 17
     },
     {
      "name": "positive",
@@ -495,6 +485,44 @@
     "底板-脚全"
    ],
    "title": "产物：底板"
+  },
+  {
+   "id": 72,
+   "type": "ModelSamplingAuraFlow",
+   "pos": [
+    940,
+    600
+   ],
+   "size": [
+    320,
+    80
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      17
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ModelSamplingAuraFlow"
+   },
+   "widgets_values": [
+    3.0
+   ],
+   "title": "shift 3（官方模板）"
   }
  ],
  "links": [
@@ -507,18 +535,10 @@
    "CLIP"
   ],
   [
-   2,
-   62,
-   0,
-   71,
-   0,
-   "CLIP"
-  ],
-  [
    3,
    66,
    0,
-   70,
+   72,
    0,
    "MODEL"
   ],
@@ -569,6 +589,22 @@
    9,
    0,
    "IMAGE"
+  ],
+  [
+   16,
+   67,
+   0,
+   71,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   17,
+   72,
+   0,
+   70,
+   0,
+   "MODEL"
   ]
  ],
  "groups": [],

@@ -1,8 +1,8 @@
 {
  "id": "8f664862-3600-4280-bc89-a37ddec7cf4c",
  "revision": 0,
- "last_node_id": 14,
- "last_link_id": 27,
+ "last_node_id": 16,
+ "last_link_id": 29,
  "nodes": [
   {
    "id": 1,
@@ -58,7 +58,7 @@
     ]
    },
    "widgets_values": [
-    "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+    "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
     "default"
    ]
   },
@@ -239,7 +239,7 @@
     {
      "name": "model",
      "type": "MODEL",
-     "link": 1
+     "link": 29
     },
     {
      "name": "video_vae",
@@ -731,7 +731,7 @@
    "title": "MiniMax H3 Director · fl2v",
    "properties": {},
    "widgets_values": [
-    "# 通用-00 快出预览（fl2v / 12 步 / 首帧锁身份）\n\n**定位**：用分镜静帧作首帧，像素级锁住人物身份/服装/站位，试动作与运镜。\n\n## 参数\n12 步 / cfg 1.0 / res_multistep+simple / 960×544 / ref2va UNET / **无 LoRA**\n\n## 为什么无 LoRA\n本机 fl2v 8step turbo LoRA 配 ref2va 会触发 aimdo VRAM Allocation failed。办公室项目实测 fl2v 无 LoRA + SageAttention 稳定，故预览版继承该配置，仅降步数/分辨率。\n\n## 首帧写法（关键）\n- 首帧 = `segments[i].refs[0]`（源码实测），`genImage.imageFile` 只是加载载体\n- `imageFile` 必须写相对 input 的全路径，如 `未说出口/frames/SHOT-EP001-001.png`\n- refs 只放首帧一张；**不要带身份板/场景板**（复制人诱因）\n- `EXACTLY-N` 按首帧真实人数逐镜写，不能全片套一个模板\n\n## 边界\nfl2v 不注入参考音轨，口型由模型自生成音轨驱动；对白正式出片走 r2v 通用-02。\n\n\n## 对白/口型支持（2026-11-29 补）\n- 本模板 segment/global 已含 `refAudios` 槽位，output `audioMode:generate`。\n- 有台词的镜：在 prompt 写 `台词逐字为：「…」 using voice reference <Audio N>`，并在该段 `refAudios` 挂对应音色样本（REF-VOICE-SHENYU.wav / REF-VOICE-LINWAN.wav）。\n- 无台词镜：`refAudios` 留空、prompt 不写台词。\n- **口型一致三件套**：模板 refAudios 槽 + audioMode:generate + prompt 台词逐字；缺一不可。"
+    "# 通用-00 快出预览（fl2v / 12 步 / 首帧锁身份）\n\n**定位**：用分镜静帧作首帧，像素级锁住人物身份/服装/站位，试动作与运镜。\n\n## 参数\n12 步 / cfg 1.0 / res_multistep+simple / 960×544 / ref2va UNET / **无 LoRA**\n\n## 为什么无 LoRA\n本机 fl2v 8step turbo LoRA 配 ref2va 会触发 aimdo VRAM Allocation failed。办公室项目实测 fl2v 无 LoRA + SageAttention 稳定，故预览版继承该配置，仅降步数/分辨率。\n\n## 首帧写法（关键）\n- 首帧 = `segments[i].refs[0]`（源码实测），`genImage.imageFile` 只是加载载体\n- `imageFile` 必须写相对 input 的全路径，如 `未说出口/frames/SHOT-EP001-001.png`\n- refs 只放首帧一张；**不要带身份板/场景板**（复制人诱因）\n- `EXACTLY-N` 按首帧真实人数逐镜写，不能全片套一个模板\n\n## 边界\nfl2v 不注入参考音轨，口型由模型自生成音轨驱动；对白正式出片走 r2v 通用-02。\n\n\n## 对白/口型支持（2026-11-29 补）\n- 本模板 segment/global 已含 `refAudios` 槽位，output `audioMode:generate`。\n- 有台词的镜：在 prompt 写 `台词逐字为：「…」 using voice reference <Audio N>`，并在该段 `refAudios` 挂对应音色样本（REF-VOICE-SHENYU.wav / REF-VOICE-LINWAN.wav）。\n- 无台词镜：`refAudios` 留空、prompt 不写台词。\n- **口型一致三件套**：模板 refAudios 槽 + audioMode:generate + prompt 台词逐字；缺一不可。\n\n---\n**2026-12-22**：模型链加入 SageAttention patch（对齐 r2v 卡；KJ 节点 disabled 仅占位，MemoryEfficientSageAttentionPatch 生效，官方口径约 2x 提速、质量损失小）。"
    ],
    "color": "#432",
    "bgcolor": "#653"
@@ -987,6 +987,95 @@
    ],
    "color": "#432",
    "bgcolor": "#653"
+  },
+  {
+   "id": 15,
+   "type": "PathchSageAttentionKJ",
+   "title": "SageAttention KJ（disabled 占位）",
+   "pos": [
+    -980,
+    -120
+   ],
+   "size": [
+    270,
+    82
+   ],
+   "flags": {},
+   "properties": {
+    "Node name for S&R": "PathchSageAttentionKJ"
+   },
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 1
+    },
+    {
+     "name": "sage_attention",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "sage_attention"
+     }
+    },
+    {
+     "name": "allow_compile",
+     "type": "BOOLEAN",
+     "link": null,
+     "widget": {
+      "name": "allow_compile"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      28
+     ]
+    }
+   ],
+   "widgets_values": [
+    "disabled",
+    false
+   ]
+  },
+  {
+   "id": 16,
+   "type": "MiniMaxH3MemoryEfficientSageAttentionPatch",
+   "title": "SageAttention 显存优化（官方口径约2x提速）",
+   "pos": [
+    -710,
+    -90
+   ],
+   "size": [
+    320,
+    26
+   ],
+   "flags": {},
+   "properties": {
+    "Node name for S&R": "MiniMaxH3MemoryEfficientSageAttentionPatch"
+   },
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 28
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      24,
+      26,
+      29
+     ]
+    }
+   ],
+   "widgets_values": []
   }
  ],
  "links": [
@@ -994,7 +1083,7 @@
    1,
    1,
    0,
-   5,
+   15,
    0,
    "MODEL"
   ],
@@ -1080,7 +1169,7 @@
   ],
   [
    24,
-   1,
+   16,
    0,
    13,
    0,
@@ -1096,7 +1185,7 @@
   ],
   [
    26,
-   1,
+   16,
    0,
    12,
    0,
@@ -1109,6 +1198,22 @@
    5,
    4,
    "MMX_DIR_REFINE"
+  ],
+  [
+   28,
+   15,
+   0,
+   16,
+   0,
+   "MODEL"
+  ],
+  [
+   29,
+   16,
+   0,
+   5,
+   0,
+   "MODEL"
   ]
  ],
  "groups": [

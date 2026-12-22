@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from comfy_api import queue_prompt, wait_history  # noqa: E402
+from comfy_api import default_input_root, default_output_root, queue_prompt, wait_history  # noqa: E402
 
 DEFAULT_NEG = ("deformed, blurry, text, watermark, extra person, duplicate person, "
                "changed composition, changed lighting, changed face")
@@ -82,7 +82,7 @@ def main() -> int:
     h = a.h or im.height
 
     # 源图拷入 ComfyUI input（LoadImage 只读 input 目录）
-    input_root = Path(r"D:/ComfyUI-aki-v3.2/ComfyUI/input")
+    input_root = default_input_root()
     rel = f"_edit_{src.stem}{src.suffix}"
     input_root.joinpath(rel).parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(src, input_root / rel)
@@ -97,7 +97,7 @@ def main() -> int:
         return 1
 
     out_dir, stem = a.prefix.rsplit("/", 1)[0], a.prefix.rsplit("/", 1)[-1]
-    out_root = Path(r"D:/ComfyUI-aki-v3.2/ComfyUI/output") / out_dir
+    out_root = default_output_root() / out_dir
     out = find_latest(out_root, stem)
     if not out:
         print("[失败] 未找到产物（F133：按 mtime 找 prefix_*）")

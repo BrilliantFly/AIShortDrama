@@ -15,7 +15,7 @@
   - 静帧审核报告_vN.md 模板（人工勾选通过/重 roll/改提示词）
 
 用法（用 ComfyUI 自带 Python，需 PIL）：
-  D:/ComfyUI-aki-v3.2/python/python.exe build_asset_overview.py \
+  $COMFYUI_ROOT/python/python.exe build_asset_overview.py \
       --root <项目根> \
       --assets-json <出图台账.json> \
       --frames-json <首帧台账.json> \

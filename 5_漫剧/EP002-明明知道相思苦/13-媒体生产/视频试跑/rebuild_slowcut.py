@@ -123,11 +123,19 @@ def probe_dur(p):
 
 
 def main():
+    global CONCAT_SRC, WORK
     ap = argparse.ArgumentParser(description="EP002 慢节奏重剪")
     ap.add_argument("--dryrun", action="store_true")
     ap.add_argument("--only", help="逗号分隔镜号（原型）")
     ap.add_argument("--all", action="store_true")
+    ap.add_argument("--src", default=str(CONCAT_SRC), help="源清单（默认 _concat_c12b29.txt）")
+    ap.add_argument("--work", default=str(WORK), help="片段输出目录")
+    ap.add_argument("--manifest", default=str(BASE / "_慢剪清单.json"), help="清单输出路径")
     a = ap.parse_args()
+    if a.src != str(CONCAT_SRC):
+        CONCAT_SRC = Path(a.src)
+    if a.work != str(WORK):
+        WORK = Path(a.work)
     shots = load_shots()
     mark_clusters(shots)
     if a.only:
@@ -164,7 +172,7 @@ def main():
         except Exception as e:
             print(f"[{i}/{len(plans)}] {s['sid']} ❌ {str(e)[:150]}", flush=True)
 
-    manifest = BASE / "_慢剪清单.json"
+    manifest = Path(a.manifest)
     manifest.write_text(json.dumps({"params": {"DLG_TAIL": DLG_TAIL, "SILENT_SLOW": SILENT_SLOW,
                                                "SILENT_TAIL": SILENT_TAIL, "CLUSTER_EXTRA": CLUSTER_EXTRA},
                                     "shots": done}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

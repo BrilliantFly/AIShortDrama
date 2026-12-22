@@ -50,8 +50,8 @@ Z-Image Turbo 单图板卡能出，且主干 `工作流底座/n5_zimage_single.j
 
 | 族 | 成员 | steps / cfg / sampler / scheduler | shift | 负向 |
 |---|---|---|---|---|
-| Z-Image Turbo 板卡 | 现役 01、04~07 + N5 `n5_zimage_single.json` | 8 / 1.0 / res_multistep / simple | 3 | `ConditioningZeroOut`，不加负向 |
-| Qwen-Image-Edit 编辑 | 现役 02、03 | 20 / 3.0~4.0 / euler / simple | 3 | 约 10 词 |
+| Z-Image Turbo 板卡 | 现役 01、04~07 + N5 `n5_zimage_single.json` | 8 / 1.0 / res_multistep / simple | 3 | `ConditioningZeroOut`，不加负向（2026-12-22 起 01 也已对齐） |
+| Qwen-Image-Edit 编辑 | 现役 02、03、08 | 20 / 3.0~4.0 / euler / simple | **3.1**（2026-12-22 对齐官方） | 约 10 词（均已挂参考图+index_timestep_zero） |
 | H3 高清主线 | `02-H3漫剧流程/02-r2v/通用02`（不在此目录） | 25 / 1.0 / BasicGuider / res_multistep+simple | 12–3 | — |
 
 经验库 6.1「20 steps / cfg 4.0 / euler+simple / shift 3.0 / negative ≤10 词」属**第二族**，
@@ -78,6 +78,15 @@ Z-Image Turbo 单图板卡能出，且主干 `工作流底座/n5_zimage_single.j
 
 ## 七、变更记录
 
+- 2026-12-22 官方2511对齐改造（对照 ComfyUI 官方 2511 模板 + lightx2v Lightning）：
+  - 01：负向长串 → `ConditioningZeroOut`（cfg1.0 下负向不参与计算）；补 `ModelSamplingAuraFlow shift 3`。
+  - 02/03/08：加 `CFGNorm` + `FluxKontextMultiReferenceLatentMethod(index_timestep_zero)`（正负两路），
+    shift 3.0 → 3.1；03 的三个编码节点统一转 `TextEncodeQwenImageEditPlus`；02 输出 latent 改 `GetImageSize` 动态跟随底板。
+  - 02/03：加 `LoraLoaderModelOnly`（**旁路**，Lightning 8步 LoRA，下载后启用并改 8 步/cfg 1.0）；08 保持 20 步质量锚。
+  - 2026-12-22 追加：LoRA `Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors`（810MB，ModelScope lightx2v 源）
+    已下载至 `models/loras/`，02/03 节点**已启用**，KSampler 改 **8 步 / cfg 1.0**（cfg1.0 下负向自动失效）；
+    改前状态备份在 `_备份/文件备份/*.bak-20261222-启用Lightning前`。08 保持 20 步质量锚。
+  - 改造前原件：`_备份/文件备份/*.bak-20261222-official2511对齐`；GUI 副本已同步（MD5 一致）。
 - 2026-11-21 首次定线：新增出图链子目录、部分替换（角色板入口切换，5 原 JSON 保留不删）。
 - 2026-11-21 二次重组（本次）：用户确认「实际用的平铺到分镜图片下并合理命名、原版卡放备份」→
   5 原版卡 + 原出图链子目录移入 `_备份/历史内容/_原版卡备份/`；7 个现役平铺根下并统一命名；GUI 同步；

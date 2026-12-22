@@ -144,7 +144,7 @@ GATES = [
                           "--mode", "prompt"]),
 
     dict(stage="frames", key="check_asset_review", label="出图 资产审核防漏总闸（C0+C10+C10-b）",
-         needed=["asset_audit_dir"],
+         manual=True, needed=["asset_audit_dir"],
          build=lambda c: [sys.executable, str(SKILLS / "check_asset_review.py"),
                           "--audit-dir", str(c["asset_audit_dir"])]
                          + (["--assets-json", str(c["assets_json"])] if c.get("assets_json") else [])
@@ -152,6 +152,21 @@ GATES = [
                          + (["--expect-shots", str(c["expect_shots"])] if c.get("expect_shots") else [])
                          + (["--skip-swap"] if c.get("asset_skip_swap") else [])
                          + (["--no-c0"] if c.get("asset_no_c0") else [])),
+    dict(stage="frames", key="check_frames_release_gate",
+         label="出图 首帧放行硬闸（机器自检+总览人工放行+凭据；未放行禁止进视频）",
+         manual=True, needed=["frames_release_dir"],
+         build=lambda c: [sys.executable, str(SKILLS / "check_frames_release_gate.py"),
+                          "--verify", "--frames", str(c["frames_release_frames"]),
+                          "--out", str(c["frames_release_dir"])]
+                         + (["--expect-shots", str(c["expect_shots"])] if c.get("expect_shots") else [])
+                         + (["--asset-audit-dir", str(c["asset_audit_dir"])] if c.get("asset_audit_dir") else [])),
+    dict(stage="frames", key="check_pipeline_order",
+         label="出图 顺序链级锁（资产板C0+放行→首帧C9+放行，四批次闭环缺一不可）",
+         manual=True, needed=["asset_audit_dir", "frames_release_dir"],
+         build=lambda c: [sys.executable, str(SKILLS / "check_pipeline_order.py"),
+                          "--asset-audit-dir", str(c["asset_audit_dir"]),
+                          "--frames-audit-dir", str(c["frames_release_dir"])]
+                         + (["--expect-shots", str(c["expect_shots"])] if c.get("expect_shots") else [])),
     dict(stage="assemble", key="check_fl2v_timeline",
          label="装配① fl2v 导入契约(timeline/taskType/首帧/帧网格/尺寸)",
          needed=["workflow"],
@@ -166,14 +181,28 @@ GATES = [
                          + (["--width", str(c["width"])] if c.get("width") else [])
                          + (["--height", str(c["height"])] if c.get("height") else [])),
     dict(stage="delivery", key="check_review_report", label="交付 审片痕迹：各档位报告是否落盘",
-         needed=["review_dir"],
+         manual=True, needed=["review_dir"],
          build=lambda c: [sys.executable, str(HERE / "check_review_report.py"), str(c["review_dir"]),
                           "--expect", c.get("review_expect", "preview,final")]),
     # N13 审美门禁：默认 SKIP；需 --review-file 指向一份含审美四问的审片报告。
     # 与 check_review_report（查"报告落盘没"）正交：那是痕迹，这是内容。
     dict(stage="delivery", key="check_aesthetic", label="交付 审美门禁：报告须显式回答情绪/电影感/对白/构图",
-         needed=["review_file"],
+         manual=True, needed=["review_file"],
          build=lambda c: [sys.executable, str(SKILLS / "check_aesthetic.py"), str(c["review_file"])]),
+    # 生成后自检两门（F196）：语言签核 + 烧字复扫，均为强制人工关口。
+    # 复用已有脚本，不另造轮子。缺对应产物在项目模式下由 manual 门升级为 FAIL。
+    dict(stage="delivery", key="check_asr_language", label="交付 语言签核：ASR 非普通话/碎词判据（F196）",
+         manual=True, needed=["asr_txt", "srt"],
+         build=lambda c: [sys.executable, str(SKILLS / "check_asr_subtitles.py"),
+                          "--srt", str(c["srt"]), "--asr-txt", str(c["asr_txt"]),
+                          "--expect-language", c.get("expect_language", "zh"),
+                          "--report", str(Path(c.get("out_dir", ".")) / "_语言签核.json")]),
+    dict(stage="delivery", key="check_burned_subtitles", label="交付 烧字复扫：机器网格检测画面烧字（F196）",
+         manual=True, needed=["seg_dir"],
+         build=lambda c: [sys.executable, str(SKILLS / "detect_burned_subtitles.py"),
+                          "--video-dir", str(c["seg_dir"])]
+                         + (["--shots"] + [str(x) for x in c["shots"]] if c.get("shots") else [])
+                         + ["--json", str(Path(c.get("out_dir", ".")) / "_烧字复扫.json")]),
 ]
 
 STAGES = ["n2", "csv", "frames", "assemble", "delivery"]
@@ -200,6 +229,11 @@ def resolve_project(ctx: dict) -> None:
 def run_gate(g: dict, ctx: dict) -> tuple[str, str]:
     missing = [k for k in g["needed"] if not ctx.get(k)]
     if missing:
+        # F196：人工关口在"项目模式"（给了 --project-root 或显式 --strict-manual）下
+        # 缺产物 = 人工复核未执行 = FAIL，不得静默 SKIP。老项目/调试（无项目根）仍 SKIP 保兼容。
+        if g.get("manual") and (ctx.get("project_root") or ctx.get("strict_manual")):
+            return "FAIL", ("[人工复核强制] 缺产物: " + ", ".join(missing)
+                            + "——该关口必须执行并落凭据，不得跳过/事后补审")
         return "SKIP", "缺参数: " + ", ".join(missing)
     cmd = g["build"](ctx)
     try:
@@ -231,6 +265,8 @@ def main() -> int:
     ap.add_argument("--frames-json", help="首帧出图台账 JSON")
     ap.add_argument("--asset-skip-swap", action="store_true", help="跳过换脸层放行检查（验证样本）")
     ap.add_argument("--asset-no-c0", action="store_true", help="跳过 C0 机器自检报告检查（调试）")
+    ap.add_argument("--frames-release-dir", help="首帧放行闸审核产物目录（含凭据）；给了才跑，老项目 SKIP")
+    ap.add_argument("--frames-release-frames", help="首帧放行闸的静帧目录（配合 --frames-release-dir）")
     ap.add_argument("--out-dir", help="校验视图输出目录")
     ap.add_argument("--seg", action="append", default=[], help="分段 mp4，可重复或含通配符")
     ap.add_argument("--archive", help="归档整片 mp4（用于尾段误交检查）")
@@ -248,6 +284,14 @@ def main() -> int:
                          "不给则 SKIP——老项目豁免。新项目建议与 --film-fields 同给。")
     ap.add_argument("--review-file", help="单份审片报告.md（含审美四问），用于 N13 审美门禁；"
                          "不给则 check_aesthetic SKIP（与 --review-dir 的痕迹门禁正交）")
+    # 生成后自检两门（F196 强制人工关口）
+    ap.add_argument("--asr-txt", help="AudioTranscribe 转写 txt（语言签核门；非普通话碎词 FAIL）")
+    ap.add_argument("--srt", help="台词字幕 SRT（配 --asr-txt 做逐字/语言签核）")
+    ap.add_argument("--expect-language", default="zh", help="目标语言，默认 zh；none 关闭语言门")
+    ap.add_argument("--seg-dir", help="分段视频目录（烧字复扫门，detect_burned_subtitles）")
+    ap.add_argument("--shots", nargs="*", help="烧字复扫的镜号列表（可选）")
+    ap.add_argument("--strict-manual", action="store_true",
+                    help="强制人工关口：即使不给 --project-root，缺产物也 FAIL 而非 SKIP（CI/验收用）")
     args = ap.parse_args()
 
     if args.list:
@@ -270,6 +314,8 @@ def main() -> int:
         ctx["asset_skip_swap"] = True
     if args.asset_no_c0:
         ctx["asset_no_c0"] = True
+    if args.strict_manual:
+        ctx["strict_manual"] = True
     resolve_project(ctx)
     # 展开分段通配符
     if "seg" in ctx:

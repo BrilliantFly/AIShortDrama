@@ -145,6 +145,11 @@ UNCONFIRMED_MD = "status: pending\n" + outline()
 code, out = run(cwd=with_outline_dir("001-大纲.md", UNCONFIRMED_MD))
 check("默认 001-大纲.md 未确认 ERROR", code == 1 and "status: accepted" in out, out)
 
+# F196/fix-20261222: 官方规范（02-开发分集 L33）要求 status:accepted 写在引用块
+QUOTED_MD = "> **status: accepted**　确认日期：2026-12-22\n" + outline()
+code, out = run(cwd=with_outline_dir("001-大纲.md", QUOTED_MD))
+check("默认 001-大纲.md 引用块 accepted PASS", code == 0 and "PASS" in out, out)
+
 OTHER_MD = "status: pending\n" + outline()  # 无 accepted，显式覆盖路径不应被新检查误伤
 code, out = run("--outline", "其他文件.md", cwd=with_outline_dir("其他文件.md", OTHER_MD))
 check("显式 --outline 其他文件无 status 仍 PASS", code == 0 and "PASS" in out, out)

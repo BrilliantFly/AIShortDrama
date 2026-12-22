@@ -1,8 +1,8 @@
 {
  "id": "b7f3c1a2-4d2e-4f6a-9c11-5e8d20aa71d3",
  "revision": 0,
- "last_node_id": 56,
- "last_link_id": 32,
+ "last_node_id": 64,
+ "last_link_id": 41,
  "nodes": [
   {
    "id": 10,
@@ -35,7 +35,8 @@
      "links": [
       4,
       16,
-      28
+      28,
+      37
      ]
     },
     {
@@ -224,7 +225,7 @@
     {
      "name": "model",
      "type": "MODEL",
-     "link": 1
+     "link": 41
     },
     {
      "name": "shift",
@@ -240,8 +241,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      7,
-      17
+      7
      ]
     }
    ],
@@ -249,12 +249,12 @@
     "Node name for S&R": "ModelSamplingAuraFlow"
    },
    "widgets_values": [
-    3.0
+    3.1
    ]
   },
   {
    "id": 30,
-   "type": "TextEncodeQwenImageEdit",
+   "type": "TextEncodeQwenImageEditPlus",
    "pos": [
     420,
     40
@@ -286,7 +286,7 @@
      "link": 3
     },
     {
-     "name": "image",
+     "name": "image1",
      "type": "IMAGE",
      "link": 4
     }
@@ -301,7 +301,7 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "TextEncodeQwenImageEdit"
+    "Node name for S&R": "TextEncodeQwenImageEditPlus"
    },
    "widgets_values": [
     "生成参考图1中人物的标准三视图：画面中三张全身照并排——正面、侧面、背面，自然站姿，全身入镜，浅灰色无缝影棚背景，柔和均匀的棚拍灯光。\n三张必须是同一个人：脸型五官、发型（浅棕色齐肩锁骨发、空气刘海）、服装（浅蓝灰一字肩罗纹针织上衣、浅蓝色牛仔裤）与参考图完全一致。\n写实照片，真人实拍，皮肤有真实质感，高清细节。"
@@ -310,7 +310,7 @@
   },
   {
    "id": 31,
-   "type": "TextEncodeQwenImageEdit",
+   "type": "TextEncodeQwenImageEditPlus",
    "pos": [
     420,
     340
@@ -342,9 +342,9 @@
      "link": 6
     },
     {
-     "name": "image",
+     "name": "image1",
      "type": "IMAGE",
-     "link": null
+     "link": 37
     }
    ],
    "outputs": [
@@ -358,12 +358,12 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "TextEncodeQwenImageEdit"
+    "Node name for S&R": "TextEncodeQwenImageEditPlus"
    },
    "widgets_values": [
     "blurry, low quality, worst quality, deformed, bad anatomy, bad proportions, extra fingers, watermark, text, logo"
    ],
-   "title": "共用负向（短版）"
+   "title": "共用负向（挂人物照对齐官方2511，短版）"
   },
   {
    "id": 32,
@@ -441,17 +441,17 @@
     {
      "name": "model",
      "type": "MODEL",
-     "link": 7
+     "link": 42
     },
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 8
+     "link": 34
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 9
+     "link": 39
     },
     {
      "name": "latent_image",
@@ -522,13 +522,13 @@
    "widgets_values": [
     42,
     "fixed",
-    20,
-    4.0,
+    8,
+    1.0,
     "euler",
     "simple",
     1.0
    ],
-   "title": "任务A采样"
+   "title": "任务A采样（Lightning：8步 / cfg1.0 / shift3.1）"
   },
   {
    "id": 34,
@@ -617,7 +617,7 @@
   },
   {
    "id": 40,
-   "type": "TextEncodeQwenImageEdit",
+   "type": "TextEncodeQwenImageEditPlus",
    "pos": [
     420,
     640
@@ -649,7 +649,7 @@
      "link": 15
     },
     {
-     "name": "image",
+     "name": "image1",
      "type": "IMAGE",
      "link": 16
     }
@@ -664,7 +664,7 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "TextEncodeQwenImageEdit"
+    "Node name for S&R": "TextEncodeQwenImageEditPlus"
    },
    "widgets_values": [
     "生成参考图1中人物的六格面部表情特写，按 2 行 3 列并排：平静、微笑、大笑、害羞、难过、惊讶。\n六格必须是同一个人，头部和肩部入镜，同样的浅灰色背景与灯光，脸型五官、发型与参考图完全一致。\n写实照片，真人实拍，皮肤有真实质感，高清细节。"
@@ -747,17 +747,17 @@
     {
      "name": "model",
      "type": "MODEL",
-     "link": 17
+     "link": 43
     },
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 18
+     "link": 36
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 19
+     "link": 40
     },
     {
      "name": "latent_image",
@@ -828,13 +828,13 @@
    "widgets_values": [
     43,
     "fixed",
-    20,
-    4.0,
+    8,
+    1.0,
     "euler",
     "simple",
     1.0
    ],
-   "title": "任务B采样"
+   "title": "任务B采样（Lightning：8步 / cfg1.0 / shift3.1）"
   },
   {
    "id": 44,
@@ -1412,6 +1412,200 @@
     "三视图-电影-v3-合成参考板"
    ],
    "title": "最终合成参考板"
+  },
+  {
+   "id": 60,
+   "type": "CFGNorm",
+   "pos": [
+    900,
+    1000
+   ],
+   "size": [
+    320,
+    100
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      42,
+      43
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CFGNorm"
+   },
+   "widgets_values": [
+    1.0,
+    false
+   ],
+   "title": "CFGNorm（官方2511，勿删）"
+  },
+  {
+   "id": 64,
+   "type": "LoraLoaderModelOnly",
+   "pos": [
+    40,
+    1000
+   ],
+   "size": [
+    340,
+    110
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      41
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoraLoaderModelOnly"
+   },
+   "widgets_values": [
+    "Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors",
+    1.0
+   ],
+   "title": "⚡Lightning 8步LoRA（已启用：8步/cfg1.0；如回退20步请旁路本节点并改回参数）"
+  },
+  {
+   "id": 61,
+   "type": "FluxKontextMultiReferenceLatentMethod",
+   "pos": [
+    900,
+    400
+   ],
+   "size": [
+    340,
+    82
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 33
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      34
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "FluxKontextMultiReferenceLatentMethod"
+   },
+   "widgets_values": [
+    "index_timestep_zero"
+   ],
+   "title": "参考latent注入A index_timestep_zero（官方）"
+  },
+  {
+   "id": 62,
+   "type": "FluxKontextMultiReferenceLatentMethod",
+   "pos": [
+    1280,
+    1010
+   ],
+   "size": [
+    340,
+    82
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 35
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      36
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "FluxKontextMultiReferenceLatentMethod"
+   },
+   "widgets_values": [
+    "index_timestep_zero"
+   ],
+   "title": "参考latent注入B index_timestep_zero（官方）"
+  },
+  {
+   "id": 63,
+   "type": "FluxKontextMultiReferenceLatentMethod",
+   "pos": [
+    1280,
+    720
+   ],
+   "size": [
+    340,
+    82
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 38
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      39,
+      40
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "FluxKontextMultiReferenceLatentMethod"
+   },
+   "widgets_values": [
+    "index_timestep_zero"
+   ],
+   "title": "负向参考latent注入（官方同款）"
   }
  ],
  "links": [
@@ -1419,7 +1613,7 @@
    1,
    22,
    0,
-   23,
+   64,
    0,
    "MODEL"
   ],
@@ -1467,7 +1661,7 @@
    7,
    23,
    0,
-   33,
+   60,
    0,
    "MODEL"
   ],
@@ -1542,14 +1736,6 @@
    40,
    3,
    "IMAGE"
-  ],
-  [
-   17,
-   23,
-   0,
-   43,
-   0,
-   "MODEL"
   ],
   [
    18,
@@ -1670,6 +1856,94 @@
    56,
    0,
    "IMAGE"
+  ],
+  [
+   41,
+   64,
+   0,
+   23,
+   0,
+   "MODEL"
+  ],
+  [
+   42,
+   60,
+   0,
+   33,
+   0,
+   "MODEL"
+  ],
+  [
+   43,
+   60,
+   0,
+   43,
+   0,
+   "MODEL"
+  ],
+  [
+   37,
+   10,
+   0,
+   31,
+   3,
+   "IMAGE"
+  ],
+  [
+   33,
+   30,
+   0,
+   61,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   34,
+   61,
+   0,
+   33,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   35,
+   40,
+   0,
+   62,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   36,
+   62,
+   0,
+   43,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   38,
+   31,
+   0,
+   63,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   39,
+   63,
+   0,
+   33,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   40,
+   63,
+   0,
+   43,
+   2,
+   "CONDITIONING"
   ]
  ],
  "groups": [],
